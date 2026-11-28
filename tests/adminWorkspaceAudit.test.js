@@ -112,7 +112,7 @@ test('workspace audit 15 separates neutral and destructive actions and uses shar
  assert.ok(css.includes('button:not(.admin-workspace-secondary-action)'));
 });
 
-test('workspace release regression: leaving visual preview permits only sidebar navigation outside direct selection',()=>{
+test('workspace release regression: leaving visual preview permits only sidebar navigation outside direct selection and explicit appearance controls',()=>{
  const editor=read('src/components/AdminPanelVisualEditor.jsx');
- for(const term of ['const isWorkspaceNavigation = target => !directSelectionMode','[data-admin-sidebar="true"] [data-admin-visual-nav-item="true"]','|| isWorkspaceNavigation(target)) return;','if (isWorkspaceNavigation(event.target) || event.key === \'Tab\') return;','document.addEventListener(\'submit\', handlePreviewSubmit, true)','event.stopImmediatePropagation?.()']) assert.ok(editor.includes(term),term);
+ for(const term of ['const isWorkspaceNavigation = target => !directSelectionMode','[data-admin-sidebar="true"] [data-admin-visual-nav-item="true"]','|| isWorkspaceNavigation(target) || isAppearanceSwitch(target)) return;','if (isWorkspaceNavigation(event.target) || isAppearanceSwitch(event.target) || event.key === \'Tab\') return;','document.addEventListener(\'submit\', handlePreviewSubmit, true)','event.stopImmediatePropagation?.()']) assert.ok(editor.includes(term),term);
 });
