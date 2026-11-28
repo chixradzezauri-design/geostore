@@ -5444,7 +5444,10 @@ export default function AdminDashboardPro({
   ].filter(tab => canAccessAdminTab(tab.id));
   const adminNavigationGroups = groupAdminWorkspaceNavigation(visibleAdminNavigationItems);
   const orderedAdminNavigationItems = adminNavigationGroups.flatMap(group => group.items.map((tab, index) => ({ ...tab, groupHeading: index === 0 ? group.label : null })));
-  const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(visibleAdminNavigationItems.find(tab => tab.id === visibleAdminTab)?.label || 'მართვის პანელი');
+  const currentAdminNavigationItem = visibleAdminNavigationItems.find(tab => tab.id === visibleAdminTab);
+  const CurrentAdminModuleIcon = currentAdminNavigationItem?.icon || LayoutDashboard;
+  const studioAppearance = !isOwner || adminAppearanceMode !== 'saved';
+  const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(currentAdminNavigationItem?.label || 'მართვის პანელი');
   const currentAdminNavigationGroup = adminNavigationGroups.find(group => group.items.some(tab => tab.id === visibleAdminTab));
   const showStorefrontActions = hasSettingsPermission && ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab);
 
@@ -5494,7 +5497,11 @@ export default function AdminDashboardPro({
         </div>
 
         <div className="admin-mobile-section-picker">
-          <label htmlFor="geostore-admin-mobile-section">სექციაზე გადასვლა</label>
+          <label htmlFor="geostore-admin-mobile-section">
+            {studioAppearance && <span className="admin-studio-mobile-icon" data-admin-mobile-module-icon={visibleAdminTab} aria-hidden="true"><CurrentAdminModuleIcon /></span>}
+            <span>სექციაზე გადასვლა</span>
+            {studioAppearance && Number(currentAdminNavigationItem?.count) > 0 && <span className="admin-studio-mobile-count" aria-hidden="true">{currentAdminNavigationItem.count}</span>}
+          </label>
           <select
             id="geostore-admin-mobile-section"
             aria-label="ადმინისტრატორის სექციის არჩევა"
@@ -5525,6 +5532,7 @@ export default function AdminDashboardPro({
           <div className="admin-pro-page-identity">
             {currentAdminNavigationGroup && <span className="admin-pro-section-context">{currentAdminNavigationGroup.label}</span>}
             <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+              {studioAppearance && <span className="admin-studio-module-title-icon" data-admin-title-module-icon={visibleAdminTab} aria-hidden="true"><CurrentAdminModuleIcon /></span>}
               {currentAdminNavigationLabel}
             </h2>
             <p className="admin-pro-access-caption text-xs mt-1">

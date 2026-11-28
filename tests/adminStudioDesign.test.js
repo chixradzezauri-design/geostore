@@ -8,8 +8,8 @@ test('Studio is a complete appearance projection, not a destructive migration',(
  const snapshot=structuredClone(raw), studio=resolveAdminStudioAppearance(raw);
  assert.deepEqual(raw,snapshot);
  assert.equal(studio.theme.canvas,ADMIN_STUDIO_PALETTE.canvas);
- assert.equal(studio.theme.navInactiveBackground,'#23242b');
- assert.equal(studio.theme.primaryButtonBackground,'#5042a6');
+ assert.equal(studio.theme.navInactiveBackground,'#222638');
+ assert.equal(studio.theme.primaryButtonBackground,'#5542b5');
  assert.equal(studio.components.orders.backgroundColor,'#ffffff');
  assert.equal(studio.elementStyles.orderCard.backgroundColor,'#ffffff');
  assert.equal(studio.content.ordersTitle,raw.content.ordersTitle);
@@ -44,4 +44,16 @@ test('Studio cascade stays last and operational selectors cannot leak into the s
  const title=studio+'.admin-studio-page-header .admin-pro-page-identity > h2 {';
  assert.equal(css.split(title).length,2,'One canonical page title rule');
  assert.ok(css.includes(':not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *)):not(:where(.sr-only, .sr-only *))'));
+});
+
+
+test('Studio uses the Georgian font stack and the same authorized module icon for phone and title',()=>{
+ const studio=resolveAdminStudioAppearance({});
+ assert.equal(studio.layout.fontFamily,'georgian');
+ const app=readFileSync(new URL('../src/components/AdminDashboardPro.jsx',import.meta.url),'utf8');
+ assert.ok(app.includes('visibleAdminNavigationItems.find(tab => tab.id === visibleAdminTab)'));
+ assert.ok(app.includes('const CurrentAdminModuleIcon = currentAdminNavigationItem?.icon || LayoutDashboard'));
+ assert.ok(app.includes('data-admin-mobile-module-icon={visibleAdminTab}'));
+ assert.ok(app.includes('data-admin-title-module-icon={visibleAdminTab}'));
+ assert.ok(app.includes('Number(currentAdminNavigationItem?.count) > 0'));
 });

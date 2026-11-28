@@ -111,7 +111,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       const shell = page.locator('.admin-dashboard-shell');
       await shell.waitFor({ state: 'visible', timeout: 20000 });
       assert.equal(await page.locator('link[data-gs-admin-core]').count(),1,'Admin CSS loads once on entry');
-      assert.equal(await shell.evaluate(node=>getComputedStyle(node.closest('.geostore-shell')).backgroundColor),'rgb(242, 243, 246)','Studio canvas continues across the outer workspace');
+      assert.equal(await shell.evaluate(node=>getComputedStyle(node.closest('.geostore-shell')).backgroundColor),'rgb(244, 243, 249)','Studio canvas continues across the outer workspace');
       assert.ok(await page.locator('link[data-gs-admin-core]').evaluate(node=>Boolean(node.sheet)&&node.nextElementSibling?.getAttribute('name')==='gs-admin-css-slot'),'Loaded stylesheet stays in original cascade slot');
       assert.equal(moduleRequests.size,0,'Dedicated admin modules must not load on the initial command center');
       const picker = page.locator('#geostore-admin-mobile-section');
@@ -135,6 +135,14 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           throw new Error(width + 'px: expected module ' + tab + ', active ' + selected + ', errors: ' + errors.join('; ') + '; ' + error.message);
         }
         assert.deepEqual(errors, [], width + 'px ' + tab + ': uncaught browser error');
+        const titleIcon=shell.locator('[data-admin-title-module-icon]');
+        assert.equal(await titleIcon.getAttribute('data-admin-title-module-icon'),tab,'Page icon follows the authorized active module');
+        assert.ok(await titleIcon.isVisible(),'Page icon is visible');
+        if(width<1024){
+          const moduleIcon=shell.locator('[data-admin-mobile-module-icon]');
+          assert.equal(await moduleIcon.getAttribute('data-admin-mobile-module-icon'),tab,'Mobile icon matches the selected module');
+          assert.ok(await moduleIcon.isVisible(),'Mobile selected module icon is visible');
+        }
         // Capture the untouched module before any fixture edits or interactions.
         visualBaseline.push(await collectAdminVisualBaseline(shell,tab));
         if(width===390 || width===1440)await capture(page,tab,width);
@@ -1000,7 +1008,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             const style=getComputedStyle(el);return [style.color,style.backgroundColor];
           });
           const appearance=await shell.getAttribute('data-admin-appearance');
-          const expectedModePalette=appearance==='studio'?['rgb(255, 255, 255)','rgb(80, 66, 166)']:['rgb(20, 89, 74)','rgb(223, 243, 235)'];
+          const expectedModePalette=appearance==='studio'?['rgb(255, 255, 255)','rgb(85, 66, 181)']:['rgb(20, 89, 74)','rgb(223, 243, 235)'];
           assert.deepEqual(modePalette,expectedModePalette,'Active promotion mode uses the readable paired palette for the current appearance');
           const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).map(Number).map(value=>value/255).map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4).reduce((sum,value,index)=>sum+value*[0.2126,0.7152,0.0722][index],0);
           const [textLuminance,backgroundLuminance]=modePalette.map(luminance);
