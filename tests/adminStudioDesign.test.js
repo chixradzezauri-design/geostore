@@ -57,3 +57,14 @@ test('Studio uses the Georgian font stack and the same authorized module icon fo
  assert.ok(app.includes('data-admin-title-module-icon={visibleAdminTab}'));
  assert.ok(app.includes('Number(currentAdminNavigationItem?.count) > 0'));
 });
+
+
+test('Studio narrow dashboard tracks use intrinsic non-overlapping rows',()=>{
+ const css=readFileSync(new URL('../src/adminStudioWorkspace.css',import.meta.url),'utf8').split('/* Studio — narrow dashboard intrinsic rows:')[1];
+ assert.ok(css.includes('@media (max-width: 359px)'));
+ assert.ok(css.includes('grid-template-columns: minmax(0,1fr) !important'));
+ assert.ok(css.includes('grid-auto-rows: max-content !important'));
+ assert.ok(css.includes('grid-template-rows: auto auto auto !important'));
+ assert.ok(css.includes('height: auto !important'));
+ assert.doesNotMatch(css,/display:\s*none|overflow:\s*(?:hidden|clip)|pointer-events:\s*none/);
+});

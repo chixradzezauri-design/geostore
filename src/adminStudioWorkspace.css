@@ -1102,3 +1102,26 @@
 @media (max-width: 639px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-studio-page-header .admin-pro-page-identity > h2 > .admin-studio-module-title-icon {inline-size: 28px; block-size: 28px; margin-inline-end: 7px;}
 }
+
+/* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
+@media (max-width: 359px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis,.admin-command-panels) {
+    display: grid !important; grid-template-columns: minmax(0,1fr) !important;
+    grid-template-rows: none !important; grid-auto-rows: max-content !important;
+    grid-auto-flow: row !important; align-items: start !important; gap: 12px !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis > .admin-command-kpi,.admin-command-panels > .admin-command-panel) {
+    grid-row: auto !important; grid-column: 1 !important; align-self: start !important;
+    width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    box-sizing: border-box !important; margin: 0 !important; transform: none !important;
+    position: relative !important; inset: auto !important;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center .admin-command-kpi {
+    grid-template-rows: auto auto auto !important; align-content: start !important;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center .admin-command-panel > div:first-child {
+    flex-wrap: wrap !important;
+  }
+}

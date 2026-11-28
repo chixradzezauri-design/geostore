@@ -509,9 +509,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                   }
                 }
                 const overlaps = (a,b) => Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2;
-                for(const list of [cards,panels]) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++) if(overlaps(list[i].getBoundingClientRect(),list[j].getBoundingClientRect())) issues.push('Dashboard card overlap');
+                for(const [group,list] of [['kpis',cards],['panels',panels]]) for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++) {
+                  const first=list[i].getBoundingClientRect(),second=list[j].getBoundingClientRect();
+                  if(overlaps(first,second)) issues.push({issue:'Dashboard card overlap',group,firstIndex:i,secondIndex:j,first:first.toJSON(),second:second.toJSON(),tracks:getComputedStyle(list[i].parentElement).gridTemplateRows,gap:getComputedStyle(list[i].parentElement).rowGap});
+                }
                 return issues;
               });
+              if(overviewIssues.length)await capture(page,'command-layout-failure',targetWidth);
               assert.deepEqual(overviewIssues,[],engine+' '+targetWidth+'px: dashboard tracks do not collide');
               if(targetWidth===320){
                 const columns=await shell.locator('.admin-command-kpis').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
