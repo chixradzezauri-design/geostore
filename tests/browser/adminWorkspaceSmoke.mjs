@@ -111,6 +111,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       const shell = page.locator('.admin-dashboard-shell');
       await shell.waitFor({ state: 'visible', timeout: 20000 });
       assert.equal(await page.locator('link[data-gs-admin-core]').count(),1,'Admin CSS loads once on entry');
+      assert.equal(await shell.evaluate(node=>getComputedStyle(node.closest('.geostore-shell')).backgroundColor),'rgb(242, 243, 246)','Studio canvas continues across the outer workspace');
       assert.ok(await page.locator('link[data-gs-admin-core]').evaluate(node=>Boolean(node.sheet)&&node.nextElementSibling?.getAttribute('name')==='gs-admin-css-slot'),'Loaded stylesheet stays in original cascade slot');
       assert.equal(moduleRequests.size,0,'Dedicated admin modules must not load on the initial command center');
       const picker = page.locator('#geostore-admin-mobile-section');

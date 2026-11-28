@@ -31,9 +31,11 @@ test('Studio cascade stays last and operational selectors cannot leak into the s
  const root='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"]';
  const studio=root+'[data-admin-appearance="studio"] ';
  const shared=root+':is([data-admin-appearance="studio"],[data-admin-appearance="saved"]) ';
+ const host='.geostore-shell:not(.geostore-fashion-store):has(> main > .admin-dashboard-shell[data-admin-appearance="studio"])';
  const selectors=css.split('\n').map(line=>line.trim()).filter(line=>line.startsWith('.'));
  assert.ok(selectors.length>200);
  for(const selector of selectors){
+  if(selector===host+' {'||selector===host+' > header {')continue;
   if(selector.startsWith(shared)){assert.match(selector.slice(shared.length),/^\.admin-studio-appearance-(?:control|options)\b/);}
   else assert.ok(selector.startsWith(studio)||selector.startsWith(studio.trim()+' {'),selector);
  }

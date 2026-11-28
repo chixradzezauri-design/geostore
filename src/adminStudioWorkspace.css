@@ -1038,3 +1038,32 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .gs-storefront-visual-editor .gs-visual-editor-controls :is(.flex,.inline-flex):has(> button):not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *)) {
   flex-wrap: wrap;
 }
+
+/* Studio — visual review of outer canvas and header alignment. The host is matched only while the actual Studio shell is mounted. */
+.geostore-shell:not(.geostore-fashion-store):has(> main > .admin-dashboard-shell[data-admin-appearance="studio"]) {
+  background: #f2f3f6 !important;
+}
+.geostore-shell:not(.geostore-fashion-store):has(> main > .admin-dashboard-shell[data-admin-appearance="studio"]) > header {
+  background: #23242b !important; border-bottom-color: #393b46 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header {
+  padding-inline: 8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header .admin-pro-section-context {
+  font-size: 12px !important; line-height: 1.5 !important; letter-spacing: normal !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header .admin-pro-access-caption {
+  font-size: 12px !important; line-height: 1.55 !important; overflow-wrap: break-word;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel button:not(:where(.sr-only,.sr-only *)) {
+  font-size: max(12px,var(--admin-vd-tableHeaderFontSize-active,12px)) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-gallery-remove {
+  font-size: 20px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics button:not(:where(.sr-only,.sr-only *)) {
+  min-height: 44px !important;
+}
+@media (max-width: 639px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header {padding-inline: 6px !important;}
+}
