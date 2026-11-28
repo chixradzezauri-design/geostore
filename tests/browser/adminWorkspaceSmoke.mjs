@@ -143,6 +143,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const ink = await heading.evaluate(node => getComputedStyle(node).webkitTextFillColor);
           assert.equal(ink, 'rgb(24, 35, 56)', 'Workspace headings use the active foreground on light cards');
         }
+        if (tab === 'visual_editor' && width === 390) {
+          const narrowEditorControls=await shell.locator('.gs-visual-editor-controls').evaluate(root=>[...root.querySelectorAll('button')].filter(node=>{
+            const rect=node.getBoundingClientRect();
+            return rect.width>0&&rect.height>0&&!node.closest('[hidden],[aria-hidden="true"],.sr-only,.gs-visual-preview-frame,.gs-character-preview,.geostore-fashion-store')&&(rect.width<43.5||rect.height<43.5);
+          }).length);
+          assert.equal(narrowEditorControls,0,'Visible editor buttons retain 44px touch targets');
+        }
         if (tab === 'orders' && width < 480) {
           const statusPicker = shell.getByLabel('შეკვეთის სტატუსი', { exact: true });
           await statusPicker.selectOption('დასრულებული');

@@ -69,3 +69,12 @@ test('owner appearance switch is the only new exception to real admin preview ev
  assert.ok(submit.includes('event.preventDefault()'));
  assert.ok(!submit.includes('isAppearanceSwitch'));
 });
+
+
+test('Studio caption and touch target follow-up remains scoped to actual controls',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Studio — measured caption and touch target follow-up.')[1].split('/* Studio — ')[0];
+ assert.ok(css.includes('.admin-product-pagination nav button'));
+ assert.match(css,/\.gs-visual-editor-controls button:not\(:where\([^}]*min-width: 44px !important; min-inline-size: 44px !important; min-height: 44px !important/);
+ assert.ok(css.includes('.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *'));
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events\s*:\s*none|overflow\s*:\s*(?:hidden|clip)/);
+});

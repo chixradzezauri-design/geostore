@@ -1013,3 +1013,28 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel > :is(.admin-unified-product-editor,div:has(> .admin-products-list)) {padding: 10px !important;}
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-products-list > .admin-product-row {padding: 10px !important;}
 }
+
+/* Studio — measured caption and touch target follow-up. Keep previews and hidden accessibility text independent. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-pagination > p {
+  font-size: 12px !important; line-height: 1.55 !important; color: #555b6b !important; -webkit-text-fill-color: currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-pagination nav button {
+  min-width: 44px !important; min-height: 44px !important; font-size: 12px !important; line-height: 1.5 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-workspace-gallery-select {
+  font-size: 12px !important; min-height: 44px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form button:not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *)) {
+  font-size: max(12px,var(--admin-vd-tableHeaderFontSize-active,12px)) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-gallery-remove {
+  font-size: 20px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .gs-storefront-visual-editor .gs-visual-editor-controls button:not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *)) {
+  min-width: 44px !important; min-inline-size: 44px !important; min-height: 44px !important;
+  max-inline-size: 100%; box-sizing: border-box; font-size: 12px !important;
+  white-space: normal !important; overflow-wrap: anywhere; flex-shrink: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .gs-storefront-visual-editor .gs-visual-editor-controls :is(.flex,.inline-flex):has(> button):not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *)) {
+  flex-wrap: wrap;
+}
