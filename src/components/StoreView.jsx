@@ -1207,7 +1207,7 @@ export default function StoreView({
         <button type="button" className="ml-3 underline font-bold" onClick={()=>selectCatalogueCategory('ყველა')}>{storeText.fullCollection}</button>
       </div>}
       {selectedProduct && (
-        <div className="gs-product-modal fixed inset-0 z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto animate-in fade-in duration-300">
+        <div data-chroma-detail={chromaHero ? "true" : undefined} className="gs-product-modal fixed inset-0 z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto animate-in fade-in duration-300">
           
           <div ref={productDialogRef} role="dialog" aria-modal="true" aria-labelledby="gs-product-name" className={`gs-product-dialog relative w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92dvh]${purchaseUnavailableReason ? ' gs-product-dialog--purchase-unavailable' : ''}`}>
             
@@ -1609,7 +1609,7 @@ export default function StoreView({
 
       {/* 🌟 ჭკვიანი ზომის შერჩევის მოდალი */}
       {isSmartSizeModalOpen && (
-        <div className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4 animate-in fade-in">
+        <div data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4 animate-in fade-in">
           <form onSubmit={handleCalculateSmartSize} className="gs-size-modal-panel p-6 sm:p-7 max-w-md w-full space-y-5 text-xs relative">
             <button type="button" aria-label={storeText.close} onClick={() => setIsSmartSizeModalOpen(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-base cursor-pointer p-1">✕</button>
             
@@ -1660,7 +1660,7 @@ export default function StoreView({
 
       {/* 📏 ზომების გიდის მოდალი */}
       {isSizeGuideOpen && (
-        <div className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4">
+        <div data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4">
           <div className="gs-size-modal-panel p-6 sm:p-7 max-w-md w-full space-y-5 text-xs relative">
             <button type="button" aria-label={storeText.close} onClick={() => setIsSizeGuideOpen(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-base cursor-pointer p-1">✕</button>
             

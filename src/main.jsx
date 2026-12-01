@@ -24,6 +24,7 @@ import './chromaHero.css'
 import './chromaFlash.css'
 import './chromaCatalogue.css'
 import './chromaProducts.css'
+import './chromaDetail.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)
