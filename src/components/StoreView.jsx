@@ -568,7 +568,7 @@ export default function StoreView({
     onChromaDealsAvailability(chromaDealsAvailable);
     return ()=>onChromaDealsAvailability(false);
   },[chromaDealsAvailable,onChromaDealsAvailability]);
-  const flashCharacter=getCharacterScenario(publishedCharacterSettings,'flash',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&flashSaleProducts.length>0});
+  const flashCharacter=publishedCharacterSettings?.presentation==='greeting'&&getCharacterScenario(publishedCharacterSettings,'flash',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&flashSaleProducts.length>0});
   const flashSaleEndAt = getEarliestFlashSaleEnd(flashSaleProducts);
   const timeLeft = getFlashSaleCountdown(flashSaleEndAt, flashSaleClock);
 

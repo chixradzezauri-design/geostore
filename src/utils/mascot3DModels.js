@@ -18,7 +18,7 @@ export function drawPremiumMascotEye(draw,{x,y,z,radius=.17,opening=1,tilt=0,coa
   draw([x-radius*.19,y+height*.34,z+.153],[radius*.135,radius*.135,.013],[1,.99,.96],0,.5,0);
   draw([x,y+height*.88,z+.048],[radius*.94,.034,.053],coat,tilt,.07,.7);
 }
-export function drawMascot3DModel(id,draw,base,pose,{emotion='happy',blink=false,season='none'}={}){
+export function drawMascot3DModel(id,draw,base,pose,{emotion='happy',blink=false,season='none',performerAction=null}={}){
   const ivory=[.96,.91,.81],black=[.09,.08,.09],pink=[.83,.48,.44],gold=[.94,.66,.19],white=[.99,.98,.95],iris=[.29,.15,.065],metal=[.29,.35,.43],cyan=[.19,.87,.98];
   const santa=id==='santa',snow=id==='snowman',deal=id==='deal';
   const robot=id==='robot'||deal,owl=id==='owl',panda=id==='panda',rabbit=id==='rabbit',cat=id==='cat',monkey=id==='monkey',bear=id==='bear'||santa||snow,cheetah=id==='cheetah';
@@ -47,13 +47,13 @@ export function drawMascot3DModel(id,draw,base,pose,{emotion='happy',blink=false
     if(owl)for(let row=0;row<3;row++)for(const sign of [-1,1])part([sign*.13,-.38-row*.16,.48],[.10,.095,.04],base,sign*.25,.08,1);
   }
   if(owl){
-    const left=mascotLimb([-.40,-.06,.02],.86,-.42-wing-step*.15),right=mascotLimb([.40,-.06,.02],.86,1.75+wave+wing);
+    const left=mascotLimb([-.40,-.06,.02],.86,-.42-wing-step*.15),right=mascotLimb([.40,-.06,.02],.86,performerAction==='rope'?2.66:1.75+wave+wing);
     part(left.center,[.22,.53,.20],base,left.tilt);
     part(right.center,[.24,.52,.20],base,right.tilt);
     for(let i=0;i<3;i++)part([right.tip[0]-.06*i,right.tip[1]-.04*i,.06],[.09,.25,.08],base,right.tilt+i*.08);
   }else{
     const armLength=monkey?.82:bear?.65:.70;
-    const left=mascotLimb([-.42,-.13,.07],armLength,-.30-step*.26),right=mascotLimb([.42,-.13,.07],armLength,1.87+wave);
+    const left=mascotLimb([-.42,-.13,.07],armLength,-.30-step*.26),right=mascotLimb([.42,-.13,.07],armLength,performerAction==='rope'?2.52:1.87+wave);
     part(left.center,[.17,armLength*.62,.18],limb,left.tilt);
     part(left.tip,[.16,.17,.17],limb,left.tilt);
     part(right.center,[.17,armLength*.62,.19],limb,right.tilt);
@@ -98,7 +98,7 @@ export function drawMascot3DModel(id,draw,base,pose,{emotion='happy',blink=false
       part([-.19,hy-.28,.45],[muzzleWidth,.19,muzzleDepth],ivory,-.10,.07,1);
       part([.19,hy-.28,.45],[muzzleWidth,.19,muzzleDepth],ivory,.10,.07,1);
       part([0,hy-.27,cheetah?.72:.67],[cat?.10:.13,.078,.095],cat?pink:black,0,.46,0);
-      part([0,hy-.44,.57],[.13,.04,.08],black,0,.1,0);
+      part([0,hy-.44,.57],performerAction?[.16,emotion==='surprise'?.105:.075,.09]:[.13,.04,.08],black,0,.1,0);
       if(rabbit)for(const sign of [-1,1])part([sign*.045,hy-.44,.65],[.045,.09,.04],white,0,.3,0);
     }else part([0,hy-.19,.66],[.11,.16,.14],gold,.12,.55,0);
     for(const sign of [-1,1]){

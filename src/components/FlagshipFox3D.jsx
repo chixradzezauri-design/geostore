@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {sphereMesh,mascotRgb,premiumMascotPose,premiumMascotBlink,PREMIUM_MASCOT_MOTION_SECONDS,mascotLimb} from '../utils/mascot3DGeometry.js';
 import {drawMascot3DModel,drawPremiumMascotEye} from '../utils/mascot3DModels.js';
 import {mascotLighting} from '../utils/mascot3DLighting.js';
+import {drawPerformerPlush,performerModelPose} from '../utils/mascotPerformerModel.js';
 
 // Actual depth-tested geometry, with no external scripts, downloads, or dependencies.
 const vertex=`
@@ -22,7 +23,7 @@ void main(){
 const fragment=`
 precision mediump float;
 uniform vec3 tint,keyColor,fillColor,rimColor,lightStrength;
-uniform float gloss,fur,ambient,feather;
+uniform float gloss,fur,ambient,feather,performerLook;
 varying vec3 normal,local,worldPos;
 void main(){
   vec3 n=normalize(normal);
@@ -39,13 +40,15 @@ void main(){
   float coat=sin(local.x*11.0+sin(local.y*7.0)*1.8)*sin(local.z*13.0-local.y*5.0);
   float strands=sin(local.x*41.0+sin(local.y*15.0)*2.3)*sin(local.z*37.0+local.y*12.0);
   float featherBands=sin(local.y*25.0+abs(local.x)*8.0);
-  float surface=(mix(strands,featherBands,feather)*.025+coat*.024)*fur;
+  float fineFiber=sin(local.x*73.0+local.y*13.0+sin(local.z*21.0)*2.0)*sin(local.z*59.0-local.y*29.0);
+  float surface=(mix(strands,featherBands,feather)*.025+coat*.024+fineFiber*.018*performerLook)*fur;
   float occlusion=mix(.72,1.0,smoothstep(-1.0,.65,local.y));
   vec3 base=max(tint,vec3(.008));
   vec3 illumination=vec3(ambient)+keyColor*diffuse*lightStrength.x+fillColor*softFill*lightStrength.y+rimColor*rimLight*lightStrength.z;
   vec3 rgb=base*illumination*occlusion+base*surface+keyColor*spec*gloss*.24+rimColor*fresnel*(.035*gloss+.022*fur);
   // Gentle tone curve keeps pale fur from clipping and dark materials legible.
   rgb=pow(clamp(rgb,0.0,1.0),vec3(.88));
+  rgb=mix(rgb,rgb*(.92+.08*diffuse)+vec3(.013)*rimLight,performerLook);
   gl_FragColor=vec4(rgb,1.0);
 }`;
 function compile(gl,type,source){
@@ -55,7 +58,7 @@ function compile(gl,type,source){
   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);throw Error('shader compile failed');}
   return shader;
 }
-export default function FlagshipFox3D({characterId='fox',color,emotion='happy',behavior='wave',season='none',lighting='studio',fallback}){
+export default function FlagshipFox3D({characterId='fox',color,emotion='happy',behavior='wave',season='none',lighting='studio',fallback,performerAction=null,performerDuration=3}){
   const canvas=useRef(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
@@ -79,17 +82,18 @@ export default function FlagshipFox3D({characterId='fox',color,emotion='happy',b
       program=gl.createProgram();if(!program)throw Error('program unavailable');
       gl.attachShader(program,vert);gl.attachShader(program,frag);gl.linkProgram(program);
       if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('link failed');
-      const mesh=sphereMesh();
+      const mesh=performerAction?sphereMesh(24,32):sphereMesh();
       positions=gl.createBuffer();indices=gl.createBuffer();
       if(!positions||!indices)throw Error('buffer unavailable');
       gl.bindBuffer(gl.ARRAY_BUFFER,positions);gl.bufferData(gl.ARRAY_BUFFER,mesh.positions,gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.STATIC_DRAW);
       gl.useProgram(program);
       const pos=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);
-      const names=['center','scale','tilt','yaw','aspect','tint','gloss','fur','rootLean','rootLift','keyColor','fillColor','rimColor','lightStrength','ambient','feather'];
+      const names=['center','scale','tilt','yaw','aspect','tint','gloss','fur','rootLean','rootLift','keyColor','fillColor','rimColor','lightStrength','ambient','feather','performerLook'];
       const loc=Object.fromEntries(names.map(name=>[name,gl.getUniformLocation(program,name)]));
       gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
       const lights=mascotLighting(lighting);
+      gl.uniform1f(loc.performerLook,performerAction?1:0);
       gl.uniform3fv(loc.keyColor,lights.key);gl.uniform3fv(loc.fillColor,lights.fill);gl.uniform3fv(loc.rimColor,lights.rim);gl.uniform3fv(loc.lightStrength,lights.strength);gl.uniform1f(loc.ambient,lights.ambient);gl.uniform1f(loc.feather,characterId==='owl'?1:0);
       const base=mascotRgb(color),cream=[.97,.90,.76],dark=[.19,.11,.09],pink=[.82,.49,.43],white=[.99,.98,.91],iris=[.38,.20,.08],black=[.055,.04,.035];
       const draw=(center,scale,tint,tilt=0,gloss=.1,fur=1)=>{
@@ -106,12 +110,13 @@ export default function FlagshipFox3D({characterId='fox',color,emotion='happy',b
           if(now-last>=32||last===-Infinity||elapsed>=PREMIUM_MASCOT_MOTION_SECONDS){
             last=now;
             const dpr=Math.min(1.6,window.devicePixelRatio||1);
-            const width=Math.min(256,Math.max(64,Math.round(node.clientWidth*dpr))),height=Math.round(width*1.13);
+            const width=performerAction?Math.min(384,Math.max(96,Math.round(node.clientWidth*Math.min(2,window.devicePixelRatio||1)))):Math.min(256,Math.max(64,Math.round(node.clientWidth*dpr))),height=Math.round(width*1.13);
             if(node.width!==width||node.height!==height){node.width=width;node.height=height;}
             gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-            const pose=premiumMascotPose(characterId,elapsed,behavior,motion.matches);
+            const pose=performerAction?performerModelPose(characterId,elapsed,behavior,performerAction,motion.matches,performerDuration):premiumMascotPose(characterId,elapsed,behavior,motion.matches);
             gl.uniform1f(loc.aspect,width/height);gl.uniform1f(loc.yaw,pose.yaw);gl.uniform1f(loc.rootLean,pose.lean);gl.uniform1f(loc.rootLift,pose.lift);
-            if(characterId!=='fox')drawMascot3DModel(characterId,draw,base,pose,{emotion,blink:premiumMascotBlink(elapsed,motion.matches),season});
+            if(performerAction&&['fox','santa'].includes(characterId))drawPerformerPlush(characterId,draw,base,pose,{emotion,blink:premiumMascotBlink(elapsed,motion.matches),season});
+            else if(characterId!=='fox')drawMascot3DModel(characterId,draw,base,pose,{emotion,blink:premiumMascotBlink(elapsed,motion.matches),season,performerAction});
             else{
             // Tail, feet, trunk and limbs are independently posed ellipsoid meshes.
             draw([-.74,-.48,-.35],[.29,.78,.32],base,-.85+pose.tail);
@@ -154,7 +159,7 @@ export default function FlagshipFox3D({characterId='fox',color,emotion='happy',b
       frame=requestAnimationFrame(render);
     }catch{fail();}
     return()=>{node.removeEventListener('webglcontextlost',lost);cleanup();};
-  },[characterId,color,emotion,behavior,season,lighting]);
+  },[characterId,color,emotion,behavior,season,lighting,performerAction,performerDuration]);
   return <div className="gs-character-3d" data-character-3d={ready?'ready':'fallback'} data-character-3d-model={characterId}>
     {!ready&&fallback}
     <canvas ref={canvas} aria-hidden="true" className="gs-character-3d-canvas" style={{visibility:ready?'visible':'hidden'}}/>
