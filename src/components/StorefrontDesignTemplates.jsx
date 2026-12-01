@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import {STOREFRONT_DESIGN_TEMPLATE_LIMIT,saveStorefrontDesignTemplate,applyStorefrontDesignTemplate,renameStorefrontDesignTemplate,deleteStorefrontDesignTemplate} from '../utils/storefrontVisualDesign.js';
 import {applySignature2026Design} from '../utils/signature2026Design.js';
 import {buildChromaDraft,CHROMA_COLORS} from '../utils/chromaDesign.js';
+import {setLuxury3dDraft} from '../utils/luxury3dDesign.js';
 const button='min-h-11 rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50';
 const input='min-h-11 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white disabled:opacity-50';
 export default function StorefrontDesignTemplates({design,disabled,onChange}){
@@ -28,6 +29,13 @@ export default function StorefrontDesignTemplates({design,disabled,onChange}){
     <div className="flex flex-wrap gap-1" aria-label="CHROMA ფერები">{Object.values(CHROMA_COLORS).slice(0,6).map(color=><span key={color} className="h-7 w-7 rounded border border-slate-500" title={color} style={{backgroundColor:color}}/>)}</div>
     <button type="button" className={button} disabled={disabled} onClick={()=>{if(window.confirm('CHROMA-ს საერთო ფერები, შრიფტები და ზომები სამივე მოწყობილობის მონახაზში გამოვიყენოთ? საიტზე გამოქვეყნება ცალკე მოქმედებაა.'))commit(buildChromaDraft(design),'CHROMA გამოყენებულია.');}}>CHROMA-ს გამოყენება</button>
     <p className="text-xs text-slate-400">წინასწარ ნახეთ Desktop, Tablet და Mobile რეჟიმებში. ძველი გაფორმების დასაბრუნებლად გამოიყენეთ Undo, Signature ან წინასწარ შენახული სრული შაბლონი.</p>
+  </div>
+  <div className="rounded-lg border border-amber-300/50 p-3 space-y-2">
+    <p className="text-sm font-bold text-white">GEOSTORE Luxury 3D</p>
+    <p className="text-xs leading-relaxed text-slate-300">რეალისტური მოცულობითი ზედაპირები, ბრინჯაოს დეტალები და რბილი ჩრდილები. ჩართვა და გამორთვა არ ცვლის წინა დიზაინის პარამეტრებს, ფოტოებსა და პროდუქტებს.</p>
+    <div className="flex gap-1" aria-label="Luxury 3D ფერები">{['#f2ebe4','#d4b28a','#936e48','#392a20'].map(color=><span key={color} className="h-7 w-7 rounded border border-slate-500" style={{backgroundColor:color}}/>)}</div>
+    <button type="button" className={button} aria-pressed={design.luxury3d2026===true} disabled={disabled} onClick={()=>commit(setLuxury3dDraft(design,design.luxury3d2026!==true),design.luxury3d2026===true?'წინა დიზაინი დაბრუნებულია მონახაზში.':'Luxury 3D არჩეულია მონახაზში.')}>{design.luxury3d2026===true?'წინა დიზაინზე დაბრუნება':'Luxury 3D-ის გამოყენება'}</button>
+    <p className="text-xs text-slate-400">ცვლილება მხოლოდ მონახაზზე მოქმედებს; საიტზე ასახვას ცალკე გამოქვეყნება სჭირდება.</p>
   </div>
   <label className="block text-xs text-slate-300">შაბლონის სახელი<input className={input} value={name} maxLength={40} disabled={disabled} onChange={e=>setName(e.target.value)}/></label>
   <button type="button" className={button} disabled={disabled||!name.trim()||rows.length>=STOREFRONT_DESIGN_TEMPLATE_LIMIT} onClick={save}>მიმდინარე საიტის დიზაინის შენახვა</button>
