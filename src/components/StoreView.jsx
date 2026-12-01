@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
 import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signatureHero.js';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
+import { luxuryHeroImage, luxuryCategoryImage } from '../utils/luxury3dAssets.js';
 import { validateImageFile } from '../utils/imageSafety';
 import { getPaginationItems } from '../utils/pagination.js';
 import {productPath,categoryPath,findPublishedRouteProduct,resolveCatalogueCategory,shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
@@ -113,6 +114,7 @@ export default function StoreView({
   const signatureHero = siteSettings?.visualDesign?.signature2026 === true;
   const chromaHero = chromaStorefrontScope(siteSettings?.visualDesign) === 'chroma';
   const editorialHero = signatureHero || chromaHero;
+  const luxuryArtworkEnabled=siteSettings?.visualDesign?.luxury3d2026===true;
   // The live phone uses the native top layer, while the editor keeps its
   // controls in the preview frame (no modal outside the editor).
   const mobileFilterSheet = chromaHero && !visualEditorViewport && liveSectionViewport === 'mobile' &&
@@ -670,7 +672,7 @@ export default function StoreView({
       
       {/* GEOSTORE FASHION EDITORIAL HERO */}
       <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-signature-hero={editorialHero ? "true" : undefined} data-chroma-hero={chromaHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
-        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{heroCampaign && <img src={heroCampaign.image} alt="" loading={chromaHero && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'} fetchPriority={chromaHero && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'} decoding="async" className="gs-signature-campaign-image" />}</div>
+        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{!heroCampaign && luxuryArtworkEnabled && !siteSettings?.visualDesign?.hero?.imageUrl && luxuryHeroImage && <img src={luxuryHeroImage} alt="" className="gs-luxury-hero-art" decoding="async" loading={sectionOrder[0]==='hero'?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true;}}/>}{heroCampaign && <img src={heroCampaign.image} alt="" loading={chromaHero && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'} fetchPriority={chromaHero && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'} decoding="async" className="gs-signature-campaign-image" />}</div>
         <div className="gs-fashion-hero__content gs-editorial-hero-content">
           <span className="gs-fashion-eyebrow">{visualCopy.heroEyebrow || 'GEOSTORE / NEW SEASON'}</span>
           {(!editorialHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}
@@ -895,7 +897,7 @@ export default function StoreView({
           {(mainCategories.length > 0 ? mainCategories : (categories || []).map(c => typeof c === 'object' ? c : { id: c, name: c })).map(cat => {
             const catName = cat.name;
             const catId = cat.id || catName;
-            const catImage = cat.image || cat.img || getCategoryImage(catName); // Admin-uploaded image takes priority
+            const catImage = cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName); // Admin-uploaded image takes priority
             const subCats = getSubCategories(catId);
             const isSelected = selectedCategory === catName;
             const isOpen = openParentCatId === catId;
