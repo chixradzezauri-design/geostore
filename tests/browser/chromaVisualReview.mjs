@@ -58,7 +58,12 @@ async function review(browser,engine,width){
   await page.locator('[data-chroma-products="true"]').scrollIntoViewIfNeeded();
   await page.evaluate(()=>window.scrollTo(0,0));
   await capture(page,prefix+'-storefront',true);
+  await capture(page,prefix+'-top');
   if(width<=640){
+   const deals=page.locator('.gs-signature-mobile-nav[data-chroma-deals="true"]').getByRole('button',{name:'აქციები'});
+   await deals.waitFor({state:'visible'});
+   await deals.click();
+   await page.waitForFunction(()=>{const el=document.querySelector('.gs-flash-sale-section[data-chroma-flash="true"]');const r=el?.getBoundingClientRect();return r&&r.top<innerHeight&&r.bottom>0;});
    await page.locator('.gs-chroma-filter-trigger').click();
    await page.locator('#gs-chroma-filter-sheet').waitFor({state:'visible'});
    await capture(page,prefix+'-filters');

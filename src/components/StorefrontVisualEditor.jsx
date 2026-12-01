@@ -273,6 +273,7 @@ export default function StorefrontVisualEditor({
   const isControlGroupVisible = key => campaignOnly ? key==='campaigns' : !controlSearchQuery || STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
   const visibleControlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).filter(isControlGroupVisible).length;
   const [previewCategory, setPreviewCategory] = useState('ყველა');
+  const [previewDealsAvailable,setPreviewDealsAvailable]=useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState(null);
   const [draggedSection, setDraggedSection] = useState('');
@@ -1672,6 +1673,7 @@ export default function StorefrontVisualEditor({
               {campaignOnly&&<p className="bg-slate-100 p-3 text-xs text-slate-700">წინასწარი ნახვა აჩვენებს რეალურ აქტიურ აქციას. თუ აქცია არ არის აქტიური, პროდუქტის ბარათები არ გამოჩნდება.</p>}
               <StoreView
                 campaignPreviewOnly={campaignOnly}
+                onChromaDealsAvailability={setPreviewDealsAvailable}
                 onOpenTracker={NOOP}
                 onOpenTerms={NOOP}
                 onOpenPrivacy={NOOP}
@@ -1704,7 +1706,7 @@ export default function StorefrontVisualEditor({
               setIsWarrantyOpen={NOOP}
               currentLang="ka"
             />}
-            {!campaignOnly&&(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === 'chroma') && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onWishlist={NOOP} onProfile={NOOP}/>}
+            {!campaignOnly&&(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === 'chroma') && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onDeals={previewDealsAvailable?()=>{const target=document.querySelector('.gs-visual-preview-frame[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');target?.scrollIntoView({block:'nearest',behavior:'auto'});}:undefined} onWishlist={NOOP} onProfile={NOOP}/>}
           </div>
         </div>
       </div>

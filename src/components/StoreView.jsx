@@ -75,7 +75,8 @@ export default function StoreView({
   onOpenTracker,
   onOpenTerms,
   onOpenPrivacy,
-  onOpenSupport
+  onOpenSupport,
+  onChromaDealsAvailability
 }) {
   // პროდუქტების ერთადერთი წყარო App.jsx-ია — აქ აღარ იგზავნება მეორე, დამოუკიდებელი Supabase მოთხოვნა.
   const activeProducts = initialFilteredProducts || [];
@@ -561,6 +562,12 @@ export default function StoreView({
     () => getActiveFlashSaleProducts(activeProducts, flashSaleClock),
     [activeProducts, flashSaleClock]
   );
+  const chromaDealsAvailable=chromaHero&&flashSaleProducts.length>0&&siteSettings?.visualDesign?.sections?.flashSale!==false&&sectionOrder.includes('flashSale');
+  useEffect(()=>{
+    if(typeof onChromaDealsAvailability!=='function')return;
+    onChromaDealsAvailability(chromaDealsAvailable);
+    return ()=>onChromaDealsAvailability(false);
+  },[chromaDealsAvailable,onChromaDealsAvailability]);
   const flashCharacter=getCharacterScenario(publishedCharacterSettings,'flash',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&flashSaleProducts.length>0});
   const flashSaleEndAt = getEarliestFlashSaleEnd(flashSaleProducts);
   const timeLeft = getFlashSaleCountdown(flashSaleEndAt, flashSaleClock);

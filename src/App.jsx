@@ -577,6 +577,7 @@ export default function App() {
   const [notificationsError, setNotificationsError] = useState('');
 
   const [activeTab, setActiveTab] = useState('store');
+  const [chromaDealsAvailable,setChromaDealsAvailable]=useState(false);
 
   // ეს URL პარამეტრი მხოლოდ ძველი ინტერფეისის გადართვას აკეთებს.
   // ის არ არის უსაფრთხო ადმინისტრატორის ავტორიზაცია.
@@ -3943,6 +3944,7 @@ export default function App() {
         </header>
       ) : <div className="w-full max-w-full overflow-visible">
         <Header
+          chromaDealsAvailable={activeTab==='store'&&chromaDealsAvailable}
           mobileNavBlocked={Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal)}
           siteSettings={siteSettings}
           visualDesign={activeTab !== 'admin' ? siteSettings?.visualDesign : null}
@@ -4019,6 +4021,7 @@ export default function App() {
             )}
           >
           <StoreView
+            onChromaDealsAvailability={setChromaDealsAvailable}
             onOpenTracker={() => setIsTrackerOpen(true)}
             onOpenTerms={() => setIsTermsOpen(true)}
             onOpenPrivacy={() => setActiveTab('privacy')}
