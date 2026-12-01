@@ -195,8 +195,29 @@ try {
         'Search clear restores focus at ' + width + 'px');
       const priceMin = page.locator('.gs-price-input').first();
       const priceMax = page.locator('.gs-price-input').last();
-      await priceMin.fill('120');
-      await priceMax.fill('20');
+      // Published CHROMA can hydrate after the initial legacy shell. Mobile
+      // price inputs live in a real native dialog, not an always-open panel.
+      const filterSheet = page.locator('#gs-chroma-filter-sheet');
+      const filterTrigger = page.locator('.gs-chroma-filter-trigger');
+      const ensurePriceFilters = async () => {
+        if (await priceMin.isVisible()) return;
+        await filterTrigger.waitFor({state:'visible',timeout:5000});
+        await filterTrigger.click({timeout:5000});
+        await filterSheet.waitFor({state:'visible',timeout:5000});
+        assert.equal(await filterSheet.evaluate(node=>node.matches(':modal')),true,'CHROMA filters open in native modal');
+        await priceMin.waitFor({state:'visible',timeout:5000});
+      };
+      await ensurePriceFilters();
+      try {
+        await priceMin.fill('120',{timeout:5000});
+        await priceMax.fill('20',{timeout:5000});
+      } catch(error) {
+        // Retry only when public settings actually switched to the closed sheet.
+        if(await priceMin.isVisible() || !(await filterSheet.count()) || await filterSheet.isVisible())throw error;
+        await ensurePriceFilters();
+        await priceMin.fill('120',{timeout:5000});
+        await priceMax.fill('20',{timeout:5000});
+      }
       await page.locator('#gs-price-range-error').waitFor({ state: 'visible', timeout: 10000 });
       assert.equal(await priceMin.getAttribute('aria-invalid'), 'true',
         'Invalid price range is accessible at ' + width + 'px');
@@ -211,6 +232,11 @@ try {
         const minFont = await priceMin.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
         const sortFont = await page.locator('.gs-sort-select').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
         assert.ok(minFont >= 16 && sortFont >= 16, 'iOS focus-zoom-safe filters at ' + width + 'px');
+      }
+      if(await filterSheet.isVisible()){
+        await filterSheet.locator('.gs-chroma-filter-done').click();
+        await filterSheet.waitFor({state:'hidden',timeout:5000});
+        assert.equal(await filterTrigger.getAttribute('aria-expanded'),'false','CHROMA filter sheet closes before opening menu');
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 2,
         'No horizontal overflow after search/filter actions at ' + width + 'px');

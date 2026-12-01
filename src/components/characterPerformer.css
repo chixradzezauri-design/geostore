@@ -19,7 +19,7 @@
 .gs-character-performer-model .gs-character-3d canvas{image-rendering:auto}
 .gs-character-performer-track[data-performance-action="rope"] .gs-character-performer-model::after{opacity:.35}
 .gs-character-performer-model::after{content:"";position:absolute;bottom:1%;left:21%;right:21%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#191b2530,transparent 70%);z-index:-1}
-.gs-character-performer-rope{position:absolute;bottom:59%;left:74%;height:100vh;width:8px;border-radius:6px;background:repeating-linear-gradient(32deg,#88603a 0 3px,#d3aa6e 3px 6px,#b38a53 6px 8px);box-shadow:1px 0 2px #38271744;transform-origin:50% 0;z-index:-1}
+.gs-character-performer-rope{position:absolute;bottom:59%;left:74%;height:100vh;width:clamp(3px,1.15vw,6px);border-radius:6px;background:repeating-linear-gradient(32deg,#88603a 0 2px,#d3aa6e 2px 4px,#b38a53 4px 6px);box-shadow:1px 0 1px #38271733;transform-origin:50% 0;z-index:-1}
 /* Each routine carries its previous horizontal position into the next phase.
    Independent translate and transform animations avoid snapping back to the edge. */
 .gs-character-performer{
