@@ -108,3 +108,17 @@ test('Luxury product detail preserves gallery, inventory, variant and review act
  const postcss=(await import('postcss')).default;
  postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors) assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
 });
+
+test('Luxury account presentation preserves private ownership and existing account actions',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/luxury3dAccount.css',import.meta.url),'utf8');
+ const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+ for(const token of ["activeTab === 'profile' && currentUser","currentUser.id===activeCartOwnerRef.current.userId","activeCartOwnerRef.current.userId === currentUser.id","onClick={handleRegisterPasskey}","onClick={handleLogout}","setIsNotificationsOpen(true)","<CustomerPersonalOffers","<CustomerPurchaseStatistics","<CustomerOrderProgress","<CustomerOrderRequest","onClick={() => handleFindSavedProduct(savedProd)}","<AIDigitalWardrobe","getSyncScope={()=>wishlistSyncScopeRef.current}"]) assert.ok(app.includes(token),token);
+ assert.ok(main.indexOf("import './luxury3dAccount.css'")>main.indexOf("import './luxury3dFoundation.css'"));
+ assert.match(css,/\[data-notification-unread="true"\]/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
+ const postcss=(await import('postcss')).default;
+ postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors) assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store'),selector);});
+});
