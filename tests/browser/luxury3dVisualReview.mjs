@@ -73,10 +73,13 @@ async function review(browser,engine,width){
   assert.equal(gridState.display,'grid','Luxury catalogue grid display '+prefix);
   assert.equal(gridState.columns.trim().split(/\s+/).length,expectedColumns,'Luxury responsive grid '+prefix);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Storefront horizontal overflow '+prefix);
+  await page.locator('.gs-luxury-hero-art').waitFor({state:'visible'});
+  await page.waitForFunction(()=>{const img=document.querySelector('.gs-luxury-hero-art');return img?.complete&&img.naturalWidth>0;});
   await products.scrollIntoViewIfNeeded();
-  await page.evaluate(()=>window.scrollTo(0,0));
-  await capture(page,prefix+'-storefront',true);
+  // The mobile shell may scroll independently of the window.
+  await page.locator('[data-luxury-hero="true"]').evaluate(el=>{for(let p=el.parentElement;p;p=p.parentElement)p.scrollTop=0;window.scrollTo(0,0);});
   await capture(page,prefix+'-top');
+  await capture(page,prefix+'-storefront',true);
   if(width<=640){
    await page.locator('.gs-signature-mobile-nav').waitFor({state:'visible'});
    const buttons=page.locator('.gs-signature-mobile-nav button');
