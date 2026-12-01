@@ -122,3 +122,18 @@ test('Luxury account presentation preserves private ownership and existing accou
  const postcss=(await import('postcss')).default;
  postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors) assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store'),selector);});
 });
+
+test('Luxury responsive layer keeps existing sections and interactive controls accessible',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const css=readFileSync(new URL('../src/luxury3dResponsive.css',import.meta.url),'utf8');
+ const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+ const footer=readFileSync(new URL('../src/components/StorefrontFooter.jsx',import.meta.url),'utf8');
+ const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
+ assert.ok(main.indexOf("import './luxury3dResponsive.css'")>main.indexOf("import './luxury3dAccount.css'"));
+ for(const token of ['onClick={onOpenSupport}','setIsTermsOpen?.(true)',"setActiveTab?.('privacy')",'setIsWarrantyOpen?.(true)'])assert.ok(footer.includes(token),token);
+ for(const token of ['onClick={resetCatalogFilters}','value={minPrice}','value={maxPrice}','aria-invalid={hasInvalidPriceRange}','onClick={action}'])assert.ok(view.includes(token),token);
+ for(const token of ['max-width:359px','max-width:640px','max-width:1023px','data-gs-storefront-viewport="mobile"','data-gs-storefront-viewport="tablet"','env(safe-area-inset-bottom)','prefers-reduced-motion','overflow-wrap:anywhere'])assert.ok(css.includes(token),token);
+ assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
+ const postcss=(await import('postcss')).default;
+ postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors)assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
+});
