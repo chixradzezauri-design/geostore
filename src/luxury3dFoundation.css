@@ -1,0 +1,149 @@
+/* GEOSTORE Luxury 3D — approved 2026-12-01 concept.
+ * Phase 1: isolated presentation primitives. Intentionally not imported yet.
+ * Activate only via a separately reviewed owner-controlled theme scope.
+ * Never use this theme to replace live product images, stock, prices or actions.
+ */
+[data-gs-storefront-theme="luxury-3d"] {
+  --gs-l3d-canvas: #e9e0d7;
+  --gs-l3d-ink: #241b16;
+  --gs-l3d-muted: #625044;
+  --gs-l3d-bronze: #936e48;
+  --gs-l3d-edge: #c5ae95;
+  --gs-l3d-pearl: linear-gradient(145deg,#fffcf7 0%,#f2ebe4 43%,#e4d8ce 100%);
+  --gs-l3d-metal: linear-gradient(170deg,#fff6e5 0%,#d4b28a 48%,#a77c50 100%);
+  --gs-l3d-dark: linear-gradient(175deg,#625043 0%,#392a20 47%,#211811 100%);
+  --gs-l3d-shadow: 0 1px 1px #fff9 inset,0 -2px 3px #73543824 inset,0 3px 5px #49322126,0 9px 22px #49322121;
+  --gs-l3d-recess: 0 2px 5px #4d35242b inset,0 1px 0 #fff9;
+  --gs-l3d-photo-shadow: 0 1px 1px #fff8,0 9px 23px #32221735;
+  --gs-l3d-radius: 14px;
+  --gs-l3d-motion: 160ms;
+  --gs-l3d-heading: Georgia,'Noto Serif Georgian',serif;
+  --gs-l3d-body: 'Manrope','Noto Sans Georgian',system-ui,sans-serif;
+  --gs-l3d-focus: #774916;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store {
+  background: radial-gradient(ellipse at 18% 0%,#fff9f1 0%,transparent 56%),linear-gradient(125deg,#f2ebe5,#ddd0c4) !important;
+  color:var(--gs-l3d-ink) !important;
+  font-family:var(--gs-l3d-body);
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-site-header {
+  background:var(--gs-video-header-backgroundColor,var(--gs-l3d-pearl)) !important;
+  border-bottom:1px solid var(--gs-l3d-edge) !important;
+  box-shadow:var(--gs-l3d-shadow) !important;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-brand-monogram {
+  color:#352416 !important;
+  background:var(--gs-l3d-metal) !important;
+  border-color:#a17a4e !important;
+  box-shadow:0 1px 1px #fff inset,0 3px 6px #3a241e50;
+  outline:none;
+  text-shadow:0 1px 0 #fff9;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-brand-name {
+  color:var(--gs-video-header-storeName-color,var(--gs-l3d-ink)) !important;
+  font-weight:800 !important;
+  text-shadow:0 1px 0 #fff,0 2px 2px #3d2d1d28;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-signature-category-nav button[aria-pressed="true"],
+[data-gs-storefront-theme="luxury-3d"] .gs-signature-mobile-nav button[aria-current="page"] {
+  background:var(--gs-l3d-dark) !important;
+  color:#fff8ef !important;
+  border:1px solid #9f7e60 !important;
+  border-radius:999px !important;
+  box-shadow:var(--gs-l3d-shadow) !important;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-fashion-hero {
+  border:1px solid var(--gs-l3d-edge) !important;
+  border-radius:18px !important;
+  box-shadow:var(--gs-l3d-photo-shadow) !important;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-fashion-hero:after {
+  background:linear-gradient(90deg,#1f1712ed 0%,#241b16c9 36%,#241b1626 73%,transparent 100%);
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-fashion-hero h1 {
+  color:var(--gs-video-hero-title-color,#fff5e7) !important;
+  font-family:var(--gs-l3d-heading) !important;
+  text-shadow:0 1px 0 #fff5,0 3px 6px #160f0b9c;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-fashion-hero :is(.gs-fashion-eyebrow,.gs-fashion-kicker,.gs-fashion-hero__description,.gs-fashion-hero__note) {
+  color:#f8e9d6 !important;
+  text-shadow:0 1px 4px #1d130b;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-fashion-primary {
+  background:var(--gs-video-hero-button-backgroundColor,var(--gs-l3d-metal)) !important;
+  color:var(--gs-video-hero-button-color,#24180e) !important;
+  border:1px solid #b18a61 !important;
+  border-radius:999px !important;
+  box-shadow:0 1px 1px #fff inset,0 4px 12px #160c0866 !important;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-filter-panel,
+[data-gs-storefront-theme="luxury-3d"] .gs-catalog-product-card,
+[data-gs-storefront-theme="luxury-3d"] .gs-cart-layout :is(.gs-cart-item,.gs-cart-summary,.gs-cart-empty),
+[data-gs-storefront-theme="luxury-3d"] .gs-product-dialog {
+  background:var(--gs-l3d-pearl) !important;
+  color:var(--gs-l3d-ink) !important;
+  border:1px solid var(--gs-l3d-edge) !important;
+  border-radius:var(--gs-l3d-radius) !important;
+  box-shadow:var(--gs-l3d-shadow) !important;
+  min-width:0;
+}
+[data-gs-storefront-theme="luxury-3d"] :is(.gs-filter-panel,.gs-header-search,.gs-cart-summary) :is(input,select) {
+  background:#fffaf4 !important;
+  color:var(--gs-l3d-ink) !important;
+  border:1px solid #bba48e !important;
+  border-radius:999px !important;
+  box-shadow:var(--gs-l3d-recess) !important;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-category-grid .gs-category-card {
+  border:1px solid #c8aa87 !important;
+  border-radius:var(--gs-l3d-radius) !important;
+  box-shadow:var(--gs-l3d-photo-shadow) !important;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-catalog-product-card .gs-catalog-product-media {
+  border-radius:calc(var(--gs-l3d-radius) - 3px) !important;
+  background:linear-gradient(155deg,#f9f4ed,#dcd0c3) !important;
+  box-shadow:var(--gs-l3d-recess);
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-catalog-product-card .gs-catalog-product-title {
+  color:var(--gs-video-product-title-color,var(--gs-l3d-ink)) !important;
+  font-weight:700;
+  overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-catalog-sale-badge {
+  background:linear-gradient(160deg,#c72c26,#8d1515) !important;
+  color:#fff !important;
+  border-radius:999px !important;
+  box-shadow:0 1px 1px #fff4 inset,0 2px 5px #5a161b44;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-cart-checkout {
+  background:var(--gs-l3d-dark) !important;
+  color:#fff8ef !important;
+  border:1px solid #9f7e60 !important;
+  border-radius:999px !important;
+  box-shadow:var(--gs-l3d-shadow) !important;
+  min-height:48px;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-signature-mobile-nav {
+  background:var(--gs-l3d-pearl) !important;
+  box-shadow:0 -4px 18px #48301d22 !important;
+}
+[data-gs-storefront-theme="luxury-3d"] :is(button,a,input,select,textarea):focus-visible {
+  outline:2px solid var(--gs-l3d-focus);
+  outline-offset:3px;
+}
+@media (hover:hover) and (pointer:fine) {
+  [data-gs-storefront-theme="luxury-3d"] :is(.gs-category-card,.gs-catalog-product-card) {
+    transition:box-shadow var(--gs-l3d-motion) ease,border-color var(--gs-l3d-motion) ease;
+  }
+  [data-gs-storefront-theme="luxury-3d"] :is(.gs-category-card,.gs-catalog-product-card):hover {
+    box-shadow:0 2px 2px #fff8 inset,0 12px 26px #38261940 !important;
+    border-color:#9b7651 !important;
+  }
+}
+@media (max-width:640px) {
+  [data-gs-storefront-theme="luxury-3d"]:not([data-gs-storefront-viewport]) {--gs-l3d-radius:12px;}
+}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"] {--gs-l3d-radius:12px;}
+@media (prefers-reduced-motion:reduce) {
+  [data-gs-storefront-theme="luxury-3d"] {--gs-l3d-motion:0ms;}
+}
