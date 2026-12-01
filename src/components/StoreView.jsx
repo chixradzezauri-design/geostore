@@ -109,6 +109,16 @@ export default function StoreView({
   const signatureHero = siteSettings?.visualDesign?.signature2026 === true;
   const chromaHero = chromaStorefrontScope(siteSettings?.visualDesign) === 'chroma';
   const editorialHero = signatureHero || chromaHero;
+  // The live phone uses the native top layer, while the editor keeps its
+  // controls in the preview frame (no modal outside the editor).
+  const mobileFilterSheet = chromaHero && !visualEditorViewport && liveSectionViewport === 'mobile' &&
+    typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
+  const FilterContainer = mobileFilterSheet ? 'dialog' : React.Fragment;
+  const filterDialogRef = useRef(null);
+  const filterTriggerRef = useRef(null);
+  const [filterSheetOpen,setFilterSheetOpen] = useState(false);
+  useEffect(()=>{if(!mobileFilterSheet)setFilterSheetOpen(false);},[mobileFilterSheet]);
+  const filterLabels = currentLang==='en'?['Filters','Done','Close filters']:currentLang==='ru'?['Фильтры','Готово','Закрыть фильтры']:['ფილტრები','მზადაა','ფილტრების დახურვა'];
   const serviceLabels = ({
     ka: [['მიწოდება','შეკვეთის სტატუსი'],['დაბრუნების პირობები','წესები და პირობები'],['კონფიდენციალურობა','მონაცემთა დაცვის პოლიტიკა'],['მხარდაჭერა','დაგვიკავშირდი']],
     en: [['Delivery','Track your order'],['Returns','Terms and conditions'],['Privacy','Data protection policy'],['Support','Contact us']],
@@ -967,6 +977,9 @@ export default function StoreView({
 
       {/* Filters & Sorting */}
       <div id="gs-video-catalog-anchor" data-chroma-filters={chromaHero ? "true" : undefined} data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+        {mobileFilterSheet && <button ref={filterTriggerRef} type="button" className="gs-chroma-filter-trigger" aria-haspopup="dialog" aria-controls="gs-chroma-filter-sheet" aria-expanded={filterSheetOpen} onClick={()=>{const dialog=filterDialogRef.current;if(dialog&&!dialog.open){dialog.showModal();setFilterSheetOpen(true);}}}><SlidersHorizontal size={18} aria-hidden="true"/>{filterLabels[0]}{hasActiveCatalogFilters&&<span aria-hidden="true" className="gs-chroma-filter-active"/>}</button>}
+        <FilterContainer {...(mobileFilterSheet?{ref:filterDialogRef,id:'gs-chroma-filter-sheet',className:'gs-chroma-filter-sheet','aria-labelledby':'gs-chroma-filter-title',onClose:()=>{setFilterSheetOpen(false);filterTriggerRef.current?.focus({preventScroll:true});}}:{})}>
+        {mobileFilterSheet && <div className="gs-chroma-filter-heading"><h2 id="gs-chroma-filter-title">{filterLabels[0]}</h2><button type="button" aria-label={filterLabels[2]} onClick={()=>filterDialogRef.current?.close()}><X size={20} aria-hidden="true"/></button></div>}
         <div role="group" aria-label={storeText.price} className="gs-price-filter flex items-center gap-2.5 w-full md:w-auto">
           <div data-visual-editor-target="filters.priceLabel" style={videoElementStyle('filters.priceLabel')} className="flex items-center gap-1.5 text-slate-400 font-bold shrink-0">
             <SlidersHorizontal className="w-4 h-4 text-amber-400" /> {storeText.price}
@@ -1026,13 +1039,18 @@ export default function StoreView({
             </button>
           )}
         </div>
+        {mobileFilterSheet && filterSheetOpen && hasInvalidPriceRange && (
+          <p id="gs-price-range-error" className="gs-price-range-error" role="alert">{currentLang==='en'?'Minimum price cannot be greater than maximum price.':currentLang==='ru'?'Минимальная цена не может быть выше максимальной.':'მინიმალური ფასი მაქსიმალურ ფასზე მეტი ვერ იქნება.'}</p>
+        )}
+        {mobileFilterSheet && <button type="button" className="gs-chroma-filter-done" onClick={()=>filterDialogRef.current?.close()}>{filterLabels[1]}</button>}
+        </FilterContainer>
         <div className="gs-catalog-filter-summary">
           <p role="status" aria-live="polite" className="gs-catalog-result-count">{processedProducts.length} {storeText.productsOnDisplay}</p>
           {String(searchQuery || '').trim() && <button type="button" className="gs-catalog-search-chip" onClick={() => setSearchQuery?.('')} aria-label={currentLang === 'en' ? 'Clear search query' : currentLang === 'ru' ? 'Очистить запрос' : 'ძებნის ტექსტის გასუფთავება'}><span>{String(searchQuery).trim()}</span><X size={14} aria-hidden="true"/></button>}
         </div>
       </div>
 
-      {hasInvalidPriceRange && (
+      {hasInvalidPriceRange && !filterSheetOpen && (
         <p id="gs-price-range-error" {...sectionGeometryProps('filters',{},true)} className="gs-price-range-error" role="alert">
           {currentLang === 'en'
             ? 'Minimum price cannot be greater than maximum price.'

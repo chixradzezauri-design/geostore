@@ -7,6 +7,7 @@ import { runAdminWorkspaceSmoke } from './adminWorkspaceSmoke.mjs';
 import {runCatalogueSeoHttpSmoke} from './catalogueSeoHttpSmoke.mjs';
 import {runPwaOfflineSmoke} from './pwaOfflineSmoke.mjs';
 import {runSignatureStorefrontSmoke} from './signatureStorefrontSmoke.mjs';
+import {runChromaMobileSmoke} from './chromaMobileSmoke.mjs';
 import {runCharacterStudioSmoke,runFlagship3DSmoke,runConciergeV3Smoke} from './characterStudioSmoke.mjs';
 
 const server = spawn(process.execPath,
@@ -286,6 +287,7 @@ try {
   await runCatalogueSeoHttpSmoke(browser,host);
   // Stage 46: actual built SPA with a fully intercepted, deterministic catalogue.
   await runStage46ProductPurchaseScenarios(browser, host);
+  await runChromaMobileSmoke(browser,host);
   await runSignatureStorefrontSmoke(browser,host);
   await runStage49AccountSwitchScenario(browser, host);
   await runAdminWorkspaceSmoke(browser, host);
@@ -300,6 +302,7 @@ try {
   await browser.close();
   browser = await webkit.launch({ headless: true });
   await runStage46ProductPurchaseScenarios(browser, host, [390]);
+  await runChromaMobileSmoke(browser,host,[390]);
   await runSignatureStorefrontSmoke(browser,host,[390]);
   await runCharacterStudioSmoke(browser,host,[390]);
   console.log('PASS Stage48 WebKit phone-sized checkout flow at 390px (mock data, no live orders)');
