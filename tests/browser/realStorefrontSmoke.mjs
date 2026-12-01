@@ -288,8 +288,10 @@ try {
   // Stage 46: actual built SPA with a fully intercepted, deterministic catalogue.
   await runStage46ProductPurchaseScenarios(browser, host);
   await runChromaMobileSmoke(browser,host);
+  await runStage46ProductPurchaseScenarios(browser,host,[390,1440],{chroma:true});
   await runSignatureStorefrontSmoke(browser,host);
   await runStage49AccountSwitchScenario(browser, host);
+  await runStage49AccountSwitchScenario(browser,host,{chroma:true});
   await runAdminWorkspaceSmoke(browser, host);
   await runCharacterStudioSmoke(browser,host,[320,1440]);
   await runConciergeV3Smoke(browser,host);
@@ -303,6 +305,7 @@ try {
   browser = await webkit.launch({ headless: true });
   await runStage46ProductPurchaseScenarios(browser, host, [390]);
   await runChromaMobileSmoke(browser,host,[390]);
+  await runStage46ProductPurchaseScenarios(browser,host,[390],{chroma:true});
   await runSignatureStorefrontSmoke(browser,host,[390]);
   await runCharacterStudioSmoke(browser,host,[390]);
   console.log('PASS Stage48 WebKit phone-sized checkout flow at 390px (mock data, no live orders)');

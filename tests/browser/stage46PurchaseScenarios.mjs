@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {buildChromaDraft} from '../../src/utils/chromaDesign.js';
 
 // Stage 46 browser contract: deterministic, data-populated customer journeys.
 // Every Supabase request is intercepted in the browser. No live account,
@@ -43,6 +44,12 @@ const productRows = [
 }));
 // Reuse exactly the same data in Stage49 authenticated browser journeys.
 export const stage49FixtureProductRows = productRows;
+export function chromaPublishedPurchaseFixture(){
+ return [{is_published:true,published_config:{
+  categories:[{id:'accessories',name:'აქსესუარები'},{id:'clothing',name:'ტანსაცმელი'},{id:'shoes',name:'ფეხსაცმელი'},{id:'bags',name:'ჩანთები'}],
+  banners:[],siteSettings:{storeName:'GEOSTORE',visualDesign:buildChromaDraft({})}
+ }}];
+}
 
 const localCache = productRows.map(row => ({
   id: row.id, name: row.name, category: row.category,
@@ -74,7 +81,7 @@ async function addSelectedProduct(page) {
   await page.locator('.gs-product-dialog').waitFor({ state: 'detached', timeout: 10000 });
 }
 
-export async function runStage46ProductPurchaseScenarios(browser, host, widths = [320, 390, 768, 1440]) {
+export async function runStage46ProductPurchaseScenarios(browser, host, widths = [320, 390, 768, 1440], {chroma=false} = {}) {
   for (const width of widths) {
     const context = await browser.newContext({ serviceWorkers: 'block',
       viewport: { width, height: 850 }, reducedMotion: 'reduce'
@@ -88,6 +95,9 @@ export async function runStage46ProductPurchaseScenarios(browser, host, widths =
       await context.route(supabaseOrigin + '/**', async route => {
         const request = route.request();
         const url = new URL(request.url());
+        if (chroma && url.pathname === '/rest/v1/storefront_config' && request.method() === 'GET') {
+          return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(chromaPublishedPurchaseFixture())});
+        }
         if (url.pathname === '/rest/v1/products' && request.method() === 'GET') {
           return route.fulfill({ status: 200, contentType: 'application/json',
             body: JSON.stringify(productRows) });
@@ -115,6 +125,7 @@ export async function runStage46ProductPurchaseScenarios(browser, host, widths =
       await page.locator('.geostore-storefront').waitFor({ state: 'visible', timeout: 30000 });
       await page.locator('.gs-catalog-product-card').filter({ hasText: 'Stage46 Matrix Jacket' })
         .waitFor({ state: 'visible', timeout: 20000 });
+      if(chroma)await page.locator('.geostore-shell[data-gs-storefront-theme="chroma"] [data-chroma-products="true"]').waitFor({state:'visible',timeout:20000});
       assert.equal(await page.locator('.gs-catalog-product-card').count(), 4,
         'All four deterministic catalogue products are visible');
 
@@ -137,6 +148,17 @@ export async function runStage46ProductPurchaseScenarios(browser, host, widths =
       await page.waitForFunction(()=>!Array.from(document.querySelectorAll('.gs-catalog-product-card')).some(card=>card.textContent.includes('Stage46 Matrix Jacket')));
       await page.goto(host,{waitUntil:'domcontentloaded'});
       await page.locator('.gs-catalog-product-card').filter({hasText:'Stage46 Matrix Jacket'}).waitFor({state:'visible'});
+      if(chroma){
+        await page.locator('.geostore-shell[data-gs-storefront-theme="chroma"] [data-chroma-products="true"]').waitFor({state:'visible',timeout:20000});
+        const card=page.locator('.gs-catalog-product-card').filter({hasText:'Stage46 Everyday Wallet'});
+        for(const name of ['.gs-catalog-wishlist-toggle','.gs-catalog-comparison-toggle']){
+          const control=card.locator(name);
+          await control.click();
+          assert.equal(await control.getAttribute('aria-pressed'),'true',name+' activation');
+          await control.click();
+          assert.equal(await control.getAttribute('aria-pressed'),'false',name+' removal');
+        }
+      }
       // Keyboard quick detail and return-to-launcher focus.
       const simpleTrigger = page.locator('.gs-catalog-product-card')
         .filter({ hasText: 'Stage46 Everyday Wallet' }).locator('.gs-catalog-product-title-action');
@@ -227,6 +249,10 @@ export async function runStage46ProductPurchaseScenarios(browser, host, widths =
       assert.equal(await page.locator('.gs-checkout-form').count(), 1,
         'Checkout form opens without creating an order');
       const checkout = page.locator('.gs-checkout-dialog');
+      if(chroma){
+        assert.equal(await page.locator('.gs-cart-layout').getAttribute('data-chroma-cart'),'true');
+        assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'chroma');
+      }
       const nameInput = checkout.locator('input[name="name"]');
       await page.waitForFunction(() => document.activeElement?.getAttribute('name') === 'name');
       // Invalid contact data passes native length checks but is rejected by
