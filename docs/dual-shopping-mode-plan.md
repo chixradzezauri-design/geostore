@@ -69,3 +69,8 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Discovery and legacy preserve published character settings, including reduced-motion handling already provided by the mascot. Existing owner/settings-authorized explicit character test remains available, including in fast mode; it is an intentional exception to automatic suppression.
 - Scoped fast styles reduce decorative motion on hero, banners, category cards, image overlays and flash timer reveal; countdown computation, sale deadlines, controls and admin preview are unchanged. Assets already loaded in another mode are not unloaded from browser cache.
 - Three automated regression contracts added. Actual network and motion measurements and enabled-mode browser validation remain pending.
+
+## Stage 09 — responsive hardening and enabled-mode browser coverage
+- Compact product media controls use separated 44px targets with protected badge width. Long product/vendor/tag strings and switch labels wrap rather than expand their container.
+- Added an isolated published-config browser fixture, reusing deterministic purchase products and blocking writes to live services. Integrates Chromium widths 320/375/640/768/1024/1440 and WebKit 390 into the existing responsive workflow (no separate deployment).
+- Checks both enabled modes, bounds, fast grid columns, search, DOM order, stock filtering, persistence and disabled published rollback. These browser checks are newly committed, not yet executed successfully; fix any failures before approval.

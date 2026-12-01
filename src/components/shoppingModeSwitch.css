@@ -58,3 +58,16 @@
 @media (max-width: 360px) {
   .gs-site-header .gs-shopping-mode-switch > button { gap: 4px; padding-inline: 5px; font-size: 11px; }
 }
+
+/* Resist global header sizing rules without changing other header controls. */
+.gs-site-header .gs-shopping-mode-switch > button {
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  height:auto;
+}
+.gs-site-header .gs-shopping-mode-switch > button > span {
+  white-space:normal !important;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
