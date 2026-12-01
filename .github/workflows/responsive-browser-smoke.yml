@@ -82,3 +82,10 @@ jobs:
 
       - name: Verify enabled MFA panel in isolated browser fixture
         run: node tests/browser/adminMfaEnabledSmoke.mjs
+
+      # Missing or modified approved photos must block the release, while
+      # leaving earlier browser diagnostics and screenshots available.
+      - name: Verify exact approved Luxury 3D artwork
+        if: ${{ !cancelled() }}
+        run: node scripts/verifyLuxury3dAssets.mjs
+
