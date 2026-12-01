@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {CHARACTERS,CHARACTER_SESSION_KEY,characterMessage,normalizeCharacterSettings,selectCharacter,resolveCharacterSeason,characterAppearanceStyle,styledCharacter,characterInteractionCopy,activeCharacterEvent,applyCharacterEvent,winterConciergePresentation,characterSettingsRevision,characterRevisionSeen,CHARACTER_REPEAT_KEY,characterRepeatRecord,characterRepeatDelay,nextConciergeCharacter,conciergePlacement,chooseConciergeTarget,CHARACTER_GUIDE_TARGETS,applyCharacterProfile,chooseCharacterGuideTarget,blackFridayWindow} from '../utils/characterStudio.js';
 import './characterStudio.css';
+import './characterPerformer.css';
+import {buildPerformerSequence, performerPhaseDuration} from '../utils/characterPerformer.js';
 import {chooseConciergeAdvice,CONCIERGE_ADVICE_LABEL,nextConciergeAdvice,CONCIERGE_INTERACTIVE_COPY,conciergeInteractionDeadline,CONCIERGE_HELP_COPY,conciergeHelpChoices,conciergeHelpRequest} from '../utils/characterAdvice.js';
 import {conciergeProducts,chooseConciergeProduct,CONCIERGE_PRODUCT_COPY,conciergeSaleProducts,chooseConciergeSale,CONCIERGE_SALE_COPY,conciergeRecommendationPool} from '../utils/characterRecommendations.js';
 import {MASCOT_3D_IDS} from '../utils/mascot3DModels.js';
@@ -179,6 +181,31 @@ export function CharacterScene({character,settings,lang='ka',preview=false,inter
     </div>
   </div>;
 }
+// Silent performance uses the existing articulated WebGL models with a vector fallback.
+export function CharacterPerformance({character,settings,preview=false,sequenceIndex=0}){
+ const [phase,setPhase]=useState(0);
+ const sequence=buildPerformerSequence(settings.behavior,sequenceIndex);
+ const step=sequence[Math.min(phase,sequence.length-1)];
+ const seconds=performerPhaseDuration(settings.duration,sequence.length);
+ useEffect(()=>{
+   setPhase(0);
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   let current=0;
+   const timer=setInterval(()=>{current++;if(current<sequence.length)setPhase(current);else clearInterval(timer);},seconds*1000);
+   return()=>clearInterval(timer);
+ },[settings.behavior,settings.duration,sequenceIndex,seconds,sequence.length]);
+ const art=styledCharacter(character,settings);
+ const fallback=<CharacterArt character={art} emotion={step.emotion} season={settings.season}/>;
+ const use3D=MASCOT_3D_IDS.includes(character.id)&&settings.appearance?.renderMode!=='vector'&&['none','winter'].includes(resolveCharacterSeason(settings.season));
+ return <div className={'gs-character-performer'+(preview?' gs-character-performer-preview':'')} data-character-performance="true" data-performance-side={settings.side==='right'?'right':'left'} aria-hidden="true" style={{...characterAppearanceStyle(settings.appearance),'--gs-performance-phase':seconds+'s'}}>
+   <div key={phase} className="gs-character-performer-track" data-performance-action={step.action}>
+     {step.action==='rope'&&<div className="gs-character-performer-rope"/>}
+     <div className="gs-character-performer-model">
+       {use3D?<Mascot3DBoundary fallback={fallback}><React.Suspense fallback={fallback}><FlagshipFox3D characterId={character.id} color={art.color} emotion={step.emotion} behavior={step.pose} season={resolveCharacterSeason(settings.season)} lighting={settings.appearance?.lighting} fallback={fallback}/></React.Suspense></Mascot3DBoundary>:fallback}
+     </div>
+   </div>
+ </div>;
+}
 // Contextual characters are in-flow decorations, not additional floating popups.
 export function CharacterContextCard({scenario,lang='ka'}){
   if(!scenario)return null;
@@ -251,7 +278,7 @@ export default function CharacterMascot({settings,lang,forceReplay=null,products
     function show(){
       if(disposed)return;
       if(visitorBusy()){showTimer=setTimeout(show,5000);return;}
-      if((current.recommendProducts||current.saleGuide||current.guideLinks)&&!catalogueRef.current.ready&&Date.now()<readyDeadline){showTimer=setTimeout(show,250);return;}
+      if(current.presentation==='greeting'&&(current.recommendProducts||current.saleGuide||current.guideLinks)&&!catalogueRef.current.ready&&Date.now()<readyDeadline){showTimer=setTimeout(show,250);return;}
       if(forced&&lastForcedReplay===forceReplay){forced=false;return;}
       const record=readRepeat(revision);
       if(!forced&&repeat){
@@ -288,7 +315,7 @@ export default function CharacterMascot({settings,lang,forceReplay=null,products
       const profileMessage=effective.profiles[character.id]?.enabled&&effective.profiles[character.id]?.messages[lang];
       const advice=!event&&!winter&&!profileMessage&&(!repeat||record.count>0)?chooseConciergeAdvice(effective.advice,{characterId:character.id,target:guideTarget,index:record.count,lang,hasProduct:!!recommendation}):null;
       actionsRef.current=0;shownAtRef.current=now.getTime();
-      setPresentation({character,settings:{...effective,...placement},guideTarget,recommendationId:recommendation?.id,sale:!!sale,advice,key:now.getTime(),actionCount:0});
+      setPresentation({character,settings:{...effective,...placement},sequenceIndex:repeat?record.count:0,guideTarget,recommendationId:recommendation?.id,sale:!!sale,advice,key:now.getTime(),actionCount:0});
       setSaleClock(now.getTime());
       intervalRef.current=effective.repeatInterval*1000;
       closeAtRef.current=now.getTime()+effective.duration*1000;
@@ -337,5 +364,6 @@ export default function CharacterMascot({settings,lang,forceReplay=null,products
       setPresentation(previous=>previous?{...previous,interactionNotice:type==='thanks'?copy.reply:'',actionCount}:previous);
     }
   };
+  if(presentation&&s.presentation==='performer')return <CharacterPerformance key={presentation.key} character={presentation.character} settings={presentation.settings} sequenceIndex={presentation.sequenceIndex}/>;
   return presentation?<CharacterScene key={presentation.key} character={presentation.character} settings={presentation.settings} lang={lang} advice={presentation.advice} recommendation={recommendation} actionCount={presentation.actionCount} interactionNotice={presentation.interactionNotice} onNextTip={()=>act('tip')} onNextProduct={()=>act('product')} onThanks={()=>act('thanks')} onHelp={type=>act('help',type)} onActivity={()=>act('gesture')} onRecommend={()=>{const current=catalogueRef.current;const product=conciergeRecommendationPool(presentation.sale?conciergeSaleProducts(current.products,current.ready,Date.now()):conciergeProducts(current.products,current.ready),{mode:presentation.helpFilter?.mode??presentation.settings.recommendationMode,category:current.category,budget:presentation.helpFilter?.budget??presentation.settings.recommendationBudget}).find(p=>p.id===presentation.recommendationId);if(product&&current.onOpenProduct?.(product.path))dismissRef.current?.(false);else if(!product){setSaleClock(Date.now());setPresentation(previous=>previous?{...previous,recommendationId:null,interactionNotice:(CONCIERGE_HELP_COPY[lang]||CONCIERGE_HELP_COPY.ka)[previous.sale?'noSale':'noGift']}:previous);}}} guideTarget={presentation.guideTarget} onGuide={()=>{if(guideToSection(presentation.guideTarget))dismissRef.current?.(false);}} onClose={()=>dismissRef.current?.(false)} onMute={s.frequency==='repeat'?()=>dismissRef.current?.(true):undefined}/>:null;
 }

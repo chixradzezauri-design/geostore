@@ -155,6 +155,7 @@ export const DEFAULT_CHARACTER_SETTINGS=Object.freeze({
 export function normalizeCharacterSettings(raw){
   const s=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
   return {
+    presentation:pick(s.presentation,['performer','greeting'],'performer'),
     enabled:s.enabled===true, character:pick(s.character,CHARACTERS.map(c=>c.id),'fox'),
     rotation:pick(s.rotation,['fixed','random','daypart','seasonal','sequence'],'fixed'),
     behavior:pick(s.behavior,CHARACTER_MOTIONS,'run-wave'),

@@ -6,7 +6,7 @@ async function installCharacterFixture(context,readState){
   await context.route(backend+'/**',async route=>{
     const path=new URL(route.request().url()).pathname;
     const {enabled,activeSale,character='cat',appearance={},extra={},saleEndsAt}=readState();
-    const data=path==='/rest/v1/storefront_config'?[{is_published:true,published_config:{siteSettings:{characterStudio:{enabled,character,appearance,behavior:'run-wave',delay:0,duration:12,side:'right',message:'Character fixture',scenarios:{flash:{enabled:true,message:'Flash scene fixture'},cart:{enabled:true,message:'Cart scene fixture'},wishlist:{enabled:true,message:'Wishlist scene fixture'},cartAdded:{enabled:true,message:'Cart reaction fixture'},wishlistAdded:{enabled:true,message:'Wishlist reaction fixture'},product:{enabled:true,message:'Product guide fixture'},searchEmpty:{enabled:true,message:'Search helper fixture'}},...extra}}}}]:path==='/rest/v1/products'?stage49FixtureProductRows.map(p=>activeSale?(saleEndsAt&&p.flash_sale_ends_at?{...p,flash_sale_ends_at:saleEndsAt}:p):{...p,flash_sale_started_at:null,flash_sale_ends_at:null}):[];
+    const data=path==='/rest/v1/storefront_config'?[{is_published:true,published_config:{siteSettings:{characterStudio:{enabled,character,appearance,presentation:'greeting',behavior:'run-wave',delay:0,duration:12,side:'right',message:'Character fixture',scenarios:{flash:{enabled:true,message:'Flash scene fixture'},cart:{enabled:true,message:'Cart scene fixture'},wishlist:{enabled:true,message:'Wishlist scene fixture'},cartAdded:{enabled:true,message:'Cart reaction fixture'},wishlistAdded:{enabled:true,message:'Wishlist reaction fixture'},product:{enabled:true,message:'Product guide fixture'},searchEmpty:{enabled:true,message:'Search helper fixture'}},...extra}}}}]:path==='/rest/v1/products'?stage49FixtureProductRows.map(p=>activeSale?(saleEndsAt&&p.flash_sale_ends_at?{...p,flash_sale_ends_at:saleEndsAt}:p):{...p,flash_sale_started_at:null,flash_sale_ends_at:null}):[];
     if(!['GET','HEAD','OPTIONS'].includes(route.request().method()))return route.fulfill({status:403,contentType:'application/json',body:'{}'});
     return route.fulfill({status:200,contentType:'application/json',headers:{'cache-control':'no-store'},body:JSON.stringify(data)});
   });
@@ -58,7 +58,26 @@ async function verifyDisabledPublishedConfig(browser,host,width){
     assert.deepEqual(errors,[]);
   }finally{await context.close();}
 }
+async function verifySilentPerformance(browser,host){
+ const context=await browser.newContext({...fixtureContextOptions(390),reducedMotion:'no-preference'});
+ try{
+  await installCharacterFixture(context,()=>({enabled:true,activeSale:false,appearance:{renderMode:'vector'},extra:{presentation:'performer',duration:12}}));
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(host,{waitUntil:'domcontentloaded'});
+  const performer=page.locator('[data-character-performance="true"]');
+  await performer.waitFor({state:'visible',timeout:15000});
+  assert.equal(await performer.innerText(),'');
+  assert.equal(await performer.getAttribute('aria-hidden'),'true');
+  assert.equal(await performer.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  assert.equal(await page.locator('.gs-character-bubble').count(),0);
+  await performer.locator('[data-performance-action="rope"]').waitFor({state:'visible'});
+  await performer.locator('[data-performance-action="walk"]').waitFor({state:'visible',timeout:8000});
+  assert.ok(await performer.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+}
 export async function runCharacterStudioSmoke(browser,host,widths){
+  await verifySilentPerformance(browser,host);
   for(const width of widths){
     const context=await browser.newContext(fixtureContextOptions(width));
     try{

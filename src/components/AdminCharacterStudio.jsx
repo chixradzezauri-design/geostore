@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {CONCIERGE_ADVICE,chooseConciergeAdvice,nextConciergeAdvice,CONCIERGE_INTERACTIVE_COPY,conciergeHelpRequest,CONCIERGE_HELP_COPY} from '../utils/characterAdvice.js';
 import {CHARACTERS,CHARACTER_SCENARIOS,getCharacterScenario,normalizeCharacterSettings,selectCharacter,styledCharacter,DEFAULT_CHARACTER_APPEARANCE,CHARACTER_GREETING_LANGS,FUNNY_GREETINGS,CHARACTER_GREETING_TONES,CHARACTER_EVENT_LIMIT,CHARACTER_EVENT_THEMES,characterCalendarDay,activeCharacterEvent,applyCharacterEvent,characterDisplayReason,CONCIERGE_PRESETS,applyConciergePreset,CHARACTER_PROFILE_ROLES,applyCharacterProfile,applyRecommendedCharacterRoles} from '../utils/characterStudio.js';
-import {CharacterArt,CharacterScene,CharacterContextCard,CharacterReaction} from './CharacterMascot.jsx';
+import {CharacterArt,CharacterScene,CharacterContextCard,CharacterReaction,CharacterPerformance} from './CharacterMascot.jsx';
 
 const field='w-full rounded-xl border border-slate-600 bg-slate-950 p-2.5 text-sm text-slate-100';
 const choices={
@@ -145,6 +145,9 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
     </details>
     <details className="gs-character-admin-section" data-character-motion>
       <summary>მოძრაობა, დრო და მოწყობილობები</summary>
+      <label className="block text-xs text-slate-300 pt-2">გამოჩენის რეჟიმი<select aria-label="პერსონაჟის გამოჩენის რეჟიმი" className={field} disabled={busy} value={s.presentation} onChange={e=>update({presentation:e.target.value})}><option value="performer">მხიარული 3D მოძრაობები — ტექსტის გარეშე</option><option value="greeting">ძველი მისალმება და რჩევები</option></select></label>
+      {s.presentation==="performer"&&<div className="gs-character-preview gs-performance-admin-preview" data-device={previewMobile?"mobile":"desktop"}><CharacterPerformance key={JSON.stringify([s.character,s.behavior,s.duration,s.appearance,s.season])} character={selectedCharacter} settings={s} preview/></div>}
+      <p className="text-xs text-slate-400">მოძრაობის რეჟიმი არ აჩვენებს ტექსტის ბუშტებს, არ ხსნის პროდუქტებს და არ ბლოკავს შეხებას. ძველი რეჟიმი ინარჩუნებს მისალმებებსა და რჩევებს.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
       {choose('rotation','პერსონაჟის შერჩევა')}{choose('behavior','მოძრაობა')}{choose('emotion','ემოცია')}{choose('season','სეზონური აქსესუარი')}{choose('side','გამოსვლის მხარე')}{choose('placement','გამოჩენის პოზიცია')}{choose('frequency','გამოჩენის სიხშირე')}{choose('pages','გვერდები')}
       {s.frequency==='repeat'&&<><label className="space-y-1 block text-xs text-slate-300">შუალედი გამოჩენებს შორის: {s.repeatInterval} წმ<input aria-label="გამოჩენებს შორის შუალედი" type="range" className="w-full" min="30" max="180" step="15" value={s.repeatInterval} disabled={busy} onChange={e=>update({repeatInterval:Number(e.target.value)})}/></label><label className="space-y-1 block text-xs text-slate-300">მაქსიმუმ ერთ ვიზიტზე: {s.repeatLimit}<input aria-label="გამოჩენის ლიმიტი" type="range" className="w-full" min="2" max="8" value={s.repeatLimit} disabled={busy} onChange={e=>update({repeatLimit:Number(e.target.value)})}/></label><p className="text-xs text-slate-300 sm:col-span-2">მონაცვლეობითი რეჟიმი თითო ჯერზე სხვა პერსონაჟს აჩვენებს. დახურვა აჩერებს მიმდინარე მისალმებას, ხოლო ამ ვიზიტზე დამალვა — ყველა შემდგომ გამოჩენას.</p></>}
