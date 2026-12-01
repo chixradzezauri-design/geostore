@@ -3,6 +3,7 @@ import StorefrontSectionGeometry from './StorefrontSectionGeometry.jsx';
 import { FLASH_CAMPAIGN_COPY_PRESETS, applyFlashCampaignCopyPreset } from '../utils/flashCampaignCopy.js';
 import StorefrontDesignTemplates from './StorefrontDesignTemplates.jsx';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
+import { storefrontThemeScope } from '../utils/luxury3dDesign.js';
 import { normalizeShoppingModeSettings } from '../utils/shoppingMode.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -1665,7 +1666,7 @@ export default function StorefrontVisualEditor({
               outline: 2px solid #34d399 !important; outline-offset: 3px; position: relative; z-index: 3;
             }
           `}</style>
-          <div data-gs-storefront-theme={chromaStorefrontScope(previewDesign)} data-gs-storefront-viewport={chromaStorefrontScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${chromaStorefrontScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%' }}>
+          <div data-gs-storefront-theme={storefrontThemeScope(previewDesign)} data-gs-storefront-viewport={storefrontThemeScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${chromaStorefrontScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%' }}>
             {!campaignOnly&&<Header
               visualEditorViewport={previewMode}
               siteSettings={{ ...(siteSettings || {}), visualDesign: previewDesign }}
