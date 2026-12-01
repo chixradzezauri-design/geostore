@@ -58,13 +58,22 @@ async function review(browser,engine,width){
   await page.locator('[data-chroma-products="true"]').scrollIntoViewIfNeeded();
   await page.evaluate(()=>window.scrollTo(0,0));
   await capture(page,prefix+'-storefront',true);
+  await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));
   await capture(page,prefix+'-top');
   if(width<=640){
    const deals=page.locator('.gs-signature-mobile-nav[data-chroma-deals="true"]').getByRole('button',{name:'აქციები'});
    await deals.waitFor({state:'visible'});
    await deals.click();
    await page.waitForFunction(()=>{const el=document.querySelector('.gs-flash-sale-section[data-chroma-flash="true"]');const r=el?.getBoundingClientRect();return r&&r.top<innerHeight&&r.bottom>0;});
-   await page.locator('.gs-chroma-filter-trigger').click();
+   const filter=page.locator('.gs-chroma-filter-trigger');
+   const colors=await filter.evaluate(el=>{
+    const s=getComputedStyle(el);
+    return {foreground:s.color,background:s.backgroundColor,icon:getComputedStyle(el.querySelector('svg')).color};
+   });
+   assert.equal(colors.foreground,'rgb(255, 255, 255)','Default CHROMA filter text contrast');
+   assert.equal(colors.background,'rgb(36, 45, 116)','Default CHROMA filter background');
+   assert.equal(colors.icon,colors.foreground,'Filter icon inherits foreground');
+   await filter.click();
    await page.locator('#gs-chroma-filter-sheet').waitFor({state:'visible'});
    await capture(page,prefix+'-filters');
    await page.locator('.gs-chroma-filter-done').click();
