@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle } from '../utils/flashCampaignThemes.js';
 import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signatureHero.js';
+import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import { validateImageFile } from '../utils/imageSafety';
 import { getPaginationItems } from '../utils/pagination.js';
 import {productPath,categoryPath,findPublishedRouteProduct,resolveCatalogueCategory,shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
@@ -106,6 +107,8 @@ export default function StoreView({
       : { ends: 'დასრულდება', locale: 'ka-GE', remaining: 'დარჩენილია', hours: 'საათი', minutes: 'წუთი', seconds: 'წამი', save: 'ზოგავ', last: n => `ბოლო ${n} ცალი`, soldOut: 'ამოიწურა' };
   const flashBannerNode = flashCampaignBanner ? <img key={flashCampaignBanner} src={flashCampaignBanner} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={flashBannerStyle(flashBannerAppearance,visualEditorViewport||liveSectionViewport)} className="gs-flash-campaign-banner" onError={event=>{event.currentTarget.hidden=true;}} /> : null;
   const signatureHero = siteSettings?.visualDesign?.signature2026 === true;
+  const chromaHero = chromaStorefrontScope(siteSettings?.visualDesign) === 'chroma';
+  const editorialHero = signatureHero || chromaHero;
   const serviceLabels = ({
     ka: [['მიწოდება','შეკვეთის სტატუსი'],['დაბრუნების პირობები','წესები და პირობები'],['კონფიდენციალურობა','მონაცემთა დაცვის პოლიტიკა'],['მხარდაჭერა','დაგვიკავშირდი']],
     en: [['Delivery','Track your order'],['Returns','Terms and conditions'],['Privacy','Data protection policy'],['Support','Contact us']],
@@ -118,7 +121,7 @@ export default function StoreView({
     {Icon:MessageCircle, action:onOpenSupport}
   ].map((service,index)=>({...service, labels:serviceLabels[index]})).filter(service=>typeof service.action==='function');
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
-  const campaignSlides = useMemo(() => signatureHero && siteSettings?.visualDesign?.sections?.banners !== false ? getSignatureCampaignSlides(banners) : [], [signatureHero, banners, siteSettings?.visualDesign?.sections?.banners]);
+  const campaignSlides = useMemo(() => editorialHero && siteSettings?.visualDesign?.sections?.banners !== false ? getSignatureCampaignSlides(banners) : [], [editorialHero, banners, siteSettings?.visualDesign?.sections?.banners]);
   const heroSlideCount = 1 + campaignSlides.length;
   const activeHeroIndex = signatureSlideIndex(heroSlideIndex, heroSlideCount);
   const heroCampaign = activeHeroIndex > 0 ? campaignSlides[activeHeroIndex - 1] : null;
@@ -639,20 +642,20 @@ export default function StoreView({
     hero: <>
       
       {/* GEOSTORE FASHION EDITORIAL HERO */}
-      <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-signature-hero={signatureHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
+      <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-signature-hero={editorialHero ? "true" : undefined} data-chroma-hero={chromaHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
         <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{heroCampaign && <img src={heroCampaign.image} alt="" decoding="async" className="gs-signature-campaign-image" />}</div>
         <div className="gs-fashion-hero__content gs-editorial-hero-content">
           <span className="gs-fashion-eyebrow">{visualCopy.heroEyebrow || 'GEOSTORE / NEW SEASON'}</span>
-          {(!signatureHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}
+          {(!editorialHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}
           <h1 data-visual-editor-target="hero.title" style={videoElementStyle('hero.title')}>{heroCampaign?.title || (/მრავალვენდერიანი|მარკეტფლეისი|ტექნიკის/i.test(siteSettings?.heroTitle || '') ? storeText.heroTitle : (siteSettings?.heroTitle || storeText.heroTitle))}</h1>
           <p data-visual-editor-target="hero.description" style={videoElementStyle('hero.description')} className="gs-fashion-hero__description">{heroCampaign ? heroCampaign.subtitle : (/მომწოდებლ|ბრენდები და მომწოდებლ|ტექნიკის/i.test(siteSettings?.heroSubtitle || '') ? storeText.heroSubtitle : (siteSettings?.heroSubtitle || storeText.heroSubtitle))}</p>
           <div className="gs-fashion-hero__actions gs-editorial-hero-actions">
             {heroCampaign?.link ? <a data-visual-editor-target="hero.button" style={videoElementStyle('hero.button')} href={heroCampaign.link} target="_blank" rel="noopener noreferrer" className="gs-fashion-primary">{visualCopy.bannerButtonText || storeText.viewCollection} <span aria-hidden="true">↗</span></a> : <button data-visual-editor-target="hero.button" style={videoElementStyle('hero.button')} type="button" onClick={() => { selectCatalogueCategory('ყველა'); const target = ['gs-video-collections', 'gs-video-catalog-anchor', 'gs-catalog-products'].map(id => document.getElementById(id)).find(node => node && node.getClientRects().length > 0); target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }} className="gs-fashion-primary">{visualCopy.heroButton || storeText.viewCollection} <span aria-hidden="true">↗</span></button>}
-            {(!signatureHero || visualCopy.heroNote) && <span className="gs-fashion-hero__note">{visualCopy.heroNote || 'CLOTHING · SHOES · ACCESSORIES'}</span>}
+            {(!editorialHero || visualCopy.heroNote) && <span className="gs-fashion-hero__note">{visualCopy.heroNote || 'CLOTHING · SHOES · ACCESSORIES'}</span>}
           </div>
         </div>
-        {(!signatureHero || visualCopy.heroStampTop || visualCopy.heroStampTitle || visualCopy.heroStampBottom) && <div className="gs-fashion-hero__stamp gs-editorial-hero-stamp"><span>{visualCopy.heroStampTop || 'CURATED'}</span><strong>{visualCopy.heroStampTitle || 'STYLE\nEDITION'}</strong><span>{visualCopy.heroStampBottom || 'GEORGIA · 2026'}</span></div>}
-        {signatureHero && heroSlideCount > 1 && <div className="gs-signature-hero-controls" role="group" aria-label={heroNavLabels[2]}>
+        {(!editorialHero || visualCopy.heroStampTop || visualCopy.heroStampTitle || visualCopy.heroStampBottom) && <div className="gs-fashion-hero__stamp gs-editorial-hero-stamp"><span>{visualCopy.heroStampTop || 'CURATED'}</span><strong>{visualCopy.heroStampTitle || 'STYLE\nEDITION'}</strong><span>{visualCopy.heroStampBottom || 'GEORGIA · 2026'}</span></div>}
+        {editorialHero && heroSlideCount > 1 && <div className="gs-signature-hero-controls" role="group" aria-label={heroNavLabels[2]}>
           <button type="button" aria-label={heroNavLabels[0]} onClick={() => setHeroSlideIndex((activeHeroIndex + heroSlideCount - 1) % heroSlideCount)}><ChevronLeft aria-hidden="true" /></button>
           {Array.from({length:heroSlideCount}, (_, index) => <button key={index} type="button" className="gs-signature-hero-dot" aria-label={`${heroNavLabels[2]} ${index + 1}`} aria-pressed={activeHeroIndex === index} onClick={() => setHeroSlideIndex(index)}><span aria-hidden="true" /></button>)}
           <button type="button" aria-label={heroNavLabels[1]} onClick={() => setHeroSlideIndex((activeHeroIndex + 1) % heroSlideCount)}><ChevronRight aria-hidden="true" /></button>
@@ -662,7 +665,7 @@ export default function StoreView({
       {renderCustomSections('after-hero')}
     </>,
     banners: <>
-      {signatureHero && signatureServices.length > 0 && (
+      {editorialHero && signatureServices.length > 0 && (
         <section className="gs-signature-service-strip" aria-label={currentLang === 'en' ? 'Customer services' : currentLang === 'ru' ? 'Сервисы для покупателей' : 'მომხმარებლის სერვისები'}>
           {signatureServices.map(({Icon,action,labels}) => <button key={labels[0]} type="button" onClick={action} className="gs-signature-service-link">
             <Icon aria-hidden="true" size={24}/><span><strong>{labels[0]}</strong><small>{labels[1]}</small></span>
@@ -671,7 +674,7 @@ export default function StoreView({
       )}
 
       {Array.isArray(banners) && banners.length > 0 && (
-        <section data-visual-editor-target="banner" {...sectionGeometryProps('banners',videoElementStyle('banner'))} className="gs-published-banners grid grid-cols-1 md:grid-cols-2 gap-4" data-signature-banners={signatureHero ? "true" : undefined} aria-label="GEOSTORE featured collections">
+        <section data-visual-editor-target="banner" {...sectionGeometryProps('banners',videoElementStyle('banner'))} className="gs-published-banners grid grid-cols-1 md:grid-cols-2 gap-4" data-signature-banners={editorialHero ? "true" : undefined} data-chroma-banners={chromaHero ? "true" : undefined} aria-label="GEOSTORE featured collections">
           {banners.slice(0, 4).map((banner) => {
             const imageUrl = String(banner?.image || '').trim();
             const targetUrl = String(banner?.link || '').trim();

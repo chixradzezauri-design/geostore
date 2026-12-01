@@ -1,0 +1,193 @@
+/* CHROMA editorial photography. Existing visibility, media, links, section
+   geometry and editor element tokens stay in control. */
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {
+  background:var(--gs-video-hero-backgroundColor,var(--gs-surface-soft)) !important;
+  border-color:var(--gs-video-hero-borderColor,var(--gs-line)) !important;
+  border-radius:var(--gs-video-hero-borderRadius,var(--gs-card-radius,12px)) !important;
+  box-shadow:none !important;
+  height:auto !important;
+  max-height:none !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {
+  min-width:0;
+  min-height:0 !important;
+  padding:clamp(24px,3vw,48px) !important;
+  padding-bottom:64px !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] h1 {
+  font-family:var(--gs-video-hero-title-fontFamily,var(--gs-heading-font-family,var(--gs-chroma-font))) !important;
+  font-size:var(--gs-video-hero-title-fontSize,var(--gs-chroma-title-size)) !important;
+  line-height:var(--gs-video-hero-title-lineHeight,1.16) !important;
+  color:var(--gs-video-hero-title-color,var(--gs-hero-text)) !important;
+  max-width:100% !important;
+  overflow-wrap:break-word !important;
+  text-wrap:balance;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-eyebrow {
+  background:var(--gs-chroma-lime) !important;
+  color:var(--gs-chroma-ink) !important;
+  border:0 !important;
+  border-radius:4px !important;
+  letter-spacing:normal !important;
+  padding:6px 10px !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+  mask-image:none !important;
+  -webkit-mask-image:none !important;
+  transform:none !important;
+  background-position:var(--gs-video-hero-image-objectPosition,var(--gs-hero-image-x,50%) center) !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image::before,
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image::after {
+  background:none !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-campaign-image {
+  mask-image:none !important;
+  -webkit-mask-image:none !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-controls {
+  border:1px solid var(--gs-line);
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-controls button {
+  min-width:44px;
+  min-height:44px;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-dot[aria-pressed="true"] span {
+  background:var(--gs-chroma-indigo);
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-primary {
+  background:var(--gs-video-hero-button-backgroundColor,var(--gs-button-bg)) !important;
+  color:var(--gs-video-hero-button-color,var(--gs-button-text)) !important;
+  min-height:44px !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] :is(button,a):focus-visible {
+  outline:2px solid var(--gs-accent);
+  outline-offset:3px;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__stamp {
+  max-width:100%;
+  overflow-wrap:break-word;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__stamp span {
+  letter-spacing:normal;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__description {
+  max-width:100% !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] .gs-signature-banner-card {
+  background:var(--gs-video-banner-card-backgroundColor,var(--gs-chroma-indigo)) !important;
+  border-radius:var(--gs-video-banner-card-borderRadius,var(--gs-card-radius)) !important;
+  box-shadow:none !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] .gs-signature-banner-shade {
+  background:linear-gradient(100deg,rgba(25,27,37,.94),rgba(36,45,116,.87) 48%,rgba(25,27,37,.65)) !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] .gs-signature-banner-card:not(:has(img)) .gs-signature-banner-shade {
+  background:none !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] .gs-signature-banner-copy {
+  min-width:0;
+  max-width:100% !important;
+  padding:clamp(16px,2.4vw,30px) !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] .gs-signature-banner-copy h2 {
+  color:var(--gs-video-banner-title-color,#FFFFFF) !important;
+  font-size:var(--gs-video-banner-title-fontSize,var(--gs-chroma-section-title-size)) !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] .gs-signature-banner-copy p {
+  color:var(--gs-video-banner-description-color,#FFFFFF) !important;
+}
+[data-gs-storefront-theme="chroma"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] [data-visual-editor-target="banner.button"] {
+  color:var(--gs-video-banner-button-color,var(--gs-chroma-lime)) !important;
+  letter-spacing:normal !important;
+  text-transform:none;
+}
+/* Only the image is clipped, never its adjacent copy or interactive controls.
+   Keep the diagonal outside the text panel even for an editor-adjusted width. */
+@media(min-width:641px) {
+  [data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+    clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);
+    inset:0 0 0 clamp(44%,var(--gs-hero-content-width,48%),76%) !important;
+    width:auto !important;
+  }
+  [data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"]::after {
+    background:none !important;
+  }
+}
+[data-gs-storefront-theme="chroma"]:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+  clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);
+  inset:0 0 0 clamp(44%,var(--gs-hero-content-width,48%),76%) !important;
+  width:auto !important;
+}
+[data-gs-storefront-theme="chroma"]:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"]::after {
+  background:none !important;
+}
+
+@media(max-width:640px) {
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {
+  flex-direction:column !important;
+  align-items:stretch !important;
+}
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+  position:relative !important;
+  inset:auto !important;
+  z-index:0 !important;
+  width:100% !important;
+  height:clamp(160px,calc(var(--gs-hero-height,320px) * .55),260px) !important;
+  clip-path:none;
+  flex:none;
+}
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"]::after {background:none !important;}
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {
+  width:100% !important;
+  max-width:100% !important;
+  padding:20px 16px !important;
+  flex:none;
+}
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] h1 {
+  font-size:var(--gs-video-hero-title-fontSize,var(--gs-chroma-title-size,28px)) !important;
+}
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-controls {
+  position:static !important;
+  inset:auto !important;
+  transform:none !important;
+  align-self:center;
+  flex-wrap:wrap;
+  max-width:calc(100% - 24px);
+  margin:0 12px 12px;
+}
+[data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) .geostore-storefront .gs-published-banners[data-chroma-banners="true"] {grid-template-columns:minmax(0,1fr) !important;}
+}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {
+  flex-direction:column !important;
+  align-items:stretch !important;
+}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+  position:relative !important;
+  inset:auto !important;
+  z-index:0 !important;
+  width:100% !important;
+  height:clamp(160px,calc(var(--gs-hero-height,320px) * .55),260px) !important;
+  clip-path:none;
+  flex:none;
+}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"]::after {background:none !important;}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {
+  width:100% !important;
+  max-width:100% !important;
+  padding:20px 16px !important;
+  flex:none;
+}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] h1 {
+  font-size:var(--gs-video-hero-title-fontSize,var(--gs-chroma-title-size,28px)) !important;
+}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-controls {
+  position:static !important;
+  inset:auto !important;
+  transform:none !important;
+  align-self:center;
+  flex-wrap:wrap;
+  max-width:calc(100% - 24px);
+  margin:0 12px 12px;
+}
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-published-banners[data-chroma-banners="true"] {grid-template-columns:minmax(0,1fr) !important;}

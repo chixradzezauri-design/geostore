@@ -20,6 +20,7 @@ import './videoAuditMobileAdmin.css'
 import './storefrontVideoRedesign.css'
 import './chromaTokens.css'
 import './chromaHeader.css'
+import './chromaHero.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)
