@@ -1,0 +1,130 @@
+/* CHROMA flash campaign defaults. Explicit campaign theme, product styles,
+   timer style, geometry and visibility retain their existing behavior.
+   No commerce state, pricing, scheduling or stock changes. */
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] {
+  background:var(--gs-video-explicit-backgroundColor,var(--gs-video-flashSale-backgroundColor,var(--gs-chroma-indigo))) !important;
+  border-color:var(--gs-video-explicit-borderColor,var(--gs-video-flashSale-borderColor,var(--gs-chroma-indigo))) !important;
+  box-shadow:none !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-video-flash-heading {
+  border-color:rgba(255,255,255,.24) !important;
+  gap:12px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] #gs-flash-sale-title {
+  color:var(--gs-video-flashSale-title-color,var(--gs-chroma-white)) !important;
+  font-size:var(--gs-video-flashSale-title-fontSize,var(--gs-chroma-section-title-size)) !important;
+  overflow-wrap:break-word;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] #gs-flash-sale-title > span {
+  color:var(--gs-video-flashSale-badge-color,var(--gs-chroma-ink)) !important;
+  background:var(--gs-video-flashSale-badge-backgroundColor,var(--gs-chroma-lime)) !important;
+  border-color:var(--gs-video-flashSale-badge-borderColor,transparent) !important;
+  white-space:normal;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-video-flash-heading p {
+  color:var(--gs-video-flashSale-description-color,var(--gs-chroma-white)) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-video-flash-icon {
+  background:var(--gs-chroma-lime) !important;
+  color:var(--gs-chroma-ink) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-countdown {
+  --gs-campaign-bg:var(--gs-chroma-indigo);
+  --gs-campaign-soft:var(--gs-chroma-lavender);
+  --gs-campaign-ink:var(--gs-chroma-ink);
+  --gs-campaign-muted:var(--gs-chroma-muted);
+  --gs-campaign-line:var(--gs-chroma-lavender);
+  --gs-campaign-accent:var(--gs-chroma-lime);
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  padding:0 !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-countdown > span {
+  color:var(--gs-chroma-white) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-countdown[data-flash-timer-style="inherit"] .gs-flash-sale-timer {
+  background:var(--gs-video-flashSale-timer-backgroundColor,var(--gs-chroma-white)) !important;
+  color:var(--gs-video-flashSale-timer-color,var(--gs-chroma-indigo)) !important;
+  border-color:var(--gs-video-flashSale-timer-borderColor,transparent) !important;
+  border-radius:var(--gs-video-flashSale-timer-borderRadius,8px) !important;
+  padding:var(--gs-video-flashSale-timer-padding,8px 10px) !important;
+  min-width:0 !important;
+  box-shadow:var(--gs-video-flashSale-timer-boxShadow,none) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-countdown[data-flash-timer-style="inherit"] .gs-flash-sale-timer > span:first-child {
+  color:var(--gs-video-flashSale-timer-color,var(--gs-chroma-indigo)) !important;
+  font-size:var(--gs-video-flashSale-timer-fontSize,20px) !important;
+  font-variant-numeric:tabular-nums;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-countdown[data-flash-timer-style="inherit"] .gs-flash-sale-timer > span:last-child {
+  color:var(--gs-video-flashSale-timer-color,var(--gs-chroma-muted)) !important;
+  font-size:11px !important;
+  text-transform:none;
+  overflow-wrap:break-word;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-countdown[data-flash-timer-style="outline"] .gs-flash-sale-timer > span {
+  color:var(--gs-video-flashSale-timer-color,var(--gs-chroma-white)) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-layout="inherit"] > .grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr)) !important;
+  gap:10px !important;
+  grid-auto-rows:auto !important;
+  align-items:stretch !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-layout="inherit"] > .grid > .gs-flash-sale-card {
+  min-width:0 !important;
+  max-width:100%;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"][data-flash-card-style="inherit"] > .grid > .gs-flash-sale-card {
+  background:var(--gs-video-flashSale-card-backgroundColor,var(--gs-surface)) !important;
+  border-color:var(--gs-video-flashSale-card-borderColor,var(--gs-line)) !important;
+  border-radius:var(--gs-video-flashSale-card-borderRadius,var(--gs-card-radius)) !important;
+  box-shadow:var(--gs-video-flashSale-card-boxShadow,none) !important;
+  padding:var(--gs-video-flashSale-card-padding,10px) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-flash-sale-media {
+  background:var(--gs-surface-soft) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"][data-flash-discount-style="inherit"] .gs-flash-sale-discount {
+  background:var(--gs-video-flashSale-discount-backgroundColor,var(--gs-chroma-lime)) !important;
+  color:var(--gs-video-flashSale-discount-color,var(--gs-chroma-ink)) !important;
+  border-radius:var(--gs-video-flashSale-discount-borderRadius,4px) !important;
+  letter-spacing:normal;
+  max-width:calc(100% - 12px);
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"] .gs-flash-sale-title-action {
+  white-space:normal !important;
+  overflow-wrap:break-word;
+  word-break:normal;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"] .gs-video-flash-copy > div {
+  flex-wrap:wrap;
+  font-variant-numeric:tabular-nums;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-video-flash-copy > div > span:first-child {
+  color:var(--gs-accent) !important;
+  font-size:16px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"] .gs-video-flash-copy > div > span:last-child:not(:first-child) {
+  color:var(--gs-muted) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"][data-flash-campaign-theme="inherit"][data-flash-button-style="inherit"] > .grid > .gs-flash-sale-card > .gs-video-flash-add {
+  background:var(--gs-video-flashSale-button-backgroundColor,var(--gs-button-bg)) !important;
+  color:var(--gs-video-flashSale-button-color,var(--gs-button-text)) !important;
+  border-radius:var(--gs-video-flashSale-button-borderRadius,var(--gs-button-radius)) !important;
+  min-height:44px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"] .gs-video-flash-add:disabled {
+  cursor:not-allowed;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"] :is(.gs-flash-sale-media,.gs-flash-sale-title-action,.gs-video-flash-add):focus-visible {
+  outline:2px solid var(--gs-accent);
+  outline-offset:-2px;
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-chroma-flash="true"] .gs-video-flash-image {
+    transition:none !important;
+    transform:none !important;
+  }
+}
