@@ -66,7 +66,12 @@ async function review(browser,engine,width){
   await page.locator('[data-luxury-hero="true"]').waitFor({state:'visible'});
   const products=page.locator('#gs-catalog-products');
   const expectedColumns=width<=359?1:width<=640?2:width<=1023?3:4;
-  assert.equal(await products.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(/\\s+/).length),expectedColumns,'Luxury responsive grid '+prefix);
+  await page.waitForFunction(()=>document.querySelectorAll('#gs-catalog-products .gs-catalog-product-card').length>1);
+  const gridState=await products.evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns,display:getComputedStyle(el).display,classes:el.className,viewport:innerWidth,cardCount:el.querySelectorAll('.gs-catalog-product-card').length,signature:el.dataset.signatureProducts}));
+  console.log('Luxury responsive grid '+prefix+' '+JSON.stringify(gridState));
+  await capture(page,prefix+'-grid-diagnostic');
+  assert.equal(gridState.display,'grid','Luxury catalogue grid display '+prefix);
+  assert.equal(gridState.columns.trim().split(/\s+/).length,expectedColumns,'Luxury responsive grid '+prefix);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Storefront horizontal overflow '+prefix);
   await products.scrollIntoViewIfNeeded();
   await page.evaluate(()=>window.scrollTo(0,0));
