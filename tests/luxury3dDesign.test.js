@@ -133,7 +133,11 @@ test('Luxury responsive layer keeps existing sections and interactive controls a
  for(const token of ['onClick={onOpenSupport}','setIsTermsOpen?.(true)',"setActiveTab?.('privacy')",'setIsWarrantyOpen?.(true)'])assert.ok(footer.includes(token),token);
  for(const token of ['onClick={resetCatalogFilters}','value={minPrice}','value={maxPrice}','aria-invalid={hasInvalidPriceRange}','onClick={action}'])assert.ok(view.includes(token),token);
  for(const token of ['max-width:359px','max-width:640px','max-width:1023px','data-gs-storefront-viewport="mobile"','data-gs-storefront-viewport="tablet"','env(safe-area-inset-bottom)','prefers-reduced-motion','overflow-wrap:anywhere'])assert.ok(css.includes(token),token);
- assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
+ // Allow ONLY the browser's redundant native disclosure marker to be hidden.
+ // All real sections, controls, and other content must remain accessible.
+ const marker='[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-controls[data-luxury-compact-filters="true"] .gs-luxury-filter-summary::-webkit-details-marker {display:none;}';
+ assert.ok(css.includes(marker),'Native disclosure marker is the sole exception');
+ assert.doesNotMatch(css.replace(marker,''),/display\s*:\s*none|visibility\s*:\s*hidden/);
  const postcss=(await import('postcss')).default;
  postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors)assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
 });
@@ -147,4 +151,11 @@ test('Luxury reference composition changes only inherited order, never fast or c
  assert.deepEqual(luxuryReferenceSectionOrder(original,design,'fast'),original);
  assert.deepEqual(luxuryReferenceSectionOrder(custom,design),custom);
  assert.deepEqual(original,['hero','banners','flashSale','categories','filters','products']);
+});
+
+test('Luxury native disclosure is isolated to phone layout and retains exactly one price and sort form',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
+ for(const token of ["const luxuryCompactFilters = luxuryArtworkEnabled && !campaignPreviewOnly && (visualEditorViewport || shoppingMode !== 'fast') && (visualEditorViewport || liveSectionViewport) === 'mobile'", "mobileFilterSheet ? 'dialog' : luxuryCompactFilters ? 'details' : React.Fragment", 'className="gs-luxury-filter-summary"', 'aria-label={filterLabels[0]}', 'onClick={resetCatalogFilters}'])assert.ok(view.includes(token),token);
+ for(const token of ['value={minPrice}','value={maxPrice}','value={sortBy}'])assert.equal(view.split(token).length,2,token);
 });
