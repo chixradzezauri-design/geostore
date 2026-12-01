@@ -1,0 +1,88 @@
+/* Same wide layout for live breakpoints and explicit editor viewports.
+   Preserve shared layout tokens, section visibility and individual overrides. */
+@media(min-width:641px) {
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {
+  --gs-chroma-hero-split:clamp(44%,var(--gs-hero-content-width,48%),76%);
+  min-height:var(--gs-hero-height,420px)!important;
+  align-items:center!important;
+  position:relative;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {
+  width:var(--gs-chroma-hero-split)!important;
+  max-width:var(--gs-chroma-hero-split)!important;
+  flex:0 0 var(--gs-chroma-hero-split);
+  box-sizing:border-box;
+  min-width:0;
+  z-index:2;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+  position:absolute!important;
+  inset:0 0 0 var(--gs-chroma-hero-split)!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content h1 {font-size:var(--gs-video-hero-title-fontSize,var(--gs-chroma-title-size))!important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__actions {flex-wrap:wrap;min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-controls {flex-wrap:wrap;max-width:calc(100% - 24px);}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .gs-site-header[data-chroma-header] .gs-site-header-inner {width:min(100%,var(--gs-content-width,1440px))!important;box-sizing:border-box;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .gs-site-header[data-chroma-header] .gs-signature-category-nav {flex-wrap:wrap;min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .gs-site-header[data-chroma-header] .gs-signature-category-nav button {white-space:normal;min-height:44px;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .gs-site-header[data-chroma-header] .gs-header-search-row {min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-info {min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-cta {overflow-wrap:anywhere;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-published-banners[data-chroma-banners="true"] > :last-child:nth-child(odd) {grid-column:1/-1;}
+}
+
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {
+  --gs-chroma-hero-split:clamp(44%,var(--gs-hero-content-width,48%),76%);
+  min-height:var(--gs-hero-height,420px)!important;
+  align-items:center!important;
+  position:relative;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {
+  width:var(--gs-chroma-hero-split)!important;
+  max-width:var(--gs-chroma-hero-split)!important;
+  flex:0 0 var(--gs-chroma-hero-split);
+  box-sizing:border-box;
+  min-width:0;
+  z-index:2;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__image {
+  position:absolute!important;
+  inset:0 0 0 var(--gs-chroma-hero-split)!important;
+  width:auto!important;
+  height:auto!important;
+  min-height:0!important;
+  clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content h1 {font-size:var(--gs-video-hero-title-fontSize,var(--gs-chroma-title-size))!important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__actions {flex-wrap:wrap;min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-signature-hero-controls {flex-wrap:wrap;max-width:calc(100% - 24px);}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .gs-site-header[data-chroma-header] .gs-site-header-inner {width:min(100%,var(--gs-content-width,1440px))!important;box-sizing:border-box;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .gs-site-header[data-chroma-header] .gs-signature-category-nav {flex-wrap:wrap;min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .gs-site-header[data-chroma-header] .gs-signature-category-nav button {white-space:normal;min-height:44px;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .gs-site-header[data-chroma-header] .gs-header-search-row {min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-info {min-width:0;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-cta {overflow-wrap:anywhere;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store:is([data-gs-storefront-viewport="desktop"],[data-gs-storefront-viewport="tablet"]) .geostore-storefront .gs-published-banners[data-chroma-banners="true"] > :last-child:nth-child(odd) {grid-column:1/-1;}
+
+@media(min-width:641px) and (max-width:1023px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {--gs-chroma-title-size:clamp(26px,4vw,40px);}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {padding:20px 18px 64px!important;}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-signature-service-strip {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="tablet"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {--gs-chroma-title-size:34px;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="tablet"] .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] .gs-fashion-hero__content {padding:20px 18px 64px!important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="tablet"] .geostore-storefront .gs-signature-service-strip {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="desktop"] .gs-site-header[data-chroma-header] .gs-signature-category-nav {display:flex;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="desktop"] .gs-site-header[data-chroma-header] .gs-signature-actions button:nth-child(3) {display:inline-flex;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="desktop"] .geostore-storefront .gs-signature-service-strip {grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+@media(min-width:1024px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-chroma-hero="true"] {--gs-chroma-title-size:clamp(34px,3.2vw,52px);}
+}
+@media(min-width:1440px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] {gap:16px!important;}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-editorial-collections[data-chroma-categories="true"] .gs-category-grid {gap:14px!important;}
+}

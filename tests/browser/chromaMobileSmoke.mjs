@@ -40,6 +40,27 @@ export async function runChromaMobileSmoke(browser,host,widths=[320,375,390,430]
    await dialog.locator('.gs-chroma-filter-done').click();
    await dialog.waitFor({state:'hidden'});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   if(width===widths.at(-1)){
+    for(const wide of [768,1024,1280,1440,1920]){
+     await page.setViewportSize({width:wide,height:900});
+     const expected=wide<=1023?'3':'5';
+     await page.waitForFunction(n=>document.querySelector('.geostore-shell')?.style.getPropertyValue('--gs-product-columns')===n,expected);
+     assert.equal(await trigger.count(),0,'Desktop and tablet retain inline filters');
+     const grid=page.locator('[data-chroma-products="true"]');
+     await grid.waitFor({state:'visible'});
+     const measured=await grid.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return {columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,left:r.left,right:r.right,viewport:innerWidth,document:document.documentElement.scrollWidth};
+     });
+     assert.ok(measured.columns===Number(expected)&&measured.left>=-2&&measured.right<=wide+2&&measured.document<=wide+2,'CHROMA resized grid '+wide+': '+JSON.stringify(measured));
+     const geometry=await page.locator('[data-chroma-hero="true"]').evaluate(el=>{
+      const outer=el.getBoundingClientRect(),text=el.querySelector('.gs-fashion-hero__content').getBoundingClientRect(),image=el.querySelector('.gs-fashion-hero__image').getBoundingClientRect();
+      return {contained:text.left>=outer.left-2&&text.right<=outer.right+2&&image.right<=outer.right+2,separate:text.right<=image.left+2,imageWidth:image.width};
+     });
+     assert.ok(geometry.contained&&geometry.separate&&geometry.imageWidth>0,'CHROMA hero geometry '+wide+': '+JSON.stringify(geometry));
+     process.stdout.write('PASS CHROMA resized wide '+wide+'px\\n');
+    }
+   }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    process.stdout.write('PASS CHROMA phone '+width+'px\n');
   }finally{await context.close();}

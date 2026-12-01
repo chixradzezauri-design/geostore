@@ -76,7 +76,7 @@ import { getAvailableProductColors, getAvailableProductSizes, getCustomProductVa
 import { matchesProductSearch } from './utils/productSearch.js';
 import { findCurrentSavedProduct } from './utils/savedProductNavigation.js';
 import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, catalogueMetadata } from './utils/catalogueSeo.js';
-import { buildStorefrontVisualStyle } from './utils/storefrontVisualDesign.js';
+import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
 import { chromaStorefrontScope } from './utils/chromaDesign.js';
 import {flashSaleMetadataChanged,FLASH_SALE_METADATA_QUERY} from './utils/flashSaleMetadataRefresh.js';
 
@@ -503,6 +503,15 @@ export default function App() {
   const [publishedCharacterSettings, setPublishedCharacterSettings] = useState(null);
   const publishedCharacterGeneration=useRef(0);
   const [characterTestRequest,setCharacterTestRequest]=useState(null);
+  // Recompute shell and portal visual tokens at both responsive breakpoints.
+  // State only changes when the viewport class changes, not on every resize.
+  const [storefrontViewport,setStorefrontViewport] = useState(()=>typeof window==='undefined'?'desktop':storefrontViewportForWidth(window.innerWidth));
+  useEffect(()=>{
+    const sync=()=>setStorefrontViewport(storefrontViewportForWidth(window.innerWidth));
+    sync();
+    window.addEventListener('resize',sync);
+    return()=>window.removeEventListener('resize',sync);
+  },[]);
   const [characterMobile, setCharacterMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 767px)');
@@ -3903,7 +3912,7 @@ export default function App() {
     `${Number(p || 0).toLocaleString('ka-GE')} ₾`;
 
   return (
-    <div data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign) : undefined}>
+    <div data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
       {!authLoading && activeTab === 'store' && !searchQuery && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
         <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
       )}
@@ -5244,7 +5253,7 @@ export default function App() {
         <Suspense fallback={null}>
           <Modals
         storefrontThemeScope={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)}
-        storefrontThemeStyle={buildStorefrontVisualStyle(siteSettings?.visualDesign)}
+        storefrontThemeStyle={buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport)}
         currentLang={currentLang}
         isCheckoutOpen={isCheckoutOpen}
         setIsCheckoutOpen={setIsCheckoutOpen}

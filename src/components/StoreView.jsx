@@ -137,7 +137,7 @@ export default function StoreView({
   const heroCampaign = activeHeroIndex > 0 ? campaignSlides[activeHeroIndex - 1] : null;
   useEffect(() => { if (heroSlideIndex !== activeHeroIndex) setHeroSlideIndex(activeHeroIndex); }, [heroSlideIndex, activeHeroIndex]);
   const heroNavLabels = currentLang === 'en' ? ['Previous slide', 'Next slide', 'Slide'] : currentLang === 'ru' ? ['Предыдущий слайд', 'Следующий слайд', 'Слайд'] : ['წინა სლაიდი', 'შემდეგი სლაიდი', 'სლაიდი'];
-  const videoElementStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(siteSettings?.visualDesign, targetId, visualEditorViewport), targetId);
+  const videoElementStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(siteSettings?.visualDesign, targetId, visualEditorViewport||liveSectionViewport), targetId);
   const customSections = normalizeStorefrontCustomSections(siteSettings?.visualDesign?.customSections);
 
   const [selectedProduct, setSelectedProduct] = useState(null);
