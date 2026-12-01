@@ -2,9 +2,18 @@ import {mascotLimb,premiumMascotPose} from './mascot3DGeometry.js';
 import {drawPremiumMascotEye} from './mascot3DModels.js';
 // Higher-detail original plush geometry, exclusively for silent performances.
 // No downloaded models, textures or changes to customer avatars.
-export function performerModelPose(id,time,behavior,action,reduced=false){
+export function performerModelPose(id,time,behavior,action,reduced=false,duration=3){
  const pose=premiumMascotPose(id,time,behavior,reduced);
- if(action==='rope')return {...pose,yaw:0,lean:0,lift:0,grip:true};
+ const grip=action==='rope'||action==='swing';
+ if(reduced)return {...pose,grip};
+ const d=Math.max(.75,Math.min(3,Number(duration)||3));
+ const t=Math.max(0,Math.min(1,(Number.isFinite(time)?time:0)/d));
+ const envelope=Math.sin(Math.PI*t);
+ if(grip)return {...pose,yaw:0,lean:0,lift:0,grip:true,step:Math.sin(t*Math.PI*2)*.22*envelope};
+ if(action==='spin')return {...pose,yaw:2*Math.PI*t,lean:.08*envelope,grip:false};
+ if(action==='flip')return {...pose,yaw:.35*envelope,step:.45*envelope,wave:.3*envelope,grip:false};
+ if(action==='stumble')return {...pose,lean:Math.sin(t*Math.PI*4)*.26*envelope,step:Math.sin(t*Math.PI*6)*.45*envelope,grip:false};
+ if(action==='sit')return {...pose,step:0,lean:.12*envelope,head:.16*envelope,grip:false};
  return {...pose,grip:false};
 }
 export function drawPerformerPlush(id,draw,base,pose,{emotion='happy',blink=false,season='none'}={}){

@@ -58,7 +58,7 @@ function compile(gl,type,source){
   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);throw Error('shader compile failed');}
   return shader;
 }
-export default function FlagshipFox3D({characterId='fox',color,emotion='happy',behavior='wave',season='none',lighting='studio',fallback,performerAction=null}){
+export default function FlagshipFox3D({characterId='fox',color,emotion='happy',behavior='wave',season='none',lighting='studio',fallback,performerAction=null,performerDuration=3}){
   const canvas=useRef(null);
   const [ready,setReady]=useState(false);
   useEffect(()=>{
@@ -113,7 +113,7 @@ export default function FlagshipFox3D({characterId='fox',color,emotion='happy',b
             const width=performerAction?Math.min(384,Math.max(96,Math.round(node.clientWidth*Math.min(2,window.devicePixelRatio||1)))):Math.min(256,Math.max(64,Math.round(node.clientWidth*dpr))),height=Math.round(width*1.13);
             if(node.width!==width||node.height!==height){node.width=width;node.height=height;}
             gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-            const pose=performerAction?performerModelPose(characterId,elapsed,behavior,performerAction,motion.matches):premiumMascotPose(characterId,elapsed,behavior,motion.matches);
+            const pose=performerAction?performerModelPose(characterId,elapsed,behavior,performerAction,motion.matches,performerDuration):premiumMascotPose(characterId,elapsed,behavior,motion.matches);
             gl.uniform1f(loc.aspect,width/height);gl.uniform1f(loc.yaw,pose.yaw);gl.uniform1f(loc.rootLean,pose.lean);gl.uniform1f(loc.rootLift,pose.lift);
             if(performerAction&&['fox','santa'].includes(characterId))drawPerformerPlush(characterId,draw,base,pose,{emotion,blink:premiumMascotBlink(elapsed,motion.matches),season});
             else if(characterId!=='fox')drawMascot3DModel(characterId,draw,base,pose,{emotion,blink:premiumMascotBlink(elapsed,motion.matches),season,performerAction});
@@ -159,7 +159,7 @@ export default function FlagshipFox3D({characterId='fox',color,emotion='happy',b
       frame=requestAnimationFrame(render);
     }catch{fail();}
     return()=>{node.removeEventListener('webglcontextlost',lost);cleanup();};
-  },[characterId,color,emotion,behavior,season,lighting,performerAction]);
+  },[characterId,color,emotion,behavior,season,lighting,performerAction,performerDuration]);
   return <div className="gs-character-3d" data-character-3d={ready?'ready':'fallback'} data-character-3d-model={characterId}>
     {!ready&&fallback}
     <canvas ref={canvas} aria-hidden="true" className="gs-character-3d-canvas" style={{visibility:ready?'visible':'hidden'}}/>

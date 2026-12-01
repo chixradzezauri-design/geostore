@@ -198,10 +198,10 @@ export function CharacterPerformance({character,settings,preview=false,sequenceI
  const fallback=<CharacterArt character={art} emotion={step.emotion} season={settings.season}/>;
  const use3D=MASCOT_3D_IDS.includes(character.id)&&settings.appearance?.renderMode!=='vector'&&['none','winter'].includes(resolveCharacterSeason(settings.season));
  return <div className={'gs-character-performer'+(preview?' gs-character-performer-preview':'')} data-character-performance="true" data-performance-side={settings.side==='right'?'right':'left'} aria-hidden="true" style={{...characterAppearanceStyle(settings.appearance),'--gs-performance-phase':seconds+'s'}}>
-   <div key={phase} className="gs-character-performer-track" data-performance-action={step.action}>
-     {step.action==='rope'&&<div className="gs-character-performer-rope"/>}
+   <div key={phase} className="gs-character-performer-track" data-performance-action={step.action} data-performance-first={step.first?"true":undefined} data-performance-last={step.last?"true":undefined} style={{"--gs-performance-from":step.from,"--gs-performance-to":step.to}}>
+     {['rope','swing'].includes(step.action)&&<div className="gs-character-performer-rope"/>}
      <div className="gs-character-performer-model">
-       {use3D?<Mascot3DBoundary fallback={fallback}><React.Suspense fallback={fallback}><FlagshipFox3D characterId={character.id} color={art.color} emotion={step.emotion} behavior={step.pose} performerAction={step.action} season={resolveCharacterSeason(settings.season)} lighting={settings.appearance?.lighting} fallback={fallback}/></React.Suspense></Mascot3DBoundary>:fallback}
+       {use3D?<Mascot3DBoundary fallback={fallback}><React.Suspense fallback={fallback}><FlagshipFox3D characterId={character.id} color={art.color} emotion={step.emotion} behavior={step.pose} performerAction={step.action} performerDuration={seconds} season={resolveCharacterSeason(settings.season)} lighting={settings.appearance?.lighting} fallback={fallback}/></React.Suspense></Mascot3DBoundary>:fallback}
      </div>
    </div>
  </div>;

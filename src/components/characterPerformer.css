@@ -20,30 +20,59 @@
 .gs-character-performer-track[data-performance-action="rope"] .gs-character-performer-model::after{opacity:.35}
 .gs-character-performer-model::after{content:"";position:absolute;bottom:1%;left:21%;right:21%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#191b2530,transparent 70%);z-index:-1}
 .gs-character-performer-rope{position:absolute;bottom:59%;left:74%;height:100vh;width:8px;border-radius:6px;background:repeating-linear-gradient(32deg,#88603a 0 3px,#d3aa6e 3px 6px,#b38a53 6px 8px);box-shadow:1px 0 2px #38271744;transform-origin:50% 0;z-index:-1}
-.gs-character-performer-track[data-performance-action="rope"]{animation-name:gs-performer-rope}
-.gs-character-performer-track[data-performance-action="walk"]{animation-name:gs-performer-walk}
-.gs-character-performer-track[data-performance-action="jump"]{animation-name:gs-performer-jump}
-.gs-character-performer-track[data-performance-action="dance"]{animation-name:gs-performer-dance}
-.gs-character-performer-track[data-performance-action="peek"]{animation-name:gs-performer-peek}
-.gs-character-performer-track[data-performance-action="bow"]{animation-name:gs-performer-bow}
-.gs-character-performer-track[data-performance-action="slide"]{animation-name:gs-performer-slide}
-.gs-character-performer-track[data-performance-action="spin"]{animation-name:gs-performer-spin}
-.gs-character-performer-track[data-performance-action="sneak"]{animation-name:gs-performer-walk}
-.gs-character-performer-track[data-performance-action="wave"],.gs-character-performer-track[data-performance-action="look"]{animation-name:gs-performer-arrive}
-@keyframes gs-performer-rope{0%{transform:translateY(-85vh) rotate(-10deg)}48%{transform:translateY(-24vh) rotate(9deg)}83%{transform:translateY(-12px) rotate(-5deg)}100%{transform:none}}
-@keyframes gs-performer-walk{0%{transform:none}35%{transform:translate(calc(var(--gs-performance-direction)*min(23vw,140px)),-4px) rotate(2deg)}70%{transform:translate(calc(var(--gs-performance-direction)*min(42vw,300px)),0)}100%{transform:none}}
-@keyframes gs-performer-jump{0%,100%{transform:none}20%,60%{transform:translateY(-60px) rotate(-8deg)}40%,80%{transform:scale(1.08,.92)}}
+/* Each routine carries its previous horizontal position into the next phase.
+   Independent translate and transform animations avoid snapping back to the edge. */
+.gs-character-performer{
+ --gs-performance-travel:max(0px,min(58vw,calc(100vw - var(--gs-performance-size) - 2 * var(--gs-performance-edge))));
+}
+.gs-character-performer-track{
+ translate:calc(var(--gs-performance-direction)*var(--gs-performance-to,0)*var(--gs-performance-travel)) 0;
+ animation-name:gs-performer-travel,var(--gs-performance-gesture,gs-performer-idle),var(--gs-performance-exit,gs-performer-visible);
+ animation-timing-function:ease-in-out,ease-in-out,linear;
+}
+.gs-character-performer-track[data-performance-last="true"]{--gs-performance-exit:gs-performer-exit}
+.gs-character-performer-track[data-performance-action="rope"]{--gs-performance-gesture:gs-performer-rope}
+.gs-character-performer-track[data-performance-action="swing"]{--gs-performance-gesture:gs-performer-swing}
+.gs-character-performer-track[data-performance-action="walk"]{--gs-performance-gesture:gs-performer-walk}
+.gs-character-performer-track[data-performance-action="run"]{--gs-performance-gesture:gs-performer-run}
+.gs-character-performer-track[data-performance-action="jump"]{--gs-performance-gesture:gs-performer-jump}
+.gs-character-performer-track[data-performance-action="dance"]{--gs-performance-gesture:gs-performer-dance}
+.gs-character-performer-track[data-performance-action="peek"]{--gs-performance-gesture:gs-performer-peek}
+.gs-character-performer-track[data-performance-action="bow"]{--gs-performance-gesture:gs-performer-bow}
+.gs-character-performer-track[data-performance-action="slide"]{--gs-performance-gesture:gs-performer-slide}
+.gs-character-performer-track[data-performance-action="spin"]{--gs-performance-gesture:gs-performer-spin}
+.gs-character-performer-track[data-performance-action="sneak"]{--gs-performance-gesture:gs-performer-sneak}
+.gs-character-performer-track[data-performance-action="stumble"]{--gs-performance-gesture:gs-performer-stumble}
+.gs-character-performer-track[data-performance-action="flip"]{--gs-performance-gesture:gs-performer-flip}
+.gs-character-performer-track[data-performance-action="sit"]{--gs-performance-gesture:gs-performer-sit}
+.gs-character-performer-track[data-performance-first="true"][data-performance-action="peek"]{--gs-performance-gesture:gs-performer-peek-enter}
+.gs-character-performer-track[data-performance-first="true"][data-performance-action="slide"]{--gs-performance-gesture:gs-performer-slide-enter}
+@keyframes gs-performer-travel{from{translate:calc(var(--gs-performance-direction)*var(--gs-performance-from,0)*var(--gs-performance-travel)) 0}to{translate:calc(var(--gs-performance-direction)*var(--gs-performance-to,0)*var(--gs-performance-travel)) 0}}
+@keyframes gs-performer-visible{from,to{opacity:1}}
+@keyframes gs-performer-exit{0%,78%{opacity:1}100%{opacity:0}}
+@keyframes gs-performer-idle{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes gs-performer-rope{0%{transform:translateY(-85vh) rotate(-10deg)}38%{transform:translateY(-35vh) rotate(13deg)}65%{transform:translateY(-13vh) rotate(-9deg)}85%{transform:translateY(-12px) rotate(5deg)}100%{transform:none}}
+@keyframes gs-performer-swing{0%{transform:translateY(-65vh) rotate(-24deg)}25%{transform:translateY(-24vh) rotate(23deg)}49%{transform:translateY(-19vh) rotate(-18deg)}74%{transform:translateY(-8vh) rotate(12deg)}100%{transform:none}}
+@keyframes gs-performer-walk{0%,25%,50%,75%,100%{transform:none}12%,37%,62%,87%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes gs-performer-run{0%,25%,50%,75%,100%{transform:none}12%,37%,62%,87%{transform:translateY(-15px) rotate(calc(9deg * var(--gs-performance-direction)))}}
+@keyframes gs-performer-jump{0%,100%{transform:none}12%,52%{transform:scale(1.08,.90)}30%,70%{transform:translateY(-64px) rotate(-7deg)}90%{transform:scale(1.03,.96)}}
 @keyframes gs-performer-dance{0%,100%{transform:none}25%{transform:rotate(-12deg) translateY(-8px)}50%{transform:rotate(12deg) translateY(-12px)}75%{transform:rotate(-8deg)}}
-@keyframes gs-performer-peek{0%{transform:translateX(calc(var(--gs-performance-direction)*-105%))}60%{transform:rotate(9deg)}100%{transform:none}}
+@keyframes gs-performer-peek{0%,100%{transform:none}50%{transform:rotate(12deg)}}
+@keyframes gs-performer-peek-enter{0%{transform:translateX(calc(var(--gs-performance-direction)*-105%))}60%{transform:rotate(9deg)}100%{transform:none}}
 @keyframes gs-performer-bow{0%,100%{transform:none}45%{transform:rotate(17deg) scale(1.02,.92)}}
-@keyframes gs-performer-slide{0%{transform:translateX(calc(var(--gs-performance-direction)*-105%)) rotate(-12deg)}65%{transform:translateX(calc(var(--gs-performance-direction)*20px)) rotate(7deg)}100%{transform:none}}
-@keyframes gs-performer-spin{0%,100%{transform:none}50%{transform:scaleX(.65) rotate(12deg) translateY(-28px)}}
-@keyframes gs-performer-arrive{from{opacity:.1;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes gs-performer-slide{0%,100%{transform:none}65%{transform:rotate(10deg) translateY(-3px)}}
+@keyframes gs-performer-slide-enter{0%{transform:translateX(calc(var(--gs-performance-direction)*-105%)) rotate(-12deg)}65%{transform:rotate(7deg)}100%{transform:none}}
+@keyframes gs-performer-spin{0%,100%{transform:none}50%{transform:translateY(-16px)}}
+@keyframes gs-performer-sneak{0%,100%{transform:none}25%,75%{transform:translateY(-3px) scaleY(.94)}}
+@keyframes gs-performer-stumble{0%,100%{transform:none}25%{transform:rotate(24deg) translateY(4px)}50%{transform:rotate(-17deg) translateY(-12px)}75%{transform:rotate(7deg)}}
+@keyframes gs-performer-flip{0%{transform:none}16%{transform:scale(1.08,.91)}50%{transform:translateY(-84px) rotate(180deg)}84%{transform:rotate(360deg) scale(1.06,.92)}100%{transform:rotate(360deg)}}
+@keyframes gs-performer-sit{0%,100%{transform:none}36%,74%{transform:scale(1.05,.78)}}
 @media(min-width:768px){.gs-character-performer{--gs-performance-size:clamp(150px,16vw,220px);--gs-performance-floor:24px;--gs-performance-edge:24px}}
 @media(max-height:480px){.gs-character-performer{--gs-performance-size:84px;--gs-performance-floor:76px}}
 .gs-character-performer-preview{position:relative;inset:auto;min-height:230px;max-width:100%;--gs-performance-floor:8px;--gs-performance-size:110px;--gs-performance-edge:8px;z-index:auto}
+.gs-character-performer-preview{container-type:inline-size;--gs-performance-travel:max(0px,min(150px,calc(100cqw - var(--gs-performance-size) - 2 * var(--gs-performance-edge))))}
 .gs-character-performer-preview .gs-character-performer-rope{height:260px}
-@media(prefers-reduced-motion:reduce){.gs-character-performer-track,.gs-character-performer *{animation:none!important;transition:none!important;transform:none!important}.gs-character-performer-rope{display:none}}
+@media(prefers-reduced-motion:reduce){.gs-character-performer-track,.gs-character-performer *{animation:none!important;transition:none!important;transform:none!important;translate:none!important}.gs-character-performer-rope{display:none}}
 
 /* Never show decorative motion above a product dialog or active native filter sheet. */
 .geostore-shell:has(.gs-product-modal,[data-chroma-detail],.gs-chroma-filter-sheet[open]) .gs-character-performer:not(.gs-character-performer-preview){visibility:hidden!important}

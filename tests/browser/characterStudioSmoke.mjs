@@ -72,6 +72,10 @@ async function verifySilentPerformance(browser,host){
   assert.equal(await page.locator('.gs-character-bubble').count(),0);
   await performer.locator('[data-performance-action="rope"]').waitFor({state:'visible'});
   await performer.locator('[data-performance-action="walk"]').waitFor({state:'visible',timeout:8000});
+  const track=performer.locator('[data-performance-action="walk"]');
+  assert.equal(await track.evaluate(el=>el.style.getPropertyValue('--gs-performance-from')),'0');
+  await performer.locator('[data-performance-action="jump"]').waitFor({state:'visible',timeout:8000});
+  assert.equal(await performer.locator('[data-performance-action="jump"]').evaluate(el=>el.style.getPropertyValue('--gs-performance-from')),'0.88');
   assert.ok(await performer.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
