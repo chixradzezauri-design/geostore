@@ -35,3 +35,9 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Planned admin UI: Visual Studio > Shopping modes, with a clear on/off control and explicit publish action. Disabling restores legacy presentation without changing product data, user state, or saved mode preference. Keep legacy layout tokens and sections intact. Do not claim the control is available until integrated and verified.
 - First load without verified config remains legacy. Existing public config refresh cadence applies; remote changes are not guaranteed instantaneous or offline.
 - This commit wires the gate and initial preference into App and adds focused tests. Mode switch UI and visual implementation remain pending.
+
+## Stage 03 — accessible mode switch
+- Shared Header renders a two-button control on the store only, hidden when the main menu or blocking overlay is active; the control returns null for legacy mode or a missing callback (including existing visual-editor previews).
+- Native buttons expose pressed state and keyboard focus, with Georgian/English/Russian labels, 44px minimum tap height, and component-scoped styles.
+- App validates the published enable gate and selection before updating in-session preference, then attempts a dedicated localStorage write. No commerce callbacks or route changes occur.
+- Added source-level integration guards; real browser visual and interaction checks with the feature enabled remain required. Fast-mode layout and the admin enable/disable UI are not yet implemented.

@@ -77,7 +77,7 @@ import { matchesProductSearch } from './utils/productSearch.js';
 import { findCurrentSavedProduct } from './utils/savedProductNavigation.js';
 import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, catalogueMetadata } from './utils/catalogueSeo.js';
 import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
-import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode } from './utils/shoppingMode.js';
+import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode, isShoppingMode, persistShoppingMode } from './utils/shoppingMode.js';
 import { chromaStorefrontScope } from './utils/chromaDesign.js';
 import {flashSaleMetadataChanged,FLASH_SALE_METADATA_QUERY} from './utils/flashSaleMetadataRefresh.js';
 
@@ -505,8 +505,14 @@ export default function App() {
   const [publishedCharacterSettings, setPublishedCharacterSettings] = useState(null);
   // Only the published configuration can enable the new storefront; drafts and local preferences cannot.
   const [publishedShoppingModeSettings, setPublishedShoppingModeSettings] = useState(() => normalizeShoppingModeSettings(null));
-  const [shoppingModePreference] = useState(() => readShoppingMode());
+  const [shoppingModePreference, setShoppingModePreference] = useState(() => readShoppingMode());
   const effectiveShoppingMode = resolveShoppingMode(publishedShoppingModeSettings, shoppingModePreference);
+  const changeShoppingMode = (mode) => {
+    if (!publishedShoppingModeSettings.enabled || !isShoppingMode(mode)) return;
+    setShoppingModePreference(mode);
+    // Storage can fail without preventing the in-session choice.
+    persistShoppingMode(mode);
+  };
   const publishedCharacterGeneration=useRef(0);
   const [characterTestRequest,setCharacterTestRequest]=useState(null);
   // Recompute shell and portal visual tokens at both responsive breakpoints.
@@ -3954,6 +3960,8 @@ export default function App() {
         </header>
       ) : <div className="w-full max-w-full overflow-visible">
         <Header
+          shoppingMode={effectiveShoppingMode}
+          onShoppingModeChange={changeShoppingMode}
           chromaDealsAvailable={activeTab==='store'&&chromaDealsAvailable}
           mobileNavBlocked={Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal)}
           siteSettings={siteSettings}
