@@ -88,9 +88,9 @@ test('CHROMA requires a real boolean opt-in and never scopes the admin shell', (
 test('live shell and isolated editor preview share strict CHROMA scoping', () => {
   const app=readFileSync(new URL('../App.jsx',import.meta.url),'utf8');
   const editor=readFileSync(new URL('../components/StorefrontVisualEditor.jsx',import.meta.url),'utf8');
-  assert.ok(app.includes('data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)}'));
-  assert.ok(editor.includes('data-gs-storefront-theme={chromaStorefrontScope(previewDesign)}'));
-  assert.ok(editor.includes('data-gs-storefront-viewport={chromaStorefrontScope(previewDesign) ? previewMode : undefined}'));
+  assert.ok(app.includes('data-gs-storefront-theme={storefrontThemeScope(siteSettings?.visualDesign, activeTab)}'));
+  assert.ok(editor.includes('data-gs-storefront-theme={storefrontThemeScope(previewDesign)}'));
+  assert.ok(editor.includes('data-gs-storefront-viewport={storefrontThemeScope(previewDesign) ? previewMode : undefined}'));
   const css=readFileSync(new URL('../chromaTokens.css',import.meta.url),'utf8');
   assert.ok(css.includes('[data-gs-storefront-viewport="mobile"]'));
   assert.ok(css.includes(':not([data-gs-storefront-viewport])'));

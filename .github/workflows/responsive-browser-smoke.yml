@@ -54,6 +54,19 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Capture actual Luxury 3D storefront in isolated browser
+        env:
+          LUXURY_VISUAL_CAPTURE_DIR: ${{ runner.temp }}/luxury3d-visual-review
+        run: node tests/browser/luxury3dVisualReview.mjs
+      - name: Retain Luxury 3D visual review screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: luxury3d-visual-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/luxury3d-visual-review/
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Open the built GEOSTORE SPA and verify navigation across devices
         env:
           ADMIN_VISUAL_CAPTURE_DIR: ${{ runner.temp }}/admin-visual-review
@@ -69,3 +82,10 @@ jobs:
 
       - name: Verify enabled MFA panel in isolated browser fixture
         run: node tests/browser/adminMfaEnabledSmoke.mjs
+
+      # Missing or modified approved photos must block the release, while
+      # leaving earlier browser diagnostics and screenshots available.
+      - name: Verify exact approved Luxury 3D artwork
+        if: ${{ !cancelled() }}
+        run: node scripts/verifyLuxury3dAssets.mjs
+

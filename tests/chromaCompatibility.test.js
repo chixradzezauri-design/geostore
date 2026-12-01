@@ -30,7 +30,7 @@ test('every CHROMA CSS rule has an explicit theme root and keeps lazy admin styl
 });
 test('standalone CHROMA uses existing shared editorial layout without enabling admin styles',()=>{
  const app=read('src/App.jsx'),v=read('src/components/StoreView.jsx');
- assert.ok(app.includes("data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma')"));
- assert.ok(v.includes('const editorialHero = signatureHero || chromaHero'));
+ assert.ok(app.includes("data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || Boolean(storefrontThemeScope(siteSettings?.visualDesign, activeTab)))"));
+ assert.ok(v.includes('const editorialHero = signatureHero || chromaHero || luxuryArtworkEnabled'));
  assert.ok(v.includes('data-signature-commerce={editorialHero ? "true" : undefined}'));
 });

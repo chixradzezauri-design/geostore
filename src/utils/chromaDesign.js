@@ -46,7 +46,7 @@ export function buildChromaDraft(raw) {
     }
   ]));
   return normalizeStorefrontVisualDesign({
-    ...design, chroma2026: true, theme: { ...CHROMA_THEME }, typography: { ...CHROMA_TYPOGRAPHY },
+    ...design, luxury3d2026: false, chroma2026: true, theme: { ...CHROMA_THEME }, typography: { ...CHROMA_TYPOGRAPHY },
     layout: { ...CHROMA_LAYOUT }, responsive
   });
 }

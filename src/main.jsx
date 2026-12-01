@@ -34,6 +34,12 @@ import './chromaWide.css'
 import './chromaVisualPolish.css'
 import './shoppingDiscovery.css'
 import './shoppingFast.css'
+import './luxury3dFoundation.css'
+import './luxury3dProducts.css'
+import './luxury3dCheckout.css'
+import './luxury3dDetail.css'
+import './luxury3dAccount.css'
+import './luxury3dResponsive.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)

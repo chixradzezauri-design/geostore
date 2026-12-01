@@ -39,7 +39,7 @@ export function applySignature2026Design(raw) {
     }
   ]));
   return normalizeStorefrontVisualDesign({
-    ...design, signature2026: true, chroma2026: false, theme, typography, layout, responsive,
+    ...design, luxury3d2026: false, signature2026: true, chroma2026: false, theme, typography, layout, responsive,
     sectionOrder: [...SIGNATURE_SECTION_ORDER],
     hero: { ...design.hero, overlayOpacity: 40, imagePositionX: 65 }
   });

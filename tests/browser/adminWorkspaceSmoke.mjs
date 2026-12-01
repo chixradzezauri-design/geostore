@@ -1059,6 +1059,26 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const frame=editor.locator('.gs-visual-preview-frame');
           const library=editor.locator('.gs-storefront-design-templates');
           await library.locator('summary').click();
+          // Exercise the actual owner-facing toggle and preview, not just the
+          // normalization helper. No save/publish writes are permitted here.
+          const luxuryOn=library.getByRole('button',{name:'Luxury 3D-ის გამოყენება',exact:true});
+          const luxuryOff=library.getByRole('button',{name:'წინა დიზაინზე დაბრუნება',exact:true});
+          const priorTheme=await frame.getAttribute('data-gs-storefront-theme');
+          const beforeLuxuryOrder=await frame.locator('.geostore-storefront').evaluate(el=>Array.from(el.querySelectorAll('[data-visual-editor-target="hero"],#gs-video-collections,#gs-video-catalog-anchor,#gs-catalog-products')).map(n=>n.id||'hero'));
+          await luxuryOn.click();
+          await frame.locator('[data-luxury-hero="true"]').waitFor({state:'visible'});
+          assert.equal(await frame.getAttribute('data-gs-storefront-theme'),'luxury-3d','Owner draft activates Luxury preview');
+          assert.equal(await luxuryOff.getAttribute('aria-pressed'),'true');
+          assert.equal(await page.locator('.geostore-shell[data-gs-storefront-theme="luxury-3d"]').count(),0,'Luxury preview does not restyle the admin shell');
+          await editor.getByRole('button',{name:'Mobile',exact:true}).click();
+          await frame.locator('.gs-luxury-filter-disclosure').waitFor({state:'visible'});
+          await editor.getByRole('button',{name:'Desktop',exact:true}).click();
+          await luxuryOff.click();
+          await luxuryOn.waitFor({state:'visible'});
+          assert.equal(await frame.getAttribute('data-gs-storefront-theme'),priorTheme,'Previous renderer restored by owner toggle');
+          assert.equal(await luxuryOn.getAttribute('aria-pressed'),'false');
+          assert.deepEqual(await frame.locator('.geostore-storefront').evaluate(el=>Array.from(el.querySelectorAll('[data-visual-editor-target="hero"],#gs-video-collections,#gs-video-catalog-anchor,#gs-catalog-products')).map(n=>n.id||'hero')),beforeLuxuryOrder,'Previous DOM order restored');
+          assert.deepEqual(writes,[],'Luxury activation and rollback stay in draft without live writes');
           await library.getByRole('textbox',{name:'შაბლონის სახელი',exact:true}).fill('Fixture design');
           await library.getByRole('button',{name:'მიმდინარე საიტის დიზაინის შენახვა',exact:true}).click();
           await library.getByText('Fixture design',{exact:true}).waitFor({state:'visible'});

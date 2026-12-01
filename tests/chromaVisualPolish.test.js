@@ -5,8 +5,8 @@ import postcss from 'postcss';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('deals nav follows actual visible eligible section and leaves Signature unchanged',()=>{
  const v=read('src/components/StoreView.jsx'),h=read('src/components/Header.jsx'),app=read('src/App.jsx');
- for(const token of ['chromaHero&&flashSaleProducts.length>0','sections?.flashSale!==false',"sectionOrder.includes('flashSale')",'onChromaDealsAvailability(chromaDealsAvailable)'])assert.ok(v.includes(token),token);
- assert.ok(h.includes("chroma && activeTab==='store' && chromaDealsAvailable"));
+ for(const token of ['(chromaHero||luxuryArtworkEnabled)&&flashSaleProducts.length>0','sections?.flashSale!==false',"sectionOrder.includes('flashSale')",'onChromaDealsAvailability(chromaDealsAvailable)'])assert.ok(v.includes(token),token);
+ assert.ok(h.includes("(chroma || luxury) && activeTab==='store' && chromaDealsAvailable"));
  assert.ok(h.includes('target?.getClientRects().length'));
  assert.ok(app.includes('onChromaDealsAvailability={setChromaDealsAvailable}'));
  assert.ok(read('src/components/StorefrontVisualEditor.jsx').includes('onChromaDealsAvailability={setPreviewDealsAvailable}'));
@@ -22,4 +22,13 @@ test('filter action has explicit panel scope to defeat legacy mobile button colo
  assert.ok(css.includes('.gs-catalog-controls[data-chroma-filters="true"] button.gs-chroma-filter-trigger'));
  assert.ok(css.includes('color:var(--gs-button-text)!important'));
  assert.ok(css.includes('button.gs-chroma-filter-trigger > svg'));
+});
+
+test('Luxury deals shortcut locates its own published flash section without changing Signature',()=>{
+ const v=read('src/components/StoreView.jsx'),h=read('src/components/Header.jsx');
+ assert.ok(v.includes('data-luxury-flash={luxuryArtworkEnabled ? "true" : undefined}'));
+ assert.ok(h.includes('document.querySelector(luxury?'));
+ assert.ok(h.includes('.gs-flash-sale-section[data-luxury-flash="true"]'));
+ assert.ok(h.includes('.gs-flash-sale-section[data-chroma-flash="true"]'));
+ assert.ok(h.includes("window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'"));
 });

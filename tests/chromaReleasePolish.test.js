@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('CHROMA compact labels retain full accessible names and old theme labels',()=>{
  const h=read('src/components/Header.jsx');
- for(const token of ['compactLabels=false',"ka:['მთავარი','კატალოგი','რჩეული','პროფილი']",'aria-label={labels[1]}','aria-label={wishlistCount>0?labels[2]','compactLabels={chroma}'])assert.ok(h.includes(token),token);
- assert.ok(read('src/components/StorefrontVisualEditor.jsx').includes('compactLabels={chromaStorefrontScope(previewDesign) === "chroma"}'));
+ for(const token of ['compactLabels=false',"ka:['მთავარი','კატალოგი','რჩეული','პროფილი']",'aria-label={labels[1]}','aria-label={wishlistCount>0?labels[2]','compactLabels={chroma || luxury}'])assert.ok(h.includes(token),token);
+ assert.ok(read('src/components/StorefrontVisualEditor.jsx').includes('compactLabels={Boolean(storefrontThemeScope(previewDesign))}'));
 });
 test('closed desktop assistance controls are in-flow while opened support stays fixed',()=>{
  const a=read('src/App.jsx'),css=read('src/chromaVisualPolish.css');

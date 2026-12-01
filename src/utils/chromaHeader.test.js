@@ -19,5 +19,5 @@ test('CHROMA header stylesheet is scoped and loaded after legacy styles',()=>{
  }
  const main=read('../main.jsx');
  assert.ok(main.indexOf("import './chromaHeader.css'")>main.indexOf("import './storefrontVideoRedesign.css'"));
- assert.ok(read('../components/StorefrontVisualEditor.jsx').includes("|| chromaStorefrontScope(previewDesign) === 'chroma'"));
+ assert.ok(read('../components/StorefrontVisualEditor.jsx').includes("|| Boolean(storefrontThemeScope(previewDesign))"));
 });

@@ -1,0 +1,136 @@
+/* Stage 9 — customer account and saved items. Scoped presentation only.
+   Auth, passkeys, private ownership, order states, notification and wardrobe
+   synchronization remain controlled by the existing application. */
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro {
+  --gs-profile-bg:#f7eee5;--gs-profile-soft:#fffaf4;
+  --gs-profile-ink:#241b16;--gs-profile-muted:#625044;
+  --gs-profile-line:#c5ae95;--gs-profile-primary:#392a20;
+  gap:16px !important;min-width:0;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-card,.gs-profile-orders,.gs-personal-offers,.gs-purchase-statistics),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page :is(.gs-wishlist-card,.gs-video-wishlist-empty),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-digital-wardrobe :is(.gs-wardrobe-hero,.gs-wardrobe-summary,.gs-wardrobe-generator,.gs-wardrobe-result-card,.gs-wardrobe-item-card) {
+  background:var(--gs-l3d-pearl) !important;color:var(--gs-l3d-ink) !important;
+  border:1px solid var(--gs-l3d-edge) !important;border-radius:16px !important;
+  box-shadow:var(--gs-l3d-shadow) !important;min-width:0;backdrop-filter:none !important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-card,.gs-profile-orders) {padding:clamp(14px,2.5vw,28px) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-card>h2,.gs-profile-orders>h3),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-title {
+  color:var(--gs-l3d-ink) !important;font-family:var(--gs-l3d-heading) !important;
+  font-size:clamp(21px,2.4vw,30px) !important;font-weight:650 !important;
+  letter-spacing:normal !important;text-shadow:0 1px 0 #fff9;
+  border-color:var(--gs-l3d-edge) !important;flex-wrap:wrap;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-card>h2,.gs-profile-orders>h3) > svg,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-title > svg {color:#765330 !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-identity > div,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-avatar-summary,.gs-avatar-editor,.gs-passkey-manager,.gs-passkey-item,.gs-profile-marketing),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-profile-order-row {
+  background:#fffaf4 !important;color:var(--gs-l3d-ink) !important;
+  border:1px solid var(--gs-l3d-edge) !important;border-radius:12px !important;
+  box-shadow:var(--gs-l3d-recess) !important;min-width:0;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-identity b {color:var(--gs-l3d-ink) !important;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-identity span,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-passkey-description,.gs-profile-order-date) {color:var(--gs-l3d-muted) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-security {border-color:var(--gs-l3d-edge) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-security h3 {color:#50351e !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-profile-order-code {color:#50351e !important;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-order-info {min-width:0;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-order-info > p,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-order-summary > span:first-child {color:var(--gs-l3d-ink) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-order-summary {gap:6px;flex-wrap:wrap;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-pro-count,.gs-profile-order-count) {
+  background:var(--gs-l3d-metal) !important;color:#352619 !important;
+  border:1px solid #a5815b !important;border-radius:999px !important;
+  box-shadow:var(--gs-l3d-shadow) !important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-pro-primary,.gs-passkey-action),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page :is(.gs-wishlist-add,.gs-wishlist-share,.gs-video-continue-shopping),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account :is(.gs-auth-form button[type="submit"],.gs-passkey-action),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-center-filters button[aria-pressed="true"] {
+  background:var(--gs-l3d-dark) !important;color:#fff8ef !important;
+  border:1px solid #a28160 !important;border-radius:999px !important;
+  box-shadow:var(--gs-l3d-shadow) !important;min-height:44px !important;
+  white-space:normal;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-profile-pro-secondary,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-detail-link,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications :is(.gs-notification-center-filters button,.gs-notification-clear-search,.gs-notification-order-link),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-passkey-item-actions button {
+  color:var(--gs-l3d-ink) !important;min-height:44px;white-space:normal;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-profile-pro-secondary,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-center-filters button:not([aria-pressed="true"]),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-order-link {
+  background:var(--gs-l3d-pearl) !important;border:1px solid var(--gs-l3d-edge) !important;
+  border-radius:10px !important;box-shadow:var(--gs-l3d-shadow) !important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-customer-order-progress {border-radius:12px !important;min-width:0;}
+/* Preserve original status colors, progress indicators and warning semantics. */
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-purchase-statistics-chart li > div {background:#dfd0c0 !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-purchase-statistics-chart i {background:linear-gradient(90deg,#805126,#c2a17a) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-purchase-statistics-values {overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-logout,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-remove {
+  color:#861c24 !important;background:#fff0ed !important;
+  border:1px solid #d4a09b !important;border-radius:10px !important;min-height:44px;min-width:44px;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-grid {gap:12px !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-card {padding:12px !important;gap:10px;flex-wrap:wrap;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-main {flex:1 1 160px;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-image {
+  background:#fffaf4 !important;border:1px solid var(--gs-l3d-edge) !important;
+  box-shadow:var(--gs-l3d-recess) !important;border-radius:10px !important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-product-title {color:var(--gs-l3d-ink) !important;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-product-price {color:#50351e !important;font-variant-numeric:tabular-nums;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-empty {color:var(--gs-l3d-muted) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-actions {max-width:100%;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog {
+  background:var(--gs-l3d-pearl) !important;color:var(--gs-l3d-ink) !important;
+  border:1px solid #c3a27d !important;border-radius:20px !important;
+  box-shadow:0 1px 1px #fff9 inset,0 16px 60px #140d0aa6 !important;
+  min-width:0;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account #geostore-auth-dialog-title,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications #gs-video-notifications-title,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog #gs-video-tracker-title {
+  color:var(--gs-l3d-ink) !important;font-family:var(--gs-l3d-heading) !important;
+  font-size:20px !important;letter-spacing:normal !important;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-auth-form > div:not(.gs-password-manager) > label {color:var(--gs-l3d-ink) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-auth-form input:not([type="checkbox"]),
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-center-controls input,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog .gs-order-tracker-form input,
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-passkey-edit input {
+  background:#fffaf4 !important;color:var(--gs-l3d-ink) !important;
+  border:1px solid #bfa58b !important;border-radius:10px !important;
+  box-shadow:var(--gs-l3d-recess) !important;min-height:44px !important;min-width:0;max-width:100%;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-auth-form input::placeholder,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications input::placeholder {color:#756151 !important;opacity:1;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-password-manager {
+  background:#fffaf4 !important;color:var(--gs-l3d-ink) !important;border-color:var(--gs-l3d-edge) !important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-password-manager :is(button,label,p) {color:var(--gs-l3d-ink) !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-password-manager input[type="checkbox"] {accent-color:#805126;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-results {min-height:0;overscroll-behavior-y:contain;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications :is(.gs-video-notification-card,.gs-notification-support-summary) {
+  background:#fffaf4 !important;color:var(--gs-l3d-ink) !important;
+  border:1px solid var(--gs-l3d-edge) !important;border-radius:12px !important;
+  box-shadow:var(--gs-l3d-shadow) !important;min-width:0;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-video-notification-card[data-notification-unread="true"] {border-inline-start:3px solid #805126 !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-read-label {color:#625044 !important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro button:disabled,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page button:disabled,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account button:disabled,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications button:disabled {opacity:.55 !important;cursor:not-allowed;}
+[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(button,input,select,summary):focus-visible,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page button:focus-visible,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account :is(button,input):focus-visible,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications :is(button,input):focus-visible,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog :is(button,input):focus-visible,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-digital-wardrobe :is(button,input,select):focus-visible {outline:2px solid #805126 !important;outline-offset:2px;}
+@media(max-width:640px) {
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro {gap:12px !important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro :is(.gs-profile-card,.gs-profile-orders) {padding:14px !important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-video-profile-identity {gap:8px !important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro .gs-profile-order-row {padding:12px !important;gap:8px !important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page .gs-wishlist-card {padding:10px !important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog {max-width:100%;padding:14px !important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account .gs-auth-form input:not([type="checkbox"]),[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications .gs-notification-center-controls input,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog .gs-order-tracker-form input {font-size:16px !important;}
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-profile-pro button,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-wishlist-page button,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--account button,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-commerce-dialog--notifications button,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-order-tracker-dialog button,[data-gs-storefront-theme="luxury-3d"].geostore-shell.geostore-fashion-store .gs-digital-wardrobe button {animation:none !important;transition:none !important;}
+}
