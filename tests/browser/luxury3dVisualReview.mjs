@@ -70,9 +70,19 @@ async function review(browser,engine,width){
   assert.deepEqual(order,['hero','gs-video-catalog-anchor','gs-video-collections','gs-catalog-products','flash','services']);
   await page.locator('.gs-luxury-inline-search input').waitFor({state:'visible'});
   await page.locator('.gs-luxury-collection-showcase').waitFor({state:'visible'});
+  const showcaseBounds=await page.evaluate(()=>{
+   const products=document.querySelector('#gs-catalog-products'),showcase=document.querySelector('.gs-luxury-collection-showcase'),layout=products.parentElement;
+   const rect=el=>{const {left,right,top,bottom,width,height}=el.getBoundingClientRect();return {left,right,top,bottom,width,height,order:getComputedStyle(el).order,area:getComputedStyle(el).gridArea};};
+   return {products:rect(products),showcase:rect(showcase),layout:{...rect(layout),display:getComputedStyle(layout).display,columns:getComputedStyle(layout).gridTemplateColumns,areas:getComputedStyle(layout).gridTemplateAreas}};
+  });
+  console.log('Luxury showcase '+prefix+' '+JSON.stringify(showcaseBounds));
+  await page.locator('.gs-luxury-products-layout').scrollIntoViewIfNeeded();
+  await capture(page,prefix+'-showcase-diagnostic');
+  assert.equal(showcaseBounds.layout.display,'grid');
   if(width>=1024){
-   const bounds=await page.evaluate(()=>({products:document.querySelector('#gs-catalog-products').getBoundingClientRect().right,showcase:document.querySelector('.gs-luxury-collection-showcase').getBoundingClientRect().left}));
-   assert.ok(bounds.showcase>=bounds.products-1,'Collection showcase alongside products on desktop');
+   assert.ok(showcaseBounds.showcase.left>=showcaseBounds.products.right-1 && showcaseBounds.showcase.top<showcaseBounds.products.bottom,'Collection showcase alongside products on desktop');
+  }else{
+   assert.ok(showcaseBounds.showcase.top>=showcaseBounds.products.bottom-1,'Collection follows products on mobile and tablet');
   }
   const products=page.locator('#gs-catalog-products');
   const expectedColumns=width<=359?1:width<=640?2:width<=1023?3:4;

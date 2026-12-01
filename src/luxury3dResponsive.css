@@ -294,3 +294,14 @@
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront[data-gs-dom-order="true"] > :is(.gs-catalog-controls,.gs-editorial-collections,.gs-luxury-products-layout,.gs-flash-sale-section,.gs-signature-service-strip,.gs-published-banners):not([data-gs-section-margin="true"]) {margin-top:12px!important;}
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront[data-gs-dom-order="true"] .gs-editorial-collections > .gs-category-grid {margin-top:8px!important;}
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront[data-gs-dom-order="true"] .gs-luxury-products-layout .gs-catalog-product-grid {margin-top:0!important;}
+
+/* Nested showcase: legacy catalogue order must not auto-place the products
+   after the editorial aside. Explicit areas preserve DOM/tab/visual order. */
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront > .gs-luxury-products-layout {display:var(--gs-show-products,grid)!important;grid-template-areas:"catalogue" "showcase";grid-template-columns:minmax(0,1fr)!important;width:100%;min-width:0;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront > .gs-luxury-products-layout > #gs-catalog-products {grid-area:catalogue;order:0!important;width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:0!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront > .gs-luxury-products-layout > .gs-luxury-collection-showcase {grid-area:showcase;order:0!important;min-width:0;max-width:100%;}
+@media(min-width:1024px) {
+ [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront > .gs-luxury-products-layout {grid-template-areas:"catalogue showcase";grid-template-columns:minmax(0,7fr) minmax(0,3fr)!important;}
+}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront > .gs-luxury-products-layout,
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="tablet"].geostore-fashion-store .geostore-storefront > .gs-luxury-products-layout {grid-template-areas:"catalogue" "showcase";grid-template-columns:minmax(0,1fr)!important;}
