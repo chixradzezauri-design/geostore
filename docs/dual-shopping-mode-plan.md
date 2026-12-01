@@ -63,3 +63,9 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Fast mode adds an in-stock-only filter on verified catalogue data, composed with current price/category/search filters and cleared by reset. No changes to discovery/legacy filtering when inactive.
 - Only verified, in-stock, priced, non-clothing/footwear products with no variant options qualify for direct add via the shared addToCart handler; other items retain the existing details and variant selection. No checkout bypass.
 - Added three tests; CI and real browser verification are still required. Size/color/brand filters are not added in this stage.
+
+## Stage 08 — character and decorative motion isolation
+- Enabled fast mode prevents automatic lazy mounts for storefront mascot, flash/product/search context cards, cart/wishlist empty-state characters, and success reactions; keep plain status/toast text and all commerce functions.
+- Discovery and legacy preserve published character settings, including reduced-motion handling already provided by the mascot. Existing owner/settings-authorized explicit character test remains available, including in fast mode; it is an intentional exception to automatic suppression.
+- Scoped fast styles reduce decorative motion on hero, banners, category cards, image overlays and flash timer reveal; countdown computation, sale deadlines, controls and admin preview are unchanged. Assets already loaded in another mode are not unloaded from browser cache.
+- Three automated regression contracts added. Actual network and motion measurements and enabled-mode browser validation remain pending.

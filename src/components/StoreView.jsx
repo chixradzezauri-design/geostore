@@ -18,7 +18,7 @@ import {
 
 
 import {getCharacterScenario} from '../utils/characterStudio.js';
-import { shoppingSectionOrder } from '../utils/shoppingMode.js';
+import { shoppingSectionOrder, allowsShoppingDecorations } from '../utils/shoppingMode.js';
 import { filterAvailableShoppingProducts, canFastAddProduct } from '../utils/fastShoppingProducts.js';
 const CharacterContextCard = React.lazy(()=>import('./CharacterMascot.jsx').then(module=>({default:module.CharacterContextCard})));
 
@@ -158,6 +158,7 @@ export default function StoreView({
   const [stockOnly, setStockOnly] = useState(false);
   const fastShopping = shoppingMode === 'fast' && !visualEditorViewport && !campaignPreviewOnly;
   const stockFilterActive = fastShopping && catalogueReady && stockOnly;
+  const shoppingDecorationsAllowed = allowsShoppingDecorations(fastShopping ? 'fast' : 'legacy');
   const fastLabels = ({ka:{stock:'მხოლოდ მარაგში',add:'კალათაში დამატება'},en:{stock:'In stock only',add:'Add to cart'},ru:{stock:'Только в наличии',add:'В корзину'}})[currentLang] || {stock:'მხოლოდ მარაგში',add:'კალათაში დამატება'};
 
   const [selectedSize, setSelectedSize] = useState('M');
@@ -577,7 +578,7 @@ export default function StoreView({
     onChromaDealsAvailability(chromaDealsAvailable);
     return ()=>onChromaDealsAvailability(false);
   },[chromaDealsAvailable,onChromaDealsAvailability]);
-  const flashCharacter=publishedCharacterSettings?.presentation==='greeting'&&getCharacterScenario(publishedCharacterSettings,'flash',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&flashSaleProducts.length>0});
+  const flashCharacter=shoppingDecorationsAllowed&&publishedCharacterSettings?.presentation==='greeting'&&getCharacterScenario(publishedCharacterSettings,'flash',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&flashSaleProducts.length>0});
   const flashSaleEndAt = getEarliestFlashSaleEnd(flashSaleProducts);
   const timeLeft = getFlashSaleCountdown(flashSaleEndAt, flashSaleClock);
 
@@ -632,8 +633,8 @@ export default function StoreView({
     : hasCustomProductVariants(selectedProduct) && !selectedCustomVariant ? storeText.variant
     : hasSizeColorInventory(selectedProduct) && !selectedSizeColorVariant ? storeText.sizePrompt
     : currentAvailableStock <= 0 ? storeText.outOfStock : '';
-  const productCharacter=getCharacterScenario(publishedCharacterSettings,'product',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&!!selectedProduct&&currentAvailableStock>0&&!purchaseUnavailableReason});
-  const searchEmptyCharacter=getCharacterScenario(publishedCharacterSettings,'searchEmpty',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&Boolean(String(searchQuery||'').trim())&&processedProducts.length===0});
+  const productCharacter=shoppingDecorationsAllowed&&getCharacterScenario(publishedCharacterSettings,'product',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&!!selectedProduct&&currentAvailableStock>0&&!purchaseUnavailableReason});
+  const searchEmptyCharacter=shoppingDecorationsAllowed&&getCharacterScenario(publishedCharacterSettings,'searchEmpty',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&Boolean(String(searchQuery||'').trim())&&processedProducts.length===0});
   const productGallery = selectedProduct ? [...new Set([selectedProduct.image, ...(Array.isArray(selectedProduct.gallery) ? selectedProduct.gallery : [])].filter(image => typeof image === 'string' && image.trim()))] : [];
   const activeGalleryIndex = productGallery.indexOf(activeImage || selectedProduct?.image);
   const galleryPhotoLabel = currentLang === 'en' ? 'Photo' : currentLang === 'ru' ? 'Фото' : 'ფოტო';

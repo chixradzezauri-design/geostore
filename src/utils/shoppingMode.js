@@ -61,3 +61,8 @@ export function shoppingSectionOrder(order, mode) {
   const priority = ['categories', 'filters', 'products'];
   return [...priority.filter(id => order.includes(id)), ...order.filter(id => !priority.includes(id))];
 }
+
+// Decorative work is optional; never use this gate for commerce or messages.
+export function allowsShoppingDecorations(mode) {
+  return mode !== SHOPPING_MODES.FAST;
+}

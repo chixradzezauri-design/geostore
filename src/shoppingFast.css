@@ -115,3 +115,14 @@
   flex:none;
   accent-color:#55318f;
 }
+
+/* Stop decorative motion, not countdown calculation or functional feedback. */
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-fashion-hero.gs-editorial-hero,
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-fashion-hero.gs-editorial-hero .gs-fashion-hero__image,
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-published-banners .gs-signature-banner-card,
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-card,
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-catalog-product-grid .gs-catalog-image-overlay,
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-flash-sale-countdown[data-flash-timer-motion="reveal"] {
+  animation:none !important;
+  transition:none !important;
+}
