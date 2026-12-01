@@ -4165,6 +4165,7 @@ export default function App() {
             storefrontDraftBusy={storefrontDraftBusy}
             onPublishStorefront={handlePublishStorefront}
             storefrontPublishBusy={storefrontPublishBusy}
+            publishedShoppingModeSettings={publishedShoppingModeSettings}
             publishedCharacterSettings={publishedCharacterSettings}
             onTestPublishedCharacter={testPublishedCharacter}
             characterMobile={characterMobile}

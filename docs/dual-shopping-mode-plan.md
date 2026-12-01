@@ -74,3 +74,9 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Compact product media controls use separated 44px targets with protected badge width. Long product/vendor/tag strings and switch labels wrap rather than expand their container.
 - Added an isolated published-config browser fixture, reusing deterministic purchase products and blocking writes to live services. Integrates Chromium widths 320/375/640/768/1024/1440 and WebKit 390 into the existing responsive workflow (no separate deployment).
 - Checks both enabled modes, bounds, fast grid columns, search, DOM order, stock filtering, persistence and disabled published rollback. These browser checks are newly committed, not yet executed successfully; fix any failures before approval.
+
+## Stage 10 — owner-controlled mode rollout / rollback
+- Visual Studio (main storefront, not campaign-only editor) displays published versus draft mode state. Owner chooses dual modes or returns to legacy presentation; both choices mark the existing draft dirty, require save and confirmed publish, and honor save/publish/restore locks.
+- Reuses the existing validated snapshot and authorized publish RPC; no schema, migration, live database write, or new deployment is needed for subsequent mode changes after code release. The full saved draft is published, not just the toggle; a historical design version uses the existing version history separately.
+- Published mode status is passed from App through AdminDashboardPro; the setting is not taken from local preferences. A confirmed disabled gate restores the existing storefront layer on next configuration refresh. Existing visitor preference is retained.
+- Added three integration contract tests; admin browser save/publish/rollback and responsive enabled-mode results remain release gates. No live production change.

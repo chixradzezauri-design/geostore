@@ -3,6 +3,7 @@ import StorefrontSectionGeometry from './StorefrontSectionGeometry.jsx';
 import { FLASH_CAMPAIGN_COPY_PRESETS, applyFlashCampaignCopyPreset } from '../utils/flashCampaignCopy.js';
 import StorefrontDesignTemplates from './StorefrontDesignTemplates.jsx';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
+import { normalizeShoppingModeSettings } from '../utils/shoppingMode.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown, ChevronUp, Monitor, RotateCcw, RotateCw,
@@ -248,6 +249,7 @@ export default function StorefrontVisualEditor({
   storefrontDraftBusy = false,
   onPublishStorefront,
   storefrontPublishBusy = false,
+  publishedShoppingModeSettings = null,
   campaignOnly = false
 }) {
   const initialDesign = normalizeStorefrontVisualDesign(siteSettings?.visualDesign);
@@ -460,6 +462,16 @@ export default function StorefrontVisualEditor({
     pendingTextEditsRef.current = { ...pendingTextEditsRef.current, [key]: value };
     if (typeof setSiteSettings === 'function') setSiteSettings(current => ({ ...(current || {}), [key]: value }));
     setSaveMessage('ტექსტის ცვლილებები მონახაზში ჯერ არ შენახულა.');
+  };
+
+  const draftShoppingEnabled = normalizeShoppingModeSettings(siteSettings?.shoppingMode).enabled;
+  const publishedShoppingEnabled = normalizeShoppingModeSettings(publishedShoppingModeSettings).enabled;
+  const shoppingModeBusy = heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy;
+  const changeDraftShoppingMode = enabled => {
+    if (!isOwner || campaignOnly || typeof setSiteSettings !== 'function' || shoppingModeBusy || heroImagePendingRef.current || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (typeof enabled !== 'boolean' || enabled === draftShoppingEnabled) return;
+    updateSiteText('shoppingMode', {enabled});
+    setSaveMessage('შოპინგის რეჟიმების ცვლილება ჯერ შეუნახავია. შეინახეთ მონახაზი და ცალკე გამოაქვეყნეთ.');
   };
 
   const handlePreviewSelect = event => {
@@ -1102,6 +1114,20 @@ export default function StorefrontVisualEditor({
             <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" /> {storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
             <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" /> {storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
           </div>
+      {!campaignOnly && <section data-admin-shopping-modes className="min-w-0 rounded-xl border border-slate-700 bg-slate-900/80 p-4 space-y-3" aria-labelledby="gs-shopping-mode-admin-title">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 id="gs-shopping-mode-admin-title" className="text-sm font-bold text-white">შოპინგის რეჟიმები და ძველი დიზაინი</h3>
+            <p className="mt-1 text-xs leading-5 text-slate-400">აირჩიეთ მომხმარებლებისთვის ორი რეჟიმი ან არსებული დიზაინი. პროდუქტები, ფასები და შეკვეთები უცვლელია.</p>
+          </div>
+          <span data-admin-shopping-published className="rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs text-slate-200">{publishedShoppingModeSettings == null ? 'გამოქვეყნებული სტატუსი უცნობია' : publishedShoppingEnabled ? 'გამოქვეყნებულია: ორი რეჟიმი' : 'გამოქვეყნებულია: ძველი დიზაინი'}</span>
+        </div>
+        <div role="group" aria-label="შოპინგის რეჟიმების მონახაზი" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {[{enabled:true,label:'ორი რეჟიმის ჩართვა',hint:'აღმოჩენა და სწრაფი შოპინგი'},{enabled:false,label:'ძველი დიზაინის დაბრუნება',hint:'არსებული გამოქვეყნებული დიზაინის სტილები'}].map(option=><button key={String(option.enabled)} type="button" data-admin-shopping-choice={String(option.enabled)} aria-pressed={draftShoppingEnabled===option.enabled} disabled={!isOwner||shoppingModeBusy||typeof setSiteSettings!=='function'} onClick={()=>changeDraftShoppingMode(option.enabled)} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-3 py-2 text-left text-xs text-slate-200 aria-pressed:border-emerald-400 aria-pressed:bg-emerald-400/10 disabled:opacity-50"><strong className="block break-words">{option.label}</strong><span className="mt-1 block break-words text-[11px] text-slate-400">{option.hint}</span></button>)}
+        </div>
+        <p data-admin-shopping-draft role="status" className="text-xs leading-5 text-slate-300">მონახაზი: {draftShoppingEnabled?'ორი რეჟიმი':'ძველი დიზაინი'}. {draftShoppingEnabled!==publishedShoppingEnabled?'გამოქვეყნებული დიზაინი ჯერ არ შეცვლილა. ':''}{isOwner?'შეინახეთ მონახაზი და დააჭირეთ გამოქვეყნებას. ამ მოქმედებას ახალი Deployment არ სჭირდება; ღია გვერდებზე განახლება შეიძლება დაყოვნდეს.':'რეჟიმების შეცვლა და გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია.'}</p>
+        <p className="text-[11px] leading-5 text-slate-400">ეს არჩევანი თიშავს მხოლოდ ახალ შოპინგის რეჟიმებს. სხვა დიზაინის ისტორიული ვერსიის აღსადგენად გამოიყენეთ ქვემოთ არსებული ვერსიების ისტორია. გამოქვეყნება მოიცავს მთელ მიმდინარე მონახაზს.</p>
+      </section>}
       <nav className="admin-unified-editor-jumps" aria-label="ვიზუალური რედაქტორის სწრაფი გადასვლები">
         {[[ 'controls','პარამეტრები' ],['preview','წინასწარი ნახვა']].map(([key,label]) => (
           <button key={key} type="button" onClick={event => {

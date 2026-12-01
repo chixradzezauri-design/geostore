@@ -1032,6 +1032,7 @@ export default function AdminDashboardPro({
   storefrontDraftBusy = false,
   onPublishStorefront,
   storefrontPublishBusy = false,
+  publishedShoppingModeSettings = null,
   publishedCharacterSettings = null,
   onTestPublishedCharacter,
   characterMobile = false,
@@ -7721,6 +7722,7 @@ export default function AdminDashboardPro({
               storefrontDraftBusy={storefrontDraftBusy}
               onPublishStorefront={onPublishStorefront}
               storefrontPublishBusy={storefrontPublishBusy}
+              publishedShoppingModeSettings={publishedShoppingModeSettings}
             />
           </React.Suspense>
         )}
