@@ -22,8 +22,8 @@ test('storefront uses one keyed section renderer and editor retains the original
 });
 test('fast search stays visible without a misleading dismiss action', () => {
   const header = read('../src/components/Header.jsx');
-  assert.match(header, /const searchVisible = chroma \|\| !signature[^;]*\|\| fastShopping/);
-  assert.match(header, /signature && !chroma && !fastShopping &&/);
+  assert.match(header, /const searchVisible = luxury \|\| chroma \|\| !signature[^;]*\|\| fastShopping/);
+  assert.match(header, /signature && !chroma && !luxury && !fastShopping &&/);
 });
 test('fast styles are isolated and preserve interactive controls', () => {
   const root = postcss.parse(css);
