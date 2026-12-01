@@ -1,4 +1,5 @@
 import {normalizeConciergeAdvice} from './characterAdvice.js';
+import {normalizePerformerSettings} from './characterPerformer.js';
 // Shared, bounded configuration; unconfigured storefronts remain unchanged.
 export const CHARACTERS = Object.freeze([
   { id:'fox', name:'GeoFox', label:'მელა', color:'#f59e0b', lines:{ka:'გამარჯობა! დღეს რა მაგარს ვიპოვით?',en:'Hi! Let’s find something great today!',ru:'Привет! Найдём что-нибудь классное?'} },
@@ -156,6 +157,7 @@ export function normalizeCharacterSettings(raw){
   const s=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
   return {
     presentation:pick(s.presentation,['performer','greeting'],'performer'),
+    performer:normalizePerformerSettings(s.performer,CHARACTERS.map(c=>c.id)),
     enabled:s.enabled===true, character:pick(s.character,CHARACTERS.map(c=>c.id),'fox'),
     rotation:pick(s.rotation,['fixed','random','daypart','seasonal','sequence'],'fixed'),
     behavior:pick(s.behavior,CHARACTER_MOTIONS,'run-wave'),

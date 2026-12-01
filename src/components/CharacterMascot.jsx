@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {CHARACTERS,CHARACTER_SESSION_KEY,characterMessage,normalizeCharacterSettings,selectCharacter,resolveCharacterSeason,characterAppearanceStyle,styledCharacter,characterInteractionCopy,activeCharacterEvent,applyCharacterEvent,winterConciergePresentation,characterSettingsRevision,characterRevisionSeen,CHARACTER_REPEAT_KEY,characterRepeatRecord,characterRepeatDelay,nextConciergeCharacter,conciergePlacement,chooseConciergeTarget,CHARACTER_GUIDE_TARGETS,applyCharacterProfile,chooseCharacterGuideTarget,blackFridayWindow} from '../utils/characterStudio.js';
 import './characterStudio.css';
 import './characterPerformer.css';
-import {buildPerformerSequence, performerPhaseDuration} from '../utils/characterPerformer.js';
+import {buildPerformerSequence, performerPhaseDuration, resolvePerformerSettings} from '../utils/characterPerformer.js';
 import {chooseConciergeAdvice,CONCIERGE_ADVICE_LABEL,nextConciergeAdvice,CONCIERGE_INTERACTIVE_COPY,conciergeInteractionDeadline,CONCIERGE_HELP_COPY,conciergeHelpChoices,conciergeHelpRequest} from '../utils/characterAdvice.js';
 import {conciergeProducts,chooseConciergeProduct,CONCIERGE_PRODUCT_COPY,conciergeSaleProducts,chooseConciergeSale,CONCIERGE_SALE_COPY,conciergeRecommendationPool} from '../utils/characterRecommendations.js';
 import {MASCOT_3D_IDS} from '../utils/mascot3DModels.js';
@@ -184,7 +184,9 @@ export function CharacterScene({character,settings,lang='ka',preview=false,inter
 // Silent performance uses the existing articulated WebGL models with a vector fallback.
 export function CharacterPerformance({character,settings,preview=false,sequenceIndex=0}){
  const [phase,setPhase]=useState(0);
- const sequence=buildPerformerSequence(settings.behavior,sequenceIndex);
+ const performer=resolvePerformerSettings(settings.performer,character.id);
+ const performanceKey=JSON.stringify(performer);
+ const sequence=buildPerformerSequence(settings.behavior,sequenceIndex,performer);
  const step=sequence[Math.min(phase,sequence.length-1)];
  const seconds=performerPhaseDuration(settings.duration,sequence.length);
  useEffect(()=>{
@@ -193,11 +195,11 @@ export function CharacterPerformance({character,settings,preview=false,sequenceI
    let current=0;
    const timer=setInterval(()=>{current++;if(current<sequence.length)setPhase(current);else clearInterval(timer);},seconds*1000);
    return()=>clearInterval(timer);
- },[settings.behavior,settings.duration,sequenceIndex,seconds,sequence.length]);
+ },[settings.behavior,settings.duration,sequenceIndex,seconds,sequence.length,performanceKey]);
  const art=styledCharacter(character,settings);
  const fallback=<CharacterArt character={art} emotion={step.emotion} season={settings.season}/>;
  const use3D=MASCOT_3D_IDS.includes(character.id)&&settings.appearance?.renderMode!=='vector'&&['none','winter'].includes(resolveCharacterSeason(settings.season));
- return <div className={'gs-character-performer'+(preview?' gs-character-performer-preview':'')} data-character-performance="true" data-performance-side={settings.side==='right'?'right':'left'} aria-hidden="true" style={{...characterAppearanceStyle(settings.appearance),'--gs-performance-phase':seconds+'s'}}>
+ return <div className={'gs-character-performer'+(preview?' gs-character-performer-preview':'')} data-character-performance="true" data-performance-side={settings.side==='right'?'right':'left'} data-performance-placement={settings.placement==='middle'?'middle':'bottom'} aria-hidden="true" style={{...characterAppearanceStyle(settings.appearance),'--gs-performance-phase':seconds+'s','--gs-performance-mobile-size':performer.mobileSize+'px','--gs-performance-desktop-size':performer.desktopSize+'px'}}>
    <div key={phase} className="gs-character-performer-track" data-performance-action={step.action} data-performance-first={step.first?"true":undefined} data-performance-last={step.last?"true":undefined} style={{"--gs-performance-from":step.from,"--gs-performance-to":step.to}}>
      {['rope','swing'].includes(step.action)&&<div className="gs-character-performer-rope"/>}
      <div className="gs-character-performer-model">

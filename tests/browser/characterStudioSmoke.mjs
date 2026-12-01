@@ -76,6 +76,7 @@ async function verifySilentPerformance(browser,host){
   assert.equal(await track.evaluate(el=>el.style.getPropertyValue('--gs-performance-from')),'0');
   await performer.locator('[data-performance-action="jump"]').waitFor({state:'visible',timeout:8000});
   assert.equal(await performer.locator('[data-performance-action="jump"]').evaluate(el=>el.style.getPropertyValue('--gs-performance-from')),'0.88');
+  assert.equal(await performer.evaluate(el=>el.style.getPropertyValue('--gs-performance-mobile-size')),'124px');
   assert.ok(await performer.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
   assert.deepEqual(errors,[]);
  }finally{await context.close();}

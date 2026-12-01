@@ -2,6 +2,9 @@ import React,{useEffect,useState} from 'react';
 import {CONCIERGE_ADVICE,chooseConciergeAdvice,nextConciergeAdvice,CONCIERGE_INTERACTIVE_COPY,conciergeHelpRequest,CONCIERGE_HELP_COPY} from '../utils/characterAdvice.js';
 import {CHARACTERS,CHARACTER_SCENARIOS,getCharacterScenario,normalizeCharacterSettings,selectCharacter,styledCharacter,DEFAULT_CHARACTER_APPEARANCE,CHARACTER_GREETING_LANGS,FUNNY_GREETINGS,CHARACTER_GREETING_TONES,CHARACTER_EVENT_LIMIT,CHARACTER_EVENT_THEMES,characterCalendarDay,activeCharacterEvent,applyCharacterEvent,characterDisplayReason,CONCIERGE_PRESETS,applyConciergePreset,CHARACTER_PROFILE_ROLES,applyCharacterProfile,applyRecommendedCharacterRoles} from '../utils/characterStudio.js';
 import {CharacterArt,CharacterScene,CharacterContextCard,CharacterReaction,CharacterPerformance} from './CharacterMascot.jsx';
+import {PERFORMER_ACTION_IDS,PERFORMER_ROUTINES} from '../utils/characterPerformer.js';
+const performanceLabels={rope:'თოკით ჩამოსვლა',walk:'სიარული',jump:'ხტუნვა',dance:'ცეკვა',peek:'გამოხედვა',bow:'თავის დაკვრა',slide:'სრიალი',spin:'შემობრუნება',sneak:'შემოპარვა',wave:'ხელის დაქნევა',look:'დათვალიერება',swing:'თოკზე ქანაობა',run:'სირბილი',stumble:'წაბორძიკება',flip:'სალტო',sit:'დაჯდომა'};
+const routineLabels={auto:'ყველა სცენარი მონაცვლეობით',rope:'თოკი და ნახტომები',comedy:'კომედიური',dance:'ცეკვა და გამოხედვა',acrobat:'აკრობატული',swing:'თოკზე ქანაობა და სირბილი',inherit:'საერთო სცენარი'};
 
 const field='w-full rounded-xl border border-slate-600 bg-slate-950 p-2.5 text-sm text-slate-100';
 const choices={
@@ -20,6 +23,7 @@ const choices={
 export default function AdminCharacterStudio({siteSettings,publishedSettings=null,onTestPublishedCharacter,actualMobile=false,setSiteSettings,busy=false,lang='ka'}){
   const s=normalizeCharacterSettings(siteSettings?.characterStudio);
   const [preview,setPreview]=useState(null);
+  const [performanceCharacter,setPerformanceCharacter]=useState('fox');
   const [presetKey,setPresetKey]=useState('balanced');
   const [demoOpen,setDemoOpen]=useState(false);
   const [profileId,setProfileId]=useState('fox');
@@ -76,6 +80,9 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
     setSiteSettings(previous=>{const raw=previous?.characterStudio||{};const normalized=normalizeCharacterSettings(raw);return {...previous,characterStudio:{...raw,profiles:{...normalized.profiles,[profileId]:{...profile,...patch}}}};});
   };
   const updateAppearance=(patch)=>update({appearance:{...s.appearance,...patch}});
+  const updatePerformance=patch=>update({performer:{...s.performer,...patch}});
+  const performanceProfile=s.performer.characters[performanceCharacter]||{routine:'inherit',desktopSize:null,mobileSize:null};
+  const updatePerformanceProfile=patch=>updatePerformance({characters:{...s.performer.characters,[performanceCharacter]:{...performanceProfile,...patch}}});
   const updatePalette=(color)=>update({palette:{...s.palette,[s.character]:color}});
   useEffect(()=>{
     if(!preview)return;
@@ -146,7 +153,23 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
     <details className="gs-character-admin-section" data-character-motion>
       <summary>მოძრაობა, დრო და მოწყობილობები</summary>
       <label className="block text-xs text-slate-300 pt-2">გამოჩენის რეჟიმი<select aria-label="პერსონაჟის გამოჩენის რეჟიმი" className={field} disabled={busy} value={s.presentation} onChange={e=>update({presentation:e.target.value})}><option value="performer">მხიარული 3D მოძრაობები — ტექსტის გარეშე</option><option value="greeting">ძველი მისალმება და რჩევები</option></select></label>
-      {s.presentation==="performer"&&<div className="gs-character-preview gs-performance-admin-preview" data-device={previewMobile?"mobile":"desktop"}><CharacterPerformance key={JSON.stringify([s.character,s.behavior,s.duration,s.appearance,s.season])} character={selectedCharacter} settings={s} preview/></div>}
+      {s.presentation==="performer"&&<section data-character-performer-controls className="space-y-3 rounded-xl border border-slate-600 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div><strong className="text-sm text-white">3D Performer — მოძრაობები და ზომები</strong><p className="text-xs text-slate-400">ტექსტის გარეშე, დამოუკიდებელი პარამეტრები თითოეული მოწყობილობისთვის.</p></div><button type="button" data-character-performer-active-preset disabled={busy} className="min-h-11 rounded-lg border border-emerald-400 px-3 text-xs font-bold text-emerald-200" onClick={()=>update({presentation:'performer',frequency:'repeat',rotation:'sequence',side:'alternate',duration:12,repeatInterval:30,repeatLimit:8,performer:{...s.performer,routine:'auto',travel:true}})}>აქტიური შოუს რეჟიმი</button></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-xs text-slate-300">Performer — ტელეფონის ზომა: {s.performer.mobileSize}px<input aria-label="Performer — ტელეფონის ზომა" type="range" min="96" max="160" step="1" className="w-full" value={s.performer.mobileSize} disabled={busy} onChange={e=>updatePerformance({mobileSize:Number(e.target.value)})}/></label>
+          <label className="block text-xs text-slate-300">Performer — კომპიუტერის ზომა: {s.performer.desktopSize}px<input aria-label="Performer — კომპიუტერის ზომა" type="range" min="140" max="240" step="1" className="w-full" value={s.performer.desktopSize} disabled={busy} onChange={e=>updatePerformance({desktopSize:Number(e.target.value)})}/></label>
+          <label className="block text-xs text-slate-300">საერთო შოუს სცენარი<select aria-label="საერთო შოუს სცენარი" className={field} value={s.performer.routine} disabled={busy} onChange={e=>updatePerformance({routine:e.target.value})}>{PERFORMER_ROUTINES.map(key=><option key={key} value={key}>{routineLabels[key]}</option>)}</select></label>
+          <label className="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" checked={s.performer.travel} disabled={busy} onChange={e=>updatePerformance({travel:e.target.checked})}/> საიტზე ჰორიზონტალური გადაადგილება</label>
+        </div>
+        <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-2"><legend className="text-xs text-slate-300 mb-2">დაშვებული მოძრაობები · {s.performer.actions.length}/16</legend>{PERFORMER_ACTION_IDS.map(id=><label key={id} className="flex items-center gap-2 min-h-11 text-xs text-slate-100"><input type="checkbox" checked={s.performer.actions.includes(id)} disabled={busy||(s.performer.actions.length===1&&s.performer.actions.includes(id))} onChange={e=>updatePerformance({actions:e.target.checked?[...s.performer.actions,id]:s.performer.actions.filter(key=>key!==id)})}/>{performanceLabels[id]}</label>)}</fieldset>
+        <div className="border-t border-slate-600 pt-3 space-y-2">
+          <label className="block text-xs text-slate-300">ინდივიდუალური Performer<select aria-label="ინდივიდუალური Performer" className={field} value={performanceCharacter} onChange={e=>setPerformanceCharacter(e.target.value)}>{CHARACTERS.map(ch=><option key={ch.id} value={ch.id}>{ch.name}</option>)}</select></label>
+          <label className="block text-xs text-slate-300">პერსონაჟის სცენარი<select aria-label="პერსონაჟის სცენარი" className={field} value={performanceProfile.routine} disabled={busy} onChange={e=>updatePerformanceProfile({routine:e.target.value})}>{['inherit',...PERFORMER_ROUTINES].map(key=><option key={key} value={key}>{routineLabels[key]}</option>)}</select></label>
+          <div className="grid gap-2 sm:grid-cols-2">{[['mobileSize','ტელეფონის ინდივიდუალური ზომა',96,160],['desktopSize','კომპიუტერის ინდივიდუალური ზომა',140,240]].map(([key,label,min,max])=><label key={key} className="block text-xs text-slate-300">{label}<select aria-label={label} className={field} disabled={busy} value={performanceProfile[key]??''} onChange={e=>updatePerformanceProfile({[key]:e.target.value===''?null:Number(e.target.value)})}><option value="">საერთო ზომა</option>{[...new Set([min,min+16,Math.round((min+max)/2),max,performanceProfile[key]].filter(v=>v!==null))].sort((a,b)=>a-b).map(v=><option key={v} value={v}>{v}px</option>)}</select></label>)}</div>
+          <button type="button" disabled={busy} className="min-h-11 rounded-lg border border-slate-500 px-3 text-xs text-slate-100" onClick={()=>{const next={...s.performer.characters};delete next[performanceCharacter];updatePerformance({characters:next});}}>ინდივიდუალური პარამეტრების გასუფთავება</button>
+        </div>
+        <p className="text-xs text-slate-400">არჩეული მოძრაობების სია ყველა სცენარს ზღუდავს. ინდივიდუალური რეჟიმი საერთო ჩართვას, სიხშირესა და მოწყობილობების უფლებებს არ ცვლის. აქტიური შოუს ღილაკი არ რთავს პერსონაჟს და არ აქვეყნებს მონახაზს.</p>
+      </section>}
       <p className="text-xs text-slate-400">მოძრაობის რეჟიმი არ აჩვენებს ტექსტის ბუშტებს, არ ხსნის პროდუქტებს და არ ბლოკავს შეხებას. ძველი რეჟიმი ინარჩუნებს მისალმებებსა და რჩევებს.</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
       {choose('rotation','პერსონაჟის შერჩევა')}{choose('behavior','მოძრაობა')}{choose('emotion','ემოცია')}{choose('season','სეზონური აქსესუარი')}{choose('side','გამოსვლის მხარე')}{choose('placement','გამოჩენის პოზიცია')}{choose('frequency','გამოჩენის სიხშირე')}{choose('pages','გვერდები')}
@@ -230,7 +253,7 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
     </div>
     <div data-character-playback data-playing={preview?'true':'false'} className="gs-character-preview mx-auto w-full" data-device={previewMobile?'mobile':'desktop'} style={{maxWidth:previewMobile?320:undefined}}>
       <span className="gs-character-preview-label text-xs">GEOSTORE · {previewMobile?'მობილური':'კომპიუტერი'} · {preview?'ანიმაცია':'გადახედვა'}</span>
-      {preview?<PreviewPlayback key={preview.key} preview={preview} lang={lang} visitorPreview={visitorPreview}/>:<CharacterScene key={String(visitorPreview)} character={selectedCharacter} settings={{...s,behavior:'still'}} lang={lang} preview visitorPreview={visitorPreview}/>}
+      {preview?<PreviewPlayback key={preview.key} preview={preview} lang={lang} visitorPreview={visitorPreview}/>:s.presentation==='performer'?<div className="gs-character-performer-idle"><CharacterArt character={styledCharacter(selectedCharacter,s)} emotion={s.emotion} season={s.season}/></div>:<CharacterScene key={String(visitorPreview)} character={selectedCharacter} settings={{...s,behavior:'still'}} lang={lang} preview visitorPreview={visitorPreview}/>}
     </div>
     <details className="gs-character-admin-section" data-character-calendar onToggle={e=>{if(!e.currentTarget.open)setEventPreview(null);}}>
       <summary className="cursor-pointer text-sm font-bold text-white">ღონისძიებების კალენდარი</summary>
@@ -275,7 +298,9 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
 function PreviewPlayback({preview,lang,visitorPreview=false}){
   const [visible,setVisible]=useState(false);
   useEffect(()=>{const timer=setTimeout(()=>setVisible(true),preview.settings.delay*1000);return()=>clearTimeout(timer);},[preview]);
-  return visible?<CharacterScene key={String(visitorPreview)} character={preview.character} settings={preview.settings} lang={lang} preview visitorPreview={visitorPreview}/>:null;
+  if(!visible)return null;
+  if(preview.settings.presentation==='performer')return <CharacterPerformance character={preview.character} settings={preview.settings} preview/>;
+  return <CharacterScene key={String(visitorPreview)} character={preview.character} settings={preview.settings} lang={lang} preview visitorPreview={visitorPreview}/>;
 }
 
 function ConciergeFunctionalDemo({settings,lang}){

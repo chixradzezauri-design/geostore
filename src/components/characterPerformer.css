@@ -1,6 +1,6 @@
 /* Silent theatrical layer: no text, no hit target, no content reflow. */
 .gs-character-performer{
- --gs-performance-size:clamp(96px,29vw,138px);
+ --gs-performance-size:min(var(--gs-performance-mobile-size,124px),42vw,30vh);
  --gs-performance-floor:calc(92px + env(safe-area-inset-bottom,0px));
  --gs-performance-edge:12px;
  position:fixed;inset:0;z-index:19;overflow:hidden;pointer-events:none!important;
@@ -67,12 +67,16 @@
 @keyframes gs-performer-stumble{0%,100%{transform:none}25%{transform:rotate(24deg) translateY(4px)}50%{transform:rotate(-17deg) translateY(-12px)}75%{transform:rotate(7deg)}}
 @keyframes gs-performer-flip{0%{transform:none}16%{transform:scale(1.08,.91)}50%{transform:translateY(-84px) rotate(180deg)}84%{transform:rotate(360deg) scale(1.06,.92)}100%{transform:rotate(360deg)}}
 @keyframes gs-performer-sit{0%,100%{transform:none}36%,74%{transform:scale(1.05,.78)}}
-@media(min-width:768px){.gs-character-performer{--gs-performance-size:clamp(150px,16vw,220px);--gs-performance-floor:24px;--gs-performance-edge:24px}}
+@media(min-width:768px){.gs-character-performer{--gs-performance-size:min(var(--gs-performance-desktop-size,190px),24vw,34vh);--gs-performance-floor:24px;--gs-performance-edge:24px}}
 @media(max-height:480px){.gs-character-performer{--gs-performance-size:84px;--gs-performance-floor:76px}}
-.gs-character-performer-preview{position:relative;inset:auto;min-height:230px;max-width:100%;--gs-performance-floor:8px;--gs-performance-size:110px;--gs-performance-edge:8px;z-index:auto}
+.gs-character-performer-preview{position:relative;inset:auto;min-height:230px;max-width:100%;--gs-performance-floor:8px;--gs-performance-size:min(var(--gs-performance-desktop-size,190px),58cqw,186px);--gs-performance-edge:8px;z-index:auto}
 .gs-character-performer-preview{container-type:inline-size;--gs-performance-travel:max(0px,min(150px,calc(100cqw - var(--gs-performance-size) - 2 * var(--gs-performance-edge))))}
 .gs-character-performer-preview .gs-character-performer-rope{height:260px}
 @media(prefers-reduced-motion:reduce){.gs-character-performer-track,.gs-character-performer *{animation:none!important;transition:none!important;transform:none!important;translate:none!important}.gs-character-performer-rope{display:none}}
 
 /* Never show decorative motion above a product dialog or active native filter sheet. */
 .geostore-shell:has(.gs-product-modal,[data-chroma-detail],.gs-chroma-filter-sheet[open]) .gs-character-performer:not(.gs-character-performer-preview){visibility:hidden!important}
+
+.gs-character-preview[data-device="mobile"] .gs-character-performer-preview{--gs-performance-size:min(var(--gs-performance-mobile-size,124px),48cqw,160px)}
+.gs-character-performer-idle{width:min(128px,55%);margin-inline:auto}
+@media(min-width:768px) and (min-height:481px){.gs-character-performer:not(.gs-character-performer-preview)[data-performance-placement="middle"]{--gs-performance-floor:clamp(100px,32vh,320px)}}
