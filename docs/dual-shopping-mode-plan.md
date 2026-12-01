@@ -27,3 +27,11 @@ Design direction approved 2026-12-01. One feature branch and one draft PR; no pr
 
 ## Current scope
 Initial model and tests only. No existing source file, schema, Vercel setting or live storefront is changed by this commit. Full audit, runtime integration, CI and release checks remain pending.
+
+## Stage 02 — reversible rollout foundation
+- Preserve the pre-feature design as an explicit legacy state, separate from discovery and fast. All new visual changes must be gated and scoped; legacy must not acquire new UI or CSS.
+- Published siteSettings.shoppingMode.enabled must be strictly true to enable modes; missing or invalid values default to legacy. Customer local preference and unpublished admin drafts cannot activate the feature.
+- Existing published storefront load/refresh and confirmed publish update the rollout state. Do not introduce a separate API or schema migration.
+- Planned admin UI: Visual Studio > Shopping modes, with a clear on/off control and explicit publish action. Disabling restores legacy presentation without changing product data, user state, or saved mode preference. Keep legacy layout tokens and sections intact. Do not claim the control is available until integrated and verified.
+- First load without verified config remains legacy. Existing public config refresh cadence applies; remote changes are not guaranteed instantaneous or offline.
+- This commit wires the gate and initial preference into App and adds focused tests. Mode switch UI and visual implementation remain pending.

@@ -29,3 +29,14 @@ export function persistShoppingMode(mode, storage) {
     return false;
   }
 }
+
+// A separate admin rollout gate keeps the existing design available unchanged.
+// Unknown, missing, or malformed configurations must never activate new UI.
+export function normalizeShoppingModeSettings(value) {
+  return { enabled: Boolean(value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'enabled') && value.enabled === true) };
+}
+
+export function resolveShoppingMode(settings, preference) {
+  if (!normalizeShoppingModeSettings(settings).enabled) return 'legacy';
+  return normalizeShoppingMode(preference);
+}

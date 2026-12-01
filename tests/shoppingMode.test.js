@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SHOPPING_MODES, SHOPPING_MODE_STORAGE_KEY, normalizeShoppingMode, readShoppingMode, persistShoppingMode } from '../src/utils/shoppingMode.js';
+import { SHOPPING_MODES, SHOPPING_MODE_STORAGE_KEY, normalizeShoppingMode, readShoppingMode, persistShoppingMode, normalizeShoppingModeSettings, resolveShoppingMode } from '../src/utils/shoppingMode.js';
 
 function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -44,4 +44,21 @@ test('blocked browser storage does not break storefront rendering or switching',
 test('works when browser storage is absent', () => {
   assert.equal(readShoppingMode({}), 'discovery');
   assert.equal(persistShoppingMode('fast', {}), false);
+});
+
+test('legacy is the default even with a previously saved fast preference', () => {
+  for (const settings of [undefined, null, false, true, [], {}, {enabled:false}, {enabled:'true'}, {enabled:1}, Object.create({enabled:true})]) {
+    assert.deepEqual(normalizeShoppingModeSettings(settings), {enabled:false});
+    assert.equal(resolveShoppingMode(settings, 'fast'), 'legacy');
+    assert.equal(resolveShoppingMode(settings, 'discovery'), 'legacy');
+  }
+});
+
+test('published enable, disable and re-enable preserve the customer preference', () => {
+  const storage = memoryStorage({[SHOPPING_MODE_STORAGE_KEY]: 'fast'});
+  assert.equal(resolveShoppingMode({enabled:true}, readShoppingMode(storage)), 'fast');
+  assert.equal(resolveShoppingMode({enabled:false}, readShoppingMode(storage)), 'legacy');
+  assert.equal(readShoppingMode(storage), 'fast');
+  assert.equal(resolveShoppingMode({enabled:true}, readShoppingMode(storage)), 'fast');
+  assert.equal(resolveShoppingMode({enabled:true}, 'invalid'), 'discovery');
 });
