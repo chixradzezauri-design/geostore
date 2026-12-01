@@ -47,3 +47,8 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Synchronize mode across tabs in the same browser storage area, ignoring unrelated keys and stale event payloads. Remove the listener on unmount. If reads are blocked, preserve in-session state.
 - Clearing or invalidating the preference falls back to discovery when enabled; disabled published settings always resolve to legacy. No account or cross-device preference synchronization is introduced.
 - Added four unit cases and one source-level integration guard. Actual reload/tab/legacy browser regression remains a release gate.
+
+## Stage 05 — discovery visual layer
+- Added isolated CSS for the existing hero, collection cards and published banners, with a restrained violet accent, softer surfaces, responsive typography and reduced-motion rules. No catalogue items, images, prices, promotional text, section order or purchase logic were replaced.
+- Explicit editor typography, button, border radius and shadow tokens remain first in the relevant declarations. The legacy state and editor preview do not match the discovery selectors.
+- Three automated CSS contract tests added. Exact visual match to the concept, enabled-mode screenshots, contrast and responsive browser verification remain pending; dedicated character/animation behavior belongs to stage 08.
