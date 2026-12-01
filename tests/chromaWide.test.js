@@ -19,6 +19,14 @@ test('CHROMA shared layout tokens use real viewport boundaries',()=>{
 test('wide hero uses one shared split for copy and image, with scoped preview overrides',()=>{
  const css=postcss.parse(read('src/chromaWide.css'));
  css.walkRules(r=>{for(const s of r.selectors)assert.ok(s.startsWith('[data-gs-storefront-theme="chroma"].geostore-fashion-store'),s);});
- for(const token of ['--gs-chroma-hero-split','width:var(--gs-chroma-hero-split)','inset:0 0 0 var(--gs-chroma-hero-split)',':not([data-gs-storefront-viewport])','[data-gs-storefront-viewport="tablet"]','[data-gs-storefront-viewport="desktop"]'])assert.ok(css.toString().includes(token),token);
+ for(const token of ['--gs-chroma-hero-split','grid-template-columns:minmax(0,var(--gs-chroma-hero-split)) minmax(0,1fr)','grid-area:1 / 1','grid-area:1 / 2','--gs-chroma-wide-hero-display',':not([data-gs-storefront-viewport])','[data-gs-storefront-viewport="tablet"]','[data-gs-storefront-viewport="desktop"]'])assert.ok(css.toString().includes(token),token);
  assert.ok(read('src/main.jsx').includes("import './chromaWide.css'"));
+});
+
+test('wide CHROMA grid never re-enables an explicitly hidden hero',()=>{
+ const visible=buildChromaDraft({});
+ const hidden=buildChromaDraft({sections:{hero:false}});
+ assert.equal(buildStorefrontVisualStyle(visible,'tablet')['--gs-chroma-wide-hero-display'],'grid');
+ assert.equal(buildStorefrontVisualStyle(hidden,'tablet')['--gs-chroma-wide-hero-display'],'none');
+ assert.equal(buildStorefrontVisualStyle({},'tablet')['--gs-chroma-wide-hero-display'],undefined);
 });

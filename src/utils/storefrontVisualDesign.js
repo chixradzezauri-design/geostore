@@ -483,6 +483,7 @@ export function buildStorefrontVisualStyle(rawDesign, requestedViewport) {
     '--gs-hero-image-x': String(hero.imagePositionX) + '%',
     '--gs-hero-overlay-opacity': String(hero.overlayOpacity / 100),
     '--gs-show-hero': sections.hero ? 'flex' : 'none',
+    ...(design.chroma2026===true?{'--gs-chroma-wide-hero-display':sections.hero?'grid':'none'}:{}),
     '--gs-show-banners': sections.banners ? 'grid' : 'none',
     '--gs-show-flash-sale': sections.flashSale ? 'block' : 'none',
     '--gs-show-categories': sections.categories ? 'block' : 'none',

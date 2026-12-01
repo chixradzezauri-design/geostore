@@ -48,3 +48,33 @@
 [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-controls[data-chroma-filters="true"] button.gs-chroma-filter-trigger > svg {
   color:inherit!important;
 }
+
+/* Compact accessible captions, without splitting Georgian words. */
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-signature-mobile-nav button span {
+  white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px!important;
+}
+@media(max-width:359px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store.geostore-shell .gs-signature-mobile-nav button span {font-size:10px!important;}
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .gs-signature-mobile-nav button span {font-size:10px!important;}
+/* Closed help launchers are an in-flow service row, not a fixed overlay
+   across the timer or catalogue. The opened support panel stays fixed.
+   Existing header menu and modal actions are retained; mobile rules unchanged. */
+@media(min-width:641px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store.geostore-shell .gs-assistance-launchers {
+    display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+    width:min(100%,var(--gs-content-width,1440px));margin-inline:auto;box-sizing:border-box;
+  }
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store.geostore-shell .gs-assistance-launchers > :is(.gs-floating-ai,.gs-floating-support):not(.gs-video-support-open) {
+    position:static!important;inset:auto!important;transform:none!important;z-index:auto!important;
+    max-width:100%!important;margin:0!important;
+  }
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store.geostore-shell .gs-assistance-launchers > :is(.gs-floating-ai,.gs-floating-support):not(.gs-video-support-open) > .gs-floating-action {
+    border-radius:var(--gs-button-radius)!important;box-shadow:none!important;
+    background:var(--gs-surface)!important;border-color:var(--gs-line)!important;color:var(--gs-ink)!important;
+  }
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store.geostore-shell .gs-assistance-launchers > .gs-floating-support.gs-video-support-open {
+    position:fixed!important;
+  }
+}

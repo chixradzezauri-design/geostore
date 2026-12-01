@@ -9,17 +9,22 @@ import { translations } from '../utils/translations';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import { buildStorefrontElementStyle, withStorefrontVideoTokens } from '../utils/storefrontVisualDesign.js';
 
-export function SignatureMobileNav({currentLang='ka',activeTab='store',menuOpen=false,wishlistCount=0,onHome,onCategories,onWishlist,onProfile,onDeals}) {
+export function SignatureMobileNav({currentLang='ka',activeTab='store',menuOpen=false,wishlistCount=0,onHome,onCategories,onWishlist,onProfile,onDeals,compactLabels=false}) {
   const labels = ({
     ka: ['მთავარი','კატეგორიები','ფავორიტები','პროფილი','მობილური ნავიგაცია'],
     en: ['Home','Categories','Wishlist','Profile','Mobile navigation'],
     ru: ['Главная','Категории','Избранное','Профиль','Мобильная навигация']
   })[currentLang] || ['მთავარი','კატეგორიები','ფავორიტები','პროფილი','მობილური ნავიგაცია'];
+  const shortLabels=compactLabels?({
+    ka:['მთავარი','კატალოგი','რჩეული','პროფილი'],
+    en:['Home','Catalog','Wishlist','Profile'],
+    ru:['Главная','Каталог','Избранное','Профиль']
+  })[currentLang]||labels:labels;
   return <nav className="gs-signature-mobile-nav" data-chroma-deals={typeof onDeals==='function'?'true':undefined} aria-label={labels[4]}>
     <button type="button" onClick={onHome} aria-current={activeTab==='store'&&!menuOpen?'page':undefined}><Home aria-hidden="true"/><span>{labels[0]}</span></button>
-    <button type="button" onClick={onCategories} aria-expanded={menuOpen} aria-controls={menuOpen ? "geostore-main-menu" : undefined}><LayoutGrid aria-hidden="true"/><span>{labels[1]}</span></button>
+    <button type="button" onClick={onCategories} aria-label={labels[1]} aria-expanded={menuOpen} aria-controls={menuOpen ? "geostore-main-menu" : undefined}><LayoutGrid aria-hidden="true"/><span>{shortLabels[1]}</span></button>
     {typeof onDeals==='function'&&<button type="button" onClick={onDeals}><Zap aria-hidden="true"/><span>{currentLang==='en'?'Deals':currentLang==='ru'?'Акции':'აქციები'}</span></button>}
-    <button type="button" onClick={onWishlist} aria-current={activeTab==='wishlist'?'page':undefined} aria-label={wishlistCount>0?labels[2]+' ('+wishlistCount+')':labels[2]}><Heart aria-hidden="true"/><span>{labels[2]}</span>{wishlistCount>0&&<small aria-hidden="true">{wishlistCount}</small>}</button>
+    <button type="button" onClick={onWishlist} aria-current={activeTab==='wishlist'?'page':undefined} aria-label={wishlistCount>0?labels[2]+' ('+wishlistCount+')':labels[2]}><Heart aria-hidden="true"/><span>{shortLabels[2]}</span>{wishlistCount>0&&<small aria-hidden="true">{wishlistCount}</small>}</button>
     <button type="button" onClick={onProfile} aria-current={activeTab==='profile'?'page':undefined}><User aria-hidden="true"/><span>{labels[3]}</span></button>
   </nav>;
 }
@@ -393,7 +398,7 @@ export default function Header({
           </div>
         </nav>
       )}
-      {signature && !visualEditorViewport && !mobileNavBlocked && <SignatureMobileNav currentLang={currentLang} activeTab={activeTab} menuOpen={menuOpen} wishlistCount={wishlistCount}
+      {signature && !visualEditorViewport && !mobileNavBlocked && <SignatureMobileNav currentLang={currentLang} compactLabels={chroma} activeTab={activeTab} menuOpen={menuOpen} wishlistCount={wishlistCount}
         onHome={() => { setSelectedCategory?.('ყველა'); goTo('store'); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); }}
         onCategories={() => { if(activeTab !== 'store') goTo('store'); setMenuOpen(open => activeTab !== 'store' || !open); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); menuToggleRef.current?.focus({preventScroll:true}); }}
         onDeals={chroma && activeTab==='store' && chromaDealsAvailable ? ()=>{const target=document.querySelector('.geostore-shell[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');if(target?.getClientRects().length){closeMenu();target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}} : undefined}

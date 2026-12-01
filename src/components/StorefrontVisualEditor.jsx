@@ -1706,7 +1706,7 @@ export default function StorefrontVisualEditor({
               setIsWarrantyOpen={NOOP}
               currentLang="ka"
             />}
-            {!campaignOnly&&(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === 'chroma') && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onDeals={previewDealsAvailable?()=>{const target=document.querySelector('.gs-visual-preview-frame[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');target?.scrollIntoView({block:'nearest',behavior:'auto'});}:undefined} onWishlist={NOOP} onProfile={NOOP}/>}
+            {!campaignOnly&&(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === 'chroma') && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" compactLabels={chromaStorefrontScope(previewDesign) === "chroma"} onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onDeals={previewDealsAvailable?()=>{const target=document.querySelector('.gs-visual-preview-frame[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');target?.scrollIntoView({block:'nearest',behavior:'auto'});}:undefined} onWishlist={NOOP} onProfile={NOOP}/>}
           </div>
         </div>
       </div>

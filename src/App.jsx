@@ -4610,6 +4610,7 @@ export default function App() {
         )}
       </main>
 
+      <div className="gs-assistance-launchers contents">
       <div className={`gs-floating-ai${supportOpen || isCheckoutOpen || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen ? " gs-video-assistance-obscured" : ""}`}>
         <button
           type="button"
@@ -5250,6 +5251,8 @@ export default function App() {
             <span className="gs-support-online-dot" aria-label={currentLang === 'en' ? 'Online' : currentLang === 'ru' ? 'В сети' : 'ონლაინ'} />
           </button>
         )}
+      </div>
+
       </div>
 
       {hasLoadedModals && (

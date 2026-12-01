@@ -18,6 +18,11 @@ export async function runChromaMobileSmoke(browser,host,widths=[320,375,390,430]
    await page.addInitScript(()=>{localStorage.setItem('geostore_lang','ka');localStorage.setItem('geostore_cart:guest','[]');localStorage.setItem('geostore_wishlist:guest','[]');});
    await page.goto(host,{waitUntil:'domcontentloaded',timeout:30000});
    await page.locator('.geostore-shell[data-gs-storefront-theme="chroma"]').waitFor({state:'visible',timeout:30000});
+   const nav=page.locator('.gs-signature-mobile-nav[data-chroma-deals="true"]');
+   await nav.waitFor({state:'visible'});
+   assert.equal(await nav.getByRole('button',{name:'კატეგორიები'}).locator('span').innerText(),'კატალოგი');
+   assert.equal(await nav.getByRole('button',{name:'ფავორიტები'}).locator('span').innerText(),'რჩეული');
+   assert.ok(await nav.locator('button span').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).whiteSpace==='nowrap'&&el.scrollWidth<=el.clientWidth+2)),'Compact labels fit at '+width);
    const trigger=page.locator('.gs-chroma-filter-trigger');
    const dialog=page.locator('#gs-chroma-filter-sheet');
    await trigger.waitFor({state:'visible'});
@@ -55,9 +60,9 @@ export async function runChromaMobileSmoke(browser,host,widths=[320,375,390,430]
      assert.ok(measured.columns===Number(expected)&&measured.left>=-2&&measured.right<=wide+2&&measured.document<=wide+2,'CHROMA resized grid '+wide+': '+JSON.stringify(measured));
      const geometry=await page.locator('[data-chroma-hero="true"]').evaluate(el=>{
       const outer=el.getBoundingClientRect(),text=el.querySelector('.gs-fashion-hero__content').getBoundingClientRect(),image=el.querySelector('.gs-fashion-hero__image').getBoundingClientRect();
-      return {contained:text.left>=outer.left-2&&text.right<=outer.right+2&&image.right<=outer.right+2,separate:text.right<=image.left+2,imageWidth:image.width};
+      return {contained:text.left>=outer.left-2&&text.right<=outer.right+2&&image.right<=outer.right+2,separate:text.right<=image.left+2,imageWidth:image.width,textRight:text.right,imageLeft:image.left,layout:getComputedStyle(el).display};
      });
-     assert.ok(geometry.contained&&geometry.separate&&geometry.imageWidth>0,'CHROMA hero geometry '+wide+': '+JSON.stringify(geometry));
+     assert.ok(geometry.layout==='grid'&&geometry.contained&&geometry.separate&&geometry.imageWidth>0,'CHROMA hero geometry '+wide+': '+JSON.stringify(geometry));
      process.stdout.write('PASS CHROMA resized wide '+wide+'px\n');
     }
    }

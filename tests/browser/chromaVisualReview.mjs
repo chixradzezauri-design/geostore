@@ -54,6 +54,11 @@ async function review(browser,engine,width){
   assert.equal(response?.status(),200);
   await page.locator('.geostore-shell[data-gs-storefront-theme="chroma"] [data-chroma-products="true"] .gs-catalog-product-card').first().waitFor({state:'visible',timeout:30000});
   const prefix=engine+'-'+width;
+  if(width>640){
+   const launchers=page.locator('.gs-assistance-launchers > :is(.gs-floating-ai,.gs-floating-support)');
+   assert.equal(await launchers.count(),2);
+   assert.ok(await launchers.evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).position==='static'&&el.getClientRects().length)),'Closed assistance controls remain accessible in flow');
+  }
   // Scroll through the real page once to activate lazy-loaded fixture imagery.
   await page.locator('[data-chroma-products="true"]').scrollIntoViewIfNeeded();
   await page.evaluate(()=>window.scrollTo(0,0));
