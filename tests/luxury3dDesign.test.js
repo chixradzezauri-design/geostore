@@ -92,3 +92,19 @@ test('Luxury checkout styles preserve real order calculations, validation and po
  const postcss=(await import('postcss')).default;
  postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors) assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
 });
+
+test('Luxury product detail preserves gallery, inventory, variant and review actions',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/luxury3dDetail.css',import.meta.url),'utf8');
+ const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+ for(const token of ['setSelectedSize(size)','setSelectedColor(colName)','setSelectedCustomVariantId(variant.id)','variant.stock <= 0','purchaseUnavailableReason','currentAvailableStock','setActiveImage(img)','handleAddReview(e, selectedProduct.id)','onChange={handleReviewImageChange}','handleCalculateSmartSize','setIsSizeGuideOpen(true)','setIsGiftWrapped(!isGiftWrapped)','setHasVipWarranty(!hasVipWarranty)','formatPrice(currentBasePrice + (isGiftWrapped ? 5 : 0) + (hasVipWarranty ? 15 : 0))','addToCart({']) assert.ok(view.includes(token),token);
+ assert.ok(main.indexOf("import './luxury3dDetail.css'")>main.indexOf("import './luxury3dFoundation.css'"));
+ assert.match(css,/\[aria-pressed="true"\]/);
+ assert.match(css,/:disabled/);
+ assert.match(css,/position:relative !important/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
+ const postcss=(await import('postcss')).default;
+ postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors) assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
+});
