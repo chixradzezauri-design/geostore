@@ -53,3 +53,11 @@ export function shoppingModeFromStorageEvent(event, storage) {
     return null;
   }
 }
+
+// Move the catalogue ahead of editorial content without dropping any section,
+// mutating the published order or changing the existing keyed group identity.
+export function shoppingSectionOrder(order, mode) {
+  if (mode !== SHOPPING_MODES.FAST || !Array.isArray(order)) return order;
+  const priority = ['categories', 'filters', 'products'];
+  return [...priority.filter(id => order.includes(id)), ...order.filter(id => !priority.includes(id))];
+}

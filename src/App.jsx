@@ -4051,6 +4051,7 @@ export default function App() {
             )}
           >
           <StoreView
+            shoppingMode={effectiveShoppingMode}
             onChromaDealsAvailability={setChromaDealsAvailable}
             onOpenTracker={() => setIsTrackerOpen(true)}
             onOpenTerms={() => setIsTermsOpen(true)}

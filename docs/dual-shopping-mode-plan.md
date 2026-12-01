@@ -52,3 +52,8 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Added isolated CSS for the existing hero, collection cards and published banners, with a restrained violet accent, softer surfaces, responsive typography and reduced-motion rules. No catalogue items, images, prices, promotional text, section order or purchase logic were replaced.
 - Explicit editor typography, button, border radius and shadow tokens remain first in the relevant declarations. The legacy state and editor preview do not match the discovery selectors.
 - Three automated CSS contract tests added. Exact visual match to the concept, enabled-mode screenshots, contrast and responsive browser verification remain pending; dedicated character/animation behavior belongs to stage 08.
+
+## Stage 06 — fast shopping presentation
+- Fast mode puts category, filter and product groups first in actual DOM order; all other published groups and attached custom blocks remain accessible afterward. Legacy/discovery and editor preview keep the configured order. No new product data or duplicate commerce state.
+- Existing header search remains visible in fast mode. Scoped compact card and responsive grid rules target the live fast storefront only (5/4/3/2 columns by viewport, one on very narrow screens or a single result). Keep wishlist, comparison, price, availability and variant selection controls.
+- Four automated contract tests added. Fast-mode browser layout and interaction checks remain pending; stage 07 covers filter/quick purchase optimization and stage 08 covers decorative asset gating. No production deployment.

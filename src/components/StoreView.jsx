@@ -18,6 +18,7 @@ import {
 
 
 import {getCharacterScenario} from '../utils/characterStudio.js';
+import { shoppingSectionOrder } from '../utils/shoppingMode.js';
 const CharacterContextCard = React.lazy(()=>import('./CharacterMascot.jsx').then(module=>({default:module.CharacterContextCard})));
 
 const buildCustomSectionResponsiveCss = section => {
@@ -46,6 +47,7 @@ const buildCustomSectionResponsiveCss = section => {
 
 export default function StoreView({
   campaignPreviewOnly=false,
+  shoppingMode='legacy',
   publishedCharacterSettings=null,
   characterMobile=false,
   currentLang = 'ka',
@@ -87,7 +89,7 @@ export default function StoreView({
     sync();window.addEventListener('resize',sync);
     return()=>window.removeEventListener('resize',sync);
   },[visualEditorViewport]);
-  const sectionOrder=getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport);
+  const sectionOrder=shoppingSectionOrder(getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport), visualEditorViewport || campaignPreviewOnly ? 'legacy' : shoppingMode);
   const sectionGeometryProps=(id,base={},secondary=false)=>{
     const props=buildStorefrontSectionGeometryProps(siteSettings?.visualDesign,id,visualEditorViewport||liveSectionViewport,{secondary});
     return {...props,style:{...base,...props.style}};
