@@ -1691,7 +1691,7 @@ export default function StorefrontVisualEditor({
               setIsWarrantyOpen={NOOP}
               currentLang="ka"
             />}
-            {!campaignOnly&&previewDesign.signature2026 === true && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onWishlist={NOOP} onProfile={NOOP}/>}
+            {!campaignOnly&&(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === 'chroma') && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onWishlist={NOOP} onProfile={NOOP}/>}
           </div>
         </div>
       </div>

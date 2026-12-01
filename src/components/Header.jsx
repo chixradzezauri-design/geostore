@@ -6,6 +6,7 @@ import {
   FileText, ShieldCheck, Download, Home, LayoutGrid
 } from 'lucide-react';
 import { translations } from '../utils/translations';
+import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import { buildStorefrontElementStyle, withStorefrontVideoTokens } from '../utils/storefrontVisualDesign.js';
 
 export function SignatureMobileNav({currentLang='ka',activeTab='store',menuOpen=false,wishlistCount=0,onHome,onCategories,onWishlist,onProfile}) {
@@ -55,7 +56,8 @@ export default function Header({
   setCurrLang
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const signature = visualDesign?.signature2026 === true && activeTab !== 'admin';
+  const chroma = chromaStorefrontScope(visualDesign, activeTab) === 'chroma';
+  const signature = (visualDesign?.signature2026 === true || chroma) && activeTab !== 'admin';
   const [searchOpen, setSearchOpen] = useState(false);
   const searchId = useId();
   const headerRef = useRef(null);
@@ -140,7 +142,7 @@ export default function Header({
   const categoryName = (category) => typeof category === 'string' ? category : (category?.name || '');
   const visualStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(visualDesign, targetId, visualEditorViewport), targetId);
 
-  const searchVisible = !signature || searchOpen || Boolean(searchQuery);
+  const searchVisible = chroma || !signature || searchOpen || Boolean(searchQuery);
   const searchLabel = currentLang === 'en' ? 'Search products' : currentLang === 'ru' ? 'Поиск товаров' : 'პროდუქტის ძებნა';
   const openSearch = () => {
     closeMenu();
@@ -149,59 +151,7 @@ export default function Header({
     setSearchOpen(true);
   };
 
-  return (
-    <header ref={headerRef} data-visual-editor-target="header" style={visualStyle('header')} className={`gs-site-header${signature ? ' gs-signature-header' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
-      <div data-visual-editor-target="header.announcement" style={visualStyle('header.announcement')} className="gs-site-announcement">
-        <Sparkles aria-hidden="true" />
-        <span data-visual-editor-target="header.announcement.text" style={visualStyle('header.announcement.text')}>{siteSettings?.topBarText || t.topBarText}</span>
-      </div>
-
-      <div className="gs-site-header-inner">
-        <button
-          type="button"
-          data-visual-editor-target="header.brand" style={visualStyle('header.brand')} className="gs-brand-button"
-          onClick={() => goTo('store')}
-          aria-label={siteSettings?.storeName || t.storeName}
-        >
-          <span className="gs-brand-lockup">
-            <span data-visual-editor-target="header.logo" style={visualStyle('header.logo')} className="gs-brand-monogram" aria-hidden="true">G</span>
-            <span className="gs-brand-wordmark">
-              <span data-visual-editor-target="header.storeName" style={visualStyle('header.storeName')} className="gs-brand-name">{siteSettings?.storeName || t.storeName}</span>
-              <span data-visual-editor-target="header.caption" style={visualStyle('header.caption')} className="gs-brand-caption">{siteSettings?.headerCaptionText || 'CURATED FOR YOU'}</span>
-            </span>
-          </span>
-        </button>
-
-        {signature && (
-          <nav className="gs-signature-category-nav" aria-label={categoryLabel}>
-            {mainCategories.filter(category => categoryName(category)).slice(0, 4).map((category, index) => {
-              const name = categoryName(category);
-              return <button key={category?.id || name || index} type="button" aria-pressed={activeTab === 'store' && selectedCategory === name} onClick={() => { setSelectedCategory?.(name); goTo('store'); }}>{name}</button>;
-            })}
-            <button type="button" className="gs-signature-all" aria-pressed={activeTab === 'store' && selectedCategory === 'ყველა'} onClick={() => { setSelectedCategory?.('ყველა'); goTo('store'); }}>{allCategoriesLabel}</button>
-          </nav>
-        )}
-
-        <button
-          type="button"
-          ref={menuToggleRef}
-          data-visual-editor-target="header.menu.toggle" style={visualStyle('header.menu.toggle')} className="gs-menu-toggle"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-label={menuToggleLabel}
-          aria-expanded={menuOpen}
-          aria-controls="geostore-main-menu"
-        >
-          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-        </button>
-        {signature && <div className="gs-signature-actions">
-          <button type="button" aria-label={searchLabel} aria-expanded={activeTab === 'store' && searchVisible} aria-controls={activeTab === 'store' ? searchId : undefined} onClick={openSearch}><Search aria-hidden="true" /></button>
-          <button type="button" className="gs-signature-wishlist-action" aria-label={`${t.wishlist || 'ფავორიტები'} (${wishlistCount})`} onClick={() => goTo('wishlist')}><Heart aria-hidden="true" />{wishlistCount > 0 && <span aria-hidden="true">{wishlistCount}</span>}</button>
-          <button type="button" aria-label={t.profile || 'პროფილი'} onClick={openProfile}><User aria-hidden="true" /></button>
-          <button type="button" aria-label={`${t.cart || 'კალათა'} (${cartCount})`} onClick={() => goTo('cart')}><ShoppingBag aria-hidden="true" />{cartCount > 0 && <span aria-hidden="true">{cartCount}</span>}</button>
-        </div>}
-      </div>
-
-      {activeTab === 'store' && (
+  const searchRow = (activeTab === 'store' && (
         <div data-visual-editor-target="header.search" style={visualStyle('header.search')} className="gs-header-search-row" data-signature-search-closed={signature && !searchVisible ? 'true' : undefined} id={searchId} role="search">
           <label className="gs-header-search">
             <Search aria-hidden="true" />
@@ -235,7 +185,7 @@ export default function Header({
               title={currentLang === 'en' ? 'Clear search' : currentLang === 'ru' ? 'Очистить поиск' : 'ძებნის გასუფთავება'}
             ><X aria-hidden="true" /></button>
           )}
-          {signature && !String(searchQuery || '').length && <button type="button" className="gs-signature-search-dismiss" aria-label={currentLang === 'en' ? 'Close search' : currentLang === 'ru' ? 'Закрыть поиск' : 'ძებნის დახურვა'} onClick={() => { setSearchOpen(false); headerRef.current?.querySelector('.gs-signature-actions button')?.focus(); }} disabled={Boolean(searchQuery)}><X aria-hidden="true" /></button>}
+          {signature && !chroma && !String(searchQuery || '').length && <button type="button" className="gs-signature-search-dismiss" aria-label={currentLang === 'en' ? 'Close search' : currentLang === 'ru' ? 'Закрыть поиск' : 'ძებნის დახურვა'} onClick={() => { setSearchOpen(false); headerRef.current?.querySelector('.gs-signature-actions button')?.focus(); }} disabled={Boolean(searchQuery)}><X aria-hidden="true" /></button>}
           <button
             type="button"
             data-visual-editor-target="header.search.button" style={visualStyle('header.search.button')} className="gs-header-image-search"
@@ -246,7 +196,62 @@ export default function Header({
             <Camera aria-hidden="true" />
           </button>
         </div>
-      )}
+      ));
+
+  return (
+    <header ref={headerRef} data-chroma-header={chroma ? 'true' : undefined} data-visual-editor-target="header" style={visualStyle('header')} className={`gs-site-header${signature ? ' gs-signature-header' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
+      <div data-visual-editor-target="header.announcement" style={visualStyle('header.announcement')} className="gs-site-announcement">
+        <Sparkles aria-hidden="true" />
+        <span data-visual-editor-target="header.announcement.text" style={visualStyle('header.announcement.text')}>{siteSettings?.topBarText || t.topBarText}</span>
+      </div>
+
+      <div className="gs-site-header-inner">
+        <button
+          type="button"
+          data-visual-editor-target="header.brand" style={visualStyle('header.brand')} className="gs-brand-button"
+          onClick={() => goTo('store')}
+          aria-label={siteSettings?.storeName || t.storeName}
+        >
+          <span className="gs-brand-lockup">
+            <span data-visual-editor-target="header.logo" style={visualStyle('header.logo')} className="gs-brand-monogram" aria-hidden="true">G</span>
+            <span className="gs-brand-wordmark">
+              <span data-visual-editor-target="header.storeName" style={visualStyle('header.storeName')} className="gs-brand-name">{siteSettings?.storeName || t.storeName}{chroma && <span className="gs-chroma-brand-mark" aria-hidden="true"/>}</span>
+              <span data-visual-editor-target="header.caption" style={visualStyle('header.caption')} className="gs-brand-caption">{siteSettings?.headerCaptionText || 'CURATED FOR YOU'}</span>
+            </span>
+          </span>
+        </button>
+
+        {signature && (
+          <nav className="gs-signature-category-nav" aria-label={categoryLabel}>
+            {mainCategories.filter(category => categoryName(category)).slice(0, 4).map((category, index) => {
+              const name = categoryName(category);
+              return <button key={category?.id || name || index} type="button" aria-pressed={activeTab === 'store' && selectedCategory === name} onClick={() => { setSelectedCategory?.(name); goTo('store'); }}>{name}</button>;
+            })}
+            <button type="button" className="gs-signature-all" aria-pressed={activeTab === 'store' && selectedCategory === 'ყველა'} onClick={() => { setSelectedCategory?.('ყველა'); goTo('store'); }}>{allCategoriesLabel}</button>
+          </nav>
+        )}
+
+        {chroma && searchRow}
+        <button
+          type="button"
+          ref={menuToggleRef}
+          data-visual-editor-target="header.menu.toggle" style={visualStyle('header.menu.toggle')} className="gs-menu-toggle"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label={menuToggleLabel}
+          aria-expanded={menuOpen}
+          aria-controls="geostore-main-menu"
+        >
+          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </button>
+        {signature && <div className="gs-signature-actions">
+          <button type="button" className={chroma && activeTab === 'store' ? 'gs-chroma-redundant-search' : undefined} aria-label={searchLabel} aria-expanded={activeTab === 'store' && searchVisible} aria-controls={activeTab === 'store' ? searchId : undefined} onClick={openSearch}><Search aria-hidden="true" /></button>
+          <button type="button" className="gs-signature-wishlist-action" aria-label={`${t.wishlist || 'ფავორიტები'} (${wishlistCount})`} onClick={() => goTo('wishlist')}><Heart aria-hidden="true" />{wishlistCount > 0 && <span aria-hidden="true">{wishlistCount}</span>}</button>
+          <button type="button" aria-label={t.profile || 'პროფილი'} onClick={openProfile}><User aria-hidden="true" /></button>
+          <button type="button" aria-label={`${t.cart || 'კალათა'} (${cartCount})`} onClick={() => goTo('cart')}><ShoppingBag aria-hidden="true" />{cartCount > 0 && <span aria-hidden="true">{cartCount}</span>}</button>
+        </div>}
+      </div>
+
+      {!chroma && searchRow}
 
       {menuOpen && (
         <nav id="geostore-main-menu" data-visual-editor-target="header.menu" style={visualStyle('header.menu')} className="gs-main-menu" aria-label={mainNavigationLabel}>
