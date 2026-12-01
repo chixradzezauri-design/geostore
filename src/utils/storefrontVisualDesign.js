@@ -276,6 +276,7 @@ export function normalizeStorefrontVisualDesign(rawDesign) {
   return {
     version: 1,
     ...(raw.signature2026 === true ? { signature2026: true } : {}),
+    ...(raw.chroma2026 === true ? { chroma2026: true } : {}),
     ...(normalizeFlashCampaignTheme(raw.flashCampaignTheme) !== 'inherit' ? { flashCampaignTheme: normalizeFlashCampaignTheme(raw.flashCampaignTheme) } : {}),
     ...(normalizeFlashCampaignLayout(raw.flashCampaignLayout) !== 'inherit' ? { flashCampaignLayout: normalizeFlashCampaignLayout(raw.flashCampaignLayout) } : {}),
     ...(normalizeFlashCampaignBanner(raw.flashCampaignBanner) ? { flashCampaignBanner: normalizeFlashCampaignBanner(raw.flashCampaignBanner) } : {}),

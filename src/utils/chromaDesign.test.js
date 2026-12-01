@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CHROMA_COLORS, CHROMA_THEME, buildChromaDraft } from './chromaDesign.js';
+import { CHROMA_COLORS, CHROMA_THEME, buildChromaDraft, chromaStorefrontScope } from './chromaDesign.js';
 import { normalizeStorefrontVisualDesign, buildStorefrontVisualStyle, getStorefrontSectionOrder } from './storefrontVisualDesign.js';
 
 test('CHROMA uses approved colors and supported responsive grid settings', () => {
@@ -16,6 +16,7 @@ test('CHROMA uses approved colors and supported responsive grid settings', () =>
   }
   assert.equal(normalizeStorefrontVisualDesign({}).theme.canvas, '#f7f4ef');
   assert.equal(draft.signature2026, undefined);
+  assert.equal(draft.chroma2026, true);
 });
 
 test('CHROMA draft transform preserves content, mode, campaign and granular editor overrides', () => {
@@ -67,7 +68,32 @@ test('CHROMA token CSS is scoped and palette matches JS without global activatio
   }
   const clean=css.replace(/\/\*[\s\S]*?\*\//g,'');
   const selectors=[...clean.matchAll(/([^{}]+)\{/g)].map(m=>m[1].trim());
-  assert.ok(selectors.every(s=>s.startsWith('@media ')||s==='[data-gs-storefront-theme="chroma"]'));
+  assert.ok(selectors.every(s=>s.startsWith('@media ')||s.startsWith('[data-gs-storefront-theme="chroma"]')));
   assert.ok(!clean.includes('!important'));
-  assert.ok(!readFileSync(new URL('../main.jsx',import.meta.url),'utf8').includes('chromaTokens.css'));
+  const main=readFileSync(new URL('../main.jsx',import.meta.url),'utf8');
+  assert.ok(main.indexOf("import './chromaTokens.css'") > main.indexOf("import './storefrontVideoRedesign.css'"));
+});
+
+test('CHROMA requires a real boolean opt-in and never scopes the admin shell', () => {
+  for (const raw of [undefined, {}, {chroma2026:false}, {chroma2026:'true'}, {chroma2026:1}, {signature2026:true}]) {
+    assert.equal(chromaStorefrontScope(raw), undefined);
+    assert.equal(normalizeStorefrontVisualDesign(raw).chroma2026, undefined);
+  }
+  const draft=buildChromaDraft({});
+  assert.equal(normalizeStorefrontVisualDesign(draft).chroma2026,true);
+  assert.equal(chromaStorefrontScope(draft,'admin'),undefined);
+  assert.equal(chromaStorefrontScope(draft,'store'),'chroma');
+  assert.equal(chromaStorefrontScope(draft,'profile'),'chroma');
+});
+test('live shell and isolated editor preview share strict CHROMA scoping', () => {
+  const app=readFileSync(new URL('../App.jsx',import.meta.url),'utf8');
+  const editor=readFileSync(new URL('../components/StorefrontVisualEditor.jsx',import.meta.url),'utf8');
+  assert.ok(app.includes('data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)}'));
+  assert.ok(editor.includes('data-gs-storefront-theme={chromaStorefrontScope(previewDesign)}'));
+  assert.ok(editor.includes('data-gs-storefront-viewport={chromaStorefrontScope(previewDesign) ? previewMode : undefined}'));
+  const css=readFileSync(new URL('../chromaTokens.css',import.meta.url),'utf8');
+  assert.ok(css.includes('[data-gs-storefront-viewport="mobile"]'));
+  assert.ok(css.includes(':not([data-gs-storefront-viewport])'));
+  // Only editor integration in a later stage can expose the pure draft transformer.
+  assert.ok(!editor.includes('buildChromaDraft'));
 });

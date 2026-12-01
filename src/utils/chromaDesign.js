@@ -29,8 +29,13 @@ const VIEWPORT_LAYOUT = Object.freeze({
     categoryColumns: 2, productColumns: 2, heroContentWidth: 65, productImageRatio: 1 })
 });
 
-// Pure draft transformer only. Not wired into the editor or published runtime
-// until the scoped renderer is ready. Retain the existing layout mode flag,
+// A strict opt-in scope; unknown or string flags cannot activate the theme.
+export function chromaStorefrontScope(design, activeTab = 'store') {
+  return activeTab !== 'admin' && design?.chroma2026 === true ? 'chroma' : undefined;
+}
+
+// Pure draft transformer only. Not exposed as an editor action until the
+// renderer is ready. Retain the existing layout mode flag,
 // content, section order, images, custom sections and granular overrides.
 export function buildChromaDraft(raw) {
   const design = normalizeStorefrontVisualDesign(raw);
@@ -41,7 +46,7 @@ export function buildChromaDraft(raw) {
     }
   ]));
   return normalizeStorefrontVisualDesign({
-    ...design, theme: { ...CHROMA_THEME }, typography: { ...CHROMA_TYPOGRAPHY },
+    ...design, chroma2026: true, theme: { ...CHROMA_THEME }, typography: { ...CHROMA_TYPOGRAPHY },
     layout: { ...CHROMA_LAYOUT }, responsive
   });
 }

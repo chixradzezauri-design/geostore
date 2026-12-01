@@ -1,4 +1,4 @@
-/* CHROMA foundations: not imported until the storefront scope is wired.
+/* CHROMA foundations: explicit storefront or editor preview scope only.
    No global selectors, admin overrides, network assets, or !important. */
 [data-gs-storefront-theme="chroma"] {
   --gs-chroma-indigo: #242D74;
@@ -24,8 +24,14 @@
   --gs-chroma-motion: 160ms;
 }
 
+/* Editor viewport is independent of the surrounding browser width. */
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] {
+  --gs-chroma-title-size: 28px;
+  --gs-chroma-space-xl: 16px;
+}
+
 @media (max-width: 640px) {
-  [data-gs-storefront-theme="chroma"] {
+  [data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) {
     --gs-chroma-title-size: clamp(24px, 7vw, 32px);
     --gs-chroma-space-xl: 16px;
   }

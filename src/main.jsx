@@ -18,6 +18,7 @@ import './designSystemV2.css'
 // Video-audited compact phone admin layout after all legacy visual layers.
 import './videoAuditMobileAdmin.css'
 import './storefrontVideoRedesign.css'
+import './chromaTokens.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)
