@@ -57,3 +57,9 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Fast mode puts category, filter and product groups first in actual DOM order; all other published groups and attached custom blocks remain accessible afterward. Legacy/discovery and editor preview keep the configured order. No new product data or duplicate commerce state.
 - Existing header search remains visible in fast mode. Scoped compact card and responsive grid rules target the live fast storefront only (5/4/3/2 columns by viewport, one on very narrow screens or a single result). Keep wishlist, comparison, price, availability and variant selection controls.
 - Four automated contract tests added. Fast-mode browser layout and interaction checks remain pending; stage 07 covers filter/quick purchase optimization and stage 08 covers decorative asset gating. No production deployment.
+
+## Stage 07 — stock filtering and safe quick add
+- Fixed stage 06 CI failure: keep the existing CHROMA search predicate prefix and append the fast condition, preserving both old and new assertions without removing the existing regression test.
+- Fast mode adds an in-stock-only filter on verified catalogue data, composed with current price/category/search filters and cleared by reset. No changes to discovery/legacy filtering when inactive.
+- Only verified, in-stock, priced, non-clothing/footwear products with no variant options qualify for direct add via the shared addToCart handler; other items retain the existing details and variant selection. No checkout bypass.
+- Added three tests; CI and real browser verification are still required. Size/color/brand filters are not added in this stage.

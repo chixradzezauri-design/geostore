@@ -95,3 +95,23 @@
   grid-template-columns:minmax(0,1fr) !important;
 }
 }
+
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-fast-stock-filter {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  gap:8px;
+  padding:4px 8px;
+  font-size:13px;
+  color:var(--gs-ink,#29231f);
+  background:var(--gs-surface,#fff);
+  border:1px solid var(--gs-line,#dedce5);
+  border-radius:8px;
+  cursor:pointer;
+}
+[data-gs-shopping-mode="fast"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-fast-stock-filter input {
+  width:18px;
+  height:18px;
+  flex:none;
+  accent-color:#55318f;
+}

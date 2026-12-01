@@ -19,6 +19,7 @@ import {
 
 import {getCharacterScenario} from '../utils/characterStudio.js';
 import { shoppingSectionOrder } from '../utils/shoppingMode.js';
+import { filterAvailableShoppingProducts, canFastAddProduct } from '../utils/fastShoppingProducts.js';
 const CharacterContextCard = React.lazy(()=>import('./CharacterMascot.jsx').then(module=>({default:module.CharacterContextCard})));
 
 const buildCustomSectionResponsiveCss = section => {
@@ -154,6 +155,10 @@ export default function StoreView({
   const [productPage, setProductPage] = useState(1);
   const PRODUCTS_PER_PAGE = 12;
   const [maxPrice, setMaxPrice] = useState('');
+  const [stockOnly, setStockOnly] = useState(false);
+  const fastShopping = shoppingMode === 'fast' && !visualEditorViewport && !campaignPreviewOnly;
+  const stockFilterActive = fastShopping && catalogueReady && stockOnly;
+  const fastLabels = ({ka:{stock:'მხოლოდ მარაგში',add:'კალათაში დამატება'},en:{stock:'In stock only',add:'Add to cart'},ru:{stock:'Только в наличии',add:'В корзину'}})[currentLang] || {stock:'მხოლოდ მარაგში',add:'კალათაში დამატება'};
 
   const [selectedSize, setSelectedSize] = useState('M');
   const [selectedColor, setSelectedColor] = useState('');
@@ -175,19 +180,20 @@ export default function StoreView({
 
   const hasActiveCatalogFilters = Boolean(String(searchQuery || '').trim()) ||
     (Boolean(selectedCategory) && selectedCategory !== 'ყველა') ||
-    Boolean(selectedSubCategory) || minPrice !== '' || maxPrice !== '' || sortBy !== 'default';
+    Boolean(selectedSubCategory) || minPrice !== '' || maxPrice !== '' || sortBy !== 'default' || stockFilterActive;
   const resetCatalogFilters = () => {
     setSearchQuery?.('');
     selectCatalogueCategory('ყველა');
     setMinPrice('');
     setMaxPrice('');
     setSortBy('default');
+    setStockOnly(false);
     setProductPage(1);
   };
 
   useEffect(() => {
     setProductPage(1);
-  }, [selectedCategory, selectedSubCategory, minPrice, maxPrice, sortBy, searchQuery]);
+  }, [selectedCategory, selectedSubCategory, minPrice, maxPrice, sortBy, searchQuery, stockFilterActive]);
 
   // Countdown is always derived from the server-persisted end timestamp.
   // Refreshing or reopening the storefront never starts a new sale timer.
@@ -481,6 +487,7 @@ export default function StoreView({
     }
 
     if (hasInvalidPriceRange) return [];
+    if (stockFilterActive) result = filterAvailableShoppingProducts(result);
 
     if (minPrice !== '') {
       const min = Number(minPrice);
@@ -522,7 +529,7 @@ export default function StoreView({
     }
 
     return result;
-  }, [activeProducts, selectedCategory, selectedSubCategory, minPrice, maxPrice, sortBy, mainCategories, hasInvalidPriceRange, currentLang, siteSettings?.visualDesign?.productOrder]);
+  }, [activeProducts, selectedCategory, selectedSubCategory, minPrice, maxPrice, sortBy, mainCategories, hasInvalidPriceRange, currentLang, siteSettings?.visualDesign?.productOrder, stockFilterActive]);
 
   const totalProductPages = Math.max(1, Math.ceil(processedProducts.length / PRODUCTS_PER_PAGE));
   const safeProductPage = Math.min(Math.max(1, productPage), totalProductPages);
@@ -1053,6 +1060,7 @@ export default function StoreView({
         )}
         {mobileFilterSheet && <button type="button" className="gs-chroma-filter-done" onClick={()=>filterDialogRef.current?.close()}>{filterLabels[1]}</button>}
         </FilterContainer>
+        {fastShopping && <label className="gs-fast-stock-filter"><input type="checkbox" checked={stockFilterActive} disabled={!catalogueReady} onChange={event => setStockOnly(event.target.checked)} /><span>{fastLabels.stock}</span></label>}
         <div className="gs-catalog-filter-summary">
           <p role="status" aria-live="polite" className="gs-catalog-result-count">{processedProducts.length} {storeText.productsOnDisplay}</p>
           {String(searchQuery || '').trim() && <button type="button" className="gs-catalog-search-chip" onClick={() => setSearchQuery?.('')} aria-label={currentLang === 'en' ? 'Clear search query' : currentLang === 'ru' ? 'Очистить запрос' : 'ძებნის ტექსტის გასუფთავება'}><span>{String(searchQuery).trim()}</span><X size={14} aria-hidden="true"/></button>}
@@ -1093,7 +1101,8 @@ export default function StoreView({
             const isWish = wishlist.some(w => w.id === prod.id);
             const isCompared = comparisonList.some(c => c.id === prod.id);
             const catalogSoldOut = getProductAvailableStock(prod) <= 0;
-            const catalogAction = visualCopy.productButtonText || (catalogSoldOut ? storeText.viewDetails : isClothingOrFootwear(prod) ? storeText.chooseSize : storeText.viewAdd);
+            const fastAdd = fastShopping && catalogueNavigation && catalogueReady && !isClothingOrFootwear(prod) && canFastAddProduct(prod);
+            const catalogAction = fastAdd ? fastLabels.add : visualCopy.productButtonText || (catalogSoldOut ? storeText.viewDetails : isClothingOrFootwear(prod) ? storeText.chooseSize : storeText.viewAdd);
             const prodReviews = allReviews[prod.id] || [];
             const avgRating = prodReviews.length > 0 
               ? (prodReviews.reduce((acc, r) => acc + r.rating, 0) / prodReviews.length).toFixed(1) 
@@ -1175,7 +1184,7 @@ export default function StoreView({
                   type="button"
                   data-visual-editor-target="product.button"
                   style={videoElementStyle('product.button')}
-                  onClick={(event) => handleOpenProduct(prod, event.currentTarget)}
+                  onClick={(event) => fastAdd ? addToCart(prod) : handleOpenProduct(prod, event.currentTarget)}
                   aria-label={`${catalogAction}: ${prod.name}`}
                   className="gs-catalog-product-cta w-full font-black py-3.5 sm:py-4 text-xs transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer active:scale-95 group/btn"
                 >

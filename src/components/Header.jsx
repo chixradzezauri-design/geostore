@@ -153,7 +153,7 @@ export default function Header({
   const visualStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(visualDesign, targetId, visualEditorViewport), targetId);
 
   const fastShopping = shoppingMode === 'fast' && activeTab === 'store' && !visualEditorViewport;
-  const searchVisible = fastShopping || chroma || !signature || searchOpen || Boolean(searchQuery);
+  const searchVisible = chroma || !signature || searchOpen || Boolean(searchQuery) || fastShopping;
   const searchLabel = currentLang === 'en' ? 'Search products' : currentLang === 'ru' ? 'Поиск товаров' : 'პროდუქტის ძებნა';
   const openSearch = () => {
     closeMenu();
