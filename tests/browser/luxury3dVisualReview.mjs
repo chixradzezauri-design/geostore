@@ -70,6 +70,16 @@ async function review(browser,engine,width){
   assert.deepEqual(order,['hero','gs-video-catalog-anchor','gs-video-collections','gs-catalog-products','flash','services']);
   await page.locator('.gs-luxury-inline-search input').waitFor({state:'visible'});
   await page.locator('.gs-luxury-collection-showcase').waitFor({state:'visible'});
+  await page.locator('.gs-luxury-hero-art').waitFor({state:'visible'});
+  await page.waitForFunction(()=>{const img=document.querySelector('.gs-luxury-hero-art');return img?.complete&&img.naturalWidth>0;});
+  await capture(page,prefix+'-initial-top');
+  const titleColor=await page.locator('.gs-luxury-collection-showcase h3').evaluate(el=>getComputedStyle(el).color);
+  assert.equal(titleColor,'rgb(255, 248, 235)','Bright editorial title on dark photographic background');
+  if(width>=1024){
+   const flash=await page.locator('.gs-flash-sale-section[data-flash-campaign-layout="inherit"] > .grid > .gs-flash-sale-card:only-child').evaluate(el=>({display:getComputedStyle(el).display,height:el.getBoundingClientRect().height}));
+   assert.equal(flash.display,'grid');
+   assert.ok(flash.height<260,'Single inherited flash offer is compact on desktop');
+  }
   const showcaseBounds=await page.evaluate(()=>{
    const products=document.querySelector('#gs-catalog-products'),showcase=document.querySelector('.gs-luxury-collection-showcase'),layout=products.parentElement;
    const rect=el=>{const {left,right,top,bottom,width,height}=el.getBoundingClientRect();return {left,right,top,bottom,width,height,order:getComputedStyle(el).order,area:getComputedStyle(el).gridArea};};
