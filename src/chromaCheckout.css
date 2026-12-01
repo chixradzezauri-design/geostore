@@ -1,0 +1,159 @@
+/* CHROMA cart and portal dialogs. Presentation only; no checkout state or callbacks. */
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-title {
+  color:var(--gs-accent) !important;
+  font-family:var(--gs-heading-font-family,var(--gs-chroma-font)) !important;
+  font-weight:700 !important;
+  font-size:var(--gs-chroma-section-title-size) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-title > svg {color:var(--gs-accent) !important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-count {
+  color:var(--gs-chroma-ink) !important;
+  background:var(--gs-chroma-lime);
+  border-color:transparent;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-content-grid {gap:16px !important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] :is(.gs-cart-item,.gs-cart-summary,.gs-cart-empty) {
+  background:var(--gs-surface) !important;
+  border-color:var(--gs-line) !important;
+  border-radius:var(--gs-card-radius) !important;
+  box-shadow:none !important;
+  min-width:0;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-item {padding:12px !important;gap:12px !important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-item-media {
+  background:var(--gs-surface-soft) !important;
+  border-radius:var(--gs-card-radius) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-item-title {font-weight:650 !important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-line-total {color:var(--gs-accent);font-weight:700;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-quantity-controls button {
+  min-height:44px !important;
+  min-width:44px !important;
+  background:var(--gs-surface-soft) !important;
+  color:var(--gs-ink) !important;
+  border-color:var(--gs-line) !important;
+  border-radius:var(--gs-button-radius) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-quantity-controls button:disabled {opacity:.45 !important;cursor:not-allowed;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-remove {
+  color:#9F1239 !important;
+  background:#FFF1F2 !important;
+  border-radius:var(--gs-button-radius) !important;
+  overflow-wrap:break-word;
+  white-space:normal;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-summary {padding:clamp(14px,2vw,24px) !important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-summary-heading {color:var(--gs-accent);font-weight:700;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-summary > div > span:first-child {color:var(--gs-ink) !important;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-summary :is(input,select) {
+  background:var(--gs-surface-soft) !important;
+  border-radius:var(--gs-button-radius) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-summary .gs-video-applied-coupon {
+  border-color:var(--gs-line) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-totals > div:last-child {
+  color:var(--gs-accent) !important;
+  background:var(--gs-surface-soft);
+  border:0;
+  border-radius:var(--gs-button-radius);
+  padding:10px;
+  flex-wrap:wrap;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] :is(.gs-cart-checkout,.gs-video-continue-shopping,.gs-cart-coupon-form button) {
+  background:var(--gs-button-bg) !important;
+  color:var(--gs-button-text) !important;
+  border-radius:var(--gs-button-radius) !important;
+  box-shadow:none !important;
+  min-height:44px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-checkout {min-height:48px !important;font-size:14px !important;}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-dialog,
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success .gs-order-success-dialog {
+  border-radius:var(--gs-card-radius) !important;
+  box-shadow:0 16px 56px rgba(36,45,116,.22) !important;
+  min-width:0;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-header {
+  border-bottom:1px solid var(--gs-line) !important;
+  background:var(--gs-surface) !important;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-brand {color:var(--gs-accent) !important;}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-heading h3,
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success #geostore-order-success-title {
+  font-family:var(--gs-heading-font-family,var(--gs-chroma-font)) !important;
+  font-weight:700 !important;
+  color:var(--gs-accent) !important;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-close {
+  background:var(--gs-surface-soft) !important;
+  color:var(--gs-ink) !important;
+  border-color:var(--gs-line) !important;
+  border-radius:var(--gs-button-radius) !important;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form {
+  min-width:0;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form label > span:first-child {
+  color:var(--gs-ink) !important;
+  overflow-wrap:break-word;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form :is(input,select) {
+  min-width:0 !important;
+  max-width:100%;
+  background:var(--gs-surface-soft) !important;
+  color:var(--gs-ink) !important;
+  border-color:var(--gs-line) !important;
+  border-radius:var(--gs-button-radius) !important;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form [aria-invalid="true"] {border-color:#BE123C !important;}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form input[readonly] {color:var(--gs-muted) !important;}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form .gs-checkout-error {
+  background:#FFF1F2 !important;
+  color:#9F1239 !important;
+  border-color:#FBCDD5 !important;
+  overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-total-preview {
+  padding:12px;
+  background:var(--gs-surface-soft);
+  border-radius:var(--gs-button-radius);
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-total-preview strong {color:var(--gs-accent);}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-submit-area button,
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success .gs-order-success-dialog button:last-child {
+  min-height:48px !important;
+  background:var(--gs-button-bg) !important;
+  color:var(--gs-button-text) !important;
+  border-radius:var(--gs-button-radius) !important;
+  box-shadow:none !important;
+  white-space:normal;
+}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-submit-area button:disabled {opacity:.55 !important;cursor:not-allowed;}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success .gs-order-code-panel {border-radius:var(--gs-card-radius) !important;}
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success .gs-order-code-panel button {min-height:44px;}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] :is(button,input,select):focus-visible,
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout :is(button,input,select):focus-visible,
+[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success button:focus-visible {
+  outline:2px solid var(--gs-accent) !important;
+  outline-offset:2px;
+}
+@media(max-width:640px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-content-grid {gap:12px !important;}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-item {padding:10px !important;gap:8px !important;}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] .gs-cart-summary {padding:14px !important;}
+  [data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-dialog {max-height:calc(100dvh - 16px) !important;}
+  [data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-header {padding:12px 14px !important;}
+  [data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form {padding:14px !important;scroll-padding-bottom:16px;}
+  [data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-form :is(input,select) {font-size:16px !important;}
+  [data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout .gs-checkout-submit-area {
+    position:static !important;
+    padding-bottom:max(8px,env(safe-area-inset-bottom));
+    box-shadow:none !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .gs-cart-layout[data-chroma-cart="true"] button,[data-gs-storefront-theme="chroma"].gs-commerce-overlay--checkout button,[data-gs-storefront-theme="chroma"].gs-commerce-overlay--success button {transition:none !important;}
+}
