@@ -8,6 +8,6 @@ test('Signature mobile navigation uses existing actions and stays out of admin a
  assert.ok(app.includes('mobileNavBlocked={Boolean(supportOpen || isCheckoutOpen'));
  assert.ok(css.includes(':has(.gs-product-modal) .gs-signature-mobile-nav'));
  assert.ok(css.includes('env(safe-area-inset-bottom)'));
- assert.ok(editor.includes('(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === \'chroma\') && previewMode === "mobile"'));
+ assert.ok(editor.includes('(previewDesign.signature2026 === true || Boolean(storefrontThemeScope(previewDesign))) && previewMode === "mobile"'));
  assert.ok(editor.includes('!campaignOnly&&('));
 });
