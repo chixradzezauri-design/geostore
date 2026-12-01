@@ -199,3 +199,47 @@
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-signature-service-link small {font-size:11px!important;line-height:1.4!important;overflow-wrap:break-word!important;word-break:normal!important;}
 
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-luxury-hero="true"] {min-height:320px!important;}
+
+/* Reference-alignment after successful real-device captures with the exact
+   artwork. Keep all catalogue categories, flash products and existing
+   campaign settings; remove the oversized single-offer billboard layout. */
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section {
+  background:var(--gs-l3d-pearl)!important;
+  border:1px solid var(--gs-l3d-edge)!important;
+  border-radius:16px!important;
+  box-shadow:var(--gs-l3d-shadow)!important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-video-flash-heading {gap:10px!important;padding-bottom:10px!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-video-flash-heading > div:first-child {min-width:0;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section #gs-flash-sale-title {color:var(--gs-video-flashSale-title-color,var(--gs-l3d-ink))!important;letter-spacing:normal!important;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-flash-sale-card {
+  background:var(--gs-video-flashSale-card-backgroundColor,var(--gs-l3d-pearl))!important;
+  border:1px solid var(--gs-video-flashSale-card-borderColor,var(--gs-l3d-edge))!important;
+  border-radius:14px!important;box-shadow:var(--gs-l3d-shadow)!important;
+}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-flash-sale-media {background:#f2e7db!important;border:1px solid #c5ae95!important;border-radius:10px!important;box-shadow:var(--gs-l3d-recess)!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-video-flash-copy {min-width:0;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-flash-sale-product-name {color:var(--gs-l3d-ink)!important;font-size:14px!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-video-flash-add {background:var(--gs-video-flashSale-button-backgroundColor,var(--gs-l3d-dark))!important;color:var(--gs-video-flashSale-button-color,#fff8ef)!important;border-radius:999px!important;min-height:44px!important;white-space:normal!important;box-shadow:var(--gs-l3d-shadow)!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section .gs-video-flash-add:disabled {opacity:.45!important;}
+@media(min-width:641px) {
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid:has(> .gs-flash-sale-card:only-child) {grid-template-columns:minmax(0,1fr)!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child {
+    display:grid!important;grid-template-columns:minmax(112px,180px) minmax(0,1fr) minmax(130px,210px)!important;
+    grid-template-rows:auto!important;align-items:center!important;gap:16px!important;
+  }
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child > .gs-flash-sale-media {grid-column:1!important;grid-row:1!important;height:126px!important;width:100%!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child > .gs-video-flash-copy {grid-column:2!important;grid-row:1!important;padding:4px 0!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child > .gs-video-flash-add {grid-column:3!important;grid-row:1!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-grid .gs-category-card {min-height:clamp(132px,12vw,176px)!important;}
+}
+@media(min-width:1024px) {
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-luxury-hero="true"] {min-height:clamp(300px,28vw,420px)!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-luxury-hero="true"] .gs-fashion-hero__content {padding-block:32px 38px!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-grid:has(> .gs-category-card:nth-child(4):last-child) {grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+  [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-controls .gs-price-filter {justify-content:flex-start!important;gap:10px!important;}
+}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child {grid-template-columns:minmax(0,96px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:8px!important;}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child > .gs-flash-sale-media {grid-column:1!important;grid-row:1/span 2!important;height:130px!important;}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child > .gs-video-flash-copy {grid-column:2!important;grid-row:1!important;}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-flash-campaign-layout="grid"] > .grid > .gs-flash-sale-card:only-child > .gs-video-flash-add {grid-column:2!important;grid-row:2!important;}
