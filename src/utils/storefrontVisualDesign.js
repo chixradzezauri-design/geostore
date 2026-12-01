@@ -277,6 +277,7 @@ export function normalizeStorefrontVisualDesign(rawDesign) {
     version: 1,
     ...(raw.signature2026 === true ? { signature2026: true } : {}),
     ...(raw.chroma2026 === true ? { chroma2026: true } : {}),
+    ...(raw.luxury3d2026 === true ? { luxury3d2026: true } : {}),
     ...(normalizeFlashCampaignTheme(raw.flashCampaignTheme) !== 'inherit' ? { flashCampaignTheme: normalizeFlashCampaignTheme(raw.flashCampaignTheme) } : {}),
     ...(normalizeFlashCampaignLayout(raw.flashCampaignLayout) !== 'inherit' ? { flashCampaignLayout: normalizeFlashCampaignLayout(raw.flashCampaignLayout) } : {}),
     ...(normalizeFlashCampaignBanner(raw.flashCampaignBanner) ? { flashCampaignBanner: normalizeFlashCampaignBanner(raw.flashCampaignBanner) } : {}),
@@ -580,8 +581,9 @@ export function withStorefrontVideoTokens(style, elementId) {
 export const STOREFRONT_DESIGN_TEMPLATE_LIMIT=5;
 const templateIdValid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const templateNameValid=v=>typeof v==='string'&&v===v.trim()&&v.length>0&&v.length<=40&&!/[\u0000-\u001f\u007f-\u009f]/.test(v);
-const templateRenderers=['classic','signature','chroma','chroma-signature'];
-const templateRenderer=d=>d.chroma2026===true?(d.signature2026===true?'chroma-signature':'chroma'):d.signature2026===true?'signature':'classic';
+const baseTemplateRenderers=['classic','signature','chroma','chroma-signature'];
+const templateRenderers=[...baseTemplateRenderers,...baseTemplateRenderers.map(mode=>'luxury-3d:'+mode)];
+const templateRenderer=d=>{const base=d.chroma2026===true?(d.signature2026===true?'chroma-signature':'chroma'):d.signature2026===true?'signature':'classic';return d.luxury3d2026===true?'luxury-3d:'+base:base;};
 function storefrontTemplateSnapshot(d,renderer=templateRenderer(d)){
  return {...(templateRenderers.includes(renderer)?{renderer}:{}),theme:{...d.theme},typography:{...d.typography},layout:{...d.layout},responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:{...d.responsive[v].theme},typography:{...d.responsive[v].typography},layout:{...d.responsive[v].layout}}]))};
 }
@@ -609,7 +611,8 @@ export function applyStorefrontDesignTemplate(raw,id,scope='all'){
  const keys=['theme','typography','layout'].filter(k=>scope==='all'||scope===k);
  const s=t.snapshot;
  // A partial palette/font/layout application must never switch the renderer.
- const mode=scope==='all'&&templateRenderers.includes(s.renderer)?{chroma2026:['chroma','chroma-signature'].includes(s.renderer),signature2026:['signature','chroma-signature'].includes(s.renderer)}:{};
+ const baseRenderer=typeof s.renderer==='string'?s.renderer.replace(/^luxury-3d:/,''):'';
+ const mode=scope==='all'&&templateRenderers.includes(s.renderer)?{luxury3d2026:s.renderer.startsWith('luxury-3d:'),chroma2026:['chroma','chroma-signature'].includes(baseRenderer),signature2026:['signature','chroma-signature'].includes(baseRenderer)}:{};
  return normalizeStorefrontVisualDesign({...d,...mode,...Object.fromEntries(keys.map(k=>[k,s[k]])),responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{...d.responsive[v],...Object.fromEntries(keys.map(k=>[k,s.responsive[v][k]]))}]))});
 }
 export function renameStorefrontDesignTemplate(raw,id,name){
