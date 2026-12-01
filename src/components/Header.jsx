@@ -411,7 +411,7 @@ export default function Header({
       {signature && !visualEditorViewport && !mobileNavBlocked && <SignatureMobileNav currentLang={currentLang} compactLabels={chroma || luxury} activeTab={activeTab} menuOpen={menuOpen} wishlistCount={wishlistCount}
         onHome={() => { setSelectedCategory?.('ყველა'); goTo('store'); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); }}
         onCategories={() => { if(activeTab !== 'store') goTo('store'); setMenuOpen(open => activeTab !== 'store' || !open); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); menuToggleRef.current?.focus({preventScroll:true}); }}
-        onDeals={chroma && activeTab==='store' && chromaDealsAvailable ? ()=>{const target=document.querySelector('.geostore-shell[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');if(target?.getClientRects().length){closeMenu();target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}} : undefined}
+        onDeals={(chroma || luxury) && activeTab==='store' && chromaDealsAvailable ? ()=>{const target=document.querySelector(luxury?'.geostore-shell[data-gs-storefront-theme="luxury-3d"] .gs-flash-sale-section[data-luxury-flash="true"]':'.geostore-shell[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');if(target?.getClientRects().length){closeMenu();target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}} : undefined}
         onWishlist={() => goTo('wishlist')} onProfile={openProfile}/>} 
     </header>
   );

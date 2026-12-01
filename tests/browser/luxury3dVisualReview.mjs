@@ -114,6 +114,13 @@ async function review(browser,engine,width){
    await page.locator('.gs-signature-mobile-nav').waitFor({state:'visible'});
    const buttons=page.locator('.gs-signature-mobile-nav button');
    assert.ok(await buttons.evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)),'Mobile navigation hit targets');
+   const deals=page.locator('.gs-signature-mobile-nav[data-chroma-deals="true"]').getByRole('button',{name:'აქციები',exact:true});
+   await deals.waitFor({state:'visible'});
+   assert.equal(await buttons.count(),5,'Active offer has a fifth mobile shortcut');
+   await deals.click();
+   await page.locator('.gs-flash-sale-section[data-luxury-flash="true"]').waitFor({state:'visible'});
+   await page.waitForFunction(()=>{const el=document.querySelector('.gs-flash-sale-section[data-luxury-flash="true"]');const r=el?.getBoundingClientRect();return r&&r.top<innerHeight-64&&r.bottom>0;},null,{timeout:8000});
+   await capture(page,prefix+'-mobile-deals');
   }
   const filters=page.locator('.gs-catalog-controls');
   await filters.scrollIntoViewIfNeeded();

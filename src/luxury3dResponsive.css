@@ -419,3 +419,6 @@
 [data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-grid .gs-category-card .gs-signature-category-copy p {font-size:11px!important;line-height:1.3!important;}
 [data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"].geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-grid .gs-category-card .gs-signature-category-arrow {width:26px!important;height:26px!important;margin-top:2px!important;}
 
+
+/* The fifth navigation action exists only for a real visible active sale. */
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-chroma-deals="true"] {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
