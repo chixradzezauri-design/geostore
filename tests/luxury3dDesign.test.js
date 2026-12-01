@@ -74,3 +74,21 @@ test('Luxury product display preserves actual images, prices, stock, variants an
  const postcss=(await import('postcss')).default;
  postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors)assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
 });
+
+test('Luxury checkout styles preserve real order calculations, validation and portal actions',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const app=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const modals=readFileSync(new URL('../src/components/Modals.jsx',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/luxury3dCheckout.css',import.meta.url),'utf8');
+ const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+ for(const token of ['changeCartQuantity(item, Number(item.quantity) + 1)','changeCartQuantity(item, Number(item.quantity) - 1)','removeFromCart(item)','calculateCartSubtotalGEL([item])','calculateCheckoutTotals({','onSubmit={handleApplyCoupon}','setSelectedRegion(e.target.value)','setIsCheckoutOpen(true)','checkoutDisplayTotal={formatPrice(cartTotalGEL)}','handlePlaceOrder={handlePlaceOrder}']) assert.ok(app.includes(token),token);
+ for(const token of ['onSubmit={handlePlaceOrder}','disabled={isSubmittingOrder}','readOnly={Boolean(currentUser?.email)}','required={!currentUser?.email}','orderConfirmation.cartReviewRequired === true','navigator.clipboard?.writeText','document.body']) assert.ok(modals.includes(token),token);
+ assert.equal((modals.match(/data-gs-storefront-theme=/g)||[]).length,2);
+ assert.ok(main.indexOf("import './luxury3dCheckout.css'")>main.indexOf("import './luxury3dFoundation.css'"));
+ assert.match(css,/\[aria-invalid="true"\]/);
+ assert.match(css,/position:static !important/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
+ const postcss=(await import('postcss')).default;
+ postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors) assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
+});
