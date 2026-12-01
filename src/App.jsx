@@ -79,6 +79,7 @@ import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, ca
 import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
 import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode, isShoppingMode, persistShoppingMode, shoppingModeFromStorageEvent, allowsShoppingDecorations } from './utils/shoppingMode.js';
 import { chromaStorefrontScope } from './utils/chromaDesign.js';
+import { storefrontThemeScope } from './utils/luxury3dDesign.js';
 import {flashSaleMetadataChanged,FLASH_SALE_METADATA_QUERY} from './utils/flashSaleMetadataRefresh.js';
 
 // Heavy, infrequently used screens are loaded only when the user opens them.
@@ -3942,7 +3943,7 @@ export default function App() {
     `${Number(p || 0).toLocaleString('ka-GE')} ₾`;
 
   return (
-    <div data-gs-shopping-mode={activeTab === 'store' && effectiveShoppingMode !== 'legacy' ? effectiveShoppingMode : undefined} data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
+    <div data-gs-shopping-mode={activeTab === 'store' && effectiveShoppingMode !== 'legacy' ? effectiveShoppingMode : undefined} data-gs-storefront-theme={storefrontThemeScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
       {!authLoading && activeTab === 'store' && !searchQuery && (shoppingDecorationsAllowed || activeCharacterTest != null) && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
         <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
       )}
@@ -5291,7 +5292,7 @@ export default function App() {
       {hasLoadedModals && (
         <Suspense fallback={null}>
           <Modals
-        storefrontThemeScope={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)}
+        storefrontThemeScope={storefrontThemeScope(siteSettings?.visualDesign, activeTab)}
         storefrontThemeStyle={buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport)}
         currentLang={currentLang}
         isCheckoutOpen={isCheckoutOpen}
