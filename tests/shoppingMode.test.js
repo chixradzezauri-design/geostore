@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SHOPPING_MODES, SHOPPING_MODE_STORAGE_KEY, normalizeShoppingMode, readShoppingMode, persistShoppingMode, normalizeShoppingModeSettings, resolveShoppingMode } from '../src/utils/shoppingMode.js';
+import { SHOPPING_MODES, SHOPPING_MODE_STORAGE_KEY, normalizeShoppingMode, readShoppingMode, persistShoppingMode, normalizeShoppingModeSettings, resolveShoppingMode, shoppingModeFromStorageEvent } from '../src/utils/shoppingMode.js';
 
 function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial));
@@ -61,4 +61,37 @@ test('published enable, disable and re-enable preserve the customer preference',
   assert.equal(readShoppingMode(storage), 'fast');
   assert.equal(resolveShoppingMode({enabled:true}, readShoppingMode(storage)), 'fast');
   assert.equal(resolveShoppingMode({enabled:true}, 'invalid'), 'discovery');
+});
+
+test('another tab reads the latest saved mode, not a stale event payload', () => {
+  const storage = memoryStorage({[SHOPPING_MODE_STORAGE_KEY]: 'fast'});
+  assert.equal(shoppingModeFromStorageEvent({key: SHOPPING_MODE_STORAGE_KEY, storageArea: storage, newValue: 'discovery'}, storage), 'fast');
+  persistShoppingMode('discovery', storage);
+  assert.equal(shoppingModeFromStorageEvent({key: SHOPPING_MODE_STORAGE_KEY, storageArea: storage, newValue: 'fast'}, storage), 'discovery');
+});
+
+test('unrelated keys and session storage cannot alter shopping mode', () => {
+  const storage = memoryStorage({[SHOPPING_MODE_STORAGE_KEY]: 'fast'});
+  const otherStorage = memoryStorage();
+  for (const key of ['geostore_cart', 'geostore_wishlist', 'geostore_lang', undefined]) {
+    assert.equal(shoppingModeFromStorageEvent({key, storageArea: storage}, storage), null);
+  }
+  assert.equal(shoppingModeFromStorageEvent({key: SHOPPING_MODE_STORAGE_KEY, storageArea: otherStorage}, storage), null);
+  assert.equal(shoppingModeFromStorageEvent(null, storage), null);
+});
+
+test('cleared or corrupt preference returns to discovery only while enabled', () => {
+  for (const storage of [memoryStorage(), memoryStorage({[SHOPPING_MODE_STORAGE_KEY]: 'bad'})]) {
+    for (const key of [null, SHOPPING_MODE_STORAGE_KEY]) {
+      const mode = shoppingModeFromStorageEvent({key, storageArea: storage}, storage);
+      assert.equal(mode, 'discovery');
+      assert.equal(resolveShoppingMode({enabled:false}, mode), 'legacy');
+    }
+  }
+});
+
+test('storage event read failure does not overwrite the in-session mode', () => {
+  const storage = { getItem() { throw Error('blocked'); } };
+  assert.equal(shoppingModeFromStorageEvent({key: SHOPPING_MODE_STORAGE_KEY, storageArea: storage}, storage), null);
+  assert.equal(shoppingModeFromStorageEvent({key: SHOPPING_MODE_STORAGE_KEY, storageArea: null}, null), null);
 });

@@ -77,7 +77,7 @@ import { matchesProductSearch } from './utils/productSearch.js';
 import { findCurrentSavedProduct } from './utils/savedProductNavigation.js';
 import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, catalogueMetadata } from './utils/catalogueSeo.js';
 import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
-import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode, isShoppingMode, persistShoppingMode } from './utils/shoppingMode.js';
+import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode, isShoppingMode, persistShoppingMode, shoppingModeFromStorageEvent } from './utils/shoppingMode.js';
 import { chromaStorefrontScope } from './utils/chromaDesign.js';
 import {flashSaleMetadataChanged,FLASH_SALE_METADATA_QUERY} from './utils/flashSaleMetadataRefresh.js';
 
@@ -513,6 +513,18 @@ export default function App() {
     // Storage can fail without preventing the in-session choice.
     persistShoppingMode(mode);
   };
+  useEffect(() => {
+    const syncShoppingMode = event => {
+      try {
+        const mode = shoppingModeFromStorageEvent(event, window.localStorage);
+        if (mode !== null) setShoppingModePreference(mode);
+      } catch {
+        // Unavailable browser storage must not reset the current in-session choice.
+      }
+    };
+    window.addEventListener('storage', syncShoppingMode);
+    return () => window.removeEventListener('storage', syncShoppingMode);
+  }, []);
   const publishedCharacterGeneration=useRef(0);
   const [characterTestRequest,setCharacterTestRequest]=useState(null);
   // Recompute shell and portal visual tokens at both responsive breakpoints.

@@ -40,3 +40,16 @@ export function resolveShoppingMode(settings, preference) {
   if (!normalizeShoppingModeSettings(settings).enabled) return 'legacy';
   return normalizeShoppingMode(preference);
 }
+
+// Storage events are received by other documents, not the initiating tab.
+// Read current storage instead of the event payload to avoid applying queued stale values.
+// Ignore other storage areas and unrelated keys (including customer commerce storage).
+export function shoppingModeFromStorageEvent(event, storage) {
+  if (!event || !storage || event.storageArea !== storage) return null;
+  if (event.key !== SHOPPING_MODE_STORAGE_KEY && event.key !== null) return null;
+  try {
+    return normalizeShoppingMode(storage.getItem(SHOPPING_MODE_STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}

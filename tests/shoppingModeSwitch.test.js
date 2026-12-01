@@ -32,3 +32,10 @@ test('changing presentation validates the gate and updates only the dedicated pr
   assert.doesNotMatch(handler, /setCart|setWishlist|setSearchQuery|setSelectedCategory|setActiveTab|navigateCatalogue/);
   assert.doesNotMatch(app, /<StoreView\s+key=\{(?:effective)?shoppingMode/i);
 });
+
+test('cross-tab listener is cleaned up and only accepts scoped mode storage events', () => {
+  assert.match(app, /shoppingModeFromStorageEvent\(event, window.localStorage\)/);
+  assert.match(app, /if \(mode !== null\) setShoppingModePreference\(mode\)/);
+  assert.match(app, /window.addEventListener\('storage', syncShoppingMode\)/);
+  assert.match(app, /window.removeEventListener\('storage', syncShoppingMode\)/);
+});

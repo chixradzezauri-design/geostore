@@ -41,3 +41,9 @@ Initial model and tests only. No existing source file, schema, Vercel setting or
 - Native buttons expose pressed state and keyboard focus, with Georgian/English/Russian labels, 44px minimum tap height, and component-scoped styles.
 - App validates the published enable gate and selection before updating in-session preference, then attempts a dedicated localStorage write. No commerce callbacks or route changes occur.
 - Added source-level integration guards; real browser visual and interaction checks with the feature enabled remain required. Fast-mode layout and the admin enable/disable UI are not yet implemented.
+
+## Stage 04 — preference lifecycle
+- Existing initialization reads only the dedicated validated preference, and the selection handler keeps working in memory if persistence fails.
+- Synchronize mode across tabs in the same browser storage area, ignoring unrelated keys and stale event payloads. Remove the listener on unmount. If reads are blocked, preserve in-session state.
+- Clearing or invalidating the preference falls back to discovery when enabled; disabled published settings always resolve to legacy. No account or cross-device preference synchronization is introduced.
+- Added four unit cases and one source-level integration guard. Actual reload/tab/legacy browser regression remains a release gate.
