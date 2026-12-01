@@ -16,7 +16,7 @@ const routines=[['rope','walk','jump','bow'],['peek','sneak','dance','wave'],['s
 const requested={'run-wave':'walk','walk-wave':'walk',patrol:'walk',jump:'jump',dance:'dance',peek:'peek',bow:'bow',slide:'slide',sneak:'sneak',celebrate:'spin',wave:'wave','look-around':'look',point:'wave'};
 export function buildPerformerSequence(behavior,index=0){
  const order=routines[(Math.max(0,Math.trunc(Number(index)||0))%routines.length)];
- const chosen=Object.hasOwn(requested,behavior)?requested[behavior]:null;
+ const chosen=behavior!=='run-wave'&&Object.hasOwn(requested,behavior)?requested[behavior]:null;
  const result=[...order];
  if(chosen&&!result.includes(chosen))result[2]=chosen;
  return result.map(key=>({...actions[key]}));

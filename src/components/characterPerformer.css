@@ -42,3 +42,6 @@
 .gs-character-performer-preview{position:relative;inset:auto;min-height:230px;max-width:100%;--gs-performance-floor:8px;--gs-performance-size:110px;--gs-performance-edge:8px;z-index:auto}
 .gs-character-performer-preview .gs-character-performer-rope{height:260px}
 @media(prefers-reduced-motion:reduce){.gs-character-performer-track,.gs-character-performer *{animation:none!important;transition:none!important;transform:none!important}.gs-character-performer-rope{display:none}}
+
+/* Never show decorative motion above a product dialog or active native filter sheet. */
+.geostore-shell:has(.gs-product-modal,[data-chroma-detail],.gs-chroma-filter-sheet[open]) .gs-character-performer:not(.gs-character-performer-preview){visibility:hidden!important}

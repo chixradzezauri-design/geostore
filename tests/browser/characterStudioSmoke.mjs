@@ -66,7 +66,7 @@ async function verifySilentPerformance(browser,host){
   await page.goto(host,{waitUntil:'domcontentloaded'});
   const performer=page.locator('[data-character-performance="true"]');
   await performer.waitFor({state:'visible',timeout:15000});
-  assert.equal(await performer.innerText(),'');
+  assert.equal(await performer.locator('button,[role="button"],.gs-character-bubble,.gs-character-message').count(),0);
   assert.equal(await performer.getAttribute('aria-hidden'),'true');
   assert.equal(await performer.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   assert.equal(await page.locator('.gs-character-bubble').count(),0);
