@@ -94,6 +94,8 @@ test('live shell and isolated editor preview share strict CHROMA scoping', () =>
   const css=readFileSync(new URL('../chromaTokens.css',import.meta.url),'utf8');
   assert.ok(css.includes('[data-gs-storefront-viewport="mobile"]'));
   assert.ok(css.includes(':not([data-gs-storefront-viewport])'));
-  // Only editor integration in a later stage can expose the pure draft transformer.
-  assert.ok(!editor.includes('buildChromaDraft'));
+  // Preset application is routed through the owner-only template component.
+  const templates=readFileSync(new URL('../components/StorefrontDesignTemplates.jsx',import.meta.url),'utf8');
+  assert.ok(editor.includes('!campaignOnly&&isOwner && <StorefrontDesignTemplates'));
+  assert.ok(templates.includes('commit(buildChromaDraft(design)'));
 });

@@ -34,8 +34,8 @@ export function chromaStorefrontScope(design, activeTab = 'store') {
   return activeTab !== 'admin' && design?.chroma2026 === true ? 'chroma' : undefined;
 }
 
-// Pure draft transformer only. Not exposed as an editor action until the
-// renderer is ready. Retain the existing layout mode flag,
+// Pure draft transformer, used by the owner-only template editor. Retain the
+// existing Signature compatibility flag,
 // content, section order, images, custom sections and granular overrides.
 export function buildChromaDraft(raw) {
   const design = normalizeStorefrontVisualDesign(raw);
