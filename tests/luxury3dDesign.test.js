@@ -58,3 +58,19 @@ test('Luxury category presentation retains live catalogue actions and admin imag
  assert.doesNotMatch(stage,/display\s*:\s*none|visibility\s*:\s*hidden/);
  assert.match(stage,/prefers-reduced-motion/);
 });
+
+test('Luxury product display preserves actual images, prices, stock, variants and actions',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../src/luxury3dProducts.css',import.meta.url),'utf8');
+ const main=readFileSync(new URL('../src/main.jsx',import.meta.url),'utf8');
+ for(const token of ['src={prod.image}','getProductAvailableStock(prod) <= 0','formatPrice(getProductStartingPrice(prod))','formatPrice(prod.oldPriceGEL)','prodReviews.length > 0','toggleWishlist(prod)','toggleComparison(prod)','canFastAddProduct(prod)','fastAdd ? addToCart(prod) : handleOpenProduct(prod, event.currentTarget)','data-stock-state={catalogSoldOut']) assert.ok(view.includes(token),token);
+ assert.ok(main.indexOf("import './luxury3dProducts.css'")>main.indexOf("import './luxury3dFoundation.css'"));
+ assert.match(css,/repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(css,/repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/gs-catalog-product-grid--single/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
+ const postcss=(await import('postcss')).default;
+ postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors)assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
+});
