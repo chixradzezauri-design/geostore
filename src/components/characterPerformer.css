@@ -15,9 +15,11 @@
 }
 .gs-character-performer[data-performance-side="right"] .gs-character-performer-track{left:auto;right:var(--gs-performance-edge);--gs-performance-direction:-1}
 .gs-character-performer-track{--gs-performance-direction:1}
-.gs-character-performer-model{position:relative;width:100%;filter:drop-shadow(0 7px 5px #191b2530);transform-origin:50% 90%}
+.gs-character-performer-model{position:relative;width:100%;filter:drop-shadow(0 2px 1px #191b2520) drop-shadow(0 9px 7px #191b2530);transform-origin:50% 90%}
+.gs-character-performer-model .gs-character-3d canvas{image-rendering:auto}
+.gs-character-performer-track[data-performance-action="rope"] .gs-character-performer-model::after{opacity:.35}
 .gs-character-performer-model::after{content:"";position:absolute;bottom:1%;left:21%;right:21%;height:7%;border-radius:50%;background:radial-gradient(ellipse,#191b2530,transparent 70%);z-index:-1}
-.gs-character-performer-rope{position:absolute;bottom:76%;left:65%;height:100vh;width:8px;border-radius:6px;background:repeating-linear-gradient(32deg,#88603a 0 3px,#d3aa6e 3px 6px,#b38a53 6px 8px);box-shadow:1px 0 2px #38271744;transform-origin:50% 0;z-index:-1}
+.gs-character-performer-rope{position:absolute;bottom:59%;left:74%;height:100vh;width:8px;border-radius:6px;background:repeating-linear-gradient(32deg,#88603a 0 3px,#d3aa6e 3px 6px,#b38a53 6px 8px);box-shadow:1px 0 2px #38271744;transform-origin:50% 0;z-index:-1}
 .gs-character-performer-track[data-performance-action="rope"]{animation-name:gs-performer-rope}
 .gs-character-performer-track[data-performance-action="walk"]{animation-name:gs-performer-walk}
 .gs-character-performer-track[data-performance-action="jump"]{animation-name:gs-performer-jump}
