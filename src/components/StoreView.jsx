@@ -653,7 +653,7 @@ export default function StoreView({
       
       {/* GEOSTORE FASHION EDITORIAL HERO */}
       <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-signature-hero={editorialHero ? "true" : undefined} data-chroma-hero={chromaHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
-        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{heroCampaign && <img src={heroCampaign.image} alt="" decoding="async" className="gs-signature-campaign-image" />}</div>
+        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{heroCampaign && <img src={heroCampaign.image} alt="" loading={chromaHero && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'} fetchPriority={chromaHero && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'} decoding="async" className="gs-signature-campaign-image" />}</div>
         <div className="gs-fashion-hero__content gs-editorial-hero-content">
           <span className="gs-fashion-eyebrow">{visualCopy.heroEyebrow || 'GEOSTORE / NEW SEASON'}</span>
           {(!editorialHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}

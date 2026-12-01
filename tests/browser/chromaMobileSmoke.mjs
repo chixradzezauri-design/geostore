@@ -58,7 +58,7 @@ export async function runChromaMobileSmoke(browser,host,widths=[320,375,390,430]
       return {contained:text.left>=outer.left-2&&text.right<=outer.right+2&&image.right<=outer.right+2,separate:text.right<=image.left+2,imageWidth:image.width};
      });
      assert.ok(geometry.contained&&geometry.separate&&geometry.imageWidth>0,'CHROMA hero geometry '+wide+': '+JSON.stringify(geometry));
-     process.stdout.write('PASS CHROMA resized wide '+wide+'px\\n');
+     process.stdout.write('PASS CHROMA resized wide '+wide+'px\n');
     }
    }
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
