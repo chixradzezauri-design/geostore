@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeStorefrontVisualDesign,saveStorefrontDesignTemplate,applyStorefrontDesignTemplate} from '../src/utils/storefrontVisualDesign.js';
+import {setLuxury3dDraft,storefrontThemeScope} from '../src/utils/luxury3dDesign.js';
+import {buildChromaDraft} from '../src/utils/chromaDesign.js';
+import {applySignature2026Design} from '../src/utils/signature2026Design.js';
+
+test('Luxury flag requires an explicit boolean and stays out of admin',()=>{
+ for(const value of [undefined,null,false,1,'true',{}]){
+  const design=normalizeStorefrontVisualDesign({luxury3d2026:value});
+  assert.equal(design.luxury3d2026,undefined);
+  assert.equal(storefrontThemeScope(design),undefined);
+ }
+ assert.equal(storefrontThemeScope({luxury3d2026:true},'admin'),undefined);
+ assert.equal(setLuxury3dDraft({},'true'),null);
+});
+
+test('Luxury is reversible over classic, Signature and CHROMA without losing design data',()=>{
+ for(const flags of [{},{signature2026:true},{chroma2026:true},{chroma2026:true,signature2026:true}]){
+  const before=normalizeStorefrontVisualDesign({...flags,hero:{imageUrl:'https://example.com/hero.webp'},copy:{heroButton:'Shop'},productOrder:['p1','p2'],layout:{productColumns:3},sections:{banners:false}});
+  const snapshot=structuredClone(before);
+  const enabled=setLuxury3dDraft(before,true);
+  assert.equal(storefrontThemeScope(enabled),'luxury-3d');
+  assert.deepEqual(before,snapshot);
+  assert.deepEqual(setLuxury3dDraft(enabled,false),snapshot);
+  assert.equal(storefrontThemeScope(setLuxury3dDraft(enabled,false)),storefrontThemeScope(snapshot));
+ }
+});
+
+test('Saved templates preserve the Luxury renderer and partial restores do not switch it',()=>{
+ const id='10000000-0000-4000-8000-000000000001';
+ const oldId='10000000-0000-4000-8000-000000000002';
+ let design=normalizeStorefrontVisualDesign({chroma2026:true});
+ design=saveStorefrontDesignTemplate(design,{id:oldId,name:'Original'});
+ design=saveStorefrontDesignTemplate(setLuxury3dDraft(design,true),{id,name:'Luxury'});
+ assert.equal(design.designTemplates.find(t=>t.id===id).snapshot.renderer,'luxury-3d:chroma');
+ assert.equal(storefrontThemeScope(applyStorefrontDesignTemplate(design,oldId,'theme')),'luxury-3d');
+ const restored=applyStorefrontDesignTemplate(design,oldId,'all');
+ assert.equal(storefrontThemeScope(restored),'chroma');
+ assert.equal(storefrontThemeScope(applyStorefrontDesignTemplate(restored,id,'all')),'luxury-3d');
+});
+
+test('Selecting existing built-in themes explicitly exits Luxury',()=>{
+ const design=setLuxury3dDraft({},true);
+ assert.equal(storefrontThemeScope(buildChromaDraft(design)),'chroma');
+ assert.equal(applySignature2026Design(design).luxury3d2026,undefined);
+});
