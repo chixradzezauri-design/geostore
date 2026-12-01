@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { stage49FixtureProductRows } from './stage46PurchaseScenarios.mjs';
+import { stage49FixtureProductRows, chromaPublishedPurchaseFixture } from './stage46PurchaseScenarios.mjs';
 
 const supabase = 'https://xmtnszxtnfxnrojionoa.supabase.co';
 const mockUsers = {
@@ -92,7 +92,7 @@ const openCheckout = async page => {
 
 // No real Supabase requests are ever forwarded. Only fixture auth token/logout
 // requests may be "writes"; all database mutations are categorically blocked.
-export async function runStage49AccountSwitchScenario(browser, host) {
+export async function runStage49AccountSwitchScenario(browser, host, {chroma=false}={}) {
   const context = await browser.newContext({ serviceWorkers: 'block',
     viewport: { width: 390, height: 844 }, reducedMotion: 'reduce'
   });
@@ -114,6 +114,7 @@ export async function runStage49AccountSwitchScenario(browser, host) {
       const reply = (status, data) => route.fulfill({
         status, contentType: 'application/json', body: JSON.stringify(data)
       });
+      if(chroma && path==='/rest/v1/storefront_config' && method==='GET')return reply(200,chromaPublishedPurchaseFixture());
       if (path === '/auth/v1/token' && method === 'POST') {
         const payload = request.postDataJSON() || {};
         const key = Object.keys(mockUsers).find(k => mockUsers[k].email === payload.email);
@@ -178,6 +179,7 @@ export async function runStage49AccountSwitchScenario(browser, host) {
     await page.goto(host, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.locator('.gs-catalog-product-card')
       .filter({ hasText: testProduct.name }).waitFor({ state: 'visible', timeout: 20000 });
+    if(chroma)await page.locator('.geostore-shell[data-gs-storefront-theme="chroma"] [data-chroma-products="true"]').waitFor({state:'visible',timeout:20000});
     await addSimpleProduct(page);
     await waitCart(page, null, 1);
 

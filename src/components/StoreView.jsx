@@ -1,7 +1,8 @@
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle } from '../utils/flashCampaignThemes.js';
+import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
 import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signatureHero.js';
+import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import { validateImageFile } from '../utils/imageSafety';
 import { getPaginationItems } from '../utils/pagination.js';
 import {productPath,categoryPath,findPublishedRouteProduct,resolveCatalogueCategory,shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
@@ -74,7 +75,8 @@ export default function StoreView({
   onOpenTracker,
   onOpenTerms,
   onOpenPrivacy,
-  onOpenSupport
+  onOpenSupport,
+  onChromaDealsAvailability
 }) {
   // პროდუქტების ერთადერთი წყარო App.jsx-ია — აქ აღარ იგზავნება მეორე, დამოუკიდებელი Supabase მოთხოვნა.
   const activeProducts = initialFilteredProducts || [];
@@ -106,6 +108,18 @@ export default function StoreView({
       : { ends: 'დასრულდება', locale: 'ka-GE', remaining: 'დარჩენილია', hours: 'საათი', minutes: 'წუთი', seconds: 'წამი', save: 'ზოგავ', last: n => `ბოლო ${n} ცალი`, soldOut: 'ამოიწურა' };
   const flashBannerNode = flashCampaignBanner ? <img key={flashCampaignBanner} src={flashCampaignBanner} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={flashBannerStyle(flashBannerAppearance,visualEditorViewport||liveSectionViewport)} className="gs-flash-campaign-banner" onError={event=>{event.currentTarget.hidden=true;}} /> : null;
   const signatureHero = siteSettings?.visualDesign?.signature2026 === true;
+  const chromaHero = chromaStorefrontScope(siteSettings?.visualDesign) === 'chroma';
+  const editorialHero = signatureHero || chromaHero;
+  // The live phone uses the native top layer, while the editor keeps its
+  // controls in the preview frame (no modal outside the editor).
+  const mobileFilterSheet = chromaHero && !visualEditorViewport && liveSectionViewport === 'mobile' &&
+    typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
+  const FilterContainer = mobileFilterSheet ? 'dialog' : React.Fragment;
+  const filterDialogRef = useRef(null);
+  const filterTriggerRef = useRef(null);
+  const [filterSheetOpen,setFilterSheetOpen] = useState(false);
+  useEffect(()=>{if(!mobileFilterSheet)setFilterSheetOpen(false);},[mobileFilterSheet]);
+  const filterLabels = currentLang==='en'?['Filters','Done','Close filters']:currentLang==='ru'?['Фильтры','Готово','Закрыть фильтры']:['ფილტრები','მზადაა','ფილტრების დახურვა'];
   const serviceLabels = ({
     ka: [['მიწოდება','შეკვეთის სტატუსი'],['დაბრუნების პირობები','წესები და პირობები'],['კონფიდენციალურობა','მონაცემთა დაცვის პოლიტიკა'],['მხარდაჭერა','დაგვიკავშირდი']],
     en: [['Delivery','Track your order'],['Returns','Terms and conditions'],['Privacy','Data protection policy'],['Support','Contact us']],
@@ -118,13 +132,13 @@ export default function StoreView({
     {Icon:MessageCircle, action:onOpenSupport}
   ].map((service,index)=>({...service, labels:serviceLabels[index]})).filter(service=>typeof service.action==='function');
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
-  const campaignSlides = useMemo(() => signatureHero && siteSettings?.visualDesign?.sections?.banners !== false ? getSignatureCampaignSlides(banners) : [], [signatureHero, banners, siteSettings?.visualDesign?.sections?.banners]);
+  const campaignSlides = useMemo(() => editorialHero && siteSettings?.visualDesign?.sections?.banners !== false ? getSignatureCampaignSlides(banners) : [], [editorialHero, banners, siteSettings?.visualDesign?.sections?.banners]);
   const heroSlideCount = 1 + campaignSlides.length;
   const activeHeroIndex = signatureSlideIndex(heroSlideIndex, heroSlideCount);
   const heroCampaign = activeHeroIndex > 0 ? campaignSlides[activeHeroIndex - 1] : null;
   useEffect(() => { if (heroSlideIndex !== activeHeroIndex) setHeroSlideIndex(activeHeroIndex); }, [heroSlideIndex, activeHeroIndex]);
   const heroNavLabels = currentLang === 'en' ? ['Previous slide', 'Next slide', 'Slide'] : currentLang === 'ru' ? ['Предыдущий слайд', 'Следующий слайд', 'Слайд'] : ['წინა სლაიდი', 'შემდეგი სლაიდი', 'სლაიდი'];
-  const videoElementStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(siteSettings?.visualDesign, targetId, visualEditorViewport), targetId);
+  const videoElementStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(siteSettings?.visualDesign, targetId, visualEditorViewport||liveSectionViewport), targetId);
   const customSections = normalizeStorefrontCustomSections(siteSettings?.visualDesign?.customSections);
 
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -548,6 +562,12 @@ export default function StoreView({
     () => getActiveFlashSaleProducts(activeProducts, flashSaleClock),
     [activeProducts, flashSaleClock]
   );
+  const chromaDealsAvailable=chromaHero&&flashSaleProducts.length>0&&siteSettings?.visualDesign?.sections?.flashSale!==false&&sectionOrder.includes('flashSale');
+  useEffect(()=>{
+    if(typeof onChromaDealsAvailability!=='function')return;
+    onChromaDealsAvailability(chromaDealsAvailable);
+    return ()=>onChromaDealsAvailability(false);
+  },[chromaDealsAvailable,onChromaDealsAvailability]);
   const flashCharacter=getCharacterScenario(publishedCharacterSettings,'flash',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&flashSaleProducts.length>0});
   const flashSaleEndAt = getEarliestFlashSaleEnd(flashSaleProducts);
   const timeLeft = getFlashSaleCountdown(flashSaleEndAt, flashSaleClock);
@@ -639,20 +659,20 @@ export default function StoreView({
     hero: <>
       
       {/* GEOSTORE FASHION EDITORIAL HERO */}
-      <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-signature-hero={signatureHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
-        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{heroCampaign && <img src={heroCampaign.image} alt="" decoding="async" className="gs-signature-campaign-image" />}</div>
+      <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-signature-hero={editorialHero ? "true" : undefined} data-chroma-hero={chromaHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
+        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || "Fashion editorial collection"}>{heroCampaign && <img src={heroCampaign.image} alt="" loading={chromaHero && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'} fetchPriority={chromaHero && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'} decoding="async" className="gs-signature-campaign-image" />}</div>
         <div className="gs-fashion-hero__content gs-editorial-hero-content">
           <span className="gs-fashion-eyebrow">{visualCopy.heroEyebrow || 'GEOSTORE / NEW SEASON'}</span>
-          {(!signatureHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}
+          {(!editorialHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}
           <h1 data-visual-editor-target="hero.title" style={videoElementStyle('hero.title')}>{heroCampaign?.title || (/მრავალვენდერიანი|მარკეტფლეისი|ტექნიკის/i.test(siteSettings?.heroTitle || '') ? storeText.heroTitle : (siteSettings?.heroTitle || storeText.heroTitle))}</h1>
           <p data-visual-editor-target="hero.description" style={videoElementStyle('hero.description')} className="gs-fashion-hero__description">{heroCampaign ? heroCampaign.subtitle : (/მომწოდებლ|ბრენდები და მომწოდებლ|ტექნიკის/i.test(siteSettings?.heroSubtitle || '') ? storeText.heroSubtitle : (siteSettings?.heroSubtitle || storeText.heroSubtitle))}</p>
           <div className="gs-fashion-hero__actions gs-editorial-hero-actions">
             {heroCampaign?.link ? <a data-visual-editor-target="hero.button" style={videoElementStyle('hero.button')} href={heroCampaign.link} target="_blank" rel="noopener noreferrer" className="gs-fashion-primary">{visualCopy.bannerButtonText || storeText.viewCollection} <span aria-hidden="true">↗</span></a> : <button data-visual-editor-target="hero.button" style={videoElementStyle('hero.button')} type="button" onClick={() => { selectCatalogueCategory('ყველა'); const target = ['gs-video-collections', 'gs-video-catalog-anchor', 'gs-catalog-products'].map(id => document.getElementById(id)).find(node => node && node.getClientRects().length > 0); target?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }} className="gs-fashion-primary">{visualCopy.heroButton || storeText.viewCollection} <span aria-hidden="true">↗</span></button>}
-            {(!signatureHero || visualCopy.heroNote) && <span className="gs-fashion-hero__note">{visualCopy.heroNote || 'CLOTHING · SHOES · ACCESSORIES'}</span>}
+            {(!editorialHero || visualCopy.heroNote) && <span className="gs-fashion-hero__note">{visualCopy.heroNote || 'CLOTHING · SHOES · ACCESSORIES'}</span>}
           </div>
         </div>
-        {(!signatureHero || visualCopy.heroStampTop || visualCopy.heroStampTitle || visualCopy.heroStampBottom) && <div className="gs-fashion-hero__stamp gs-editorial-hero-stamp"><span>{visualCopy.heroStampTop || 'CURATED'}</span><strong>{visualCopy.heroStampTitle || 'STYLE\nEDITION'}</strong><span>{visualCopy.heroStampBottom || 'GEORGIA · 2026'}</span></div>}
-        {signatureHero && heroSlideCount > 1 && <div className="gs-signature-hero-controls" role="group" aria-label={heroNavLabels[2]}>
+        {(!editorialHero || visualCopy.heroStampTop || visualCopy.heroStampTitle || visualCopy.heroStampBottom) && <div className="gs-fashion-hero__stamp gs-editorial-hero-stamp"><span>{visualCopy.heroStampTop || 'CURATED'}</span><strong>{visualCopy.heroStampTitle || 'STYLE\nEDITION'}</strong><span>{visualCopy.heroStampBottom || 'GEORGIA · 2026'}</span></div>}
+        {editorialHero && heroSlideCount > 1 && <div className="gs-signature-hero-controls" role="group" aria-label={heroNavLabels[2]}>
           <button type="button" aria-label={heroNavLabels[0]} onClick={() => setHeroSlideIndex((activeHeroIndex + heroSlideCount - 1) % heroSlideCount)}><ChevronLeft aria-hidden="true" /></button>
           {Array.from({length:heroSlideCount}, (_, index) => <button key={index} type="button" className="gs-signature-hero-dot" aria-label={`${heroNavLabels[2]} ${index + 1}`} aria-pressed={activeHeroIndex === index} onClick={() => setHeroSlideIndex(index)}><span aria-hidden="true" /></button>)}
           <button type="button" aria-label={heroNavLabels[1]} onClick={() => setHeroSlideIndex((activeHeroIndex + 1) % heroSlideCount)}><ChevronRight aria-hidden="true" /></button>
@@ -662,7 +682,7 @@ export default function StoreView({
       {renderCustomSections('after-hero')}
     </>,
     banners: <>
-      {signatureHero && signatureServices.length > 0 && (
+      {editorialHero && signatureServices.length > 0 && (
         <section className="gs-signature-service-strip" aria-label={currentLang === 'en' ? 'Customer services' : currentLang === 'ru' ? 'Сервисы для покупателей' : 'მომხმარებლის სერვისები'}>
           {signatureServices.map(({Icon,action,labels}) => <button key={labels[0]} type="button" onClick={action} className="gs-signature-service-link">
             <Icon aria-hidden="true" size={24}/><span><strong>{labels[0]}</strong><small>{labels[1]}</small></span>
@@ -671,7 +691,7 @@ export default function StoreView({
       )}
 
       {Array.isArray(banners) && banners.length > 0 && (
-        <section data-visual-editor-target="banner" {...sectionGeometryProps('banners',videoElementStyle('banner'))} className="gs-published-banners grid grid-cols-1 md:grid-cols-2 gap-4" data-signature-banners={signatureHero ? "true" : undefined} aria-label="GEOSTORE featured collections">
+        <section data-visual-editor-target="banner" {...sectionGeometryProps('banners',videoElementStyle('banner'))} className="gs-published-banners grid grid-cols-1 md:grid-cols-2 gap-4" data-signature-banners={editorialHero ? "true" : undefined} data-chroma-banners={chromaHero ? "true" : undefined} aria-label="GEOSTORE featured collections">
           {banners.slice(0, 4).map((banner) => {
             const imageUrl = String(banner?.image || '').trim();
             const targetUrl = String(banner?.link || '').trim();
@@ -706,7 +726,7 @@ export default function StoreView({
 
       {/* ⚡ FLASH SALE COUNTDOWN SECTION */}
       {flashSaleProducts.length > 0 && (
-        <div data-visual-editor-target="flashSale" data-flash-card-style={normalizeFlashProductAppearance('flashCardStyle',siteSettings?.visualDesign?.flashCardStyle)} data-flash-discount-style={normalizeFlashProductAppearance('flashDiscountStyle',siteSettings?.visualDesign?.flashDiscountStyle)} data-flash-button-style={normalizeFlashProductAppearance('flashButtonStyle',siteSettings?.visualDesign?.flashButtonStyle)} data-flash-campaign-theme={normalizeFlashCampaignTheme(siteSettings?.visualDesign?.flashCampaignTheme)} data-flash-campaign-layout={normalizeFlashCampaignLayout(siteSettings?.visualDesign?.flashCampaignLayout)} {...sectionGeometryProps('flashSale',videoElementStyle('flashSale'))} className="gs-flash-sale-section bg-gradient-to-r from-amber-950/40 via-[#0e0e12] to-amber-950/40 border border-amber-500/30 rounded-[2.5rem] p-5 sm:p-8 shadow-2xl space-y-6" aria-labelledby="gs-flash-sale-title">
+        <div data-visual-editor-target="flashSale" data-chroma-flash={chromaHero ? "true" : undefined} data-flash-card-style={normalizeFlashProductAppearance('flashCardStyle',siteSettings?.visualDesign?.flashCardStyle)} data-flash-discount-style={resolveFlashDiscountStyle(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport)} data-flash-button-style={normalizeFlashProductAppearance('flashButtonStyle',siteSettings?.visualDesign?.flashButtonStyle)} data-flash-campaign-theme={normalizeFlashCampaignTheme(siteSettings?.visualDesign?.flashCampaignTheme)} data-flash-campaign-layout={normalizeFlashCampaignLayout(siteSettings?.visualDesign?.flashCampaignLayout)} {...sectionGeometryProps('flashSale',videoElementStyle('flashSale'))} className="gs-flash-sale-section bg-gradient-to-r from-amber-950/40 via-[#0e0e12] to-amber-950/40 border border-amber-500/30 rounded-[2.5rem] p-5 sm:p-8 shadow-2xl space-y-6" aria-labelledby="gs-flash-sale-title">
           {flashBannerAppearance.placement==='above'&&flashBannerNode}
           <div className="gs-video-flash-heading flex flex-col md:flex-row items-center justify-between gap-4 border-b border-amber-500/20 pb-5">
             <div className="flex items-center gap-3">
@@ -788,7 +808,7 @@ export default function StoreView({
     categories: <>
 
       {/* 🌟 PREMIUM REDESIGNED CATEGORIES & SUBCATEGORIES DISCOVERY SECTION (WITH UPLOADED PHOTO SUPPORT) */}
-      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-signature-categories={signatureHero ? "true" : undefined}>
+      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined}>
         <div className="gs-editorial-collections-heading flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-2 border-b border-amber-500/20 pb-4">
           <div>
             <h3 data-visual-editor-target="categories.title" style={videoElementStyle('categories.title')} className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">
@@ -798,7 +818,7 @@ export default function StoreView({
           </div>
           <div className="gs-signature-collection-tools">
             <span className="text-xs text-amber-400 font-bold bg-amber-500/10 px-4 py-2 rounded-2xl border border-amber-500/30 shadow-inner">{processedProducts?.length || 0} {storeText.productsOnDisplay}</span>
-            {signatureHero && <button type="button" className="gs-signature-all-categories" aria-pressed={selectedCategory === 'ყველა' && !selectedSubCategory} onClick={() => selectCatalogueCategory('ყველა')}>{storeText.allCategories} <ArrowUpRight aria-hidden="true" size={16}/></button>}
+            {editorialHero && <button type="button" className="gs-signature-all-categories" aria-pressed={selectedCategory === 'ყველა' && !selectedSubCategory} onClick={() => selectCatalogueCategory('ყველა')}>{storeText.allCategories} <ArrowUpRight aria-hidden="true" size={16}/></button>}
           </div>
         </div>
         
@@ -834,7 +854,7 @@ export default function StoreView({
 
         {/* 🌟 Premium Category Cards Grid with Uploaded Photos */}
         <div className="gs-category-grid gs-catalog-category-grid gs-editorial-category-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {(!signatureHero || !(mainCategories.length || categories?.length)) && <div
+          {(!editorialHero || !(mainCategories.length || categories?.length)) && <div
             data-visual-editor-target="category.card"
             style={videoElementStyle('category.card')}
             role="button"
@@ -908,7 +928,7 @@ export default function StoreView({
                 <div className="z-10 gs-signature-category-copy">
                   <h4 data-visual-editor-target="category.title" style={videoElementStyle('category.title')} className="font-black text-white text-xs sm:text-sm group-hover:text-amber-300 transition-colors">{catName}</h4>
                   <p data-visual-editor-target="category.description" style={videoElementStyle('category.description')} className="text-[10px] text-slate-400 mt-0.5">{subCats.length > 0 ? storeText.subcategoryHint : storeText.categoryHint}</p>
-                  {signatureHero && <span className="gs-signature-category-arrow" aria-hidden="true"><ArrowUpRight size={17}/></span>}
+                  {editorialHero && <span className="gs-signature-category-arrow" aria-hidden="true"><ArrowUpRight size={17}/></span>}
                 </div>
               </CategoryControl>
             );
@@ -963,7 +983,10 @@ export default function StoreView({
     filters: <>
 
       {/* Filters & Sorting */}
-      <div id="gs-video-catalog-anchor" data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+      <div id="gs-video-catalog-anchor" data-chroma-filters={chromaHero ? "true" : undefined} data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+        {mobileFilterSheet && <button ref={filterTriggerRef} type="button" className="gs-chroma-filter-trigger" aria-haspopup="dialog" aria-controls="gs-chroma-filter-sheet" aria-expanded={filterSheetOpen} onClick={()=>{const dialog=filterDialogRef.current;if(dialog&&!dialog.open){dialog.showModal();setFilterSheetOpen(true);}}}><SlidersHorizontal size={18} aria-hidden="true"/>{filterLabels[0]}{hasActiveCatalogFilters&&<span aria-hidden="true" className="gs-chroma-filter-active"/>}</button>}
+        <FilterContainer {...(mobileFilterSheet?{ref:filterDialogRef,id:'gs-chroma-filter-sheet',className:'gs-chroma-filter-sheet','aria-labelledby':'gs-chroma-filter-title',onClose:()=>{setFilterSheetOpen(false);filterTriggerRef.current?.focus({preventScroll:true});}}:{})}>
+        {mobileFilterSheet && <div className="gs-chroma-filter-heading"><h2 id="gs-chroma-filter-title">{filterLabels[0]}</h2><button type="button" aria-label={filterLabels[2]} onClick={()=>filterDialogRef.current?.close()}><X size={20} aria-hidden="true"/></button></div>}
         <div role="group" aria-label={storeText.price} className="gs-price-filter flex items-center gap-2.5 w-full md:w-auto">
           <div data-visual-editor-target="filters.priceLabel" style={videoElementStyle('filters.priceLabel')} className="flex items-center gap-1.5 text-slate-400 font-bold shrink-0">
             <SlidersHorizontal className="w-4 h-4 text-amber-400" /> {storeText.price}
@@ -1023,13 +1046,18 @@ export default function StoreView({
             </button>
           )}
         </div>
+        {mobileFilterSheet && filterSheetOpen && hasInvalidPriceRange && (
+          <p id="gs-price-range-error" className="gs-price-range-error" role="alert">{currentLang==='en'?'Minimum price cannot be greater than maximum price.':currentLang==='ru'?'Минимальная цена не может быть выше максимальной.':'მინიმალური ფასი მაქსიმალურ ფასზე მეტი ვერ იქნება.'}</p>
+        )}
+        {mobileFilterSheet && <button type="button" className="gs-chroma-filter-done" onClick={()=>filterDialogRef.current?.close()}>{filterLabels[1]}</button>}
+        </FilterContainer>
         <div className="gs-catalog-filter-summary">
           <p role="status" aria-live="polite" className="gs-catalog-result-count">{processedProducts.length} {storeText.productsOnDisplay}</p>
           {String(searchQuery || '').trim() && <button type="button" className="gs-catalog-search-chip" onClick={() => setSearchQuery?.('')} aria-label={currentLang === 'en' ? 'Clear search query' : currentLang === 'ru' ? 'Очистить запрос' : 'ძებნის ტექსტის გასუფთავება'}><span>{String(searchQuery).trim()}</span><X size={14} aria-hidden="true"/></button>}
         </div>
       </div>
 
-      {hasInvalidPriceRange && (
+      {hasInvalidPriceRange && !filterSheetOpen && (
         <p id="gs-price-range-error" {...sectionGeometryProps('filters',{},true)} className="gs-price-range-error" role="alert">
           {currentLang === 'en'
             ? 'Minimum price cannot be greater than maximum price.'
@@ -1046,7 +1074,7 @@ export default function StoreView({
 
       {/* Products Grid */}
       {processedProducts.length === 0 ? (
-        <div id="gs-catalog-products" {...sectionGeometryProps('products')} className="gs-empty-products text-center py-16 bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
+        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} {...sectionGeometryProps('products')} className="gs-empty-products text-center py-16 bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
           <p className="gs-empty-products-title text-slate-400 text-sm font-bold">{hasInvalidPriceRange ? (currentLang === 'en' ? 'Check the price range' : currentLang === 'ru' ? 'Проверьте диапазон цен' : 'შეამოწმეთ ფასის დიაპაზონი') : storeText.noFilterResults}</p>
           {!hasInvalidPriceRange && hasActiveCatalogFilters && <p className="gs-empty-products-help">{currentLang === 'en' ? 'Try another search or remove filters.' : currentLang === 'ru' ? 'Измените запрос или сбросьте фильтры.' : 'სცადეთ სხვა საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.'}</p>}
           {searchEmptyCharacter&&<div className="gs-character-search-context"><React.Suspense fallback={null}><CharacterContextCard scenario={searchEmptyCharacter} lang={currentLang}/></React.Suspense></div>}
@@ -1057,8 +1085,8 @@ export default function StoreView({
           )}
         </div>
       ) : (
-        <div id="gs-catalog-products" {...sectionGeometryProps('products')} data-signature-products={signatureHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
-          {signatureHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
+        <div id="gs-catalog-products" {...sectionGeometryProps('products')} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
+          {editorialHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
           {paginatedProducts.map(prod => {
             const isWish = wishlist.some(w => w.id === prod.id);
             const isCompared = comparisonList.some(c => c.id === prod.id);
@@ -1158,7 +1186,7 @@ export default function StoreView({
       )}
 
       {processedProducts.length > 0 && totalProductPages > 1 && (
-        <div {...sectionGeometryProps('products',{},true)} className="gs-storefront-pagination flex flex-col sm:flex-row items-center justify-between gap-3 mt-7 pt-5 border-t border-amber-500/20">
+        <div data-chroma-pagination={chromaHero ? "true" : undefined} {...sectionGeometryProps('products',{},true)} className="gs-storefront-pagination flex flex-col sm:flex-row items-center justify-between gap-3 mt-7 pt-5 border-t border-amber-500/20">
           <p className="text-[11px] text-slate-400 text-center sm:text-left">
             {paginationLabels.showing} {(safeProductPage - 1) * PRODUCTS_PER_PAGE + 1}–{Math.min(safeProductPage * PRODUCTS_PER_PAGE, processedProducts.length)} {paginationLabels.of} {processedProducts.length} {paginationLabels.products}
           </p>
@@ -1195,7 +1223,7 @@ export default function StoreView({
   };
 
   return (
-    <div data-gs-dom-order="true" data-signature-commerce={signatureHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
+    <div data-gs-dom-order="true" data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
       {campaignPreviewOnly ? sectionGroups.flashSale : sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}</React.Fragment>)}
 
       {/* 🌟 100% SMOOTH & FIXED PRODUCT DETAIL MODAL */}
@@ -1204,7 +1232,7 @@ export default function StoreView({
         <button type="button" className="ml-3 underline font-bold" onClick={()=>selectCatalogueCategory('ყველა')}>{storeText.fullCollection}</button>
       </div>}
       {selectedProduct && (
-        <div className="gs-product-modal fixed inset-0 z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto animate-in fade-in duration-300">
+        <div data-chroma-detail={chromaHero ? "true" : undefined} className="gs-product-modal fixed inset-0 z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto animate-in fade-in duration-300">
           
           <div ref={productDialogRef} role="dialog" aria-modal="true" aria-labelledby="gs-product-name" className={`gs-product-dialog relative w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92dvh]${purchaseUnavailableReason ? ' gs-product-dialog--purchase-unavailable' : ''}`}>
             
@@ -1606,7 +1634,7 @@ export default function StoreView({
 
       {/* 🌟 ჭკვიანი ზომის შერჩევის მოდალი */}
       {isSmartSizeModalOpen && (
-        <div className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4 animate-in fade-in">
+        <div data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4 animate-in fade-in">
           <form onSubmit={handleCalculateSmartSize} className="gs-size-modal-panel p-6 sm:p-7 max-w-md w-full space-y-5 text-xs relative">
             <button type="button" aria-label={storeText.close} onClick={() => setIsSmartSizeModalOpen(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-base cursor-pointer p-1">✕</button>
             
@@ -1657,7 +1685,7 @@ export default function StoreView({
 
       {/* 📏 ზომების გიდის მოდალი */}
       {isSizeGuideOpen && (
-        <div className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4">
+        <div data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4">
           <div className="gs-size-modal-panel p-6 sm:p-7 max-w-md w-full space-y-5 text-xs relative">
             <button type="button" aria-label={storeText.close} onClick={() => setIsSizeGuideOpen(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-base cursor-pointer p-1">✕</button>
             

@@ -39,3 +39,6 @@ jobs:
 
       - name: Run production build
         run: npm run build
+
+      - name: Measure initial and total JavaScript and CSS output
+        run: node scripts/reportBuildPerformance.mjs

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildChromaDraft} from '../src/utils/chromaDesign.js';
+import {applySignature2026Design} from '../src/utils/signature2026Design.js';
+import {normalizeStorefrontVisualDesign} from '../src/utils/storefrontVisualDesign.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('CHROMA and Signature switch on the draft without changing content or responsive stickers',()=>{
+ const raw=normalizeStorefrontVisualDesign({signature2026:true,copy:{heroButton:'Browse'},sections:{flashSale:false},flashDiscountStyle:'gold',responsive:{mobile:{flashDiscountStyle:'pill',elementStyles:{'hero.title':{fontSize:27}}}}});
+ const chroma=buildChromaDraft(raw);
+ assert.equal(chroma.chroma2026,true);
+ assert.equal(chroma.responsive.mobile.flashDiscountStyle,'pill');
+ assert.deepEqual(chroma.copy,raw.copy);
+ assert.deepEqual(chroma.sections,raw.sections);
+ const signature=applySignature2026Design(chroma);
+ assert.equal(signature.chroma2026,undefined);
+ assert.equal(signature.signature2026,true);
+ assert.equal(signature.responsive.mobile.flashDiscountStyle,'pill');
+ assert.deepEqual(signature.responsive.mobile.elementStyles,raw.responsive.mobile.elementStyles);
+});
+test('CHROMA selection uses owner-only draft history, not a direct publish or network request',()=>{
+ const templates=read('src/components/StorefrontDesignTemplates.jsx'),editor=read('src/components/StorefrontVisualEditor.jsx');
+ assert.ok(templates.includes('commit(buildChromaDraft(design)'));
+ assert.ok(templates.includes('if(window.confirm('));
+ assert.ok(templates.includes('onChange(next)'));
+ assert.ok(!/fetch\(|supabase\.|handlePublish/.test(templates));
+ assert.ok(editor.includes('!campaignOnly&&isOwner && <StorefrontDesignTemplates'));
+ assert.ok(editor.includes('onChange={commitDesign}'));
+ assert.ok(editor.includes('localDesignDirtyRef.current = true'));
+});

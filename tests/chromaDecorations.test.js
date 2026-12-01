@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import postcss from 'postcss';
+import {resolveFlashDiscountStyle} from '../src/utils/flashCampaignThemes.js';
+import {normalizeStorefrontVisualDesign,buildStorefrontElementStyle} from '../src/utils/storefrontVisualDesign.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('flash sticker presets are independently normalized per device, preserving desktop and legacy defaults',()=>{
+ const raw={flashDiscountStyle:'gold',responsive:{mobile:{flashDiscountStyle:'pill',elementStyles:{'flashSale.discount':{borderRadius:24}}},tablet:{flashDiscountStyle:'ticket'}}};
+ const d=normalizeStorefrontVisualDesign(raw);
+ assert.equal(resolveFlashDiscountStyle(d,'desktop'),'gold');
+ assert.equal(resolveFlashDiscountStyle(d,'mobile'),'pill');
+ assert.equal(resolveFlashDiscountStyle(d,'tablet'),'ticket');
+ assert.equal(resolveFlashDiscountStyle(normalizeStorefrontVisualDesign({flashDiscountStyle:'gold',responsive:{mobile:{flashDiscountStyle:'javascript:bad'}}}),'mobile'),'gold');
+ assert.equal(resolveFlashDiscountStyle(normalizeStorefrontVisualDesign({flashDiscountStyle:'gold'}),'mobile'),'gold');
+ assert.equal(resolveFlashDiscountStyle({},'tablet'),'inherit');
+ assert.equal(buildStorefrontElementStyle(d,'flashSale.discount','mobile').borderRadius,'24px');
+ assert.deepEqual(normalizeStorefrontVisualDesign(d),d);
+});
+test('CHROMA decorations use the existing responsive preview and retain mascot actions and motion preferences',()=>{
+ const view=read('src/components/StoreView.jsx'),editor=read('src/components/StorefrontVisualEditor.jsx'),mascot=read('src/components/CharacterMascot.jsx');
+ assert.ok(view.includes('resolveFlashDiscountStyle(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport)'));
+ assert.ok(editor.includes("['mobile','tablet'].map(viewport"));
+ assert.ok(editor.includes('...current.responsive?.[viewport],flashDiscountStyle:event.target.value'));
+ for(const token of ['CharacterArt','FlagshipFox3D','visitorBusy()','characterAppearanceStyle(settings.appearance)','onClose','onMute','chooseConciergeSale'])assert.ok(mascot.includes(token),token);
+ const css=postcss.parse(read('src/chromaDecorations.css'));
+ css.walkRules(rule=>{for(const selector of rule.selectors)assert.ok(selector.startsWith('[data-gs-storefront-theme="chroma"].geostore-fashion-store'),selector);});
+ assert.ok(css.toString().includes('[data-flash-discount-style="inherit"]'));
+ assert.ok(css.toString().includes('prefers-reduced-motion'));
+ assert.ok(read('src/main.jsx').includes("import './chromaDecorations.css'"));
+});

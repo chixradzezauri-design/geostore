@@ -1,0 +1,75 @@
+/* CHROMA footer: keep all existing legal and support callbacks and editor
+   targets. Never style an admin footer or change shared CSS ordering. */
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] {
+  background:var(--gs-video-footer-backgroundColor,var(--gs-surface-soft)) !important;
+  color:var(--gs-video-footer-color,var(--gs-ink)) !important;
+  border-top:1px solid var(--gs-video-footer-borderColor,var(--gs-line)) !important;
+  font-family:var(--gs-font-family,var(--gs-chroma-font)) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] .gs-video-footer-identity {
+  gap:12px !important;
+  justify-content:space-between;
+  text-align:start;
+  padding-inline:4px;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] .gs-video-footer-identity strong {
+  color:var(--gs-video-footer-color,var(--gs-accent)) !important;
+  font-weight:750;
+  overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] .gs-video-footer-support {
+  min-height:44px;
+  border-radius:var(--gs-button-radius);
+  font-family:inherit;
+  background:var(--gs-button-bg);
+  color:var(--gs-button-text);
+  box-shadow:none;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links {
+  justify-content:flex-start;
+  gap:8px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links > button {
+  min-height:44px !important;
+  box-shadow:none !important;
+  text-transform:none;
+  letter-spacing:normal;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links > button > svg {
+  flex:0 0 16px;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] > p {
+  color:var(--gs-video-footer-copyright-color,var(--gs-muted)) !important;
+  font-size:var(--gs-video-footer-copyright-fontSize,12px) !important;
+  text-align:center;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] button:focus-visible {
+  outline:2px solid var(--gs-accent) !important;
+  outline-offset:2px !important;
+}
+@media(max-width:640px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-site-footer[data-chroma-footer="true"] .gs-video-footer-identity {
+    align-items:center;
+    text-align:center;
+    flex-direction:column;
+  }
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links > button:last-child {grid-column:1/-1;}
+}
+@media(max-width:359px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links {grid-template-columns:minmax(0,1fr) !important;}
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-site-footer[data-chroma-footer="true"] .gs-video-footer-identity {
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-site-footer[data-chroma-footer="true"] .geostore-footer-links > button:last-child {grid-column:1/-1;}
+@media(prefers-reduced-motion:reduce) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-site-footer[data-chroma-footer="true"] button {transition:none !important;}
+}

@@ -1,0 +1,44 @@
+/* CHROMA foundations: explicit storefront or editor preview scope only.
+   No global selectors, admin overrides, network assets, or !important. */
+[data-gs-storefront-theme="chroma"] {
+  --gs-chroma-indigo: #242D74;
+  --gs-chroma-canvas: #F7F6F2;
+  --gs-chroma-lime: #D9ED93;
+  --gs-chroma-ink: #191B25;
+  --gs-chroma-lavender: #E7E8F5;
+  --gs-chroma-white: #FFFFFF;
+  --gs-chroma-muted: #55586C;
+  --gs-chroma-line: #D8DAE5;
+  --gs-chroma-font: 'Manrope', 'Noto Sans Georgian', system-ui, sans-serif;
+  --gs-chroma-space-xs: 4px;
+  --gs-chroma-space-sm: 8px;
+  --gs-chroma-space-md: 12px;
+  --gs-chroma-space-lg: 16px;
+  --gs-chroma-space-xl: 24px;
+  --gs-chroma-card-radius: 12px;
+  --gs-chroma-button-radius: 8px;
+  --gs-chroma-touch-target: 44px;
+  --gs-chroma-title-size: clamp(28px, 4vw, 52px);
+  --gs-chroma-section-title-size: clamp(19px, 2vw, 28px);
+  --gs-chroma-body-size: 14px;
+  --gs-chroma-motion: 160ms;
+}
+
+/* Editor viewport is independent of the surrounding browser width. */
+[data-gs-storefront-theme="chroma"][data-gs-storefront-viewport="mobile"] {
+  --gs-chroma-title-size: 28px;
+  --gs-chroma-space-xl: 16px;
+}
+
+@media (max-width: 640px) {
+  [data-gs-storefront-theme="chroma"]:not([data-gs-storefront-viewport]) {
+    --gs-chroma-title-size: clamp(24px, 7vw, 32px);
+    --gs-chroma-space-xl: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-gs-storefront-theme="chroma"] {
+    --gs-chroma-motion: 0ms;
+  }
+}

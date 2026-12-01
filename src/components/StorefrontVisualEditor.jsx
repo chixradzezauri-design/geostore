@@ -2,6 +2,7 @@ import { FLASH_CAMPAIGN_THEMES, normalizeFlashCampaignBanner, FLASH_TIMER_STYLES
 import StorefrontSectionGeometry from './StorefrontSectionGeometry.jsx';
 import { FLASH_CAMPAIGN_COPY_PRESETS, applyFlashCampaignCopyPreset } from '../utils/flashCampaignCopy.js';
 import StorefrontDesignTemplates from './StorefrontDesignTemplates.jsx';
+import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown, ChevronUp, Monitor, RotateCcw, RotateCw,
@@ -272,6 +273,7 @@ export default function StorefrontVisualEditor({
   const isControlGroupVisible = key => campaignOnly ? key==='campaigns' : !controlSearchQuery || STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
   const visibleControlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).filter(isControlGroupVisible).length;
   const [previewCategory, setPreviewCategory] = useState('ყველა');
+  const [previewDealsAvailable,setPreviewDealsAvailable]=useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState(null);
   const [draggedSection, setDraggedSection] = useState('');
@@ -1043,6 +1045,19 @@ export default function StorefrontVisualEditor({
                     {group.options.map(([id,label])=><button key={id} type="button" aria-pressed={(design[group.key]||'inherit')===id} onClick={()=>commitDesign({...designRef.current,[group.key]:id})} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-2 py-2 text-xs text-slate-200 break-words aria-pressed:border-amber-300 aria-pressed:text-amber-200">{label}</button>)}
                   </div>
                 </fieldset>)}
+                <fieldset className="mt-3 min-w-0 space-y-2 border-t border-slate-700 pt-3">
+                  <legend className="text-xs font-semibold text-slate-300">ფასდაკლების სტიკერი მოწყობილობის მიხედვით</legend>
+                  {['mobile','tablet'].map(viewport=><label key={viewport} className="block min-w-0 text-xs text-slate-300">
+                    {viewport==='mobile'?'მობილურის სტიკერი':'ტაბლეტის სტიკერი'}
+                    <select value={design.responsive?.[viewport]?.flashDiscountStyle||'inherit'} onChange={event=>{
+                      const current=designRef.current;
+                      commitDesign({...current,responsive:{...current.responsive,[viewport]:{...current.responsive?.[viewport],flashDiscountStyle:event.target.value}}});
+                    }} className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 text-slate-100">
+                      {FLASH_PRODUCT_APPEARANCE.find(group=>group.key==='flashDiscountStyle').options.map(([id,label])=><option key={id} value={id}>{id==='inherit'?'კომპიუტერის სტილის გამოყენება':label}</option>)}
+                    </select>
+                  </label>)}
+                  <p className="text-[11px] leading-5 text-slate-400">აირჩიეთ შესაბამისი Preview რეჟიმი შედეგის სანახავად. კომპიუტერის არჩევანი უცვლელი რჩება.</p>
+                </fieldset>
                 <p className="text-[11px] leading-5 text-slate-400">სამივე ელემენტის სტილი დამოუკიდებელია. ინდივიდუალურად დაყენებული ფერები და ზომები უპირატესია. ფასები, მარაგი და კალათის მოქმედებები უცვლელია.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
@@ -1624,7 +1639,7 @@ export default function StorefrontVisualEditor({
               outline: 2px solid #34d399 !important; outline-offset: 3px; position: relative; z-index: 3;
             }
           `}</style>
-          <div onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%' }}>
+          <div data-gs-storefront-theme={chromaStorefrontScope(previewDesign)} data-gs-storefront-viewport={chromaStorefrontScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${chromaStorefrontScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%' }}>
             {!campaignOnly&&<Header
               visualEditorViewport={previewMode}
               siteSettings={{ ...(siteSettings || {}), visualDesign: previewDesign }}
@@ -1658,6 +1673,7 @@ export default function StorefrontVisualEditor({
               {campaignOnly&&<p className="bg-slate-100 p-3 text-xs text-slate-700">წინასწარი ნახვა აჩვენებს რეალურ აქტიურ აქციას. თუ აქცია არ არის აქტიური, პროდუქტის ბარათები არ გამოჩნდება.</p>}
               <StoreView
                 campaignPreviewOnly={campaignOnly}
+                onChromaDealsAvailability={setPreviewDealsAvailable}
                 onOpenTracker={NOOP}
                 onOpenTerms={NOOP}
                 onOpenPrivacy={NOOP}
@@ -1690,7 +1706,7 @@ export default function StorefrontVisualEditor({
               setIsWarrantyOpen={NOOP}
               currentLang="ka"
             />}
-            {!campaignOnly&&previewDesign.signature2026 === true && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onWishlist={NOOP} onProfile={NOOP}/>}
+            {!campaignOnly&&(previewDesign.signature2026 === true || chromaStorefrontScope(previewDesign) === 'chroma') && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" compactLabels={chromaStorefrontScope(previewDesign) === "chroma"} onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onDeals={previewDealsAvailable?()=>{const target=document.querySelector('.gs-visual-preview-frame[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');target?.scrollIntoView({block:'nearest',behavior:'auto'});}:undefined} onWishlist={NOOP} onProfile={NOOP}/>}
           </div>
         </div>
       </div>

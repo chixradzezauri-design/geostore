@@ -76,7 +76,8 @@ import { getAvailableProductColors, getAvailableProductSizes, getCustomProductVa
 import { matchesProductSearch } from './utils/productSearch.js';
 import { findCurrentSavedProduct } from './utils/savedProductNavigation.js';
 import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, catalogueMetadata } from './utils/catalogueSeo.js';
-import { buildStorefrontVisualStyle } from './utils/storefrontVisualDesign.js';
+import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
+import { chromaStorefrontScope } from './utils/chromaDesign.js';
 import {flashSaleMetadataChanged,FLASH_SALE_METADATA_QUERY} from './utils/flashSaleMetadataRefresh.js';
 
 // Heavy, infrequently used screens are loaded only when the user opens them.
@@ -502,6 +503,15 @@ export default function App() {
   const [publishedCharacterSettings, setPublishedCharacterSettings] = useState(null);
   const publishedCharacterGeneration=useRef(0);
   const [characterTestRequest,setCharacterTestRequest]=useState(null);
+  // Recompute shell and portal visual tokens at both responsive breakpoints.
+  // State only changes when the viewport class changes, not on every resize.
+  const [storefrontViewport,setStorefrontViewport] = useState(()=>typeof window==='undefined'?'desktop':storefrontViewportForWidth(window.innerWidth));
+  useEffect(()=>{
+    const sync=()=>setStorefrontViewport(storefrontViewportForWidth(window.innerWidth));
+    sync();
+    window.addEventListener('resize',sync);
+    return()=>window.removeEventListener('resize',sync);
+  },[]);
   const [characterMobile, setCharacterMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 767px)');
@@ -567,6 +577,7 @@ export default function App() {
   const [notificationsError, setNotificationsError] = useState('');
 
   const [activeTab, setActiveTab] = useState('store');
+  const [chromaDealsAvailable,setChromaDealsAvailable]=useState(false);
 
   // ეს URL პარამეტრი მხოლოდ ძველი ინტერფეისის გადართვას აკეთებს.
   // ის არ არის უსაფრთხო ადმინისტრატორის ავტორიზაცია.
@@ -3902,7 +3913,7 @@ export default function App() {
     `${Number(p || 0).toLocaleString('ka-GE')} ₾`;
 
   return (
-    <div data-signature-commerce={activeTab !== 'admin' && siteSettings?.visualDesign?.signature2026 === true ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign) : undefined}>
+    <div data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
       {!authLoading && activeTab === 'store' && !searchQuery && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
         <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
       )}
@@ -3933,6 +3944,7 @@ export default function App() {
         </header>
       ) : <div className="w-full max-w-full overflow-visible">
         <Header
+          chromaDealsAvailable={activeTab==='store'&&chromaDealsAvailable}
           mobileNavBlocked={Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal)}
           siteSettings={siteSettings}
           visualDesign={activeTab !== 'admin' ? siteSettings?.visualDesign : null}
@@ -4009,6 +4021,7 @@ export default function App() {
             )}
           >
           <StoreView
+            onChromaDealsAvailability={setChromaDealsAvailable}
             onOpenTracker={() => setIsTrackerOpen(true)}
             onOpenTerms={() => setIsTermsOpen(true)}
             onOpenPrivacy={() => setActiveTab('privacy')}
@@ -4216,7 +4229,7 @@ export default function App() {
         )}
 
         {activeTab === 'cart' && (
-          <div className="gs-cart-page gs-cart-layout space-y-6">
+          <div data-chroma-cart={chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma' ? "true" : undefined} className="gs-cart-page gs-cart-layout space-y-6">
             <h2 className="gs-cart-title text-xl font-black text-white tracking-tight flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-emerald-400" />
               {t.cart} <span className="gs-cart-count">{cart.reduce((sum,item)=>sum + Number(item.quantity || 0),0)}</span>
@@ -4597,6 +4610,7 @@ export default function App() {
         )}
       </main>
 
+      <div className="gs-assistance-launchers contents">
       <div className={`gs-floating-ai${supportOpen || isCheckoutOpen || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen ? " gs-video-assistance-obscured" : ""}`}>
         <button
           type="button"
@@ -5239,10 +5253,13 @@ export default function App() {
         )}
       </div>
 
+      </div>
+
       {hasLoadedModals && (
         <Suspense fallback={null}>
           <Modals
-        storefrontThemeStyle={buildStorefrontVisualStyle(siteSettings?.visualDesign)}
+        storefrontThemeScope={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)}
+        storefrontThemeStyle={buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport)}
         currentLang={currentLang}
         isCheckoutOpen={isCheckoutOpen}
         setIsCheckoutOpen={setIsCheckoutOpen}
