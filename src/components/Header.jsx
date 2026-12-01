@@ -154,7 +154,7 @@ export default function Header({
   const visualStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(visualDesign, targetId, visualEditorViewport), targetId);
 
   const fastShopping = shoppingMode === 'fast' && activeTab === 'store' && !visualEditorViewport;
-  const searchVisible = luxury || chroma || !signature || searchOpen || Boolean(searchQuery) || fastShopping;
+  const searchVisible = chroma || !signature || searchOpen || Boolean(searchQuery) || fastShopping || Boolean(luxury && visualEditorViewport);
   const searchLabel = currentLang === 'en' ? 'Search products' : currentLang === 'ru' ? 'Поиск товаров' : 'პროდუქტის ძებნა';
   const openSearch = () => {
     closeMenu();
@@ -197,7 +197,7 @@ export default function Header({
               title={currentLang === 'en' ? 'Clear search' : currentLang === 'ru' ? 'Очистить поиск' : 'ძებნის გასუფთავება'}
             ><X aria-hidden="true" /></button>
           )}
-          {signature && !chroma && !luxury && !fastShopping && !String(searchQuery || '').length && <button type="button" className="gs-signature-search-dismiss" aria-label={currentLang === 'en' ? 'Close search' : currentLang === 'ru' ? 'Закрыть поиск' : 'ძებნის დახურვა'} onClick={() => { setSearchOpen(false); headerRef.current?.querySelector('.gs-signature-actions button')?.focus(); }} disabled={Boolean(searchQuery)}><X aria-hidden="true" /></button>}
+          {signature && !chroma && !fastShopping && !String(searchQuery || '').length && <button type="button" className="gs-signature-search-dismiss" aria-label={currentLang === 'en' ? 'Close search' : currentLang === 'ru' ? 'Закрыть поиск' : 'ძებნის დახურვა'} onClick={() => { setSearchOpen(false); headerRef.current?.querySelector('.gs-signature-actions button')?.focus(); }} disabled={Boolean(searchQuery)}><X aria-hidden="true" /></button>}
           <button
             type="button"
             data-visual-editor-target="header.search.button" style={visualStyle('header.search.button')} className="gs-header-image-search"

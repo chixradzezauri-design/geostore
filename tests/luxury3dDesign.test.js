@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeStorefrontVisualDesign,saveStorefrontDesignTemplate,applyStorefrontDesignTemplate} from '../src/utils/storefrontVisualDesign.js';
-import {setLuxury3dDraft,storefrontThemeScope} from '../src/utils/luxury3dDesign.js';
+import {setLuxury3dDraft,storefrontThemeScope,luxuryReferenceSectionOrder} from '../src/utils/luxury3dDesign.js';
 import {buildChromaDraft} from '../src/utils/chromaDesign.js';
 import {applySignature2026Design} from '../src/utils/signature2026Design.js';
 
@@ -136,4 +136,15 @@ test('Luxury responsive layer keeps existing sections and interactive controls a
  assert.doesNotMatch(css,/display\s*:\s*none|visibility\s*:\s*hidden/);
  const postcss=(await import('postcss')).default;
  postcss.parse(css).walkRules(rule=>{for(const selector of rule.selectors)assert.ok(selector.startsWith('[data-gs-storefront-theme="luxury-3d"]'),selector);});
+});
+
+test('Luxury reference composition changes only inherited order, never fast or custom order',()=>{
+ const original=['hero','banners','flashSale','categories','filters','products'];
+ const custom=['categories','hero','filters','products','flashSale','banners'];
+ const design={luxury3d2026:true};
+ assert.deepEqual(luxuryReferenceSectionOrder(original,design),['hero','filters','categories','products','flashSale','banners']);
+ assert.deepEqual(luxuryReferenceSectionOrder(original,{}),original);
+ assert.deepEqual(luxuryReferenceSectionOrder(original,design,'fast'),original);
+ assert.deepEqual(luxuryReferenceSectionOrder(custom,design),custom);
+ assert.deepEqual(original,['hero','banners','flashSale','categories','filters','products']);
 });

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
 import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signatureHero.js';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
+import {luxuryReferenceSectionOrder} from '../utils/luxury3dDesign.js';
 import { luxuryHeroImage, luxuryCategoryImage, luxuryCollectionImage } from '../utils/luxury3dAssets.js';
 import { validateImageFile } from '../utils/imageSafety';
 import { getPaginationItems } from '../utils/pagination.js';
@@ -91,7 +92,8 @@ export default function StoreView({
     sync();window.addEventListener('resize',sync);
     return()=>window.removeEventListener('resize',sync);
   },[visualEditorViewport]);
-  const sectionOrder=shoppingSectionOrder(getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport), visualEditorViewport || campaignPreviewOnly ? 'legacy' : shoppingMode);
+  const baseSectionOrder=shoppingSectionOrder(getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport), visualEditorViewport || campaignPreviewOnly ? 'legacy' : shoppingMode);
+  const sectionOrder=luxuryReferenceSectionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode);
   const sectionGeometryProps=(id,base={},secondary=false)=>{
     const props=buildStorefrontSectionGeometryProps(siteSettings?.visualDesign,id,visualEditorViewport||liveSectionViewport,{secondary});
     return {...props,style:{...base,...props.style}};
@@ -667,6 +669,8 @@ export default function StoreView({
 
   // Keyed, wrapper-free groups keep DOM and keyboard order aligned; attached
   // custom blocks, filter errors and product pagination move with their section.
+  const luxuryShowcase=Boolean(luxuryArtworkEnabled && !fastShopping && !campaignPreviewOnly && !hasActiveCatalogFilters && safeProductPage===1 && luxuryCollectionImage && paginatedProducts.length>=2 && siteSettings?.visualDesign?.sections?.banners!==false);
+  const ProductShowcaseLayout=luxuryShowcase?'div':React.Fragment;
   const sectionGroups = {
     hero: <>
       
@@ -998,6 +1002,7 @@ export default function StoreView({
       {/* Filters & Sorting */}
       <div id="gs-video-catalog-anchor" data-chroma-filters={chromaHero ? "true" : undefined} data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
         {mobileFilterSheet && <button ref={filterTriggerRef} type="button" className="gs-chroma-filter-trigger" aria-haspopup="dialog" aria-controls="gs-chroma-filter-sheet" aria-expanded={filterSheetOpen} onClick={()=>{const dialog=filterDialogRef.current;if(dialog&&!dialog.open){dialog.showModal();setFilterSheetOpen(true);}}}><SlidersHorizontal size={18} aria-hidden="true"/>{filterLabels[0]}{hasActiveCatalogFilters&&<span aria-hidden="true" className="gs-chroma-filter-active"/>}</button>}
+        {luxuryArtworkEnabled && !fastShopping && <form className="gs-luxury-inline-search" role="search" onSubmit={event=>{event.preventDefault();event.currentTarget.closest('.geostore-storefront')?.querySelector('#gs-catalog-products')?.scrollIntoView({block:'start',behavior:'auto'});}}><label><SlidersHorizontal size={17} aria-hidden="true"/><input type="search" value={searchQuery||''} onChange={event=>setSearchQuery?.(event.target.value)} aria-label={currentLang==='en'?'Search products':currentLang==='ru'?'Поиск товаров':'პროდუქტის ძებნა'} placeholder={currentLang==='en'?'Search products, brands or styles…':currentLang==='ru'?'Поиск товаров…':'მოძებნე პროდუქტი…'}/></label><button type="submit">{currentLang==='en'?'Search':currentLang==='ru'?'Поиск':'ძებნა'}</button></form>}
         <FilterContainer {...(mobileFilterSheet?{ref:filterDialogRef,id:'gs-chroma-filter-sheet',className:'gs-chroma-filter-sheet','aria-labelledby':'gs-chroma-filter-title',onClose:()=>{setFilterSheetOpen(false);filterTriggerRef.current?.focus({preventScroll:true});}}:{})}>
         {mobileFilterSheet && <div className="gs-chroma-filter-heading"><h2 id="gs-chroma-filter-title">{filterLabels[0]}</h2><button type="button" aria-label={filterLabels[2]} onClick={()=>filterDialogRef.current?.close()}><X size={20} aria-hidden="true"/></button></div>}
         <div role="group" aria-label={storeText.price} className="gs-price-filter flex items-center gap-2.5 w-full md:w-auto">
@@ -1099,6 +1104,7 @@ export default function StoreView({
           )}
         </div>
       ) : (
+        <ProductShowcaseLayout {...(luxuryShowcase?{...sectionGeometryProps('products'),className:'gs-luxury-products-layout'}:{})}>
         <div id="gs-catalog-products" {...sectionGeometryProps('products')} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
           {editorialHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
           {paginatedProducts.map(prod => {
@@ -1198,6 +1204,11 @@ export default function StoreView({
             );
           })}
         </div>
+        {luxuryShowcase && <aside className="gs-luxury-collection-showcase" aria-label={storeText.fullCollection}>
+          <img src={luxuryCollectionImage} alt="" loading="lazy" decoding="async"/>
+          <div><h3>{currentLang==='en'?'Featured collection':currentLang==='ru'?'Избранная коллекция':'რჩეული კოლექცია'}</h3><p>{storeText.heroSubtitle}</p><button type="button" onClick={event=>{selectCatalogueCategory('ყველა');event.currentTarget.closest('.geostore-storefront')?.querySelector('#gs-video-collections')?.scrollIntoView({block:'start',behavior:'auto'});}}>{storeText.viewCollection} <span aria-hidden="true">↗</span></button></div>
+        </aside>}
+        </ProductShowcaseLayout>
       )}
 
       {processedProducts.length > 0 && totalProductPages > 1 && (

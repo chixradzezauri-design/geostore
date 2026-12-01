@@ -337,6 +337,10 @@
   [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-luxury-hero="true"],[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-luxury-hero="true"] .gs-fashion-hero__image,[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .gs-site-header[data-luxury-header="true"] .gs-brand-lockup {animation:none !important;transition:none !important;}
 }
 
+/* Keep the reference header compact; original search and photo-search
+   remain available via the existing accessible header action. */
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .gs-site-header[data-luxury-header="true"] .gs-header-search-row[data-signature-search-closed="true"] {display:none!important;}
+
 /* Stage 5 — editorial category windows, real catalogue navigation.
    Three showcase columns on desktop, two on narrow screens. No hidden
    categories, artificial inventory, or nested interactive controls. */

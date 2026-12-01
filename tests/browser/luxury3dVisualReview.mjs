@@ -64,6 +64,16 @@ async function review(browser,engine,width){
   const prefix=engine+'-'+width;
   await page.locator('[data-luxury-header="true"]').waitFor({state:'visible'});
   await page.locator('[data-luxury-hero="true"]').waitFor({state:'visible'});
+  // This fixture uses the inherited default section sequence: verify the
+  // reference's hierarchy in the actual DOM, not just the stylesheet.
+  const order=await page.evaluate(()=>Array.from(document.querySelectorAll('.geostore-storefront [data-luxury-hero="true"],.geostore-storefront #gs-video-catalog-anchor,.geostore-storefront #gs-video-collections,.geostore-storefront #gs-catalog-products,.geostore-storefront .gs-flash-sale-section,.geostore-storefront .gs-signature-service-strip')).map(el=>el.id|| (el.hasAttribute('data-luxury-hero')?'hero':el.classList.contains('gs-flash-sale-section')?'flash':'services')));
+  assert.deepEqual(order,['hero','gs-video-catalog-anchor','gs-video-collections','gs-catalog-products','flash','services']);
+  await page.locator('.gs-luxury-inline-search input').waitFor({state:'visible'});
+  await page.locator('.gs-luxury-collection-showcase').waitFor({state:'visible'});
+  if(width>=1024){
+   const bounds=await page.evaluate(()=>({products:document.querySelector('#gs-catalog-products').getBoundingClientRect().right,showcase:document.querySelector('.gs-luxury-collection-showcase').getBoundingClientRect().left}));
+   assert.ok(bounds.showcase>=bounds.products-1,'Collection showcase alongside products on desktop');
+  }
   const products=page.locator('#gs-catalog-products');
   const expectedColumns=width<=359?1:width<=640?2:width<=1023?3:4;
   await page.waitForFunction(()=>document.querySelectorAll('#gs-catalog-products .gs-catalog-product-card').length>1);
