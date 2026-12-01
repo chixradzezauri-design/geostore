@@ -77,6 +77,7 @@ import { matchesProductSearch } from './utils/productSearch.js';
 import { findCurrentSavedProduct } from './utils/savedProductNavigation.js';
 import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, catalogueMetadata } from './utils/catalogueSeo.js';
 import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
+import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode, isShoppingMode, persistShoppingMode, shoppingModeFromStorageEvent, allowsShoppingDecorations } from './utils/shoppingMode.js';
 import { chromaStorefrontScope } from './utils/chromaDesign.js';
 import {flashSaleMetadataChanged,FLASH_SALE_METADATA_QUERY} from './utils/flashSaleMetadataRefresh.js';
 
@@ -362,6 +363,7 @@ const validateStorefrontSiteSettings = (rawSettings) => {
   }
   const settings = { ...DEFAULT_SITE_SETTINGS, ...rawSettings };
   if (Object.hasOwn(rawSettings, 'characterStudio')) settings.characterStudio = normalizeCharacterSettings(rawSettings.characterStudio);
+  if (Object.hasOwn(rawSettings, 'shoppingMode')) settings.shoppingMode = normalizeShoppingModeSettings(rawSettings.shoppingMode);
   const limits = { storeName: 60, topBarText: 160, heroTitle: 120, heroSubtitle: 240 };
   for (const [key, maxLength] of Object.entries(limits)) {
     if (typeof settings[key] !== 'string') settings[key] = String(settings[key] ?? '');
@@ -501,6 +503,29 @@ export default function App() {
   const t = translations[currentLang] || translations.ka;
 
   const [publishedCharacterSettings, setPublishedCharacterSettings] = useState(null);
+  // Only the published configuration can enable the new storefront; drafts and local preferences cannot.
+  const [publishedShoppingModeSettings, setPublishedShoppingModeSettings] = useState(() => normalizeShoppingModeSettings(null));
+  const [shoppingModePreference, setShoppingModePreference] = useState(() => readShoppingMode());
+  const effectiveShoppingMode = resolveShoppingMode(publishedShoppingModeSettings, shoppingModePreference);
+  const shoppingDecorationsAllowed = allowsShoppingDecorations(effectiveShoppingMode);
+  const changeShoppingMode = (mode) => {
+    if (!publishedShoppingModeSettings.enabled || !isShoppingMode(mode)) return;
+    setShoppingModePreference(mode);
+    // Storage can fail without preventing the in-session choice.
+    persistShoppingMode(mode);
+  };
+  useEffect(() => {
+    const syncShoppingMode = event => {
+      try {
+        const mode = shoppingModeFromStorageEvent(event, window.localStorage);
+        if (mode !== null) setShoppingModePreference(mode);
+      } catch {
+        // Unavailable browser storage must not reset the current in-session choice.
+      }
+    };
+    window.addEventListener('storage', syncShoppingMode);
+    return () => window.removeEventListener('storage', syncShoppingMode);
+  }, []);
   const publishedCharacterGeneration=useRef(0);
   const [characterTestRequest,setCharacterTestRequest]=useState(null);
   // Recompute shell and portal visual tokens at both responsive breakpoints.
@@ -1222,8 +1247,11 @@ export default function App() {
         const config=rows?.[0]?.is_published?rows[0].published_config:null;
         if(!config||typeof config!=='object'||Array.isArray(config)){
           setPublishedCharacterSettings(normalizeCharacterSettings(null));
+          setPublishedShoppingModeSettings(previous => previous.enabled ? normalizeShoppingModeSettings(null) : previous);
           return;
         }
+        const nextShoppingMode = normalizeShoppingModeSettings(config.siteSettings?.shoppingMode);
+        setPublishedShoppingModeSettings(previous => previous.enabled === nextShoppingMode.enabled ? previous : nextShoppingMode);
         const next=normalizeCharacterSettings(config.siteSettings?.characterStudio);
         setPublishedCharacterSettings(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);
         if(!hasSettingsAccess&&!appliedPublicSnapshot){
@@ -1551,7 +1579,7 @@ export default function App() {
   }, []);
   const showToast = (msg, tone = 'success', characterKey = null) => {
     const now=Date.now();
-    const reaction=tone==='success'&&['cartAdded','wishlistAdded'].includes(characterKey)&&getCharacterScenario(publishedCharacterSettings,characterKey,{mobile:characterMobile,eligible:['store','cart','wishlist'].includes(activeTab)});
+    const reaction=shoppingDecorationsAllowed&&tone==='success'&&['cartAdded','wishlistAdded'].includes(characterKey)&&getCharacterScenario(publishedCharacterSettings,characterKey,{mobile:characterMobile,eligible:['store','cart','wishlist'].includes(activeTab)});
     const allowed=Boolean(reaction)&&canShowCharacterReaction(lastCharacterReactionRef.current,now);
     if(allowed)lastCharacterReactionRef.current=now;
     setToastCharacterKey(allowed?characterKey:null);
@@ -1860,6 +1888,7 @@ export default function App() {
       storefrontPublished = true;
       publishedCharacterGeneration.current+=1;
       setPublishedCharacterSettings(normalizeCharacterSettings(publishedSiteSettings.characterStudio));
+      setPublishedShoppingModeSettings(normalizeShoppingModeSettings(publishedSiteSettings.shoppingMode));
       const publishResult = await publishResponse.json();
       if (
         !publishResult?.version_id
@@ -3905,16 +3934,16 @@ export default function App() {
     return()=>window.clearTimeout(timer);
   },[characterTestRequest,hasSettingsAccess,currentUser?.id,activeTab]);
 
-  const toastCharacter=toastTone==='success'&&getCharacterScenario(publishedCharacterSettings,toastCharacterKey,{mobile:characterMobile,eligible:['store','cart','wishlist'].includes(activeTab)});
-  const emptyCartCharacter=getCharacterScenario(publishedCharacterSettings,'cart',{mobile:characterMobile,eligible:activeTab==='cart'&&cart.length===0&&!authLoading});
-  const emptyWishlistCharacter=getCharacterScenario(publishedCharacterSettings,'wishlist',{mobile:characterMobile,eligible:activeTab==='wishlist'&&wishlist.length===0&&!authLoading});
+  const toastCharacter=shoppingDecorationsAllowed&&toastTone==='success'&&getCharacterScenario(publishedCharacterSettings,toastCharacterKey,{mobile:characterMobile,eligible:['store','cart','wishlist'].includes(activeTab)});
+  const emptyCartCharacter=shoppingDecorationsAllowed&&getCharacterScenario(publishedCharacterSettings,'cart',{mobile:characterMobile,eligible:activeTab==='cart'&&cart.length===0&&!authLoading});
+  const emptyWishlistCharacter=shoppingDecorationsAllowed&&getCharacterScenario(publishedCharacterSettings,'wishlist',{mobile:characterMobile,eligible:activeTab==='wishlist'&&wishlist.length===0&&!authLoading});
   const showAdminWorkspace = activeTab === 'admin' && adminLoggedIn && !authLoading;
   const formatPrice = (p) =>
     `${Number(p || 0).toLocaleString('ka-GE')} ₾`;
 
   return (
-    <div data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
-      {!authLoading && activeTab === 'store' && !searchQuery && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
+    <div data-gs-shopping-mode={activeTab === 'store' && effectiveShoppingMode !== 'legacy' ? effectiveShoppingMode : undefined} data-gs-storefront-theme={chromaStorefrontScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma') ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
+      {!authLoading && activeTab === 'store' && !searchQuery && (shoppingDecorationsAllowed || activeCharacterTest != null) && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
         <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
       )}
       {activeTab === 'admin' && hasSettingsAccess && storefrontRemoteConflict && (
@@ -3944,6 +3973,8 @@ export default function App() {
         </header>
       ) : <div className="w-full max-w-full overflow-visible">
         <Header
+          shoppingMode={effectiveShoppingMode}
+          onShoppingModeChange={changeShoppingMode}
           chromaDealsAvailable={activeTab==='store'&&chromaDealsAvailable}
           mobileNavBlocked={Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal)}
           siteSettings={siteSettings}
@@ -4021,6 +4052,7 @@ export default function App() {
             )}
           >
           <StoreView
+            shoppingMode={effectiveShoppingMode}
             onChromaDealsAvailability={setChromaDealsAvailable}
             onOpenTracker={() => setIsTrackerOpen(true)}
             onOpenTerms={() => setIsTermsOpen(true)}
@@ -4133,6 +4165,7 @@ export default function App() {
             storefrontDraftBusy={storefrontDraftBusy}
             onPublishStorefront={handlePublishStorefront}
             storefrontPublishBusy={storefrontPublishBusy}
+            publishedShoppingModeSettings={publishedShoppingModeSettings}
             publishedCharacterSettings={publishedCharacterSettings}
             onTestPublishedCharacter={testPublishedCharacter}
             characterMobile={characterMobile}

@@ -8,6 +8,7 @@ import {runCatalogueSeoHttpSmoke} from './catalogueSeoHttpSmoke.mjs';
 import {runPwaOfflineSmoke} from './pwaOfflineSmoke.mjs';
 import {runSignatureStorefrontSmoke} from './signatureStorefrontSmoke.mjs';
 import {runChromaMobileSmoke} from './chromaMobileSmoke.mjs';
+import {runShoppingModeSmoke} from './shoppingModeSmoke.mjs';
 import {runCharacterStudioSmoke,runFlagship3DSmoke,runConciergeV3Smoke} from './characterStudioSmoke.mjs';
 
 const server = spawn(process.execPath,
@@ -40,6 +41,7 @@ try {
   await runAdminWorkspaceSmoke(browser,host,{widths:[390],layoutOnly:true});
   await browser.close();
   browser = await chromium.launch({ headless: true });
+  await runShoppingModeSmoke(browser, host);
   for (const width of [320, 375, 430, 768, 1024, 1440]) {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 850 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
@@ -342,6 +344,7 @@ try {
   // intercepted catalogue. This is not a native iPhone Safari test.
   await browser.close();
   browser = await webkit.launch({ headless: true });
+  await runShoppingModeSmoke(browser, host, [390]);
   await runStage46ProductPurchaseScenarios(browser, host, [390]);
   await runChromaMobileSmoke(browser,host,[390]);
   await runStage46ProductPurchaseScenarios(browser,host,[390],{chroma:true});

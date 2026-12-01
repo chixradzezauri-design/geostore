@@ -32,6 +32,8 @@ import './chromaFooter.css'
 import './chromaMobile.css'
 import './chromaWide.css'
 import './chromaVisualPolish.css'
+import './shoppingDiscovery.css'
+import './shoppingFast.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)
