@@ -117,8 +117,21 @@ async function review(browser,engine,width){
   }
   const filters=page.locator('.gs-catalog-controls');
   await filters.scrollIntoViewIfNeeded();
-  await capture(page,prefix+'-filters');
-  assert.ok(await filters.locator('.gs-price-input').first().isVisible(),'Price filters remain accessible');
+  if(width<=640){
+   const disclosure=filters.locator('.gs-luxury-filter-disclosure');
+   await disclosure.waitFor({state:'visible'});
+   assert.equal(await disclosure.evaluate(el=>el.open),false,'Mobile filters start compact');
+   assert.ok((await filters.boundingBox()).height<150,'Collapsed filters preserve browsing space');
+   await disclosure.locator('summary').click();
+   assert.equal(await disclosure.evaluate(el=>el.open),true);
+   await capture(page,prefix+'-filters');
+   assert.ok(await filters.locator('.gs-price-input').first().isVisible(),'Price filters remain accessible');
+   await disclosure.locator('summary').click();
+   assert.equal(await disclosure.evaluate(el=>el.open),false);
+  }else{
+   await capture(page,prefix+'-filters');
+   assert.ok(await filters.locator('.gs-price-input').first().isVisible(),'Price filters remain accessible');
+  }
   const card=page.locator('.gs-catalog-product-card').filter({hasText:'Stage46 Everyday Wallet'});
   await card.locator('.gs-catalog-product-title-action').click();
   await page.locator('.gs-product-dialog').waitFor({state:'visible'});
