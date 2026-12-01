@@ -147,3 +147,20 @@
 @media (prefers-reduced-motion:reduce) {
   [data-gs-storefront-theme="luxury-3d"] {--gs-l3d-motion:0ms;}
 }
+
+/* Editorial crop is a real image, not a screenshot of clickable controls. */
+[data-gs-storefront-theme="luxury-3d"] .gs-luxury-hero-art {
+  position:absolute;
+  inset:0 0 0 auto;
+  width:72%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  border-radius:0 !important;
+  pointer-events:none;
+}
+[data-gs-storefront-theme="luxury-3d"] .gs-luxury-hero-art[hidden] {display:none !important;}
+@media (max-width:640px) {
+  [data-gs-storefront-theme="luxury-3d"]:not([data-gs-storefront-viewport]) .gs-luxury-hero-art {width:100%;object-position:65% center;}
+}
+[data-gs-storefront-theme="luxury-3d"][data-gs-storefront-viewport="mobile"] .gs-luxury-hero-art {width:100%;object-position:65% center;}
