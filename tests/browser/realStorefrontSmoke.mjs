@@ -222,7 +222,19 @@ try {
       assert.equal(await priceMin.getAttribute('aria-invalid'), 'true',
         'Invalid price range is accessible at ' + width + 'px');
       const reset = page.locator('.gs-filter-reset-all');
-      await reset.click();
+      // Hydration can also replace controls after invalid-range validation.
+      // Reopen only when the closed native sheet is actually present.
+      await ensurePriceFilters();
+      try {
+        await reset.click({timeout:5000});
+      } catch(error) {
+        if(!(await filterSheet.count()) || await filterSheet.isVisible() || await priceMin.isVisible() || !(await reset.count()))throw error;
+        await ensurePriceFilters();
+        assert.equal(await priceMin.inputValue(),'120','Late theme hydration preserves minimum');
+        assert.equal(await priceMax.inputValue(),'20','Late theme hydration preserves maximum');
+        await page.locator('#gs-price-range-error').waitFor({state:'visible',timeout:5000});
+        await reset.click({timeout:5000});
+      }
       await reset.waitFor({ state: 'detached' });
       assert.equal(await priceMin.inputValue(), '', 'Reset clears minimum at ' + width + 'px');
       assert.equal(await priceMax.inputValue(), '', 'Reset clears maximum at ' + width + 'px');
@@ -236,6 +248,7 @@ try {
       if(await filterSheet.isVisible()){
         await filterSheet.locator('.gs-chroma-filter-done').click();
         await filterSheet.waitFor({state:'hidden',timeout:5000});
+        await page.waitForFunction(()=>document.querySelector('.gs-chroma-filter-trigger')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
         assert.equal(await filterTrigger.getAttribute('aria-expanded'),'false','CHROMA filter sheet closes before opening menu');
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 2,

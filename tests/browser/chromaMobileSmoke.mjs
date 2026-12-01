@@ -34,6 +34,13 @@ export async function runChromaMobileSmoke(browser,host,widths=[320,375,390,430]
    await min.fill('100');await max.fill('10');
    await dialog.locator('[role="alert"]').waitFor({state:'visible'});
    assert.equal(await min.getAttribute('aria-invalid'),'true');
+   await dialog.locator('.gs-sort-select').selectOption('price-desc');
+   await dialog.locator('.gs-filter-reset-all').click();
+   await dialog.locator('.gs-filter-reset-all').waitFor({state:'detached'});
+   assert.equal(await min.inputValue(),'');
+   assert.equal(await max.inputValue(),'');
+   assert.equal(await dialog.locator('.gs-sort-select').inputValue(),'default');
+   await min.fill('100');
    await dialog.locator('.gs-price-filter-clear').click();
    assert.equal(await min.inputValue(),'');
    await dialog.locator('.gs-sort-select').selectOption('price-asc');
