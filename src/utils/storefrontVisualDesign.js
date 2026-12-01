@@ -387,6 +387,7 @@ export function normalizeStorefrontVisualDesign(rawDesign) {
       const responsiveStyles = isPlainObject(responsive.elementStyles) ? responsive.elementStyles : {};
       return [viewport, {
         layout: normalizeResponsiveLayout(responsive.layout),
+        ...(normalizeFlashProductAppearance('flashDiscountStyle',responsive.flashDiscountStyle)!=='inherit'?{flashDiscountStyle:normalizeFlashProductAppearance('flashDiscountStyle',responsive.flashDiscountStyle)}:{}),
         ...(validSectionOrder(responsive.sectionOrder)?{sectionOrder:[...responsive.sectionOrder]}:{}),
         sectionGeometry: normalizeSectionGeometry(responsive.sectionGeometry),
         theme: Object.fromEntries(Object.keys(defaults.theme).map(key => [key,

@@ -45,6 +45,15 @@ export function normalizeFlashProductAppearance(key,value){
  return group?.options.some(([id])=>id===value)?value:'inherit';
 }
 
+// Only the allowlisted sticker preset is device-specific; prices remain shared.
+// Missing or invalid overrides inherit the existing desktop choice.
+export function resolveFlashDiscountStyle(design,viewport='desktop'){
+ const base=normalizeFlashProductAppearance('flashDiscountStyle',design?.flashDiscountStyle);
+ if(!['tablet','mobile'].includes(viewport))return base;
+ const override=normalizeFlashProductAppearance('flashDiscountStyle',design?.responsive?.[viewport]?.flashDiscountStyle);
+ return override==='inherit'?base:override;
+}
+
 export const FLASH_BANNER_MAX_BYTES=1024*1024;
 export function normalizeFlashBannerAppearance(value){
  const raw=value&&typeof value==='object'?value:{};

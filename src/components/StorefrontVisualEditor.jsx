@@ -1044,6 +1044,19 @@ export default function StorefrontVisualEditor({
                     {group.options.map(([id,label])=><button key={id} type="button" aria-pressed={(design[group.key]||'inherit')===id} onClick={()=>commitDesign({...designRef.current,[group.key]:id})} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-2 py-2 text-xs text-slate-200 break-words aria-pressed:border-amber-300 aria-pressed:text-amber-200">{label}</button>)}
                   </div>
                 </fieldset>)}
+                <fieldset className="mt-3 min-w-0 space-y-2 border-t border-slate-700 pt-3">
+                  <legend className="text-xs font-semibold text-slate-300">ფასდაკლების სტიკერი მოწყობილობის მიხედვით</legend>
+                  {['mobile','tablet'].map(viewport=><label key={viewport} className="block min-w-0 text-xs text-slate-300">
+                    {viewport==='mobile'?'მობილურის სტიკერი':'ტაბლეტის სტიკერი'}
+                    <select value={design.responsive?.[viewport]?.flashDiscountStyle||'inherit'} onChange={event=>{
+                      const current=designRef.current;
+                      commitDesign({...current,responsive:{...current.responsive,[viewport]:{...current.responsive?.[viewport],flashDiscountStyle:event.target.value}}});
+                    }} className="mt-1 min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 text-slate-100">
+                      {FLASH_PRODUCT_APPEARANCE.find(group=>group.key==='flashDiscountStyle').options.map(([id,label])=><option key={id} value={id}>{id==='inherit'?'კომპიუტერის სტილის გამოყენება':label}</option>)}
+                    </select>
+                  </label>)}
+                  <p className="text-[11px] leading-5 text-slate-400">აირჩიეთ შესაბამისი Preview რეჟიმი შედეგის სანახავად. კომპიუტერის არჩევანი უცვლელი რჩება.</p>
+                </fieldset>
                 <p className="text-[11px] leading-5 text-slate-400">სამივე ელემენტის სტილი დამოუკიდებელია. ინდივიდუალურად დაყენებული ფერები და ზომები უპირატესია. ფასები, მარაგი და კალათის მოქმედებები უცვლელია.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
