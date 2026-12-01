@@ -1049,7 +1049,7 @@ export default function StoreView({
 
       {/* Products Grid */}
       {processedProducts.length === 0 ? (
-        <div id="gs-catalog-products" {...sectionGeometryProps('products')} className="gs-empty-products text-center py-16 bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
+        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} {...sectionGeometryProps('products')} className="gs-empty-products text-center py-16 bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
           <p className="gs-empty-products-title text-slate-400 text-sm font-bold">{hasInvalidPriceRange ? (currentLang === 'en' ? 'Check the price range' : currentLang === 'ru' ? 'Проверьте диапазон цен' : 'შეამოწმეთ ფასის დიაპაზონი') : storeText.noFilterResults}</p>
           {!hasInvalidPriceRange && hasActiveCatalogFilters && <p className="gs-empty-products-help">{currentLang === 'en' ? 'Try another search or remove filters.' : currentLang === 'ru' ? 'Измените запрос или сбросьте фильтры.' : 'სცადეთ სხვა საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.'}</p>}
           {searchEmptyCharacter&&<div className="gs-character-search-context"><React.Suspense fallback={null}><CharacterContextCard scenario={searchEmptyCharacter} lang={currentLang}/></React.Suspense></div>}
@@ -1060,8 +1060,8 @@ export default function StoreView({
           )}
         </div>
       ) : (
-        <div id="gs-catalog-products" {...sectionGeometryProps('products')} data-signature-products={signatureHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
-          {signatureHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
+        <div id="gs-catalog-products" {...sectionGeometryProps('products')} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
+          {editorialHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
           {paginatedProducts.map(prod => {
             const isWish = wishlist.some(w => w.id === prod.id);
             const isCompared = comparisonList.some(c => c.id === prod.id);
@@ -1161,7 +1161,7 @@ export default function StoreView({
       )}
 
       {processedProducts.length > 0 && totalProductPages > 1 && (
-        <div {...sectionGeometryProps('products',{},true)} className="gs-storefront-pagination flex flex-col sm:flex-row items-center justify-between gap-3 mt-7 pt-5 border-t border-amber-500/20">
+        <div data-chroma-pagination={chromaHero ? "true" : undefined} {...sectionGeometryProps('products',{},true)} className="gs-storefront-pagination flex flex-col sm:flex-row items-center justify-between gap-3 mt-7 pt-5 border-t border-amber-500/20">
           <p className="text-[11px] text-slate-400 text-center sm:text-left">
             {paginationLabels.showing} {(safeProductPage - 1) * PRODUCTS_PER_PAGE + 1}–{Math.min(safeProductPage * PRODUCTS_PER_PAGE, processedProducts.length)} {paginationLabels.of} {processedProducts.length} {paginationLabels.products}
           </p>

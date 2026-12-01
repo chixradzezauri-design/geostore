@@ -6,7 +6,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('CHROMA editorial mode uses existing real content, safe campaign links and custom sections',()=>{
  const v=read('src/components/StoreView.jsx');
  for(const token of ["const editorialHero = signatureHero || chromaHero", "editorialHero && siteSettings?.visualDesign?.sections?.banners !== false ? getSignatureCampaignSlides(banners)", "heroCampaign?.title", "heroCampaign.subtitle", "heroCampaign.link", "['https:', 'http:'].includes(parsed.protocol)", "renderCustomSections('after-hero')", "renderCustomSections('after-banners')", "sectionOrder.map(id=>", "data-chroma-hero={chromaHero", "data-chroma-banners={chromaHero"]) assert.ok(v.includes(token),token);
- assert.ok(v.includes('data-signature-products={signatureHero'));
+ assert.ok(v.includes('data-signature-products={editorialHero'));
 });
 test('CHROMA hero overrides are scoped, retain editor tokens and do not force hidden sections visible',()=>{
  const css=postcss.parse(read('src/chromaHero.css'));

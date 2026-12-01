@@ -9,6 +9,6 @@ test('Signature uses six desktop columns and retains existing catalogue interact
  const design=applySignature2026Design({});
  assert.equal(design.layout.productColumns,6);
  assert.equal(normalizeStorefrontVisualDesign({layout:{productColumns:6}}).layout.productColumns,6);
- for(const token of ['data-signature-products={signatureHero ? "true" : undefined}','toggleWishlist(prod)','toggleComparison(prod)','getProductStartingPrice(prod)','handleOpenProduct(prod, event.currentTarget)','handleProductReorder(event.dataTransfer','handleProductPageChange(page)','videoElementStyle(\'product.button\')'])assert.ok(view.includes(token),token);
+ for(const token of ['data-signature-products={editorialHero ? "true" : undefined}','toggleWishlist(prod)','toggleComparison(prod)','getProductStartingPrice(prod)','handleOpenProduct(prod, event.currentTarget)','handleProductReorder(event.dataTransfer','handleProductPageChange(page)','videoElementStyle(\'product.button\')'])assert.ok(view.includes(token),token);
  assert.ok(css.includes('repeat(var(--gs-product-columns,6),minmax(0,1fr))'));
 });

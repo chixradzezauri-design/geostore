@@ -1,0 +1,162 @@
+/* CHROMA product cards. No pricing, inventory, variants, cart or navigation changes. */
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] {
+  grid-template-columns:repeat(var(--gs-product-columns,5),minmax(0,1fr)) !important;
+  grid-auto-rows:auto !important;
+  align-content:start !important;
+  gap:12px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"].gs-catalog-product-grid--single {
+  grid-template-columns:minmax(0,min(100%,320px)) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] > .gs-signature-products-heading {
+  grid-column:1/-1;
+  color:var(--gs-ink) !important;
+  font-size:var(--gs-chroma-section-title-size) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-card {
+  background:var(--gs-video-product-card-backgroundColor,var(--gs-surface)) !important;
+  border-color:var(--gs-video-product-card-borderColor,var(--gs-line)) !important;
+  border-radius:var(--gs-video-product-card-borderRadius,var(--gs-card-radius)) !important;
+  box-shadow:var(--gs-video-product-card-boxShadow,none) !important;
+  min-width:0;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-card .gs-catalog-product-media {
+  aspect-ratio:var(--gs-product-image-ratio,1) !important;
+  height:auto !important;
+  min-height:100px !important;
+  background:var(--gs-surface-soft) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-image {
+  object-fit:var(--gs-video-product-image-objectFit,contain) !important;
+  object-position:var(--gs-video-product-image-objectPosition,center) !important;
+  transform:none !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-media > .gs-catalog-media-toggle {
+  color:var(--gs-accent) !important;
+  background:var(--gs-surface) !important;
+  border-color:var(--gs-line) !important;
+  min-width:44px !important;
+  min-height:44px !important;
+  border-radius:50% !important;
+  transform:none !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-media > .gs-catalog-wishlist-toggle[aria-pressed="true"] {
+  color:#9F1239 !important;
+  background:#FFF1F2 !important;
+  border-color:#9F1239 !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-media > .gs-catalog-comparison-toggle[aria-pressed="true"] {
+  background:var(--gs-chroma-lime) !important;
+  color:var(--gs-chroma-ink) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-badges {
+  max-width:calc(100% - 56px);
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-sale-badge {
+  background:var(--gs-chroma-lime) !important;
+  color:var(--gs-chroma-ink) !important;
+  letter-spacing:normal !important;
+  white-space:normal !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-tag-badge {
+  background:var(--gs-chroma-indigo) !important;
+  color:var(--gs-chroma-white) !important;
+  letter-spacing:normal !important;
+  white-space:normal !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-info {
+  padding:12px !important;
+  gap:8px !important;
+  min-width:0;
+  flex:1 1 auto;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-meta {
+  flex-wrap:wrap;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-title {
+  color:var(--gs-video-product-title-color,var(--gs-ink)) !important;
+  font-size:var(--gs-video-product-title-fontSize,15px) !important;
+  font-weight:var(--gs-video-product-title-fontWeight,650) !important;
+  line-height:var(--gs-video-product-title-lineHeight,1.4) !important;
+  overflow-wrap:break-word !important;
+  word-break:normal !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-title-action {
+  color:inherit;
+  text-align:start;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-price {
+  flex-wrap:wrap;
+  margin-top:auto !important;
+  font-variant-numeric:tabular-nums;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-current-price {
+  color:var(--gs-accent) !important;
+  font-size:clamp(16px,1.6vw,21px) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-old-price {
+  color:var(--gs-muted) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-stock-status {
+  color:#9F1239 !important;
+  background:#FFF1F2;
+  border-radius:4px;
+  padding:4px 6px;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-cta {
+  background:var(--gs-video-product-button-backgroundColor,var(--gs-button-bg)) !important;
+  color:var(--gs-video-product-button-color,var(--gs-button-text)) !important;
+  border-radius:var(--gs-video-product-button-borderRadius,var(--gs-button-radius)) !important;
+  font-size:var(--gs-video-product-button-fontSize,12px) !important;
+  padding:var(--gs-video-product-button-padding,9px 8px) !important;
+  min-height:44px !important;
+  margin-top:auto;
+  white-space:normal !important;
+  overflow-wrap:break-word;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-image-overlay {
+  background:rgba(36,45,116,.90) !important;
+  pointer-events:none;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-empty-products[data-chroma-empty="true"] {
+  background:var(--gs-surface) !important;
+  border-color:var(--gs-line) !important;
+  border-radius:var(--gs-card-radius) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-storefront-pagination[data-chroma-pagination="true"] button {
+  background:var(--gs-surface) !important;
+  color:var(--gs-ink) !important;
+  border-color:var(--gs-line) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-storefront-pagination[data-chroma-pagination="true"] button[aria-current="page"],
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-empty-products[data-chroma-empty="true"] .gs-empty-products-reset {
+  background:var(--gs-button-bg) !important;
+  color:var(--gs-button-text) !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] :is(button,a):focus-visible,
+[data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-storefront-pagination[data-chroma-pagination="true"] button:focus-visible {
+  outline:2px solid var(--gs-accent) !important;
+  outline-offset:-2px;
+}
+/* Cap narrow grids without overriding the single-card exception. */
+@media(max-width:1023px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"]:not(.gs-catalog-product-grid--single) {grid-template-columns:repeat(min(3,var(--gs-product-columns,3)),minmax(0,1fr)) !important;}
+}
+@media(max-width:640px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"]:not(.gs-catalog-product-grid--single) {grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:8px !important;}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-info {padding:8px !important;gap:6px !important;}
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] .gs-catalog-product-title {font-size:var(--gs-video-product-title-fontSize,13px) !important;}
+}
+@media(max-width:359px) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"]:not(.gs-catalog-product-grid--single) {grid-template-columns:minmax(0,1fr) !important;}
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"]:not(.gs-catalog-product-grid--single) {
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:8px !important;
+}
+[data-gs-storefront-theme="chroma"].geostore-fashion-store[data-gs-storefront-viewport="tablet"] .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"]:not(.gs-catalog-product-grid--single) {
+  grid-template-columns:repeat(min(3,var(--gs-product-columns,3)),minmax(0,1fr)) !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  [data-gs-storefront-theme="chroma"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-chroma-products="true"] :is(.gs-catalog-product-image,.gs-catalog-media-toggle,.gs-catalog-product-cta,.gs-catalog-image-overlay) {transition:none !important;transform:none !important;}
+}
