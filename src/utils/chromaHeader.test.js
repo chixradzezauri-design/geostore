@@ -5,7 +5,7 @@ const read = p=>readFileSync(new URL(p,import.meta.url),'utf8');
 test('CHROMA header reuses existing controls and a single search row',()=>{
  const h=read('../components/Header.jsx');
  assert.ok(h.includes("chromaStorefrontScope(visualDesign, activeTab) === 'chroma'"));
- assert.ok(h.includes('const searchVisible = chroma || !signature'));
+ assert.ok(h.includes('const searchVisible = luxury || chroma || !signature'));
  assert.equal((h.match(/data-visual-editor-target="header.search.input"/g)||[]).length,1);
  assert.ok(h.includes('{chroma && searchRow}'));
  assert.ok(h.includes('{!chroma && searchRow}'));
@@ -19,5 +19,5 @@ test('CHROMA header stylesheet is scoped and loaded after legacy styles',()=>{
  }
  const main=read('../main.jsx');
  assert.ok(main.indexOf("import './chromaHeader.css'")>main.indexOf("import './storefrontVideoRedesign.css'"));
- assert.ok(read('../components/StorefrontVisualEditor.jsx').includes("|| chromaStorefrontScope(previewDesign) === 'chroma'"));
+ assert.ok(read('../components/StorefrontVisualEditor.jsx').includes("|| Boolean(storefrontThemeScope(previewDesign))"));
 });
