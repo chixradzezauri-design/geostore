@@ -23,6 +23,7 @@ import { collectReferencedProductImageUrls, collectReferencedOrderImageUrls, col
 import { normalizeOrderItems, normalizeOrderTotal, splitOrderRevenue } from '../utils/orderSafety';
 import { getFinancialOrderEventDate, getFinancialDeliveryCharge, isReconciledOrderRevenue } from '../utils/financeOrderReconciliation.js';
 import { getPaginationItems } from '../utils/pagination.js';
+import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
 import { getAuthenticatedExpenseHeaders, getRevalidatedExpenseAccessHeaders, getRevalidatedExpenseWriteHeaders, requireExpensePermission, requireExpensePrincipal } from '../utils/expenseRequestSecurity.js';
 import { invalidateAdminSessionOperations } from '../utils/adminSessionLifecycle.js';
@@ -5291,7 +5292,7 @@ export default function AdminDashboardPro({
   );
   const expensePaginationItems = getPaginationItems(safeExpensePage, totalExpensePages);
 
-  const normalizedProductSearch = String(productSearchQuery || '').trim().toLocaleLowerCase();
+  const matchesProductSearch = createAdminProductMatcher(productSearchQuery);
   const selectedProductCategory = safeCategories.find(category => category.name === productCategoryFilter);
   const productCategoryNames = productCategoryFilter === 'ყველა'
     ? null
@@ -5300,12 +5301,9 @@ export default function AdminDashboardPro({
       : [productCategoryFilter];
 
   const filteredProducts = (products || []).filter(product => {
-    const matchesSearch = !normalizedProductSearch || [product.name, product.sku].some(value =>
-      String(value ?? '').toLocaleLowerCase().includes(normalizedProductSearch)
-    );
     const matchesCategory = !productCategoryNames ||
       productCategoryNames.includes(String(product.category || '').trim());
-    return matchesSearch && matchesCategory;
+    return matchesCategory && matchesProductSearch(product);
   }).sort((left, right) => {
     // Keep the admin catalogue in a deterministic order even when the
     // server returns rows with identical timestamps in a different order.
@@ -7357,6 +7355,7 @@ export default function AdminDashboardPro({
                       type="search"
                       placeholder="ძებნა პროდუქტებში..."
                       aria-label="პროდუქტის ძებნა"
+                      aria-describedby="admin-video02-search-help"
                       value={productSearchQuery}
                       onChange={e => { setProductSearchQuery(e.target.value); setProductPage(1); }}
                       className="w-full bg-slate-950 border border-emerald-500/20 rounded-2xl pl-10 pr-4 py-2.5 text-xs text-white outline-none focus:border-emerald-400 shadow-inner"
@@ -7370,6 +7369,7 @@ export default function AdminDashboardPro({
                 <button type="button" aria-pressed={productCategoryFilter === 'ყველა'} onClick={() => {setProductCategoryFilter('ყველა');setProductPage(1);}}>ყველა ({(products || []).length})</button>
                 {safeCategories.filter(category=>!category.parentId).map(category=><button type="button" key={category.id} aria-pressed={productCategoryFilter===category.name} onClick={()=>{setProductCategoryFilter(category.name);setProductPage(1);}}>{category.name}</button>)}
               </div>}
+              <p id="admin-video02-search-help" className="admin-pro-product-helper">ძიება სახელით, SKU-ით, ბრენდით, კატეგორიით ან მახასიათებლებით.</p>
               <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && (productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
               <div className="admin-products-list space-y-3.5">
                 {filteredProducts.length === 0 ? (
