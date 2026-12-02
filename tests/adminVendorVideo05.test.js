@@ -20,3 +20,8 @@ test('video 05 sculpted supply style is studio scoped and keeps controls accessi
  assert.ok(!css.includes('[data-supplier-state],[data-purchase-state] {'));
  for(const token of ['admin-video05-supply-art','admin-video05-supplier-counts','data-admin-pro-supply-metric','min-height:44px','font-size:16px','prefers-reduced-motion:reduce'])assert.ok(css.includes(token),token);
 });
+
+test('supplier directory uses verified row view and revision-bound edits without clearing unrelated draft',()=>{
+ const app=read('src/components/AdminSupplierWorkspace.jsx');
+ for(const token of ['supplierDirectoryView(rows,{search,filter,sort,page})','directory.total','directory.pages','row.revision===editing.revision','editHeadingRef.current?.scrollIntoView','if(hasDraft&&!window.confirm','!editCurrent||unchanged','if(acknowledged&&clearDraft)','{clearDraft:true}','api.update(row,{commission:row.commission,is_active:!row.is_active})','width:row.commission'])assert.ok(app.includes(token),token);
+});
