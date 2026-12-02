@@ -5541,7 +5541,7 @@ export default function AdminDashboardPro({
             {currentAdminNavigationGroup && <span className={studioAppearance ? "admin-pro-section-context sr-only" : "admin-pro-section-context"}>{currentAdminNavigationGroup.label}</span>}
             <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
               {studioAppearance && <span className="admin-studio-module-title-icon" data-admin-title-module-icon={visibleAdminTab} aria-hidden="true"><CurrentAdminModuleIcon /></span>}
-              {currentAdminNavigationLabel}
+              {referenceCommand ? 'მთავარი დაფა' : currentAdminNavigationLabel}
             </h2>
             <p className="admin-pro-access-caption text-xs mt-1">
               {isOwner ? (studioAppearance ? 'GEOSTORE ადმინისტრაციული პანელი' : 'მთავარი ადმინისტრატორი · სრული სისტემური წვდომა') : `თანამშრომელი · ${adminAccess?.display_name || STAFF_ROLE_LABELS[adminAccess?.role] || 'მომხმარებელი'}`}

@@ -83,3 +83,12 @@ test('Emerald Studio uses restrained depth and preserves accessible mobile rows'
  assert.match(depth,/max-width: 767px/);
  assert.doesNotMatch(depth,/(?:^|[;{\s])(?:-webkit-)?transform\s*:|pointer-events\s*:|display\s*:\s*none/);
 });
+
+test('Final audit keeps the visually hidden group context contained despite legacy full-width header rules',()=>{
+ const css=readFileSync(new URL('../src/adminStudioWorkspace.css',import.meta.url),'utf8');
+ const stage=css.split('/* Final audit 9A')[1].split('/* Studio — narrow dashboard')[0];
+ assert.match(stage,/\.admin-pro-section-context\.sr-only \{[^}]*position:absolute!important[^}]*max-width:1px!important[^}]*clip-path:inset\(50%\)/);
+ const smoke=readFileSync(new URL('./browser/adminWorkspaceSmoke.mjs',import.meta.url),'utf8');
+ assert.ok(smoke.includes('Screen reader context must remain clipped, contained and nonempty'));
+ assert.ok(smoke.includes('header text must use full identity width'));
+});

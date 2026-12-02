@@ -558,6 +558,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 await dock.waitFor({state:'visible'});
                 const dockGeometry=await dock.evaluate(el=>{const r=el.getBoundingClientRect();return {fits:r.left>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2&&r.bottom>=innerHeight-2,touch:[...el.querySelectorAll('button')].every(b=>{const x=b.getBoundingClientRect();return x.width>=43.5&&x.height>=43.5;})};});
                 assert.deepEqual(dockGeometry,{fits:true,touch:true},'Mobile dock stays inside viewport with touch targets');
+                const splitLabels=await dock.locator('button > span').evaluateAll(nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.textContent));
+                assert.deepEqual(splitLabels,[],'Phone dock labels fit without splitting letters');
               }else await dock.waitFor({state:'detached'});
 
               if(targetWidth>=1024){
@@ -661,11 +663,15 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               if(identity){
                 const style=getComputedStyle(identity);
                 if(style.display!=='flex'||style.flexDirection!=='column') issues.push('header identity must stack');
-                const items=[...identity.children].map(el=>el.getBoundingClientRect());
+                const allItems=[...identity.children];
+                const context=identity.querySelector(':scope > .admin-pro-section-context.sr-only');
+                if(context){const box=context.getBoundingClientRect(),style=getComputedStyle(context);if(box.width>1.5||box.height>1.5||style.position!=='absolute'||style.clipPath==='none'||!context.textContent.trim())issues.push('Screen reader context must remain clipped, contained and nonempty');}
+                const visibleItems=allItems.filter(el=>el!==context);
+                const items=visibleItems.map(el=>el.getBoundingClientRect());
                 const identityRect=identity.getBoundingClientRect();
                 const innerWidth=identity.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0);
                 for(let i=0;i<items.length;i++){
-                  if(items[i].width<innerWidth-3||!fits(items[i])) issues.push({issue:'header text must use full identity width',tag:identity.children[i].tagName,width:Math.round(items[i].width),available:Math.round(innerWidth),identityWidth:Math.round(identityRect.width)});
+                  if(items[i].width<innerWidth-3||!fits(items[i])) issues.push({issue:'header text must use full identity width',tag:visibleItems[i].tagName,width:Math.round(items[i].width),available:Math.round(innerWidth),identityWidth:Math.round(identityRect.width)});
                   if(i&&items[i].top<items[i-1].bottom-2) issues.push('header text must stack in reading order');
                 }
               }
