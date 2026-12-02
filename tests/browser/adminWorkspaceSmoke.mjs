@@ -118,6 +118,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       const visualBaseline=[];
       const matrix=[];
       assert.equal(await shell.locator('.admin-pro-brand h3').textContent(),'GEOSTORE Admin PRO');
+      assert.ok(await shell.locator('.admin-reference-brand-sub').isVisible(),'Reference two-line brand remains readable');
       const emeraldSearch=shell.getByRole('searchbox',{name:'მოდულების ძებნა',exact:true});
       await emeraldSearch.fill('fixture-no-match-emerald');
       assert.equal(await shell.locator('.admin-emerald-search-results button').count(),0);
@@ -528,6 +529,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               assert.equal(navigation.optionGroups,5,'Compact picker retains all five authorized groups');
               if(targetWidth >= 1024) assert.equal(navigation.groups,5,'All authorized module groups have visible headings');
               assert.deepEqual(navigation.issues,[],engine+' '+targetWidth+'px: menu tracks do not collide');
+              if(targetWidth>=1024){
+                const railWidth=await shell.locator(':scope > [data-admin-sidebar="true"]').evaluate(el=>el.getBoundingClientRect().width);
+                assert.ok(Math.abs(railWidth-248)<2,'Reference desktop rail uses fixed 248px track');
+              }
+              const headerPaint=await shell.locator('.admin-studio-page-header').evaluate(el=>({shadow:getComputedStyle(el).boxShadow,background:getComputedStyle(el).backgroundColor}));
+              assert.equal(headerPaint.shadow,'none','Reference title is not a duplicate raised card');
+              assert.equal(headerPaint.background,'rgba(0, 0, 0, 0)','Reference title belongs to canvas');
               const refDashboard=shell.locator('[data-admin-reference-dashboard="true"]');
               assert.equal(await refDashboard.count(),1,'Independent reference dashboard is mounted');
               assert.equal(await refDashboard.locator('.admin-reference-kpi').count(),4,'Reference dashboard has four genuine summary metrics');

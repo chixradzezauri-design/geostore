@@ -5464,8 +5464,8 @@ export default function AdminDashboardPro({
             {studioAppearance ? <AdminEmeraldBrand /> : <Shield className="w-5 h-5" />}
           </div>
           <div>
-            <h3 className="font-bold text-sm">GEOSTORE Admin PRO</h3>
-            <p className="text-xs">მართვის პანელი</p>
+            <h3 className="font-bold text-sm">{studioAppearance ? <>GEOSTORE <span className="admin-reference-brand-sub">Admin PRO</span></> : "GEOSTORE Admin PRO"}</h3>
+            {!studioAppearance && <p className="text-xs">მართვის პანელი</p>}
           </div>
         </div>
 
@@ -5534,13 +5534,13 @@ export default function AdminDashboardPro({
 
         <div data-admin-visual-header="true" className="w-full min-w-0 border rounded-xl admin-studio-page-header gap-3">
           <div className="admin-pro-page-identity">
-            {currentAdminNavigationGroup && <span className="admin-pro-section-context">{currentAdminNavigationGroup.label}</span>}
+            {currentAdminNavigationGroup && <span className={studioAppearance ? "admin-pro-section-context sr-only" : "admin-pro-section-context"}>{currentAdminNavigationGroup.label}</span>}
             <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
               {studioAppearance && <span className="admin-studio-module-title-icon" data-admin-title-module-icon={visibleAdminTab} aria-hidden="true"><CurrentAdminModuleIcon /></span>}
               {currentAdminNavigationLabel}
             </h2>
             <p className="admin-pro-access-caption text-xs mt-1">
-              {isOwner ? 'მთავარი ადმინისტრატორი · სრული სისტემური წვდომა' : `თანამშრომელი · ${adminAccess?.display_name || STAFF_ROLE_LABELS[adminAccess?.role] || 'მომხმარებელი'}`}
+              {isOwner ? (studioAppearance ? 'GEOSTORE ადმინისტრაციული პანელი' : 'მთავარი ადმინისტრატორი · სრული სისტემური წვდომა') : `თანამშრომელი · ${adminAccess?.display_name || STAFF_ROLE_LABELS[adminAccess?.role] || 'მომხმარებელი'}`}
             </p>
           </div>
           {showStorefrontActions && <div aria-label="მაღაზიის დიზაინის მოქმედებები" role="group" className="admin-pro-header-actions grid w-full min-w-0 grid-cols-2 items-stretch gap-2 lg:flex lg:w-auto lg:flex-row lg:items-center">

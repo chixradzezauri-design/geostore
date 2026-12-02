@@ -37,7 +37,7 @@ export default function AdminEmeraldToolbar({items,onNavigate,isOwner}){
     <div className="admin-emerald-toolbar-actions" role="group" aria-label="სწრაფი გადასვლა">
       {support && <button type="button" aria-label="მხარდაჭერაზე გადასვლა" onClick={()=>choose(support.id)}><Bell aria-hidden="true" size={20}/>{Number(support.count)>0 && <span>{support.count}</span>}</button>}
       {messages && <button type="button" aria-label="მიმოწერებზე გადასვლა" onClick={()=>choose(messages.id)}><Mail aria-hidden="true" size={20}/></button>}
-      <div className="admin-emerald-profile"><UserCog aria-hidden="true" size={22}/><span>{isOwner?'ადმინისტრატორი':'თანამშრომელი'}</span></div>
+      <div className="admin-emerald-profile"><span className="admin-reference-profile-icon"><UserCog aria-hidden="true" size={22}/></span><span>{isOwner?'ადმინისტრატორი':'თანამშრომელი'}</span></div>
     </div>
   </div>;
 }
