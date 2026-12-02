@@ -181,7 +181,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         if(width===390 || width===1440)await capture(page,tab,width);
         assert.equal(await shell.locator('.admin-pro-header-actions').count(), ['banners','settings','visual_editor','discounts'].includes(tab) ? 1 : 0);
         if (['command','expenses'].includes(tab)) {
-          const heading = shell.locator(tab === 'command' ? '#admin-command-title' : '#admin-expense-add-title');
+          const heading = shell.locator(tab === 'command' ? '#admin-reference-operations-label' : '#admin-expense-add-title');
           const ink = await heading.evaluate(node => getComputedStyle(node).webkitTextFillColor);
           assert.equal(ink, 'rgb(21, 34, 41)', 'Workspace headings use the active foreground on light cards');
         }
@@ -600,6 +600,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 assert.equal(points.split(' ').length,10,'Sales line shares the ten actual buckets');
                 assert.equal(await plot.locator('[data-chart-index]').count(),10);
               }
+              const operations=shell.locator('details.admin-reference-operations');
+              assert.equal(await operations.count(),1,'One native operations disclosure');
+              assert.equal(await operations.evaluate(el=>el.open),false,'Reference dashboard has no duplicated operational cards by default');
+              await operations.locator('summary').click();
+              assert.ok(await operations.evaluate(el=>el.open),'Operational controls accessible through disclosure');
               const overviewIssues = await shell.locator('.admin-command-center').evaluate(node => {
                 const cards = [...node.querySelectorAll('.admin-command-kpi')];
                 const panels = [...node.querySelectorAll('.admin-command-panel')];
@@ -629,6 +634,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               const toneBorders=await shell.locator('.admin-command-kpi[data-admin-kpi-tone]').evaluateAll(cards=>cards.map(card=>{const s=getComputedStyle(card);return {tone:card.dataset.adminKpiTone,color:s.borderTopColor,width:parseFloat(s.borderTopWidth)};}));
               assert.deepEqual(toneBorders.map(x=>x.color),['rgb(20, 89, 74)','rgb(117, 67, 0)','rgb(156, 37, 56)','rgb(37, 75, 138)'],'KPI semantic borders survive card border-color shorthand');
               assert.ok(toneBorders.every(x=>x.width>=3),'All four KPI semantic border accents remain visible');
+              await operations.locator('summary').click();
+              assert.equal(await operations.evaluate(el=>el.open),false,'Operations close without losing access');
             }
             if(targetWidth<1024){
               const chrome=await shell.evaluate(root=>{
@@ -663,7 +670,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 }
               }
               const hero=header.parentElement.querySelector('.admin-command-hero');
-              if(hero&&window.innerWidth<640){
+              if(hero&&hero.getBoundingClientRect().height>0&&window.innerWidth<640){
                 const inner=hero.firstElementChild,copy=inner?.firstElementChild,button=inner?.querySelector('button');
                 if(copy&&button){
                   const gap=button.getBoundingClientRect().top-copy.getBoundingClientRect().bottom;
@@ -786,6 +793,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await cards.count(),4,'All four operational KPI cards retained');
           assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.adminKpiTone)),['primary','warning','danger','info']);
           assert.equal(await shell.locator('.admin-command-panel').count(),4,'All operational detail panels retained');
+          const details=shell.locator('details.admin-reference-operations');
+          await details.locator('summary').click();
+          assert.equal(await cards.filter({visible:true}).count(),4,'All operational KPI cards visible when expanded');
+          assert.equal(await shell.locator('.admin-command-panel').filter({visible:true}).count(),4,'All detail panels visible when expanded');
+          await details.locator('summary').click();
         }
         if(tab==='settings'){
           const studio=shell.locator('[data-character-studio]');

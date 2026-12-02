@@ -5450,6 +5450,8 @@ export default function AdminDashboardPro({
   const currentAdminNavigationItem = visibleAdminNavigationItems.find(tab => tab.id === visibleAdminTab);
   const CurrentAdminModuleIcon = currentAdminNavigationItem?.icon || LayoutDashboard;
   const studioAppearance = !isOwner || adminAppearanceMode !== 'saved';
+  const referenceCommand = studioAppearance && isOwner && visibleAdminTab === 'command';
+  const CommandOperationsContainer = referenceCommand ? 'details' : 'div';
   // Preserve DOM/tab order in both themes; keyed sections keep their existing form state.
   const orderProductWorkspace = sections => studioAppearance ? [sections[1], sections[0]] : sections;
   const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(currentAdminNavigationItem?.label || 'მართვის პანელი');
@@ -5592,8 +5594,11 @@ export default function AdminDashboardPro({
         )}
 
         {(visibleAdminTab === 'command' || adminContentTab === 'command') && (
-          <section className="admin-command-center space-y-3 sm:space-y-5" aria-labelledby="admin-command-title">
-            {studioAppearance && isOwner && visibleAdminTab === 'command' && <AdminEmeraldOverview orders={orders} ordersVerified={ordersVerifiedForReports} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} netProfit={verifiedFinanceSnapshot ? financialOverview.netProfit : null} period={analyticsPeriod} products={hasProductsPermission ? products : null} lowStock={hasProductsPermission && replenishmentSummaryVerified ? commandCenterLowStockGroups : null} Thumbnail={AdminThumbnail} getOrderStatus={getOrderStatusFilterKey} onNavigate={setAdminTab} canNavigate={canAccessAdminTab} />}
+          <section className="admin-command-center space-y-3 sm:space-y-5" aria-labelledby={referenceCommand ? "admin-reference-operations-label" : "admin-command-title"}>
+            {referenceCommand && <AdminEmeraldOverview orders={orders} ordersVerified={ordersVerifiedForReports} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} netProfit={verifiedFinanceSnapshot ? financialOverview.netProfit : null} period={analyticsPeriod} products={hasProductsPermission ? products : null} lowStock={hasProductsPermission && replenishmentSummaryVerified ? commandCenterLowStockGroups : null} Thumbnail={AdminThumbnail} getOrderStatus={getOrderStatusFilterKey} onNavigate={setAdminTab} canNavigate={canAccessAdminTab} />}
+            <CommandOperationsContainer className={referenceCommand ? "admin-reference-operations" : "space-y-3 sm:space-y-5"}>
+              {referenceCommand && <summary id="admin-reference-operations-label" className="admin-reference-operations-summary"><span><Activity size={18} aria-hidden="true"/> დღის ამოცანები და ოპერაციული კონტროლი</span><span className="admin-reference-operations-hint">დეტალები</span></summary>}
+            <div className="admin-reference-operations-body space-y-3 sm:space-y-5">
             <div className="admin-command-hero admin-pro-overview-intro rounded-xl border p-3 sm:p-4 admin-studio-overview-intro">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
                 <div className="min-w-0">
@@ -5720,6 +5725,8 @@ export default function AdminDashboardPro({
                 )}
               </div>
             </div>
+            </div>
+            </CommandOperationsContainer>
           </section>
         )}
 
