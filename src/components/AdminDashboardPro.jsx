@@ -1340,6 +1340,8 @@ export default function AdminDashboardPro({
   const [selectedOrderForModal, setSelectedOrderForModal] = useState(null);
   const [orderAdminNoteInput, setOrderAdminNoteInput] = useState('');
   const [isSavingOrderNote, setIsSavingOrderNote] = useState(false);
+  const orderStatusInFlight = useRef(new Map());
+  const [orderStatusBusy, setOrderStatusBusy] = useState(() => new Set());
   const [reactivationOrder, setReactivationOrder] = useState(null);
   const [reactivationPassword, setReactivationPassword] = useState('');
   const [reactivationCode,setReactivationCode]=useState('');
@@ -2601,6 +2603,8 @@ export default function AdminDashboardPro({
     setReplenishmentSavingKey('');
     replenishmentSavingRef.current = false;
     replenishmentRecoveryRef.current = false;
+    orderStatusInFlight.current.clear();
+    setOrderStatusBusy(new Set());
     setSelectedOrderForModal(null);
     setOrderAdminNoteInput('');
     setReactivationOrder(null);
@@ -4700,7 +4704,10 @@ export default function AdminDashboardPro({
   const handleUpdateOrderStatus = async (orderId, newStatus) => {
     const requestSessionVersion = adminSessionVersion.current;
     if (!isCurrentAdminSession(requestSessionVersion) || !hasOrdersPermission) return;
-    const existingOrder = (orders || []).find(order => String(order.id) === String(orderId));
+    const orderKey = String(orderId);
+    if (orderStatusInFlight.current.get(orderKey) === requestSessionVersion) return;
+    const existingOrder = (orders || []).find(order => String(order.id) === orderKey);
+    if (!existingOrder) return;
     const currentStatus = normalizeOrderStatus(existingOrder?.status);
     const nextStatus = normalizeOrderStatus(newStatus);
 
@@ -4739,6 +4746,9 @@ export default function AdminDashboardPro({
       return;
     }
 
+    // Lock synchronously, before any await, so rapid clicks cannot queue duplicate writes.
+    orderStatusInFlight.current.set(orderKey, requestSessionVersion);
+    setOrderStatusBusy(prev => new Set(prev).add(orderKey));
     try {
       const headers = await getSupabaseHeaders({ authenticated: true });
       if (!isCurrentAdminSession(requestSessionVersion)) return;
@@ -4789,6 +4799,16 @@ export default function AdminDashboardPro({
       alert(`✅ შეკვეთის #${orderId} სტატუსი წარმატებით განახლდა: ${newStatus}`);
     } catch (error) {
       if (isCurrentAdminSession(requestSessionVersion)) alert(error.message || 'ქსელის შეცდომა სტატუსის შეცვლისას');
+    } finally {
+      // An older session must never unlock a newer request for this order.
+      if (orderStatusInFlight.current.get(orderKey) === requestSessionVersion) {
+        orderStatusInFlight.current.delete(orderKey);
+        if (isCurrentAdminSession(requestSessionVersion)) setOrderStatusBusy(prev => {
+          const next = new Set(prev);
+          next.delete(orderKey);
+          return next;
+        });
+      }
     }
   };
 
@@ -6677,6 +6697,7 @@ export default function AdminDashboardPro({
                         </span>
                       </div>
 
+                      {orderStatusBusy.has(String(o.id)) && <p role="status" className="text-xs text-slate-400">სტატუსი ახლდება…</p>}
                       <div className="admin-order-actions flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
                         <button 
                           type="button"
@@ -6712,6 +6733,7 @@ export default function AdminDashboardPro({
                                 type="button"
                                 onClick={() => handleUpdateOrderStatus(o.id, 'ახალი')}
                                 aria-label={`შეკვეთა #${o.id} ხელახლა გააქტიურება`}
+                                disabled={orderStatusBusy.has(String(o.id))}
                                 title={isDeliveredOrderStatus(o.status)
                                   ? 'მთავარი ადმინისტრატორის პაროლის დადასტურებით დაბრუნდება ახალ სტატუსზე; მარაგი უცვლელი დარჩება.'
                                   : 'მთავარი ადმინისტრატორის პაროლის დადასტურებით შემოწმდება და აღდგება მარაგი.'}
@@ -6734,12 +6756,12 @@ export default function AdminDashboardPro({
                             </span>
                           )
                         ) : (
-                          <div className="admin-order-status-actions flex flex-wrap items-center justify-start sm:justify-end gap-1 bg-slate-900 p-1 rounded-2xl border border-emerald-500/20 w-full sm:w-auto" role="group" aria-label={`შეკვეთა #${o.id} — სტატუსის ცვლილება`}>
-                            <button type="button" data-admin-order-status="ახალი" aria-pressed={getOrderStatusFilterKey(o.status) === 'ახალი'} onClick={() => handleUpdateOrderStatus(o.id, 'ახალი')} disabled={isDeliveredOrderStatus(o.status) || isShippedOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed ${getOrderStatusFilterKey(o.status) === 'ახალი' ? 'bg-blue-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>ახალი</button>
-                            <button type="button" data-admin-order-status="მუშავდება" aria-pressed={getOrderStatusFilterKey(o.status) === 'მუშავდება'} onClick={() => handleUpdateOrderStatus(o.id, 'მუშავდება')} disabled={isDeliveredOrderStatus(o.status) || isShippedOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed ${getOrderStatusFilterKey(o.status) === 'მუშავდება' ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>მუშავდება</button>
-                            <button type="button" data-admin-order-status="გაგზავნილი" aria-pressed={getOrderStatusFilterKey(o.status) === 'გაგზავნილი'} onClick={() => handleUpdateOrderStatus(o.id, 'გაგზავნილი')} disabled={isDeliveredOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed ${getOrderStatusFilterKey(o.status) === 'გაგზავნილი' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>გაგზავნილი</button>
-                            <button type="button" data-admin-order-status="დასრულებული" aria-pressed={getOrderStatusFilterKey(o.status) === 'დასრულებული'} onClick={() => handleUpdateOrderStatus(o.id, 'დასრულებული')} disabled={isDeliveredOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed ${isDeliveredOrderStatus(o.status) ? 'bg-emerald-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>ჩაბარებული</button>
-                            <button type="button" data-admin-order-status="გაუქმებული" aria-pressed={getOrderStatusFilterKey(o.status) === 'გაუქმებული'} onClick={() => handleUpdateOrderStatus(o.id, 'გაუქმებული')} disabled={isShippedOrderStatus(o.status) || isDeliveredOrderStatus(o.status)} title={isShippedOrderStatus(o.status) || isDeliveredOrderStatus(o.status) ? 'გაგზავნილი ან ჩაბარებული შეკვეთის გაუქმება დაბრუნების პროცესის გარეშე დაუშვებელია.' : undefined} className="px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed text-slate-400 hover:text-white">გაუქმება</button>
+                          <div className="admin-order-status-actions flex flex-wrap items-center justify-start sm:justify-end gap-1 bg-slate-900 p-1 rounded-2xl border border-emerald-500/20 w-full sm:w-auto" role="group" aria-label={`შეკვეთა #${o.id} — სტატუსის ცვლილება`} aria-busy={orderStatusBusy.has(String(o.id))}>
+                            <button type="button" data-admin-order-status="ახალი" aria-pressed={getOrderStatusFilterKey(o.status) === 'ახალი'} aria-disabled={orderStatusBusy.has(String(o.id)) || undefined} onClick={() => handleUpdateOrderStatus(o.id, 'ახალი')} disabled={isDeliveredOrderStatus(o.status) || isShippedOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed ${getOrderStatusFilterKey(o.status) === 'ახალი' ? 'bg-blue-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>ახალი</button>
+                            <button type="button" data-admin-order-status="მუშავდება" aria-pressed={getOrderStatusFilterKey(o.status) === 'მუშავდება'} aria-disabled={orderStatusBusy.has(String(o.id)) || undefined} onClick={() => handleUpdateOrderStatus(o.id, 'მუშავდება')} disabled={isDeliveredOrderStatus(o.status) || isShippedOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed ${getOrderStatusFilterKey(o.status) === 'მუშავდება' ? 'bg-amber-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>მუშავდება</button>
+                            <button type="button" data-admin-order-status="გაგზავნილი" aria-pressed={getOrderStatusFilterKey(o.status) === 'გაგზავნილი'} aria-disabled={orderStatusBusy.has(String(o.id)) || undefined} onClick={() => handleUpdateOrderStatus(o.id, 'გაგზავნილი')} disabled={isDeliveredOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed ${getOrderStatusFilterKey(o.status) === 'გაგზავნილი' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>გაგზავნილი</button>
+                            <button type="button" data-admin-order-status="დასრულებული" aria-pressed={getOrderStatusFilterKey(o.status) === 'დასრულებული'} aria-disabled={orderStatusBusy.has(String(o.id)) || undefined} onClick={() => handleUpdateOrderStatus(o.id, 'დასრულებული')} disabled={isDeliveredOrderStatus(o.status)} className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed ${isDeliveredOrderStatus(o.status) ? 'bg-emerald-400 text-slate-950 shadow' : 'text-slate-400 hover:text-white'}`}>ჩაბარებული</button>
+                            <button type="button" data-admin-order-status="გაუქმებული" aria-pressed={getOrderStatusFilterKey(o.status) === 'გაუქმებული'} aria-disabled={orderStatusBusy.has(String(o.id)) || undefined} onClick={() => handleUpdateOrderStatus(o.id, 'გაუქმებული')} disabled={isShippedOrderStatus(o.status) || isDeliveredOrderStatus(o.status)} title={isShippedOrderStatus(o.status) || isDeliveredOrderStatus(o.status) ? 'გაგზავნილი ან ჩაბარებული შეკვეთის გაუქმება დაბრუნების პროცესის გარეშე დაუშვებელია.' : undefined} className="px-2.5 py-1.5 rounded-xl font-bold text-[10px] cursor-pointer transition disabled:opacity-40 disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed text-slate-400 hover:text-white">გაუქმება</button>
                           </div>
                         )}
                       </div>
