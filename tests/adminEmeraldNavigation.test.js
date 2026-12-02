@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {findAdminEmeraldModules} from '../src/utils/adminEmeraldNavigation.js';
+test('Emerald search returns only allowed navigation items and has no empty-query results',()=>{
+ const items=[{id:'orders',label:'📦 შეკვეთები'},{id:'products',label:'🏷️ პროდუქტები'}];
+ const before=structuredClone(items);
+ assert.deepEqual(findAdminEmeraldModules(items,'  შეკვეთები '),[items[0]]);
+ assert.deepEqual(findAdminEmeraldModules(items,'თანამშრომლები'),[]);
+ assert.deepEqual(findAdminEmeraldModules(items,' '),[]);
+ assert.deepEqual(findAdminEmeraldModules(null,'შეკვეთები'),[]);
+ assert.deepEqual(items,before);
+});
+test('Emerald toolbar uses permission-filtered modules and existing navigation handler',()=>{
+ const app=readFileSync(new URL('../src/components/AdminDashboardPro.jsx',import.meta.url),'utf8');
+ const toolbar=readFileSync(new URL('../src/components/AdminEmeraldToolbar.jsx',import.meta.url),'utf8');
+ assert.ok(app.includes('studioAppearance && <AdminEmeraldToolbar key={visibleAdminTab} items={visibleAdminNavigationItems} onNavigate={setAdminTab}'));
+ assert.ok(toolbar.includes('if(!items.some(item=>item.id===id))return;'));
+ assert.ok(toolbar.includes("items.find(item=>item.id==='support')"));
+ assert.ok(toolbar.includes("items.find(item=>item.id==='messages')"));
+ assert.doesNotMatch(toolbar,/localStorage|fetch\(|supabase/);
+});

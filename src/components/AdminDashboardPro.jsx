@@ -47,6 +47,7 @@ import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
+import AdminEmeraldToolbar, { AdminEmeraldBrand } from './AdminEmeraldToolbar.jsx';
 import AdminFlashSchedule from './AdminFlashSchedule.jsx';
 import AdminFlashPricePreview from './AdminFlashPricePreview.jsx';
 import {previewFlashPrices,selectedFlashRows} from '../utils/adminFlashPricePreview.js';
@@ -5459,7 +5460,7 @@ export default function AdminDashboardPro({
       <div data-admin-sidebar="true" className="admin-studio-sidebar w-full lg:w-72 min-w-0 border shrink-0">
         <div className="admin-pro-brand flex items-center gap-2.5 pb-3 border-b">
           <div className="admin-pro-brand-mark shrink-0">
-            <Shield className="w-5 h-5" />
+            {studioAppearance ? <AdminEmeraldBrand /> : <Shield className="w-5 h-5" />}
           </div>
           <div>
             <h3 className="font-bold text-sm">GEOSTORE Admin PRO</h3>
@@ -5528,6 +5529,7 @@ export default function AdminDashboardPro({
 
       {/* 🖥️ MAIN CONTENT AREA */}
       <div className="admin-workspace-main flex-1 w-full min-w-0 space-y-4">
+        {studioAppearance && <AdminEmeraldToolbar key={visibleAdminTab} items={visibleAdminNavigationItems} onNavigate={setAdminTab} isOwner={isOwner} />}
 
         <div data-admin-visual-header="true" className="w-full min-w-0 border rounded-xl admin-studio-page-header gap-3">
           <div className="admin-pro-page-identity">

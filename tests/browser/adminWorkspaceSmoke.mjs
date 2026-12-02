@@ -118,6 +118,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       const visualBaseline=[];
       const matrix=[];
       assert.equal(await shell.locator('.admin-pro-brand h3').textContent(),'GEOSTORE Admin PRO');
+      const emeraldSearch=shell.getByRole('searchbox',{name:'მოდულების ძებნა',exact:true});
+      await emeraldSearch.fill('fixture-no-match-emerald');
+      assert.equal(await shell.locator('.admin-emerald-search-results button').count(),0);
+      await emeraldSearch.fill('შეკვეთები');
+      assert.equal(await shell.locator('.admin-emerald-search-results button').count(),1);
+      await emeraldSearch.press('Escape');
+      assert.equal(await emeraldSearch.inputValue(),'');
       for (const [tab, selector] of Object.entries(modules)) {
         // Desktop and phone use the real exposed navigation controls.
         if (await picker.isVisible()) await picker.selectOption(tab);
