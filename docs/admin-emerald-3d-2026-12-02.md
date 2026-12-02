@@ -8,3 +8,5 @@ Remaining: header/brand/search and authorized actions, KPI icon art and real-dat
 
 ## Stage 2 — navigation and command styling
 Introduce a Studio-only toolbar with a permission-filtered module search, direct support/message shortcuts where those modules are authorized, and a role caption. Search is local to module labels, not product/order/customer records. Add the geometric cube brand mark and depth-bearing KPI icon tiles. Restore the existing semantic top borders explicitly after Stage 1's shorthand could override them. Keep all four current operational KPIs, values, notices and handlers; no demo data or unverified revenue. Add pure search tests and browser search coverage. Full rendered QA and Stage 2 CI pending.
+
+Stage 1 exact-head Build, dependency audit and CodeQL passed. Responsive smoke failed on the intentional Studio foreground change (old RGB 24,35,56 vs new 21,34,41). Update both Studio-only foreground expectations, retaining all assertions and semantic status checks. Re-run at the final stage head; no rendered acceptance yet.
