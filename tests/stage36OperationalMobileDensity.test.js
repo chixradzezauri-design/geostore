@@ -18,7 +18,7 @@ test('stage 36 audit table keyboard support and cloud-safe replenishment fields'
   assert.match(admin, /admin-inventory-table-scroll[^\n]*role="region"[^\n]*tabIndex=\{0\}/);
   assert.match(admin, /<span className="block text-\[10px\] text-slate-400">არსებული მარაგი<\/span>/);
   assert.match(admin, /<span className="block text-\[10px\] text-slate-400">შესავსები რაოდენობა<\/span>/);
-  assert.match(admin, /disabled=\{!replenishmentSettingsReady \|\| Boolean\(replenishmentSavingKey\) \|\| replenishmentLoading \|\| !hasProductsPermission \|\| hasConflict\}/);
+  assert.match(admin, /disabled=\{!replenishmentSettingsReady \|\| Boolean\(replenishmentSavingKey\) \|\| replenishmentLoading \|\| !hasProductsPermission \|\| hasConflict \|\| !draftPreview\.valid\}/);
   assert.match(css, /font-size: max\(16px, var\(--admin-vd-inputFontSize-active, 16px\)\) !important/);
   assert.match(chromium, /inventoryToolbarColumns/);
   assert.match(chromium, /replenishmentInputMinFont >= 16/);
