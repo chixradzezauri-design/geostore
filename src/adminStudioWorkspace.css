@@ -1247,3 +1247,15 @@
     flex-wrap: wrap !important;
   }
 }
+
+/* Avoid WebKit stale grid-track heights after responsive viewport changes. */
+@media (max-width: 767px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center .admin-command-panels {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  gap: 14px !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+ }
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center .admin-command-panels > .admin-command-panel {
+  flex: 0 0 auto !important; align-self: stretch !important; height: auto !important; min-height: 0 !important;
+  max-height: none !important; width: 100% !important; box-sizing: border-box !important;
+ }
+}

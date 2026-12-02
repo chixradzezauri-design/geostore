@@ -13,3 +13,5 @@ Stage 1 exact-head Build, dependency audit and CodeQL passed. Responsive smoke f
 
 ## Stage 3 — dashboard revenue and storefront art
 Stage 2 follow-up build failed on a legacy static assertion checking the old foreground string in smoke. Align the assertion with the new Studio value, without weakening it. Add a standalone owner-only dashboard sales trend for 30 complete Tbilisi days in 10 three-day buckets. Gate on verified orders and analytics access, fail closed for invalid dates/amounts, exclude current day and non-completed orders, disclose legacy date fallback. CSS-rendered depth and original inline SVG shop illustration, no new packages/assets/requests. Existing operational cards and four detail panels remain. Actual browser verification pending.
+
+Previous browser smoke at fdb4ace failed in WebKit 320px: stock and recent-event panels overlapped by 38px while the measured grid track was 175px and its card was 227px. Use normal-flow flex stacking for Studio detail panels at phone widths, retaining the existing geometry assertions. This is a targeted correction; the result is not yet verified.
