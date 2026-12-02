@@ -2367,3 +2367,30 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-video03-summary-total > strong {
   align-self: center; margin: 0 !important;
 }
+
+/* Video 03 — compact sorting console; tactile native selectors, no new writes. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters {
+  display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: end; gap: 6px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > label {
+  grid-row: 1; font-size: 12px !important; font-weight: 650 !important; color: #415b50 !important; overflow-wrap: anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > select {
+  grid-row: 2; min-width: 0; width: 100%; min-height: 44px !important; font-size: 13px !important;
+  background-color: #fff !important; border: 1px solid #a9beb3 !important; border-radius: 9px !important;
+  box-shadow: inset 0 2px 4px #15222914,0 1px 0 #fff !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > :is(button,[role="status"]) {
+  grid-column: 1/-1; min-width: 0; overflow-wrap: anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > button {
+  min-height: 44px !important; background: #fff linear-gradient(150deg,#fff,#e5f0e8) !important;
+  border: 1px solid #b9cfc1 !important; border-radius: 9px !important; box-shadow: inset 0 1px 0 #fff,0 2px 4px #15222918 !important;
+}
+@media (max-width: 359px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters {grid-template-columns: minmax(0,1fr);}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > :is(label,select) {grid-row: auto;}
+}
+@media (max-width: 639px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > select {font-size: 16px !important;}
+}

@@ -42,3 +42,8 @@ test('video 03 summary filters toggle the existing filter without changing stock
  assert.doesNotMatch(body,/fetch\(|setProducts\(|setReplenishmentDrafts\(/);
  for(const token of ['aria-pressed={replenishmentStockFilter === \'low\'}','aria-pressed={replenishmentStockFilter === \'out\'}','disabled={!replenishmentSummaryVerified}','ყველა პოზიციის ჯამი'])assert.ok(app.includes(token),token);
 });
+
+test('video 03 sort controls use saved data only and retain filter reset',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ for(const token of ['sortInventoryReplenishmentPlan(filterInventoryReplenishmentPlan','id="admin-video03-sort"','setReplenishmentSort(\'priority\')','disabled={!replenishmentSummaryVerified}','replenishmentSort, replenishmentSummaryVerified'])assert.ok(app.includes(token),token);
+});

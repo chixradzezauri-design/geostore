@@ -836,6 +836,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
           assert.equal(await query.inputValue(),'','Stock planning reset restores search');
           assert.equal(await shell.locator('#admin-workspace-replenishment-filter').inputValue(),'all');
+          const sort=shell.locator('#admin-video03-sort');
+          await sort.selectOption('name');
+          assert.equal(await sort.inputValue(),'name');
+          await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
+          assert.equal(await sort.inputValue(),'priority','Planning reset restores priority sorting');
           const stockFilter=shell.locator('#admin-workspace-replenishment-filter');
           const outTile=shell.getByRole('button',{name:'ამოწურული მარაგის ფილტრი'});
           await outTile.click();

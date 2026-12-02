@@ -37,7 +37,7 @@ import { mergeCrmCustomersFromOrders } from '../utils/adminCrm.js';
 const StorefrontVisualEditor = React.lazy(() => import('./StorefrontVisualEditor'));
 const AdminCharacterStudio = React.lazy(() => import('./AdminCharacterStudio.jsx'));
 import { fetchAdminCustomerDirectory, saveAdminCustomerCrmProfile } from '../utils/adminCustomerCrmApi.js';
-import { buildInventoryReplenishmentPlan, filterInventoryReplenishmentPlan, calculateReplenishmentDraftPreview } from '../utils/inventoryReplenishment.js';
+import { buildInventoryReplenishmentPlan, filterInventoryReplenishmentPlan, calculateReplenishmentDraftPreview, sortInventoryReplenishmentPlan } from '../utils/inventoryReplenishment.js';
 import { validateReplenishmentSettingsResponse, validateReplenishmentSaveResponse } from '../utils/replenishmentApiValidation.js';
 const AdminPanelVisualEditor = React.lazy(() => import('./AdminPanelVisualEditor'));
 import { ADMIN_PANEL_VISUAL_STORAGE_KEY, buildAdminPanelVisualStyle, DEFAULT_ADMIN_PANEL_VISUAL_DESIGN, loadAdminPanelVisualDesign, normalizeAdminPanelVisualDesign, saveAdminPanelVisualDesign } from '../utils/adminPanelVisualDesign.js';
@@ -1334,6 +1334,7 @@ export default function AdminDashboardPro({
   const [replenishmentError, setReplenishmentError] = useState('');
   const [replenishmentQuery, setReplenishmentQuery] = useState('');
   const [replenishmentStockFilter, setReplenishmentStockFilter] = useState('all');
+  const [replenishmentSort, setReplenishmentSort] = useState('priority');
   const [replenishmentPage, setReplenishmentPage] = useState(1);
   const [replenishmentDrafts, setReplenishmentDrafts] = useState({});
   const [replenishmentConflictKeys, setReplenishmentConflictKeys] = useState({});
@@ -5505,12 +5506,12 @@ export default function AdminDashboardPro({
 
   const replenishmentPositions = buildInventoryReplenishmentPlan(products, replenishmentSettings);
   const replenishmentSummaryVerified = replenishmentSettingsReady && !replenishmentError && !replenishmentLoading;
-  const filteredReplenishmentPositions = filterInventoryReplenishmentPlan(replenishmentPositions, replenishmentQuery).filter(position =>
+  const filteredReplenishmentPositions = sortInventoryReplenishmentPlan(filterInventoryReplenishmentPlan(replenishmentPositions, replenishmentQuery).filter(position =>
     replenishmentStockFilter === 'all' ||
     (replenishmentStockFilter === 'out' && position.isOutOfStock) ||
     (replenishmentStockFilter === 'low' && position.isLowStock) ||
     (replenishmentStockFilter === 'healthy' && !position.isLowStock)
-  );
+  ), replenishmentSort, replenishmentSummaryVerified);
   const replenishmentSummary = replenishmentPositions.reduce((total, position) => {
     total.low += Number(position.isLowStock);
     total.out += Number(position.isOutOfStock);
@@ -6047,7 +6048,7 @@ export default function AdminDashboardPro({
                 <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-400">დაგეგმეთ შევსება პროდუქტისა და ვარიანტის მიხედვით. სისტემა მარაგს ავტომატურად არ ცვლის.</p>
               </div>
               <div className="admin-video03-search flex w-full min-w-0 flex-col gap-2 sm:flex-row xl:max-w-lg">
-                <input type="search" value={replenishmentQuery} onChange={event => { setReplenishmentQuery(event.target.value); setReplenishmentPage(1); }} placeholder="პროდუქტის, SKU-ის ან ზომის ძიება..." aria-label="მარაგის შევსების გეგმის ძიება" className="min-w-0 flex-1 min-h-11 rounded-xl border border-emerald-500/25 bg-slate-950 px-4 py-3 text-xs text-white outline-none focus:border-emerald-400" />
+                <input type="search" value={replenishmentQuery} onChange={event => { setReplenishmentQuery(event.target.value); setReplenishmentPage(1); }} placeholder="სახელი, SKU, ზომა, ფერი..." aria-label="მარაგის შევსების გეგმის ძიება" className="min-w-0 flex-1 min-h-11 rounded-xl border border-emerald-500/25 bg-slate-950 px-4 py-3 text-xs text-white outline-none focus:border-emerald-400" />
                 <button type="button" onClick={() => void fetchInventoryReplenishmentSettings()} disabled={replenishmentLoading || Boolean(replenishmentSavingKey)} className="admin-stock-refresh min-h-11 border px-4 py-2 text-xs font-semibold disabled:opacity-50">{replenishmentLoading ? 'იტვირთება…' : 'განახლება'}</button>
               </div>
             </div>
@@ -6056,7 +6057,11 @@ export default function AdminDashboardPro({
               <select id="admin-workspace-replenishment-filter" value={replenishmentStockFilter} onChange={event => { setReplenishmentStockFilter(event.target.value); setReplenishmentPage(1); }}>
                 <option value="all">ყველა პოზიცია</option><option value="low">შევსება საჭიროა</option><option value="out">ამოწურული მარაგი</option><option value="healthy">მარაგი ნორმაშია</option>
               </select>
-              {(replenishmentQuery || replenishmentStockFilter !== 'all') && <button type="button" onClick={() => { setReplenishmentQuery(''); setReplenishmentStockFilter('all'); setReplenishmentPage(1); }}>ფილტრების გასუფთავება</button>}
+              <label htmlFor="admin-video03-sort">დახარისხება</label>
+              <select id="admin-video03-sort" value={!replenishmentSummaryVerified && replenishmentSort === 'quantity' ? 'priority' : replenishmentSort} onChange={event => { setReplenishmentSort(event.target.value); setReplenishmentPage(1); }}>
+                <option value="priority">შევსების პრიორიტეტი</option><option value="quantity" disabled={!replenishmentSummaryVerified}>ყველაზე მეტი შესავსები</option><option value="stock">მარაგი: მცირედან</option><option value="name">დასახელება: ანბანით</option>
+              </select>
+              {(replenishmentQuery || replenishmentStockFilter !== 'all' || replenishmentSort !== 'priority') && <button type="button" onClick={() => { setReplenishmentQuery(''); setReplenishmentStockFilter('all'); setReplenishmentSort('priority'); setReplenishmentPage(1); }}>ფილტრების გასუფთავება</button>}
               <span role="status">ნაპოვნია {filteredReplenishmentPositions.length} / {replenishmentPositions.length} პოზიცია</span>
             </div>
             <p className="admin-workspace-inventory-hint">{replenishmentSummaryVerified ? 'ჯამური რეკომენდაციები ეფუძნება შენახულ პარამეტრებს; დაუმახსოვრებელი ცვლილებები ჩანს შესაბამის ბარათზე.' : 'შევსების რეკომენდაციები ჯერ არ არის დადასტურებული. განაახლეთ პარამეტრები.'}</p>
