@@ -1342,6 +1342,9 @@ export default function AdminDashboardPro({
   const [isSavingOrderNote, setIsSavingOrderNote] = useState(false);
   const orderStatusInFlight = useRef(new Map());
   const [orderStatusBusy, setOrderStatusBusy] = useState(() => new Set());
+  const [orderStatusNotice, setOrderStatusNotice] = useState(null);
+  const [orderNoteNotice, setOrderNoteNotice] = useState(null);
+  const orderNoteInFlight = useRef(null);
   const [reactivationOrder, setReactivationOrder] = useState(null);
   const [reactivationPassword, setReactivationPassword] = useState('');
   const [reactivationCode,setReactivationCode]=useState('');
@@ -2605,6 +2608,10 @@ export default function AdminDashboardPro({
     replenishmentRecoveryRef.current = false;
     orderStatusInFlight.current.clear();
     setOrderStatusBusy(new Set());
+    setOrderStatusNotice(null);
+    setOrderNoteNotice(null);
+    orderNoteInFlight.current = null;
+    setIsSavingOrderNote(false);
     setSelectedOrderForModal(null);
     setOrderAdminNoteInput('');
     setReactivationOrder(null);
@@ -4748,6 +4755,7 @@ export default function AdminDashboardPro({
 
     // Lock synchronously, before any await, so rapid clicks cannot queue duplicate writes.
     orderStatusInFlight.current.set(orderKey, requestSessionVersion);
+    setOrderStatusNotice(null);
     setOrderStatusBusy(prev => new Set(prev).add(orderKey));
     try {
       const headers = await getSupabaseHeaders({ authenticated: true });
@@ -4796,9 +4804,11 @@ export default function AdminDashboardPro({
       } catch {}
 
       logActivity(`შეკვეთის #${orderId} სტატუსი შეიცვალა: ${newStatus}`);
-      alert(`✅ შეკვეთის #${orderId} სტატუსი წარმატებით განახლდა: ${newStatus}`);
+      setOrderStatusNotice({ type: 'success', text: `შეკვეთა #${orderId} — სტატუსი განახლდა: ${newStatus}` });
     } catch (error) {
-      if (isCurrentAdminSession(requestSessionVersion)) alert(error.message || 'ქსელის შეცდომა სტატუსის შეცვლისას');
+      if (isCurrentAdminSession(requestSessionVersion)) {
+        setOrderStatusNotice({ type: 'error', text: `შეკვეთა #${orderId} — სტატუსის განახლება ვერ დადასტურდა. გადაამოწმეთ მიმდინარე სტატუსი და სცადეთ თავიდან.` });
+      }
     } finally {
       // An older session must never unlock a newer request for this order.
       if (orderStatusInFlight.current.get(orderKey) === requestSessionVersion) {
@@ -4967,8 +4977,10 @@ export default function AdminDashboardPro({
 
   const handleSaveOrderAdminNote = async (orderId) => {
     const requestSessionVersion = adminSessionVersion.current;
-    if (!isCurrentAdminSession(requestSessionVersion) || !hasOrdersPermission || isSavingOrderNote) return;
+    if (!isCurrentAdminSession(requestSessionVersion) || !hasOrdersPermission || isSavingOrderNote || orderNoteInFlight.current === requestSessionVersion) return;
     const noteToSave = String(orderAdminNoteInput ?? '');
+    orderNoteInFlight.current = requestSessionVersion;
+    setOrderNoteNotice(null);
     setIsSavingOrderNote(true);
     try {
       const headers = await getSupabaseHeaders({ authenticated: true });
@@ -4997,14 +5009,17 @@ export default function AdminDashboardPro({
       setSelectedOrderForModal(prev =>
         prev && String(prev.id) === String(orderId) ? { ...prev, adminNote: noteToSave } : prev
       );
-      alert('✅ ადმინისტრატორის შენიშვნა წარმატებით შეინახა!');
+      setOrderNoteNotice({ orderId: String(orderId), type: 'success', text: `შეკვეთა #${orderId} — შენიშვნა შენახულია.` });
     } catch (error) {
       if (isCurrentAdminSession(requestSessionVersion)) {
         console.error('Admin order note save failed:', error);
-        alert(error?.message || 'შეცდომა შენიშვნის შენახვისას');
+        setOrderNoteNotice({ orderId: String(orderId), type: 'error', text: `შეკვეთა #${orderId} — შენიშვნის შენახვა ვერ დადასტურდა. გადაამოწმეთ შენახული ჩანაწერი და სცადეთ თავიდან.` });
       }
     } finally {
-      if (isCurrentAdminSession(requestSessionVersion)) setIsSavingOrderNote(false);
+      if (orderNoteInFlight.current === requestSessionVersion) {
+        orderNoteInFlight.current = null;
+        if (isCurrentAdminSession(requestSessionVersion)) setIsSavingOrderNote(false);
+      }
     }
   };
 
@@ -6619,6 +6634,8 @@ export default function AdminDashboardPro({
               </button>
             </div>
 
+            {orderStatusNotice && <div className="flex items-start gap-2 rounded-xl border px-3 py-2 shadow-sm min-w-0" data-admin-unified-feedback={orderStatusNotice.type} style={orderStatusNotice.type === 'success' ? {background:'#e5f4eb',color:'#145c40',borderColor:'#a8d6bc'} : {background:'#fce5e8',color:'#9c2538',borderColor:'#e4b4bf'}}><p role={orderStatusNotice.type === 'error' ? 'alert' : 'status'} className="flex-1 min-w-0 break-words text-xs leading-relaxed">{orderStatusNotice.text}</p><button type="button" aria-label="შეტყობინების დახურვა" onClick={() => setOrderStatusNotice(null)} className="shrink-0 min-h-11 min-w-11 grid place-items-center rounded-lg"><X className="w-4 h-4" aria-hidden="true" /></button></div>}
+            {orderNoteNotice && !selectedOrderForModal && <div className="flex items-start gap-2 rounded-xl border px-3 py-2 shadow-sm min-w-0" data-admin-unified-feedback={orderNoteNotice.type} style={orderNoteNotice.type === 'success' ? {background:'#e5f4eb',color:'#145c40',borderColor:'#a8d6bc'} : {background:'#fce5e8',color:'#9c2538',borderColor:'#e4b4bf'}}><p role={orderNoteNotice.type === 'error' ? 'alert' : 'status'} className="flex-1 min-w-0 break-words text-xs leading-relaxed">{orderNoteNotice.text}</p><button type="button" aria-label="შეტყობინების დახურვა" onClick={() => setOrderNoteNotice(null)} className="shrink-0 min-h-11 min-w-11 grid place-items-center rounded-lg"><X className="w-4 h-4" aria-hidden="true" /></button></div>}
             {/* ძებნა და სტატუსების ფილტრაცია */}
             <div aria-label="შეკვეთების ძიება და ფილტრები" role="group" className="admin-orders-toolbar admin-orders-controls flex flex-col sm:flex-row gap-3 items-center justify-between">
               <div className="admin-order-search admin-orders-search relative w-full sm:w-80">
@@ -6896,6 +6913,7 @@ export default function AdminDashboardPro({
               {/* 4. ადმინისტრატორის პირადი შენიშვნა */}
               <div className="admin-order-note-editor space-y-2">
                 <label htmlFor="admin-workspace-order-note" className="text-slate-300 font-bold block">ადმინისტრატორის შენიშვნა შეკვეთაზე:</label>
+                {orderNoteNotice && orderNoteNotice.orderId === String(selectedOrderForModal.id) && <div className="flex items-start gap-2 rounded-xl border px-3 py-2 shadow-sm min-w-0" data-admin-unified-feedback={orderNoteNotice.type} style={orderNoteNotice.type === 'success' ? {background:'#e5f4eb',color:'#145c40',borderColor:'#a8d6bc'} : {background:'#fce5e8',color:'#9c2538',borderColor:'#e4b4bf'}}><p role={orderNoteNotice.type === 'error' ? 'alert' : 'status'} className="flex-1 min-w-0 break-words text-xs leading-relaxed">{orderNoteNotice.text}</p><button type="button" aria-label="შეტყობინების დახურვა" onClick={() => setOrderNoteNotice(null)} className="shrink-0 min-h-11 min-w-11 grid place-items-center rounded-lg"><X className="w-4 h-4" aria-hidden="true" /></button></div>}
                 <div className="admin-order-note-controls flex flex-col sm:flex-row gap-2">
                   <input 
                     id="admin-workspace-order-note"
