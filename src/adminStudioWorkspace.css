@@ -1646,6 +1646,16 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-settings-panel .gs-character-admin .gs-character-profile-functions {grid-template-columns:minmax(0,1fr)!important;}
 }
 
+/* Audit 19 — native select option paint must not enlarge the associated label in WebKit.
+   Contain only the native field, never the label, form, or live preview. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main :is(.admin-marketing-templates,.admin-design-template-library,.admin-visual-editor-panel,.gs-visual-editor-controls,.gs-character-admin) label:not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *)) > select {
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  min-inline-size:0!important;max-inline-size:100%!important;box-sizing:border-box!important;
+  contain:inline-size paint!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  min-height:44px!important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main :is(.admin-marketing-templates,.admin-design-template-library,.admin-visual-editor-panel,.gs-visual-editor-controls,.gs-character-admin) label:not(:where(.gs-visual-preview-frame *, .gs-character-preview *, .geostore-fashion-store *, .sr-only, .sr-only *)) > select:focus-visible {outline:2px solid #08765b!important;outline-offset:-2px!important;}
+
 /* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
 @media (max-width: 359px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis,.admin-command-panels) {
