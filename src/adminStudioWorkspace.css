@@ -1197,6 +1197,34 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-search {flex-basis: 100%;}
 }
 
+/* Emerald 3D — Stage 3: verified sales trend and decorative storefront. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-overview {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-emerald-sales,.admin-emerald-shop) {
+ min-width:0;padding:16px;border:1px solid #d8dfe0;border-radius:14px;background:linear-gradient(155deg,#fff,#f6f8f7);
+ box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-header {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-header h4 {display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;margin:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-header h4 svg {color:#08765b;flex-shrink:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-header p {font-size:12px;color:#4d5d63;margin:4px 0 0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-header button {min-height:44px;padding:8px 12px;border:1px solid #c2e4d8;border-radius:8px;background:#e2f3ec;color:#08765b!important;font-size:13px;font-weight:600;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-total {display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-block:10px;color:#152229;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-sales-total strong {font-size:clamp(20px,2vw,26px);font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-emerald-sales-total span,.admin-emerald-sales-note) {font-size:12px;line-height:1.55;color:#4d5d63;overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-chart-scroll {overflow-x:auto;max-width:100%;padding:3px 3px 8px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-chart {display:grid;grid-template-columns:repeat(10,minmax(48px,1fr));gap:8px;min-width:552px;align-items:end;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-chart-item {display:grid;grid-template-rows:126px auto;gap:6px;min-width:0;text-align:center;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-chart-track {display:flex;justify-content:center;align-items:flex-end;border-bottom:1px solid #b8c6c3;background:repeating-linear-gradient(to top,transparent 0,transparent 30px,#e1e8e5 30px,#e1e8e5 31px);}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-chart-bar {display:block;width:64%;max-width:40px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#4cc3a0 0%,#138767 70%,#07563f 100%);box-shadow:3px 0 5px rgba(8,79,58,.18);}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-chart-date {font-size:12px;color:#4d5d63;line-height:1.4;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-shop {display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,#f9fcfa,#e2f3ec);}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-shop svg {width:100%;max-width:240px;height:auto;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-shop strong {font-size:19px;letter-spacing:.03em;color:#152229;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-shop p {font-size:13px;line-height:1.5;color:#4d5d63;margin:4px 0 0;}
+@container studio-overview (min-width: 760px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-overview {grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);}
+}
+
 /* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
 @media (max-width: 359px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis,.admin-command-panels) {

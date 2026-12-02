@@ -48,6 +48,7 @@ import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
 import AdminEmeraldToolbar, { AdminEmeraldBrand } from './AdminEmeraldToolbar.jsx';
+import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
 import AdminFlashSchedule from './AdminFlashSchedule.jsx';
 import AdminFlashPricePreview from './AdminFlashPricePreview.jsx';
 import {previewFlashPrices,selectedFlashRows} from '../utils/adminFlashPricePreview.js';
@@ -5625,6 +5626,8 @@ export default function AdminDashboardPro({
                 <span className="mt-1 block break-words text-[10px] leading-4 text-slate-400">მომდევნო 24 საათში</span>
               </button>
             </div>
+
+            {studioAppearance && isOwner && <AdminEmeraldOverview orders={orders} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} onAnalytics={() => setAdminTab('analytics')} />}
 
             <div className="admin-command-panels grid grid-cols-1 xl:grid-cols-2 gap-2.5 sm:gap-4">
               <div className="admin-command-panel min-w-0 rounded-2xl border p-3 sm:p-5">

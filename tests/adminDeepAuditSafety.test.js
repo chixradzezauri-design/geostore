@@ -78,5 +78,5 @@ test('mobile navigation uses compact token-owned surfaces rather than legacy dec
  assert.ok(!app.includes('admin-pro-overview-eyebrow text-xs'));
  assert.ok(css.includes('grid-template-rows: auto auto !important'));
  assert.ok(smoke.includes('compact mobile navigation'));
- assert.ok(smoke.includes("'rgb(24, 35, 56)'"));
+ assert.ok(smoke.includes("'rgb(21, 34, 41)'"));
 });
