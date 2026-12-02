@@ -1719,3 +1719,37 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-search-field:not(:focus-within) {
   box-shadow: inset 0 2px 4px #15222912 !important;
 }
+
+/* Emerald polish 4 — dimensional navigation without altering hit areas or layout. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > div[data-admin-sidebar="true"]:first-child {
+  box-shadow: inset 0 1px 0 #ffffff12, 0 4px 10px #15222922 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > div[data-admin-sidebar="true"]:first-child #geostore-admin-desktop-modules > button[data-admin-visual-nav-active="true"] {
+  background: #08765b linear-gradient(150deg,#148569,#08765b 58%,#075640) !important;
+  box-shadow: inset 0 1px 0 #ffffff38, inset 0 -2px 0 #06443255, 0 2px 4px #00000033 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > div[data-admin-sidebar="true"]:first-child #geostore-admin-desktop-modules > button[data-admin-visual-nav-active="true"] > div > svg {
+  filter: drop-shadow(0 1px 1px #052f27aa);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-reference-profile-icon {
+  box-shadow: inset 0 1px 0 #ffffffdd, inset 0 -2px 4px #08765b22, 0 2px 4px #15222922 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-toolbar-actions > button:not(:disabled) {
+  background: #fff linear-gradient(145deg,#fff,#eef3f0) !important;
+  border-color: #d8dfe0 !important;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 3px #15222920 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-toolbar-actions > button:not(:disabled):active {
+  box-shadow: inset 0 2px 4px #15222930 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav {
+  background: #fcfdfc linear-gradient(180deg,#fff,#f0f4f1) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 -4px 12px #15222920 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav > button:is([aria-current="page"],[data-current="true"]) {
+  background: #08765b linear-gradient(145deg,#148569,#075640) !important;
+  box-shadow: inset 0 1px 0 #ffffff38, inset 0 -2px 0 #06443255, 0 2px 4px #153e3425 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav > button:not(:disabled):active {
+  box-shadow: inset 0 2px 4px #15222930 !important;
+}
