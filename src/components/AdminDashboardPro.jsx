@@ -5291,8 +5291,20 @@ export default function AdminDashboardPro({
   // Keep this as a derived value, not a hook: the login view returns
   // before this section, so a useMemo here would change hook order
   // when adminLoggedIn switches from false to true and crash React.
-  const normalizedOrderSearch = String(orderSearchQuery || '').trim().toLocaleLowerCase();
+  const normalizedOrderSearch = String(orderSearchQuery || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+  // Phone punctuation is ignored only for phone-shaped queries.
+  const orderPhoneQuery = /^[+\d\s().-]+$/.test(normalizedOrderSearch)
+    ? normalizedOrderSearch.replace(/\D/g, '') : '';
+  const orderNumberQuery = normalizedOrderSearch.startsWith('#')
+    ? normalizedOrderSearch.slice(1).trim() : '';
   const filteredOrders = (orders || []).filter(o => {
+    // Preserve legacy status normalization and avoid parsing irrelevant items.
+    const matchesStatus = orderStatusFilter === 'ყველა' ||
+      getOrderStatusFilterKey(o.status) === orderStatusFilter;
+    if (!matchesStatus) return false;
+    if (!normalizedOrderSearch) return true;
+    if (orderNumberQuery && String(o.id ?? '').toLocaleLowerCase().includes(orderNumberQuery)) return true;
+    if (orderPhoneQuery.length >= 4 && String(o.phone ?? '').replace(/\D/g, '').includes(orderPhoneQuery)) return true;
     const orderItems = normalizeOrderItems(o.items);
     const searchableOrderValues = [
       o.id,
@@ -5303,16 +5315,10 @@ export default function AdminDashboardPro({
       o.address,
       ...orderItems.flatMap(item => [item.name, item.sku, item.selectedSize, item.selectedColor, item.customVariantName, item.custom_variant_name])
     ];
-    const matchesSearch = !normalizedOrderSearch || searchableOrderValues.some(value =>
-      String(value ?? '').toLocaleLowerCase().includes(normalizedOrderSearch)
+    const matchesSearch = searchableOrderValues.some(value =>
+      String(value ?? '').toLocaleLowerCase().replace(/\s+/g, ' ').includes(normalizedOrderSearch)
     );
-
-    // Legacy English/Russian status values must appear in the same filter
-    // bucket as their Georgian equivalents, rather than disappearing from
-    // filtered lists even though tracking recognizes them.
-    const matchesStatus = orderStatusFilter === 'ყველა' ||
-      getOrderStatusFilterKey(o.status) === orderStatusFilter;
-    return matchesSearch && matchesStatus;
+    return matchesSearch;
   }).sort((a, b) => {
     const aTime = Date.parse(a.status_changed_at || '') || Date.parse(a.created_at || '') || 0;
     const bTime = Date.parse(b.status_changed_at || '') || Date.parse(b.created_at || '') || 0;
