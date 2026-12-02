@@ -16,5 +16,7 @@ test('video 05 sculpted supply style is studio scoped and keeps controls accessi
  const css=read('src/adminStudioWorkspace.css').split('/* Video 05 stage 1')[1];
  const prefix='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel';
  for(const line of css.split('\n').map(x=>x.trim()).filter(x=>x.startsWith('.')))assert.ok(line.startsWith(prefix),line);
+ assert.ok(css.includes(prefix+' :is([data-supplier-state],[data-purchase-state])'));
+ assert.ok(!css.includes('[data-supplier-state],[data-purchase-state] {'));
  for(const token of ['admin-video05-supply-art','admin-video05-supplier-counts','data-admin-pro-supply-metric','min-height:44px','font-size:16px','prefers-reduced-motion:reduce'])assert.ok(css.includes(token),token);
 });

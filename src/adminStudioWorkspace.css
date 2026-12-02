@@ -3216,7 +3216,7 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel button:disabled {
   cursor:not-allowed;
 }
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel [data-supplier-state],[data-purchase-state] {
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel :is([data-supplier-state],[data-purchase-state]) {
   padding:7px 10px !important; border-radius:8px; background:#fff1d5 !important; color:#754300 !important; font-weight:700;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel [data-supplier-state="ready"],.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel [data-purchase-state="ready"] {
