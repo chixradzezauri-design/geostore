@@ -289,7 +289,8 @@ const deleteProductImages = async (imageUrls, productId) => {
       if (offset + pageSize >= 100000) throw new Error('შეკვეთების სრული სიის შემოწმება ვერ დასრულდა; ფოტოს წაშლა შეჩერდა.');
     }
 
-    const referencedUrls = collectReferencedProductImageUrls(productRows, productId);
+    // Include the current product too: a lost save response may follow a committed write.
+    const referencedUrls = collectReferencedProductImageUrls(productRows);
     for (const orderUrl of collectReferencedOrderImageUrls(orderRows)) referencedUrls.add(orderUrl);
     // Older orders may not contain an image snapshot. Their detail view falls
     // back to the catalogue photo, so retain this product's existing images.
@@ -2627,6 +2628,8 @@ export default function AdminDashboardPro({
     setReplenishmentSavingKey('');
     replenishmentSavingRef.current = false;
     replenishmentRecoveryRef.current = false;
+    invalidateProductImageBatch();
+    setSelectedImages([]);
     quickProductInFlight.current.clear();
     setQuickProductBusy(new Set());
     setQuickProductNotice(null);
@@ -3613,7 +3616,8 @@ export default function AdminDashboardPro({
   const handleImageChange = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
-    if (files.length === 0 || productImageBatchRef.current) return;
+    const requestSessionVersion = adminSessionVersion.current;
+    if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion) || files.length === 0 || productImageBatchRef.current) return;
 
     const currentCount = (selectedImages || []).length;
     if (currentCount + files.length > MAX_PRODUCT_GALLERY_IMAGES) {
@@ -3624,7 +3628,7 @@ export default function AdminDashboardPro({
     const batch={};
     productImageBatchRef.current=batch;
     setProductImagesBusy(true);
-    const isCurrent=()=>productImageBatchRef.current===batch;
+    const isCurrent=()=>productImageBatchRef.current===batch && isCurrentAdminSession(requestSessionVersion);
     try {
       await Promise.all(files.map(file => validateImageFile(file, MAX_PRODUCT_IMAGE_BYTES)));
       const base64Images=[];
@@ -3643,6 +3647,12 @@ export default function AdminDashboardPro({
     }finally{
       if(isCurrent()){productImageBatchRef.current=null;setProductImagesBusy(false);}
     }
+  };
+
+  const handleRemoveGalleryPhoto = (idx) => {
+    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productImageBatchRef.current || idx < 0 || idx >= selectedImages.length) return;
+    if (editingProductId && selectedImages.length === 1 && !window.confirm('ეს პროდუქტის ბოლო ფოტოა. ნამდვილად გსურთ მისი მოცილება? ცვლილება მხოლოდ შენახვის შემდეგ აისახება.')) return;
+    setSelectedImages(prev => prev.filter((_, i) => i !== idx));
   };
 
   const handleEditProduct = (p) => {
@@ -7351,22 +7361,23 @@ export default function AdminDashboardPro({
                   ))}</div> : <p className="text-slate-500 text-xs">ვარიანტები ჯერ არ არის დამატებული.</p>}
                 </div>
 
-                <div id="admin-unified-product-gallery" tabIndex={-1} className="admin-product-gallery min-w-0 space-y-3 border rounded-xl p-3">
+                <div id="admin-unified-product-gallery" tabIndex={-1} aria-busy={productImagesBusy} className="admin-product-gallery min-w-0 space-y-3 border rounded-xl p-3">
                   <label htmlFor="admin-workspace-product-gallery" className="text-slate-300 font-bold flex items-center gap-2 cursor-pointer">
-                    <ImageIcon className="w-4 h-4 text-emerald-400" /> პროდუქტის ფოტოები
+                    <ImageIcon className="w-4 h-4 text-emerald-400" /> პროდუქტის ფოტოები <span className="admin-video02-section-count">{selectedImages.length} / {MAX_PRODUCT_GALLERY_IMAGES}</span>
                   </label>
                   <input id="admin-workspace-product-gallery" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
                   
-                  <p className="admin-workspace-gallery-help text-slate-400 text-xs">{selectedImages.length} / {MAX_PRODUCT_GALLERY_IMAGES} ფოტო · თითოეული მაქსიმუმ 5 MB. პირველი ფოტო მთავარია.</p>
+                  <p className="admin-workspace-gallery-help text-slate-400 text-xs">თითოეული მაქსიმუმ 5 MB. პირველი ფოტო მთავარია. ცვლილებები ინახება პროდუქტის შენახვისას.</p>
+                  {selectedImages.length === 0 && <div className="admin-video02-gallery-empty"><ImageIcon className="w-6 h-6" aria-hidden="true" /><span>ფოტოები ჯერ არ არის დამატებული</span></div>}
                   {productImagesBusy&&<p role="status" aria-live="polite" className="text-xs text-slate-300">ფოტოები მუშავდება…</p>}
                   {selectedImages.length > 0 && (
                     <div className="admin-workspace-gallery-grid">
                       {selectedImages.map((img, idx) => (
-                        <div key={idx} className="admin-workspace-gallery-card"><div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
+                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} className="admin-workspace-gallery-card"><div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
                           <AdminThumbnail data-admin-pro-gallery-image="true" src={img} alt="" className="w-full h-full object-cover rounded-xl" />
-                          <button type="button" onClick={() => setSelectedImages(selectedImages.filter((_, i) => i !== idx))} aria-label={`ფოტო ${idx + 1} — წაშლა`} className="admin-product-gallery-remove absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full w-5 h-5 text-[11px] font-black flex items-center justify-center shadow cursor-pointer">×</button>
+                          <button type="button" onClick={() => handleRemoveGalleryPhoto(idx)} disabled={productImagesBusy} aria-label={`ფოტო ${idx + 1} — წაშლა`} className="admin-product-gallery-remove absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full w-5 h-5 text-[11px] font-black flex items-center justify-center shadow cursor-pointer"><Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" /><span>წაშლა</span></button>
                         </div>
-                        {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" className="admin-workspace-gallery-select" onClick={() => setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)])}>მთავრად არჩევა</button>}
+                        {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" disabled={productImagesBusy} className="admin-workspace-gallery-select" onClick={() => { if (!productImageBatchRef.current) setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)]); }}>მთავრად არჩევა</button>}
                         </div>
                       ))}
                     </div>

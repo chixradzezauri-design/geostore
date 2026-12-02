@@ -1092,6 +1092,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             return {height:button.height,below:button.top>=photo.bottom-2,position:getComputedStyle(action).position};
           });
           assert.ok(galleryLayout.height>=43.5&&galleryLayout.below&&galleryLayout.position==='static','Gallery removal stays below the photo and retains a touch target');
+          assert.equal(await shell.locator('.admin-workspace-gallery-card[data-admin-video02-primary="true"]').count(),1,'Gallery marks exactly one primary photo');
+          assert.ok(await shell.locator('.admin-workspace-gallery-primary').isVisible(),'Gallery primary photo label remains visible');
           const optimized=await thumbnail.getAttribute('src');
           assert.ok(optimized?.startsWith('data:image/webp;base64,'),'Eligible JPEG must convert to WebP');
           const encoded=Buffer.from(optimized.split(',')[1],'base64');

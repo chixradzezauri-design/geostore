@@ -2100,3 +2100,35 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-variant-summary b {
   color: #24443a !important; font-size: 14px !important; font-variant-numeric: tabular-nums; font-weight: 650 !important;
 }
+
+/* Video 02 — layered gallery surfaces, real image proportions and clear draft actions. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-gallery {
+  background: #f4f8f5 linear-gradient(145deg,#fff,#e9f1ec) !important; box-shadow: inset 0 1px 0 #fff,0 4px 9px #15222914 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-gallery > label {
+  font-size: 14px !important; font-weight: 650 !important; color: #24443a !important; gap: 7px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-gallery > label > svg {
+  flex-shrink: 0; color: #18755b !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-gallery-empty {
+  display: grid; place-items: center; text-align: center; gap: 6px; padding: 14px 8px; min-width: 0; background: #fff; color: #4b6259; border: 1px dashed #b1c7b9; border-radius: 10px; box-shadow: inset 0 2px 5px #1522290b; font-size: 12px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-gallery-card {
+  background: #fff linear-gradient(155deg,#fff,#f3f7f4) !important; border: 1px solid #cddbd4 !important; box-shadow: inset 0 1px 0 #fff,0 3px 6px #15222918 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-gallery-card[data-admin-video02-primary="true"] {
+  border: 2px solid #348b70 !important; box-shadow: inset 0 1px 0 #fff,0 3px 8px #14594a22 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-gallery-thumbnail > [data-admin-pro-gallery-image] {
+  box-shadow: inset 0 1px 4px #15222914; border: 1px solid #d4dfd9; box-sizing: border-box;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-gallery-card .admin-product-gallery-remove {
+  display: flex !important; align-items: center; justify-content: center; gap: 4px; font-size: 12px !important; line-height: 1.4 !important; padding: 4px !important; background: #fce5e8 linear-gradient(145deg,#fff5f4,#fce5e8) !important; color: #9c2538 !important; box-shadow: 0 2px 4px #9c25381a !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-gallery-card .admin-workspace-gallery-primary {
+  background: #e0f1e7; border: 1px solid #a4cdb8; border-radius: 8px; color: #14594a !important; font-weight: 650 !important; padding: 4px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-gallery-card .admin-workspace-gallery-select {
+  background: #fff linear-gradient(145deg,#fff,#eaf1ed) !important; border: 1px solid #c3d5cb !important; border-radius: 8px !important; color: #24443a !important; box-shadow: 0 2px 4px #15222915 !important; padding: 4px !important;
+}

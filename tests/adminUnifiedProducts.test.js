@@ -66,3 +66,10 @@ test('video 02 quick product updates lock each field, preserve compare-and-set a
  for(const field of ['priceGEL','purchaseCost','stock'])assert.ok(app.includes("readOnly={quickProductBusy.has('"+field+":' + String(p.id))}"));
  assert.ok(app.includes('quickProductInFlight.current.clear()'));
 });
+
+test('video 02 gallery protects saved last photo, session and all live product references',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminStudioWorkspace.css').split('/* Video 02 — layered gallery surfaces')[1];
+ for(const token of ['collectReferencedProductImageUrls(productRows);','handleRemoveGalleryPhoto(idx)','editingProductId && selectedImages.length === 1','setSelectedImages(prev => prev.filter','productImageBatchRef.current===batch && isCurrentAdminSession(requestSessionVersion)','aria-busy={productImagesBusy}','data-admin-video02-primary'])assert.ok(app.includes(token),token);
+ assert.ok(css.includes('data-admin-video02-primary="true"'));
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden/);
+});
