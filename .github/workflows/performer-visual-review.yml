@@ -15,7 +15,14 @@ concurrency:
 jobs:
   performer:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    # Same version-matched browser image as responsive-browser-smoke; no apt installation.
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -26,10 +33,15 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      - name: Install pinned test browsers
+      - name: Install pinned Playwright package
+        timeout-minutes: 4
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium webkit
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          ./node_modules/.bin/playwright --version
+      - name: Verify preinstalled Chromium and WebKit launch
+        timeout-minutes: 3
+        run: |
+          node --input-type=module -e 'import {chromium,webkit} from "playwright"; for (const engine of [chromium,webkit]) { const browser = await engine.launch({headless:true}); console.log(engine.name(),browser.version()); await browser.close(); }'
       - name: Verify and capture actual performer
         env:
           PERFORMER_CAPTURE_DIR: ${{ runner.temp }}/performer-visual-review
