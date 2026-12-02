@@ -39,3 +39,9 @@ test('finance periods use Georgian calendar and CSV cannot finish on a changed r
  const app=read('src/components/AdminDashboardPro.jsx');
  for(const token of ['financialPeriodContains(value, analyticsPeriod, businessReportingDay)','financialTrendBucket(getFinancialOrderEventDate(order, true), useDailyTrend)','[orders, expenses, products, analyticsPeriod, businessReportingDay]','aiFinanceSnapshotRef.current.analyticsPeriod === analyticsPeriod','aiFinanceSnapshotRef.current.financialOverview === financialOverview','aiFinanceSnapshotRef.current.expensesVerifiedForReports','გრაფიკზე ნაჩვენები ბრუნვა','undatedDeliveredOrders','hiddenTrendBuckets'])assert.ok(app.includes(token),token);
 });
+
+test('finance responsive depth uses workspace width and browser geometry checks',()=>{
+ const css=read('src/adminStudioWorkspace.css'),browser=read('tests/browser/adminWorkspaceSmoke.mjs');
+ for(const token of ['container-name:finance-pro','@container finance-pro (min-width: 340px)','@container finance-pro (min-width: 850px)','min-inline-size:0 !important','prefers-reduced-motion:reduce'])assert.ok(css.includes(token),token);
+ for(const token of ['finance panel outside workspace','finance control geometry','finance ratio exceeds track','fixture-no-match-finance-2026'])assert.ok(browser.includes(token),token);
+});

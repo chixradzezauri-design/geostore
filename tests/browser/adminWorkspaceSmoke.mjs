@@ -400,6 +400,21 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                     const caption=card.querySelector('p:first-child');
                     if(caption&&parseFloat(getComputedStyle(caption).fontSize)<12)issues.push('financial KPI caption too small');
                   }
+                  for(const panel of scope.querySelectorAll('.admin-finance-trend-panel,.admin-business-comparison,.admin-finance-stock-panel,.admin-finance-stock-stats,.admin-finance-sources-panel,.admin-finance-expenses-panel,.admin-finance-products-panel,.admin-finance-vendors-panel,.admin-finance-recent-orders')){
+                    const outer=panel.getBoundingClientRect();
+                    if(!fits(outer,scope.getBoundingClientRect()))issues.push('finance panel outside workspace');
+                    for(const control of panel.querySelectorAll('button,select,input,summary')){
+                      const rect=control.getBoundingClientRect();
+                      if(rect.height>0&&(!fits(rect,outer)||rect.height<43.5))issues.push('finance control geometry');
+                    }
+                    for(const row of panel.querySelectorAll('.admin-finance-breakdown-row,.admin-profitability-row,.admin-finance-recent-order,.admin-finance-stock-segments,.admin-finance-stock-search')){
+                      if(!fits(row.getBoundingClientRect(),outer))issues.push('finance detail outside panel');
+                    }
+                    for(const track of panel.querySelectorAll('.admin-finance-relief-track')){
+                      const fill=track.firstElementChild;
+                      if(fill&&fill.getBoundingClientRect().width>track.getBoundingClientRect().width+1)issues.push('finance ratio exceeds track');
+                    }
+                  }
                   const scroll=scope.querySelector('.admin-analytics-trend-scroll');
                   if(scroll){
                     if(getComputedStyle(scroll).overflowX!=='auto')issues.push('finance chart scroll lost');
@@ -819,6 +834,19 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await period.selectOption('30');
           assert.equal(await period.inputValue(),'30');
           await period.selectOption('all');
+          const stock=shell.locator('.admin-finance-stock-panel');
+          const search=stock.getByRole('searchbox');
+          if(await search.count()){
+            const out=stock.locator('[data-finance-stock-filter="out"]');
+            await out.click();
+            assert.equal(await out.getAttribute('aria-pressed'),'true');
+            assert.equal(await stock.locator('details[data-finance-stock-status="low"]').count(),0);
+            await search.fill('fixture-no-match-finance-2026');
+            assert.equal(await stock.locator('details[data-finance-stock-status]').count(),0);
+            await stock.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).click();
+            assert.equal(await search.inputValue(),'');
+            assert.equal(await stock.locator('[data-finance-stock-filter="all"]').getAttribute('aria-pressed'),'true');
+          }
         }
         if(tab==='calculator'){
           const cost=shell.locator('#admin-calc-purchase-cost'),price=shell.locator('#admin-calc-selling-price');

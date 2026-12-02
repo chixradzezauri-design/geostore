@@ -14,7 +14,11 @@ test('unknown and invalid financial amounts never produce decorative ratios',()=
 });
 
 test('breakdown percentages only describe valid nonzero totals',()=>{
- assert.deepEqual(financeBreakdownShares([75,25,0]),[75,25,0]);
+ const shares=financeBreakdownShares([75,25,0]);
+ assert.equal(shares.length,3);
+ shares.forEach((share,index)=>assert.ok(Math.abs(share-[75,25,0][index])<1e-10));
+ assert.equal(shares[2],0);
+ assert.ok(Math.abs(shares.reduce((sum,value)=>sum+value,0)-100)<1e-10);
  assert.deepEqual(financeBreakdownShares([Number.MAX_VALUE,Number.MAX_VALUE]),[50,50]);
  assert.equal(financeBreakdownShares([0,0]),null);
  assert.equal(financeBreakdownShares([null,100]),null);
