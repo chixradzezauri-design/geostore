@@ -89,7 +89,7 @@ test('video 02 product saves lock the editor, guard sessions and preserve images
 });
 
 test('video 02 final studio polish remains local to product workspace and preserves focus and motion preferences',()=>{
- const css=read('src/adminStudioWorkspace.css').split('/* Video 02 — final tactile polish')[1];
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 02 — final tactile polish')[1].split('/* Video 03 — sculpted replenishment workspace')[0];
  assert.ok(css);
  const scope='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel';
  for(const line of css.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('.')))assert.ok(line.startsWith(scope),line);

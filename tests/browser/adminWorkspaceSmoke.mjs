@@ -443,6 +443,25 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(supplyIssues,[],engine+' '+targetWidth+'px: inventory and supply controls stay inside their regions');
+              if(tab==='replenishment'){
+                const issues=await shell.evaluate(root=>{
+                  const result=[];
+                  for(const card of root.querySelectorAll('[data-admin-inventory-view="planning"] .admin-replenishment-row')){
+                    const stock=card.querySelector('[data-admin-video03-metric="stock"]'),recommendation=card.querySelector('[data-admin-replenishment-metric="recommended"]'),fields=[...card.querySelectorAll('input[type="number"]')];
+                    if(!stock||!recommendation||fields.length!==2){result.push('missing planning controls');continue;}
+                    if(!(stock.compareDocumentPosition(recommendation)&4)||!(recommendation.compareDocumentPosition(fields[0])&4))result.push('planning reading order');
+                    const style=getComputedStyle(card);
+                    if(parseFloat(style.borderTopLeftRadius)<12||style.boxShadow==='none')result.push('planning card depth');
+                    if(innerWidth>=360&&innerWidth<=430){
+                      const a=stock.getBoundingClientRect(),b=recommendation.getBoundingClientRect(),c=fields[0].getBoundingClientRect(),d=fields[1].getBoundingClientRect();
+                      if(Math.abs(a.top-b.top)>2||Math.abs(c.bottom-d.bottom)>2)result.push('planning phone pairing');
+                    }
+                  }
+                  return result;
+                });
+                assert.deepEqual(issues,[],engine+' '+targetWidth+'px: planning stock snapshots and editable controls stay paired');
+              }
+
               if(tab==='inventory'||tab==='replenishment'){
                 const labelIssues=await shell.evaluate((root,module)=>{
                   const area=root.querySelector('[data-admin-inventory-view="'+(module==='inventory'?'history':'planning')+'"]');

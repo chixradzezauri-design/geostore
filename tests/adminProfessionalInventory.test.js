@@ -23,3 +23,12 @@ test('video 03 planning-only tactile redesign keeps server safeguards and access
  for(const token of ['saveInventoryReplenishmentSetting(position)','recoverInventoryReplenishmentConflict(position.key)','expectedUpdatedAt','replenishmentSummaryVerified','inputMode="numeric"'])assert.ok(app.includes(token),token);
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events:\s*none|overflow:\s*(hidden|clip)/);
 });
+
+test('video 03 compact planning cards keep snapshot and editable fields together in reading order',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const card=app.split('<article key={position.key} className="admin-replenishment-row')[1].split('</article>')[0];
+ const stock=card.indexOf('data-admin-video03-metric="stock"'), recommended=card.indexOf('data-admin-replenishment-metric="recommended"'), threshold=card.indexOf('htmlFor={\x60replenishment-threshold-'), target=card.indexOf('htmlFor={\x60replenishment-target-');
+ assert.ok(stock>=0 && stock<recommended && recommended<threshold && threshold<target);
+ assert.equal(card.split('type="number" disabled={!replenishmentSettingsReady || Boolean(replenishmentSavingKey) || replenishmentLoading}').length-1,2);
+ assert.ok(app.includes('სისტემა მარაგს ავტომატურად არ ცვლის'));
+});
