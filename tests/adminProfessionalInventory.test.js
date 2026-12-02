@@ -12,3 +12,14 @@ test('PRO inventory keeps verified recommendation and revision safeguards',()=>{
  assert.equal(pairs.length,4);
  for(const [,bg,fg] of pairs){const a=[lum(bg),lum(fg)].sort((x,y)=>y-x);assert.ok((a[0]+.05)/(a[1]+.05)>=4.5)}
 });
+
+test('video 03 planning-only tactile redesign keeps server safeguards and accessible controls',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 03 — sculpted replenishment workspace')[1];
+ assert.ok(css);
+ const prefix='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"]';
+ for(const line of css.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('.')))assert.ok(line.startsWith(prefix),line);
+ for(const token of ['admin-video03-heading','admin-video03-search','admin-video03-list','admin-video03-pagination','admin-video03-note-warning','min-height: 44px','font-size: 16px','box-shadow: inset','prefers-reduced-motion'])assert.ok(css.includes(token),token);
+ for(const token of ['saveInventoryReplenishmentSetting(position)','recoverInventoryReplenishmentConflict(position.key)','expectedUpdatedAt','replenishmentSummaryVerified','inputMode="numeric"'])assert.ok(app.includes(token),token);
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events:\s*none|overflow:\s*(hidden|clip)/);
+});
