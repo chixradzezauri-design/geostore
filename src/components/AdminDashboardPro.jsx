@@ -58,7 +58,7 @@ import { classifyAdminFlashSales, previewFlashSaleWindow, formatFlashSaleTime, F
 import { compareBusinessPeriods, forecastBusinessSales, georgianBusinessDay } from '../utils/businessPeriodComparison.js';
 import { analyzeBusinessCustomers } from '../utils/businessCustomerAnalytics.js';
 import { analyzeBusinessCampaigns } from '../utils/businessCampaignAnalytics.js';
-import { financeVisualWidths, financeVisualShare } from '../utils/financeVisualWidths.js';
+import { financeVisualWidths, financeVisualShare, financeBreakdownShares } from '../utils/financeVisualWidths.js';
 import { filterFinanceStockGroups } from '../utils/financeStockAlerts.js';
 const AdminSupplierWorkspace = React.lazy(() => import('./AdminSupplierWorkspace'));
 const AdminPurchaseWorkspace = React.lazy(() => import('./AdminPurchaseWorkspace'));
@@ -3023,6 +3023,8 @@ export default function AdminDashboardPro({
   const financeStockVisibleCount = filteredFinanceStockGroups.reduce((sum,group)=>sum+group.positions.length,0);
   const incomeSources = analyticsData.incomeSources;
   const expenseBreakdown = analyticsData.expenseBreakdown;
+  const incomeSourceShares = useMemo(()=>financeBreakdownShares(incomeSources.map(source=>source.amount)),[incomeSources]);
+  const expenseCategoryShares = useMemo(()=>financeBreakdownShares(expenseBreakdown.map(expense=>expense.amount)),[expenseBreakdown]);
 
   const exportCsv = (filename, headers, rows) => {
     const csv = [headers, ...rows].map(row => row.map(escapeSpreadsheetCsvCell).join(';')).join('\r\n');
@@ -6493,10 +6495,11 @@ export default function AdminDashboardPro({
                   <h3 className="font-black text-white text-sm">შემოსავლის წყაროები</h3>
                   <span className="text-[10px] text-slate-400">პროდუქტი, დამატებითი მომსახურება და მიწოდება</span>
                 </div>
-                {!ordersVerifiedForReports ? <p className="text-amber-200 text-xs py-4">შეკვეთების სრული ისტორია ჯერ არ არის დადასტურებული.</p> : incomeSources.length === 0 ? <p className="text-slate-500 text-xs py-4">შემოსავლის წყარო ჯერ არ არის.</p> : incomeSources.map(source => (
+                {!ordersVerifiedForReports ? <p className="text-amber-200 text-xs py-4">შეკვეთების სრული ისტორია ჯერ არ არის დადასტურებული.</p> : incomeSources.length === 0 ? <p className="text-slate-500 text-xs py-4">შემოსავლის წყარო ჯერ არ არის.</p> : incomeSources.map((source,index) => (
                   <div key={source.label} className="admin-finance-breakdown-row flex justify-between gap-3 text-xs border-b border-slate-800 pb-2">
                     <span className="text-slate-300">{source.label}</span>
                     <b className="text-emerald-400 whitespace-nowrap">{source.amount.toFixed(2)} ₾</b>
+                    {incomeSourceShares && <div className="admin-finance-breakdown-share"><span>წილი: {incomeSourceShares[index].toFixed(1)}%</span><span className="admin-finance-relief-track" aria-hidden="true"><span data-finance-series="current" style={{width:incomeSourceShares[index]+'%'}} /></span></div>}
                   </div>
                 ))}
                 {ordersVerifiedForReports && financialOverview.unknownCogsItems > 0 && <p className="text-amber-300 text-[10px]">თვითღირებულება უცნობია {financialOverview.unknownCogsItems} შეკვეთის/პროდუქტის ჩანაწერზე.</p>}
@@ -6507,10 +6510,11 @@ export default function AdminDashboardPro({
                   <h3 className="font-black text-white text-sm">გასავლები — კატეგორიების მიხედვით</h3>
                   <span className="text-[10px] text-slate-400">პერიოდის ჩანაწერები: {expensesVerifiedForReports ? financialOverview.periodExpenses.length : "—"}</span>
                 </div>
-                {!expensesVerifiedForReports ? <p className="text-amber-200 text-xs py-4">ხარჯების სრული ისტორია ჯერ არ არის დადასტურებული.</p> : expenseBreakdown.length === 0 ? <p className="text-slate-500 text-xs py-4">არჩეულ პერიოდში ხარჯები არ არის.</p> : expenseBreakdown.map(expense => (
+                {!expensesVerifiedForReports ? <p className="text-amber-200 text-xs py-4">ხარჯების სრული ისტორია ჯერ არ არის დადასტურებული.</p> : expenseBreakdown.length === 0 ? <p className="text-slate-500 text-xs py-4">არჩეულ პერიოდში ხარჯები არ არის.</p> : expenseBreakdown.map((expense,index) => (
                   <div key={expense.label} className="admin-finance-breakdown-row flex justify-between gap-3 text-xs border-b border-slate-800 pb-2">
                     <span className="text-slate-300">{expense.label} <span className="text-slate-500">({expense.count} ჩანაწერი)</span></span>
                     <b className="text-rose-400 whitespace-nowrap">{expense.amount.toFixed(2)} ₾</b>
+                    {expenseCategoryShares && <div className="admin-finance-breakdown-share"><span>წილი: {expenseCategoryShares[index].toFixed(1)}%</span><span className="admin-finance-relief-track" aria-hidden="true"><span data-finance-series="expense" style={{width:expenseCategoryShares[index]+'%'}} /></span></div>}
                   </div>
                 ))}
                 {expensesVerifiedForReports && <div className="admin-finance-recent-list border-t border-rose-500/20 pt-3 space-y-2">
@@ -6536,7 +6540,8 @@ export default function AdminDashboardPro({
                     <div className="admin-profitability-heading flex justify-between gap-3 text-xs"><b className="text-white">{item.name}</b><span className="text-slate-400">{item.quantity} ც.</span></div>
                     <p className="text-[10px] text-slate-400">{item.vendor} · {item.category}</p>
                     <div className="admin-profitability-metrics flex flex-wrap justify-between gap-2 text-[11px]"><span className="text-slate-300">შემოსავალი: {item.revenue.toFixed(2)} ₾</span><span className="text-slate-300">თვითღირებულება: {item.unknownCostItems ? 'არასრულია' : item.estimatedCostItems ? 'შეფასებულია' : item.cogs.toFixed(2) + ' ₾'}</span></div>
-                    <div className="admin-profitability-results flex justify-between gap-2 text-xs"><b className={item.grossProfit === null ? 'text-amber-300' : item.grossProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}>მოგება: {item.grossProfit === null ? '—' : item.grossProfit.toFixed(2) + ' ₾'}</b><span className="text-slate-400">მარჟა: {item.margin === null ? '—' : item.margin.toFixed(1) + '%'}</span></div>
+                    <div data-finance-profit-state={item.grossProfit === null ? "unknown" : item.grossProfit < 0 ? "loss" : "nonnegative"} className="admin-profitability-results flex justify-between gap-2 text-xs"><b className={item.grossProfit === null ? 'text-amber-300' : item.grossProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}>მოგება: {item.grossProfit === null ? '—' : item.grossProfit.toFixed(2) + ' ₾'}</b><span className="text-slate-400">მარჟა: {item.margin === null ? '—' : item.margin.toFixed(1) + '%'}</span></div>
+                    {item.grossProfit !== null && financeVisualShare(item.margin)!==null && <span className="admin-finance-relief-track admin-finance-profit-track" aria-hidden="true"><span data-finance-series="current" style={{width:item.margin+'%'}} /></span>}
                     {item.unknownCostItems > 0 && <p className="text-[10px] text-amber-300">თვითღირებულება აკლია {item.unknownCostItems} ერთეულს.</p>}
                     {item.estimatedCostItems > 0 && <p className="text-[10px] text-amber-300">მიმდინარე ფასით შეფასებულია {item.estimatedCostItems} ერთეული; მოგება დადასტურებული არ არის.</p>}
                   </article>
@@ -6551,7 +6556,8 @@ export default function AdminDashboardPro({
                   <article key={item.name} aria-label={`მომწოდებელი: ${item.name}`} className="admin-profitability-row border-b border-slate-800 pb-3 space-y-1.5">
                     <div className="admin-profitability-heading flex justify-between gap-3 text-xs"><b className="text-white">{item.name}</b><span className="text-slate-400">{item.productCount} პროდუქტი · {item.quantity} ც.</span></div>
                     <div className="admin-profitability-metrics flex flex-wrap justify-between gap-2 text-[11px]"><span className="text-slate-300">შემოსავალი: {item.revenue.toFixed(2)} ₾</span><span className="text-slate-300">თვითღირებულება: {item.unknownCostItems ? 'არასრულია' : item.estimatedCostItems ? 'შეფასებულია' : item.cogs.toFixed(2) + ' ₾'}</span></div>
-                    <div className="admin-profitability-results flex justify-between gap-2 text-xs"><b className={item.grossProfit === null ? 'text-amber-300' : item.grossProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}>მოგება: {item.grossProfit === null ? '—' : item.grossProfit.toFixed(2) + ' ₾'}</b><span className="text-slate-400">მარჟა: {item.margin === null ? '—' : item.margin.toFixed(1) + '%'}</span></div>
+                    <div data-finance-profit-state={item.grossProfit === null ? "unknown" : item.grossProfit < 0 ? "loss" : "nonnegative"} className="admin-profitability-results flex justify-between gap-2 text-xs"><b className={item.grossProfit === null ? 'text-amber-300' : item.grossProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}>მოგება: {item.grossProfit === null ? '—' : item.grossProfit.toFixed(2) + ' ₾'}</b><span className="text-slate-400">მარჟა: {item.margin === null ? '—' : item.margin.toFixed(1) + '%'}</span></div>
+                    {item.grossProfit !== null && financeVisualShare(item.margin)!==null && <span className="admin-finance-relief-track admin-finance-profit-track" aria-hidden="true"><span data-finance-series="current" style={{width:item.margin+'%'}} /></span>}
                     {item.unknownCostItems > 0 && <p className="text-[10px] text-amber-300">თვითღირებულება აკლია {item.unknownCostItems} ერთეულს.</p>}
                     {item.estimatedCostItems > 0 && <p className="text-[10px] text-amber-300">მიმდინარე ფასით შეფასებულია {item.estimatedCostItems} ერთეული; მოგება დადასტურებული არ არის.</p>}
                   </article>
@@ -6559,26 +6565,27 @@ export default function AdminDashboardPro({
               </div>
             </div>
 
-            <div className="bg-slate-900/80 border border-emerald-500/30 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] space-y-5 shadow-2xl backdrop-blur-2xl">
-              <div className="flex justify-between items-center border-b border-emerald-500/20 pb-4">
+            <div className="admin-finance-recent-orders min-w-0 border space-y-3">
+              <div className="admin-finance-recent-header flex flex-wrap justify-between items-center border-b border-emerald-500/20 pb-4">
                 <h3 className="font-black text-white text-base flex items-center gap-2.5">
                   <PackageCheck className="w-5 h-5 text-emerald-400" /> ბოლო შეკვეთები ვიტრინიდან
                 </h3>
-                <button onClick={() => setAdminTab('orders')} className="text-xs text-emerald-400 font-bold hover:underline cursor-pointer">ყველას ნახვა →</button>
+                <button type="button" onClick={() => setAdminTab('orders')} className="admin-finance-orders-link text-xs text-emerald-400 font-bold hover:underline cursor-pointer">ყველას ნახვა →</button>
               </div>
 
-              <div className="space-y-3">
+              <p className="text-xs text-slate-400">ბოლო 5 შეკვეთა · ფინანსური პერიოდის ფილტრისგან დამოუკიდებლად</p>
+              <div className="admin-finance-recent-order-list space-y-3">
                 {!ordersVerifiedForReports ? <p className="text-amber-200 text-xs py-4">შეკვეთების სრული ისტორია ჯერ არ არის დადასტურებული.</p> : (!orders || orders.length === 0) ? (
                   <p className="text-slate-500 text-xs py-6 text-center">შეკვეთები ჯერ არ ფიქსირდება.</p>
                 ) : (
                   orders.slice(0, 5).map(o => (
-                    <div key={o.id} className="bg-slate-950/60 p-4 rounded-2xl border border-emerald-500/20 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs shadow-inner">
-                      <div>
-                        <span className="font-black text-emerald-400">#{o.id}</span>
-                        <span className="text-white font-bold ml-2 sm:ml-3">{o.customerName}</span>
-                        <span className="text-slate-500 text-[10px] ml-2">({o.date})</span>
+                    <div key={o.id} className="admin-finance-recent-order min-w-0 border grid gap-2 text-xs">
+                      <div className="admin-finance-order-identity min-w-0">
+                        <span className="admin-finance-order-id font-black text-emerald-400">#{o.id}</span>
+                        <span className="text-white font-bold">{o.customerName}</span>
+                        <span className="text-slate-500 text-xs">({o.date})</span>
                       </div>
-                      <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
+                      <div className="admin-finance-order-total flex flex-wrap items-center justify-between gap-2 min-w-0">
                         <span className="font-black text-white">{typeof formatPrice === 'function' ? formatPrice(o.totalGEL) : o.totalGEL + ' ₾'}</span>
                         <span data-admin-order-status={getOrderStatusFilterKey(o.status)} className={`admin-order-status-badge ${getOrderStatusClasses(o.status || 'ახალი')} px-3 py-1 rounded-xl text-[10px] font-bold`}>{o.status || 'ახალი'}</span>
                       </div>

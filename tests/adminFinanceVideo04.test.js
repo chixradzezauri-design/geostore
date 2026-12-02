@@ -28,3 +28,9 @@ test('finance stock filters only display existing positions and retain a separat
  for(const token of ['filterFinanceStockGroups(lowStockGroups,financeStockQuery,financeStockFilter)','aria-pressed={financeStockFilter===key}','filteredFinanceStockGroups.map','financeStockCounts.low','financeStockCounts.out','data-finance-stock-position'])assert.ok(app.includes(token),token);
  for(const token of ['admin-finance-stock-segments','admin-finance-stock-search','admin-finance-stock-list','data-finance-stock-status="out"'])assert.ok(css.includes(token),token);
 });
+
+test('finance breakdowns and profitability preserve amounts, verification and unknown cost states',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminStudioWorkspace.css');
+ for(const token of ['financeBreakdownShares(incomeSources.map(source=>source.amount))','financeBreakdownShares(expenseBreakdown.map(expense=>expense.amount))','incomeSourceShares[index].toFixed(1)','expenseCategoryShares[index].toFixed(1)','item.grossProfit !== null && financeVisualShare(item.margin)!==null','item.unknownCostItems','item.estimatedCostItems','orders.slice(0, 5)','data-admin-order-status={getOrderStatusFilterKey(o.status)}'])assert.ok(app.includes(token),token);
+ for(const token of ['admin-finance-breakdown-share','data-finance-profit-state="loss"','data-finance-profit-state="unknown"','admin-finance-recent-order','admin-finance-order-id'])assert.ok(css.includes(token),token);
+});
