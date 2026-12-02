@@ -24,6 +24,7 @@ import { normalizeOrderItems, normalizeOrderTotal, splitOrderRevenue } from '../
 import { getFinancialOrderEventDate, getFinancialDeliveryCharge, isReconciledOrderRevenue } from '../utils/financeOrderReconciliation.js';
 import { getPaginationItems } from '../utils/pagination.js';
 import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
+import { validateAdminOptionDraft, countAdminVariantPairs, hasRemovedStockedPair } from '../utils/adminVariantDraftSafety.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
 import { getAuthenticatedExpenseHeaders, getRevalidatedExpenseAccessHeaders, getRevalidatedExpenseWriteHeaders, requireExpensePermission, requireExpensePrincipal } from '../utils/expenseRequestSecurity.js';
 import { invalidateAdminSessionOperations } from '../utils/adminSessionLifecycle.js';
@@ -2050,6 +2051,8 @@ export default function AdminDashboardPro({
     if (productVariants.length > 0) {
       return alert('ამ პროდუქტს უკვე აქვს ინდივიდუალური ვარიანტები. ზომებისა და ფერების მარაგის მატრიცა მათთან ერთად არ გამოიყენება.');
     }
+    const pairCount = countAdminVariantPairs(productForm.availableSizes, productForm.availableColors);
+    if (pairCount < 1 || pairCount > 50) return alert('ზომებისა და ფერების კომბინაციები უნდა იყოს 1-დან 50-მდე.');
     const rows = buildSizeColorStockVariants(
       productForm.availableSizes,
       productForm.availableColors,
@@ -2065,21 +2068,35 @@ export default function AdminDashboardPro({
 
   const handleProductOptionChange = (field, rawValue) => {
     if (field !== 'availableSizes' && field !== 'availableColors') return;
-    const nextOptions = [...new Set(String(rawValue ?? '').split(',').map(value => value.trim()).filter(Boolean))];
+    const restore = message => {
+      setProductOptionDrafts(prev => ({ ...prev, [field]: productForm[field].join(', ') }));
+      alert(message);
+    };
+    const result = validateAdminOptionDraft(rawValue);
+    if (!result.valid) return restore('გამოიყენეთ მაქსიმუმ 30 უნიკალური მნიშვნელობა, თითოეული 40 სიმბოლომდე.');
+    const nextOptions = result.options;
     const nextSizes = field === 'availableSizes' ? nextOptions : productForm.availableSizes;
     const nextColors = field === 'availableColors' ? nextOptions : productForm.availableColors;
     if (sizeColorStock.length > 0) {
+      const pairCount = countAdminVariantPairs(nextSizes, nextColors);
+      if (pairCount < 1 || pairCount > 50) return restore('მარაგის ცხრილში დაშვებულია 1–50 კომბინაცია.');
+      if (hasRemovedStockedPair(sizeColorStock, nextSizes, nextColors)) return restore('ჯერ გაანულეთ მოსაშორებელი კომბინაციების მარაგი.');
       const rows = buildSizeColorStockVariants(nextSizes, nextColors, sizeColorStock, Number(productForm.priceGEL) || 0);
-      if (rows.length > 50) {
-        alert('ზომისა და ფერის მარაგის მატრიცაში მაქსიმუმ 50 კომბინაციაა დაშვებული.');
-        return;
-      }
+      if (rows.some(row => !row.id)) return restore(secureIdError);
       setSizeColorStock(rows);
     }
     setProductForm(prev => ({ ...prev, [field]: nextOptions }));
   };
 
   const handleCategoryChange = (catName) => {
+    // Category changes on saved products must not regenerate variant IDs or erase stock.
+    if (editingProductId) {
+      if (sizeColorStock.length > 0 && !supportsSizeColorInventoryCategory(catName)) {
+        return alert('არსებული ზომა/ფერის მარაგის მქონე პროდუქტისთვის აირჩიეთ ტანსაცმლის ან ფეხსაცმლის კატეგორია.');
+      }
+      setProductForm(prev => ({ ...prev, category: catName }));
+      return;
+    }
     const nameLower = catName.toLowerCase();
     let defaultSizes = ['S', 'M', 'L', 'XL'];
     let defaultColors = ['შავი', 'თეთრი'];
@@ -3720,6 +3737,9 @@ export default function AdminDashboardPro({
     if (availableSizes === null) return;
     const availableColors = normalizeProductOptions(parseProductOptionDraft(productOptionDrafts.availableColors), 'ფერები');
     if (availableColors === null) return;
+    if (sizeColorStock.length > 0 && (countAdminVariantPairs(availableSizes, availableColors) > 50 || hasRemovedStockedPair(sizeColorStock, availableSizes, availableColors))) {
+      return alert('გადაამოწმეთ კომბინაციების რაოდენობა და მოსაშორებელი კომბინაციების მარაგი.');
+    }
     const effectiveSizeColorStock = sizeColorStock.length > 0
       ? buildSizeColorStockVariants(availableSizes, availableColors, sizeColorStock, priceValue)
       : [];
@@ -7278,6 +7298,10 @@ export default function AdminDashboardPro({
                   <div id="admin-unified-size-color-stock" tabIndex={-1} className="admin-size-color-stock-editor min-w-0 border rounded-xl p-3 space-y-3">
                     <h4 className="text-cyan-300 font-black text-sm flex items-center gap-2"><Layers className="w-4 h-4" /> ზომისა და ფერის მარაგი <span className="admin-video02-section-count">{sizeColorStock.length}</span></h4>
                     <p className="text-slate-400 text-xs leading-relaxed">თითოეული ზომა/ფერი ცალკე აღირიცხება. 0 — მიუწვდომელია. საერთო მარაგი ავტომატურად არ ნაწილდება.</p>
+                    <div className="admin-video02-variant-summary" aria-label="მარაგის შეჯამება">
+                      <span>კომბინაციები <b>{sizeColorStock.length} / 50</b></span>
+                      <span>ჯამური მარაგი <b>{sizeColorStock.reduce((total, row) => total + (Number(row.stock) || 0), 0)} ც.</b></span>
+                    </div>
                     {sizeColorStock.length === 0 ? (
                       <button type="button" onClick={handleEnableSizeColorStock} className="w-full rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-xs font-black text-cyan-200">შექმენი ზომებისა და ფერების მარაგის ცხრილი</button>
                     ) : (
@@ -7305,6 +7329,10 @@ export default function AdminDashboardPro({
                 <div id="admin-unified-product-variants" tabIndex={-1} className="admin-product-variants-editor min-w-0 border rounded-xl p-3 space-y-3">
                   <h4 className="text-amber-400 font-black text-sm flex items-center gap-2"><Layers className="w-4 h-4" /> ინდივიდუალური ვარიანტები <span className="admin-video02-section-count">{productVariants.length}</span></h4>
                   <p className="text-slate-400 text-xs leading-relaxed">თითოეულ ვარიანტს აქვს საკუთარი ფასი და მარაგი — ორივე სერვერზე მოწმდება.</p>
+                  <div className="admin-video02-variant-summary" aria-label="ვარიანტების შეჯამება">
+                    <span>ვარიანტები <b>{productVariants.length} / 50</b></span>
+                    <span>ჯამური მარაგი <b>{productVariants.reduce((total, row) => total + (Number(row.stock) || 0), 0)} ც.</b></span>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <input aria-label="ვარიანტის სახელი" value={newVarName} onChange={e => setNewVarName(e.target.value)} maxLength={80} placeholder="ვარიანტის სახელი" className="sm:col-span-2 min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
                     <input aria-label="ვარიანტის ფასი ლარში" value={newVarPrice} onChange={e => setNewVarPrice(e.target.value)} inputMode="decimal" placeholder="ფასი ₾" className="min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />

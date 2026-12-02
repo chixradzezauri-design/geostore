@@ -2089,3 +2089,14 @@
   grid-template-columns: repeat(2,minmax(0,1fr)) !important;
 }
 }
+
+/* Video 02 — clear size/color inventory summaries without changing stored quantities. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-variant-summary {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,100px),1fr)); gap: 6px; min-width: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-variant-summary > span {
+  display: grid; gap: 3px; padding: 8px; min-width: 0; border: 1px solid #d0ded6; border-radius: 9px; background: #fff linear-gradient(155deg,#fff,#edf4ef); box-shadow: 0 2px 4px #15222910; color: #4b6259 !important; font-size: 12px !important; line-height: 1.4; overflow-wrap: anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-variant-summary b {
+  color: #24443a !important; font-size: 14px !important; font-variant-numeric: tabular-nums; font-weight: 650 !important;
+}
