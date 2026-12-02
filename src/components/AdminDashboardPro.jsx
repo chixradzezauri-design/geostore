@@ -3692,7 +3692,7 @@ export default function AdminDashboardPro({
   };
 
   const handleEditProduct = (p) => {
-    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productSaveInFlight.current || productRowInFlight.current.has(String(p.id)) || [...quickProductInFlight.current.keys()].some(k => k.endsWith(':' + String(p.id)))) return;
+    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productSaveInFlight.current || productRowInFlight.current.size || [...quickProductInFlight.current.keys()].some(k => k.endsWith(':' + String(p.id)))) return;
     setProductSaveNotice(null);
     setNewVarName(''); setNewVarPrice(''); setNewVarStock('');
     invalidateProductImageBatch();
@@ -7633,7 +7633,7 @@ export default function AdminDashboardPro({
                         {(p.isPublished ?? p.is_published) === false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                         {productPublishBusyIds[String(p.id)] ? 'ინახება…' : (p.isPublished ?? p.is_published) === false ? 'გამოქვეყნება' : 'დამალვა'}
                       </button>
-                      <button type="button" onClick={() => handleEditProduct(p)} disabled={productSaveBusy || productDeleteBusy.has(String(p.id)) || Boolean(productPublishBusyIds[String(p.id)])} aria-label={`რედაქტირება: ${p.name}`} className="admin-video-edit inline-flex items-center justify-center gap-2 text-sky-300 hover:text-sky-200 p-2.5 bg-sky-500/10 rounded-2xl cursor-pointer transition" title="პროდუქტის სრული რედაქტირება"><Edit3 className="w-4 h-4 shrink-0" /><span>რედაქტირება</span></button>
+                      <button type="button" onClick={() => handleEditProduct(p)} disabled={productSaveBusy || productDeleteBusy.size > 0 || Object.keys(productPublishBusyIds).length > 0} aria-label={`რედაქტირება: ${p.name}`} className="admin-video-edit inline-flex items-center justify-center gap-2 text-sky-300 hover:text-sky-200 p-2.5 bg-sky-500/10 rounded-2xl cursor-pointer transition" title="პროდუქტის სრული რედაქტირება"><Edit3 className="w-4 h-4 shrink-0" /><span>რედაქტირება</span></button>
                       <button type="button" onClick={() => handleDeleteProduct(p.id)} disabled={productSaveBusy || productDeleteBusy.has(String(p.id)) || Boolean(productPublishBusyIds[String(p.id)])} aria-label={`წაშლა: ${p.name}`} className="admin-video-delete inline-flex items-center justify-center gap-2 text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4 shrink-0" /><span>წაშლა</span></button>
                     </div>
                   </div>

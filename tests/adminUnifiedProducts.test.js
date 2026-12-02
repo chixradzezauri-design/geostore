@@ -87,3 +87,13 @@ test('video 02 product saves lock the editor, guard sessions and preserve images
   assert.ok(body.includes('!isCurrentAdminSession(requestSessionVersion)'));
  }
 });
+
+test('video 02 final studio polish remains local to product workspace and preserves focus and motion preferences',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 02 — final tactile polish')[1];
+ assert.ok(css);
+ const scope='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel';
+ for(const line of css.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('.')))assert.ok(line.startsWith(scope),line);
+ for(const token of ['min-height: 44px','font-size: 16px','outline: 2px solid #08765b','prefers-reduced-motion: reduce','box-shadow: inset'])assert.ok(css.includes(token),token);
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(?:hidden|clip)|pointer-events:\s*none/);
+ assert.ok(read('tests/browser/adminWorkspaceSmoke.mjs').includes('product editor fields and 3D surfaces stay readable and bounded'));
+});
