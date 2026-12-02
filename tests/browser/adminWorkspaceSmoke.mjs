@@ -552,6 +552,17 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               });
               assert.ok(referenceGeometry,engine+' '+targetWidth+'px: reference dashboard cards stay within workspace');
               assert.equal(await refDashboard.locator('[data-admin-reference-shop-art="true"]').count(),1,'Local shop scene exists');
+              assert.equal(await refDashboard.locator('.admin-reference-orders').count(),1,'Recent order ledger retained');
+              assert.equal(await refDashboard.locator('.admin-reference-stock-panel').count(),1,'Low stock panel retained');
+              const ledger=refDashboard.locator('.admin-reference-table-wrap');
+              if(await ledger.count()){
+                assert.equal(await ledger.locator('th[scope="col"]').count(),4);
+                assert.ok(await ledger.locator('tbody tr').count()<=4,'Summary includes at most four actual orders');
+                assert.equal(await ledger.getAttribute('tabindex'),'0','Table overflow remains keyboard accessible');
+              }
+              const stockRows=refDashboard.locator('.admin-reference-stock > li');
+              assert.ok(await stockRows.count()<=4,'Summary includes at most four actual low-stock groups');
+              if(await stockRows.count())assert.equal(await stockRows.locator('.admin-reference-stock-image').count(),await stockRows.count(),'Stock thumbnails retain real image or fallback');
               const plot=refDashboard.locator('.admin-reference-chart-plot');
               if(await plot.count()){
                 const points=await plot.locator('[data-admin-reference-sales-line]').getAttribute('points');

@@ -1,5 +1,5 @@
 import React,{useId,useMemo} from 'react';
-import {BarChart3} from 'lucide-react';
+import {BarChart3,Package} from 'lucide-react';
 import {buildAdminEmeraldTrend,projectAdminEmeraldChart} from '../utils/adminEmeraldTrend.js';
 
 const money=new Intl.NumberFormat('ka-GE',{style:'currency',currency:'GEL',maximumFractionDigits:2});
@@ -108,10 +108,11 @@ function MetricArt({kind}){
  </svg>;
 }
 const metricValue=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('ka-GE'):'—';
-export default function AdminEmeraldOverview({orders,ordersVerified,verified,reportingDay,netProfit,period,products,lowStock,onNavigate,canNavigate}){
+export default function AdminEmeraldOverview({orders,ordersVerified,verified,reportingDay,netProfit,period,products,lowStock,Thumbnail,getOrderStatus,onNavigate,canNavigate}){
  const trend=useMemo(()=>buildAdminEmeraldTrend({orders,verified,reportingDay}),[orders,verified,reportingDay]);
  const chart=useMemo(()=>projectAdminEmeraldChart(trend),[trend]);
  const recent=useMemo(()=>ordersVerified&&Array.isArray(orders)?[...orders].filter(o=>o?.id!=null).sort((a,b)=>(Date.parse(b.created_at||b.createdAt)||0)-(Date.parse(a.created_at||a.createdAt)||0)).slice(0,4):null,[orders,ordersVerified]);
+ const productMap=useMemo(()=>new Map((Array.isArray(products)?products:[]).filter(p=>p?.id!=null).map(p=>[String(p.id),p])),[products]);
  const stats=[
   {kind:'cart',title:'შეკვეთები',value:ordersVerified&&Array.isArray(orders)?metricValue(orders.length):'—',note:'ჩატვირთული ისტორია',tab:'orders'},
   {kind:'bars',title:'გაყიდვები',value:trend.status==='ready'?money.format(trend.total):'—',note:'ბოლო 30 სრული დღე',tab:'analytics'},
@@ -150,11 +151,26 @@ export default function AdminEmeraldOverview({orders,ordersVerified,verified,rep
    <aside className="admin-reference-panel admin-reference-shop"><ShopIllustration/><strong>GEOSTORE</strong><span>შენი მაღაზიის სრული კონტროლი</span>{canNavigate('products')&&<button type="button" onClick={()=>navigate('products')}>პროდუქტების მართვა →</button>}</aside>
   </div>
   <div className="admin-reference-bottom">
-   <section className="admin-reference-panel"><header><h3>ბოლო შეკვეთები</h3>{canNavigate('orders')&&<button type="button" onClick={()=>navigate('orders')}>ყველა შეკვეთა →</button>}</header>
-    {!recent?<p className="admin-reference-empty">მონაცემები დასადასტურებელია.</p>:recent.length===0?<p className="admin-reference-empty">შეკვეთები არ არის.</p>:<div className="admin-reference-table-wrap"><table><thead><tr><th>№</th><th>მომხმარებელი</th><th>თანხა</th><th>სტატუსი</th></tr></thead><tbody>{recent.map(o=>{const raw=o.rawTotalGEL??o.totalGEL??o.total_gel;const amount=(typeof raw==='number'||typeof raw==='string'&&raw.trim()!=='')?Number(raw):NaN;return <tr key={String(o.id)}><td>#{o.id}</td><td>{o.customerName||'მომხმარებელი'}</td><td>{Number.isFinite(amount)&&amount>=0?money.format(amount):'—'}</td><td>{o.status||'—'}</td></tr>})}</tbody></table></div>}
+   <section className="admin-reference-panel admin-reference-orders" aria-labelledby="admin-reference-orders-title"><header><h3 id="admin-reference-orders-title">ბოლო შეკვეთები</h3>{canNavigate('orders')&&<button type="button" onClick={()=>navigate('orders')}>ყველა შეკვეთა →</button>}</header>
+    {!recent?<p role="status" className="admin-reference-empty">მონაცემები დასადასტურებელია.</p>:recent.length===0?<p className="admin-reference-empty">შეკვეთები არ არის.</p>:<div className="admin-reference-table-wrap" role="region" tabIndex={0} aria-label="ბოლო შეკვეთების ცხრილი"><table><thead><tr><th scope="col">შეკვეთა</th><th scope="col">მომხმარებელი</th><th scope="col">თანხა</th><th scope="col">სტატუსი</th></tr></thead><tbody>{recent.map(o=>{
+     const raw=Object.hasOwn(o,'rawTotalGEL')?o.rawTotalGEL:(o.totalGEL??o.total_gel);
+     const amount=typeof raw==='number'||typeof raw==='string'&&/^\d+(?:\.\d{1,2})?$/.test(raw.trim())?Number(raw):NaN;
+     const validAmount=Number.isFinite(amount)&&amount>=0&&Number.isSafeInteger(Math.round(amount*100))&&Math.abs(amount*100-Math.round(amount*100))<1e-5;
+     const canonical=getOrderStatus(o.status);
+     const tone=({'დასრულებული':'complete','ახალი':'new','მუშავდება':'pending','გაგზავნილი':'shipped','გაუქმებული':'cancelled'})[canonical]||'unknown';
+     const date=Date.parse(o.created_at||o.createdAt||'');
+     return <tr key={String(o.id)}><td><strong>#{o.id}</strong>{Number.isFinite(date)&&<small>{new Intl.DateTimeFormat('ka-GE',{day:'numeric',month:'short',timeZone:'Asia/Tbilisi'}).format(date)}</small>}</td><td>{o.customerName||'მომხმარებელი'}</td><td className="admin-reference-order-amount">{validAmount?money.format(amount):'—'}</td><td><span className="admin-reference-order-status" data-tone={tone}>{canonical||'უცნობია'}</span></td></tr>
+    })}</tbody></table></div>}
    </section>
-   <section className="admin-reference-panel"><header><h3>დაბალი მარაგი</h3>{canNavigate('replenishment')&&<button type="button" onClick={()=>navigate('replenishment')}>მარაგები →</button>}</header>
-    {!Array.isArray(lowStock)?<p className="admin-reference-empty">მარაგი დასადასტურებელია.</p>:lowStock.length===0?<p className="admin-reference-empty">შესავსები პოზიციები არ არის.</p>:<ul className="admin-reference-stock">{lowStock.slice(0,4).map(g=><li key={String(g.key)}><div><strong>{g.name}</strong><small>{g.sku||'—'}</small></div><span>{g.positions.length} პოზიცია</span></li>)}</ul>}
+   <section className="admin-reference-panel admin-reference-stock-panel" aria-labelledby="admin-reference-stock-title"><header><h3 id="admin-reference-stock-title">დაბალი მარაგი</h3>{canNavigate('replenishment')&&<button type="button" onClick={()=>navigate('replenishment')}>ყველა →</button>}</header>
+    {!Array.isArray(lowStock)?<p role="status" className="admin-reference-empty">მარაგი დასადასტურებელია.</p>:lowStock.length===0?<p className="admin-reference-empty">შესავსები პოზიციები არ არის.</p>:<ul className="admin-reference-stock">{lowStock.slice(0,4).map(g=>{
+     const product=productMap.get(String(g.key));
+     const src=product?.image||product?.img||product?.image_url||product?.imageUrl;
+     const positions=Array.isArray(g.positions)?g.positions:[];
+     const out=positions.some(p=>p.isOutOfStock);
+     const single=positions.length===1&&Number.isFinite(positions[0].stock);
+     return <li key={String(g.key)}><div className="admin-reference-stock-image">{src&&Thumbnail?<Thumbnail src={src} alt="" loading="lazy" decoding="async"/>:<Package size={20} aria-hidden="true"/>}</div><div className="admin-reference-stock-name"><strong>{g.name}</strong><small>{g.sku||'—'}</small></div><span data-tone={out?'out':'low'}>{single?positions[0].stock+' ც.':positions.length+' პოზიცია'}</span></li>
+    })}</ul>}
    </section>
   </div>
  </div>;
