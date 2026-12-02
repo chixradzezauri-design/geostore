@@ -108,7 +108,8 @@
       "admin/video-quality-audit-20261126": false,
       "internal-admin-deep-audit-2026-11-27": false,
       "internal-chroma-storefront-2026-12-01": false,
-      "internal-character-performer-2026-12-01": false
+      "internal-character-performer-2026-12-01": false,
+      "internal-admin-emerald-3d-2026-12-02": false
     }
   },
   "functions": {

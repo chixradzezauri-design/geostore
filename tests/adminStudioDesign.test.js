@@ -8,8 +8,8 @@ test('Studio is a complete appearance projection, not a destructive migration',(
  const snapshot=structuredClone(raw), studio=resolveAdminStudioAppearance(raw);
  assert.deepEqual(raw,snapshot);
  assert.equal(studio.theme.canvas,ADMIN_STUDIO_PALETTE.canvas);
- assert.equal(studio.theme.navInactiveBackground,'#222638');
- assert.equal(studio.theme.primaryButtonBackground,'#5542b5');
+ assert.equal(studio.theme.navInactiveBackground,'#202a32');
+ assert.equal(studio.theme.primaryButtonBackground,'#08765b');
  assert.equal(studio.components.orders.backgroundColor,'#ffffff');
  assert.equal(studio.elementStyles.orderCard.backgroundColor,'#ffffff');
  assert.equal(studio.content.ordersTitle,raw.content.ordersTitle);
@@ -67,4 +67,19 @@ test('Studio narrow dashboard tracks use intrinsic non-overlapping rows',()=>{
  assert.ok(css.includes('grid-template-rows: auto auto auto !important'));
  assert.ok(css.includes('height: auto !important'));
  assert.doesNotMatch(css,/display:\s*none|overflow:\s*(?:hidden|clip)|pointer-events:\s*none/);
+});
+
+
+test('Emerald Studio uses restrained depth and preserves accessible mobile rows',()=>{
+ const css=readFileSync(new URL('../src/adminStudioWorkspace.css',import.meta.url),'utf8');
+ const t=resolveAdminStudioAppearance({});
+ assert.equal(t.theme.accent,'#08765b');
+ assert.equal(t.layout.cardRadius,14);
+ assert.ok(t.layout.cardShadowBlur>0);
+ assert.match(css,/Emerald 3D — Stage 1/);
+ const depth=css.split('/* Emerald 3D — Stage 1:')[1].split('/* Studio — narrow dashboard')[0];
+ assert.match(depth,/linear-gradient/);
+ assert.match(depth,/box-shadow:/);
+ assert.match(depth,/max-width: 767px/);
+ assert.doesNotMatch(depth,/transform:|pointer-events:|display:\s*none/);
 });
