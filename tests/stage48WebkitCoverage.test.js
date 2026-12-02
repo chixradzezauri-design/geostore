@@ -12,5 +12,15 @@ test('Stage48 runs the exact same isolated checkout scenario in WebKit at phone 
   assert.match(journeys, /export async function runStage46ProductPurchaseScenarios\(browser, host, widths = \[320, 390, 768, 1440\], \{chroma=false\} = \{\}\)/);
   assert.match(smoke, /runStage46ProductPurchaseScenarios\(browser,host,\[390\],\{chroma:true\}\)/);
   assert.match(journeys, /context\.route\(supabaseOrigin \+ '\/\*\*'/);
-  assert.match(workflow, /npx playwright install --with-deps chromium webkit/);
+  // The official image supplies both browser binaries and OS libraries.
+  // The exact matching JS package and actual two-engine launch remain mandatory.
+  assert.match(workflow, /^\s*image: mcr\.microsoft\.com\/playwright:v1\.56\.1-noble\s*$/m);
+  assert.match(workflow, /npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1\.56\.1/);
+  assert.match(workflow, /name: Verify preinstalled Chromium and WebKit launch\n\s+timeout-minutes: 3/);
+  assert.match(workflow, /for \(const engine of \[chromium,webkit\]\) \{ const browser = await engine\.launch\(\{headless:true\}\)/);
+  assert.ok(workflow.indexOf('Verify preinstalled Chromium and WebKit launch') < workflow.indexOf('Verify phone, tablet, desktop widths'));
+  assert.doesNotMatch(workflow, /playwright install-deps|playwright install --with-deps/);
+
+  assert.match(workflow, /^\s*run: node tests\/browser\/realStorefrontSmoke\.mjs\s*$/m);
+  assert.doesNotMatch(workflow, /continue-on-error:\s*true/);
 });

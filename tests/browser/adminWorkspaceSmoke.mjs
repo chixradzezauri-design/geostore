@@ -736,7 +736,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             const labelOverflow=['users','visual_editor','admin_visual_editor','settings'].includes(tab)
               ? sample.issueGroups.overflow.filter(([group,count])=>count>0&&['workspace:label','editor-controls:label','character-controls:label'].includes(group))
               : [];
-            if (sample.documentOverflow > 2 || sample.main.overflow > 2 || selected !== tab || !moduleVisible || activeCount !== 1 || newControlIssues.length || labelOverflow.length) {
+            // Product action text was the remaining 320px Chromium diagnostic.
+            const productButtonOverflow=tab==='products'
+              ? sample.issueGroups.overflow.filter(([group,count])=>group==='workspace:button'&&count>0)
+              : [];
+            if (sample.documentOverflow > 2 || sample.main.overflow > 2 || selected !== tab || !moduleVisible || activeCount !== 1 || newControlIssues.length || labelOverflow.length || productButtonOverflow.length) {
               // Diagnostic geometry only, from the isolated synthetic fixture.
               // Do not log text, input values, URLs or customer identifiers.
               const offenders = await shell.evaluate(root => {
@@ -758,7 +762,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 }
                 return result.sort((a,b)=>Math.max(b.excess,b.internal)-Math.max(a.excess,a.internal)).slice(0,16);
               });
-              layoutFailures.push({engine,module:tab,width:targetWidth,overflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,selected,moduleVisible,activeCount,newControlIssues,labelOverflow,offenders});
+              layoutFailures.push({engine,module:tab,width:targetWidth,overflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,selected,moduleVisible,activeCount,newControlIssues,labelOverflow,offenders,productButtonOverflow});
             }
           }
           await page.setViewportSize({ width, height: 850 });
