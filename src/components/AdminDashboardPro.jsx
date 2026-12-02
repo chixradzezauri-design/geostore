@@ -1299,6 +1299,9 @@ export default function AdminDashboardPro({
   const [productPage, setProductPage] = useState(1);
   const [productPublishBusyIds, setProductPublishBusyIds] = useState({});
   const [quickProductDrafts, setQuickProductDrafts] = useState({});
+  const quickProductInFlight = useRef(new Map());
+  const [quickProductBusy, setQuickProductBusy] = useState(() => new Set());
+  const [quickProductNotice, setQuickProductNotice] = useState(null);
 
   const [orderSearchQuery, setOrderSearchQuery] = useState('');
   const orderStatusOptions = ['ყველა', 'ახალი', 'მუშავდება', 'გაგზავნილი', 'დასრულებული', 'გაუქმებული'];
@@ -2607,6 +2610,11 @@ export default function AdminDashboardPro({
     setReplenishmentSavingKey('');
     replenishmentSavingRef.current = false;
     replenishmentRecoveryRef.current = false;
+    quickProductInFlight.current.clear();
+    setQuickProductBusy(new Set());
+    setQuickProductNotice(null);
+    setQuickProductDrafts({});
+    setStockDrafts({});
     orderStatusInFlight.current.clear();
     setOrderStatusBusy(new Set());
     setOrderStatusNotice(null);
@@ -3514,6 +3522,10 @@ export default function AdminDashboardPro({
   };
 
   const handleQuickUpdateProduct = async (id, field, value) => {
+    const requestSessionVersion = adminSessionVersion.current;
+    if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)) return;
+    const busyKey = field + ':' + String(id);
+    if (quickProductInFlight.current.get(busyKey) === requestSessionVersion) return;
     const current = (products || []).find(p => String(p.id) === String(id));
     if (!current) return alert('პროდუქტი ვერ მოიძებნა. განაახლეთ გვერდი და სცადეთ თავიდან.');
     if (field === 'stock' && Array.isArray(current.variants) && current.variants.length > 0) {
@@ -3522,7 +3534,7 @@ export default function AdminDashboardPro({
     const columnByField = { priceGEL: 'price_gel', purchaseCost: 'purchase_cost', stock: 'stock' };
     const column = columnByField[field];
     if (!column) return;
-    const val = Number(value);
+    const val = String(value ?? '').trim() === '' ? NaN : Number(value);
     if (!Number.isFinite(val) || val < 0 || val > 1000000000) return alert('შეიყვანეთ სწორი რიცხვი 0-დან 1,000,000,000-მდე.');
     if ((field === 'priceGEL' || field === 'purchaseCost') && !/^\d+(?:\.\d{1,2})?$/.test(String(value).trim())) return alert('ფასი და თვითღირებულება მაქსიმუმ 2 ათწილადი ნიშნით უნდა შეიყვანოთ.');
     if (field === 'stock' && (!Number.isSafeInteger(val) || val > 1000000)) return alert('მარაგი უნდა იყოს მთელი რიცხვი 0-დან 1,000,000-მდე.');
@@ -3533,10 +3545,15 @@ export default function AdminDashboardPro({
       return alert('პროდუქტზე მოქმედებს ფლეშ-აქცია. ფასის სწრაფი შეცვლა შესაძლებელი იქნება აქციის დასრულების შემდეგ, რათა ავტომატურმა აღდგენამ ახალი ფასი არ გადაფაროს.');
     }
     const currentValue = current[column] ?? current[field] ?? null;
+    quickProductInFlight.current.set(busyKey, requestSessionVersion);
+    setQuickProductBusy(prev => new Set(prev).add(busyKey));
+    setQuickProductNotice(null);
     try {
+      const headers = await getSupabaseHeaders();
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_quick_update_product`, {
         method: 'POST',
-        headers: await getSupabaseHeaders(),
+        headers,
         body: JSON.stringify({
           p_product_id: String(id),
           p_field: column,
@@ -3544,13 +3561,15 @@ export default function AdminDashboardPro({
           p_new_value: val
         })
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
+      if (!response.ok) throw new Error('განახლება ვერ დადასტურდა.');
       const savedProduct = await response.json();
-      if (!savedProduct || String(savedProduct.id) !== String(id) || savedProduct[column] === undefined) {
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
+      if (!savedProduct || String(savedProduct.id) !== String(id) || savedProduct[column] == null) {
         throw new Error('მონაცემი პარალელურად შეიცვალა ან სერვერმა განახლებული პროდუქტი ვერ დაადასტურა. განაახლეთ სია.');
       }
       const savedValue = Number(savedProduct[column]);
-      if (!Number.isFinite(savedValue) || savedValue < 0 || (field === 'stock' && !Number.isInteger(savedValue))) {
+      if (!Number.isFinite(savedValue) || savedValue !== val || savedValue < 0 || (field === 'stock' && !Number.isInteger(savedValue))) {
         throw new Error('სერვერმა არასწორი მნიშვნელობა დააბრუნა. განაახლეთ პროდუქტის სია.');
       }
       if (typeof setProducts === 'function') {
@@ -3563,8 +3582,14 @@ export default function AdminDashboardPro({
       }
       if (field === 'stock') setStockDrafts(prev => { const next = { ...prev }; delete next[String(id)]; return next; });
       setQuickProductDrafts(prev => { const next = { ...prev }; delete next[field + ':' + String(id)]; return next; });
+      setQuickProductNotice({ id: String(id), type: 'success', text: 'ცვლილება შენახულია.' });
     } catch (error) {
-      alert('პროდუქტის განახლება ვერ შესრულდა: ' + (error.message || 'ქსელის შეცდომა'));
+      if (isCurrentAdminSession(requestSessionVersion)) setQuickProductNotice({ id: String(id), type: 'error', text: 'შენახვა ვერ დადასტურდა. გადაამოწმეთ მონაცემი და სცადეთ თავიდან.' });
+    } finally {
+      if (quickProductInFlight.current.get(busyKey) === requestSessionVersion) {
+        quickProductInFlight.current.delete(busyKey);
+        if (isCurrentAdminSession(requestSessionVersion)) setQuickProductBusy(prev => { const next = new Set(prev); next.delete(busyKey); return next; });
+      }
     }
   };
 
@@ -7387,6 +7412,8 @@ export default function AdminDashboardPro({
                         <span data-admin-pro-publication={(p.isPublished ?? p.is_published) === false ? "hidden" : "published"} className={`inline-flex mt-1 rounded-full px-2 py-1 text-[10px] font-bold ${(p.isPublished ?? p.is_published) === false ? 'bg-amber-500/10 text-amber-300 border border-amber-400/20' : 'bg-emerald-500/10 text-emerald-300 border border-emerald-400/20'}`}>
                           {(p.isPublished ?? p.is_published) === false ? 'დამალულია მაღაზიაში' : 'გამოქვეყნებულია'}
                         </span>
+                        {quickProductNotice?.id === String(p.id) && <p role={quickProductNotice.type === "error" ? "alert" : "status"} className="mt-1 text-xs leading-relaxed" style={{color: quickProductNotice.type === "error" ? "#9c2538" : "#14594a"}}>{quickProductNotice.text}</p>}
+                        {["priceGEL","purchaseCost","stock"].some(field => quickProductBusy.has(field + ":" + String(p.id))) && <p role="status" className="mt-1 text-xs">ინახება…</p>}
                       </div>
                     </div>
 
@@ -7399,6 +7426,8 @@ export default function AdminDashboardPro({
                           step="0.01"
                           inputMode="decimal"
                           aria-label={`თვითღირებულება: ${p.name}`}
+                          readOnly={quickProductBusy.has('purchaseCost:' + String(p.id))}
+                          aria-busy={quickProductBusy.has('purchaseCost:' + String(p.id))}
                           value={quickProductDrafts['purchaseCost:' + String(p.id)] ?? String(p.purchaseCost !== undefined ? p.purchaseCost : (p.purchase_cost ?? 0))}
                           onChange={e => setQuickProductDrafts(prev => ({ ...prev, ['purchaseCost:' + String(p.id)]: e.target.value }))}
                           onBlur={e => {
@@ -7428,6 +7457,8 @@ export default function AdminDashboardPro({
                           step="0.01"
                           inputMode="decimal"
                           aria-label={`ფასი ლარში: ${p.name}`}
+                          readOnly={quickProductBusy.has('priceGEL:' + String(p.id))}
+                          aria-busy={quickProductBusy.has('priceGEL:' + String(p.id))}
                           value={quickProductDrafts['priceGEL:' + String(p.id)] ?? String(p.priceGEL ?? p.price_gel ?? '')}
                           onChange={e => setQuickProductDrafts(prev => ({ ...prev, ['priceGEL:' + String(p.id)]: e.target.value }))}
                           onBlur={e => {
@@ -7457,6 +7488,8 @@ export default function AdminDashboardPro({
                           step="1"
                           inputMode="numeric"
                           aria-label={`მარაგი: ${p.name}`}
+                          readOnly={quickProductBusy.has('stock:' + String(p.id))}
+                          aria-busy={quickProductBusy.has('stock:' + String(p.id))}
                           disabled={Array.isArray(p.variants) && p.variants.length > 0}
                           title={Array.isArray(p.variants) && p.variants.length > 0 ? 'ვარიანტების მარაგი შეცვალეთ პროდუქტის რედაქტირების ფანჯარაში.' : 'მარაგის სწრაფი შეცვლა'}
                           value={stockDrafts[String(p.id)] ?? String(p.stock ?? 0)}

@@ -56,3 +56,13 @@ test('video 02 editor shortcuts reach category attributes and conditional stock 
  assert.ok(css.includes('repeat(2,minmax(0,1fr))'));
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(hidden|clip)/);
 });
+
+test('video 02 quick product updates lock each field, preserve compare-and-set and ignore stale sessions',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const body=app.split('const handleQuickUpdateProduct = async')[1].split('const handleImageChange')[0];
+ for(const token of ['!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)','quickProductInFlight.current.get(busyKey) === requestSessionVersion','p_expected_value: currentValue','p_new_value: val','savedValue !== val','quickProductInFlight.current.delete(busyKey)','setQuickProductNotice','current.variants.length > 0','activeFlashSaleEnd > Date.now()'])assert.ok(body.includes(token),token);
+ assert.ok(body.indexOf('quickProductInFlight.current.set(busyKey, requestSessionVersion)')<body.indexOf('await getSupabaseHeaders()'));
+ assert.ok(body.indexOf('if (!isCurrentAdminSession(requestSessionVersion)) return;',body.indexOf('await response.json()'))<body.indexOf('setProducts(prev'));
+ for(const field of ['priceGEL','purchaseCost','stock'])assert.ok(app.includes("readOnly={quickProductBusy.has('"+field+":' + String(p.id))}"));
+ assert.ok(app.includes('quickProductInFlight.current.clear()'));
+});
