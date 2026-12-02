@@ -485,6 +485,14 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                   for(const node of scope.querySelectorAll('.admin-video05-supplier-counts button,.admin-video05-history-counts button,.admin-video05-import-counts button,.admin-video05-local-tag,.admin-video05-nav button')){
                     if(parseFloat(getComputedStyle(node).fontSize)<12)issues.push('vendor label size');
                   }
+                  const directory=scope.querySelector('.admin-video05-directory-controls');
+                  if(directory){
+                    if(directory.scrollWidth>directory.clientWidth+2)issues.push('supplier directory internal overflow');
+                    for(const label of directory.querySelectorAll('label')){
+                      if(label.scrollWidth>label.clientWidth+2)issues.push('supplier directory label internal overflow');
+                    }
+                    if(scope.clientWidth<460&&getComputedStyle(directory).gridTemplateColumns.trim().split(/\s+/).length!==1)issues.push('supplier directory must stack at narrow workspace widths');
+                  }
                   for(const node of scope.querySelectorAll('.admin-supplier-card,[data-admin-pro-supply-metric]')){
                     const s=getComputedStyle(node);
                     if(parseFloat(s.borderTopLeftRadius)<10||s.boxShadow==='none')issues.push('vendor metric depth');

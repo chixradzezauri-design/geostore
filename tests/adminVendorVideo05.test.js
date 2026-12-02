@@ -56,3 +56,12 @@ test('video 05 responsive design depends on actual supply workspace and checks i
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(hidden|clip)/);
  for(const token of ['video 05 vendor workspace geometry and native controls','Zero verified balance has no fabricated ratio','Vendor jump focuses the actual local heading','320, 360, 390, 430, 768, 1024, 1440, 1920'])assert.ok(smoke.includes(token),token);
 });
+
+test('narrow supplier directory prevents the WebKit intrinsic select overflow without clipping',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 05 stage 8')[1];
+ assert.ok(css.includes('@container supply-pro (max-width: 459px)'));
+ assert.ok(css.includes('grid-template-columns:minmax(0,1fr) !important'));
+ assert.ok(css.includes('max-width:100% !important'));
+ assert.doesNotMatch(css,/overflow:\s*(hidden|clip)|display:\s*none/);
+ assert.ok(read('tests/browser/adminWorkspaceSmoke.mjs').includes('supplier directory internal overflow'));
+});

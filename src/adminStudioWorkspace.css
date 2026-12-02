@@ -3707,3 +3707,11 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel :is(.admin-video05-supply-art,.admin-video05-supplier-icon svg,.admin-video05-receipt-track > span,.admin-video05-payment-track > span) {animation:none !important; transition:none !important;}
 }
+
+/* Video 05 stage 8 — WebKit directory intrinsic-width regression (360px). */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls > label {display:block; min-width:0; max-width:100%;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls :is(input,select) {display:block; width:100% !important; min-width:0 !important; max-width:100% !important; box-sizing:border-box;}
+@container supply-pro (max-width: 459px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls {grid-template-columns:minmax(0,1fr) !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls > label:first-child {grid-column:auto;}
+}
