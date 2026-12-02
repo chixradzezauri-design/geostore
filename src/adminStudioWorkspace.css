@@ -238,16 +238,16 @@
   font-size: 18px !important; line-height: 1.45 !important; font-weight: 700 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-search input {
-  border-radius: 6px !important; min-height: 44px !important; box-shadow: none !important;
+  border-radius: 9px !important; min-height: 44px !important; box-shadow: none !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-unified-crm-context {
-  background: #f0f1f2 !important; color: #4d5d63 !important; border: 1px solid #d8dfe0 !important; border-radius: 6px !important; font-size: 12px !important; line-height: 1.6 !important;
+  background: #f0f1f2 !important; color: #4d5d63 !important; border: 1px solid #d8dfe0 !important; border-radius: 10px !important; font-size: 12px !important; line-height: 1.6 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-list {
   display: grid; gap: 12px;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-list > .admin-crm-user-card {
-  margin: 0 !important; padding: 14px !important; background: #fff !important; border-radius: 8px !important; box-shadow: none !important;
+  margin: 0 !important; padding: 14px !important; background: #fff !important; border-radius: 12px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-unified-crm-identity h4 {
   color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-size: 16px !important; font-weight: 700 !important; line-height: 1.5 !important;
@@ -259,40 +259,41 @@
   color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-size: 13px !important; font-weight: 600 !important; overflow-wrap: anywhere;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-unified-crm-note {
-  background: #f0f1f2 !important; border-radius: 4px !important; padding: 10px !important; font-size: 13px !important;
+  background: #f0f1f2 !important; border-radius: 9px !important; padding: 10px !important; font-size: 13px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-user-actions > button {
-  border-radius: 6px !important; font-size: 12px !important; font-weight: 600 !important; min-height: 44px !important; gap: 6px !important;
+  border-radius: 9px !important; font-size: 12px !important; font-weight: 600 !important; min-height: 44px !important; gap: 6px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-user-actions > button[aria-expanded] {
   color: #08765b !important; -webkit-text-fill-color: currentColor !important; background: #e2f3ec !important; border-color: #c2e4d8 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-edit-panel {
-  background: #f0f1f2 !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important;
+  background: #f0f1f2 !important; border: 1px solid #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-edit-panel > h5 {
   font-size: 14px !important; font-weight: 650 !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-edit-panel [data-admin-crm-action="save"] {
-  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; border-radius: 6px !important;
+  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; border-radius: 9px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 16px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 14px !important; padding: 16px !important;
+  box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel > h3 {
   font-size: 18px !important; line-height: 1.45 !important; font-weight: 700 !important; border-color: #d8dfe0 !important; padding-block-end: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-workspace-support-filters :is(input,select,button) {
-  min-height: 44px !important; border-radius: 6px !important; box-shadow: none !important;
+  min-height: 44px !important; border-radius: 9px !important; box-shadow: none !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel [data-admin-pro-support-summary] {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 6px !important; font-size: 12px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 10px !important; font-size: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-list {
   display: grid; gap: 12px;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-list > .admin-support-ticket {
-  margin: 0 !important; padding: 14px !important; border-radius: 8px !important; background: #fff !important; box-shadow: none !important;
+  margin: 0 !important; padding: 14px !important; border-radius: 12px !important; background: #fff !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-ticket-header {
   padding-block-end: 10px !important; border-color: #d8dfe0 !important;
@@ -307,25 +308,25 @@
   color: #4d5d63 !important; -webkit-text-fill-color: currentColor !important; font-size: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-status-actions {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 7px !important; padding: 4px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 10px !important; padding: 4px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-status-actions > button {
-  border-radius: 5px !important; min-height: 44px !important; font-size: 12px !important;
+  border-radius: 8px !important; min-height: 44px !important; font-size: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-ticket-controls > button[aria-expanded] {
-  background: #e2f3ec !important; color: #08765b !important; -webkit-text-fill-color: currentColor !important; border-color: #c2e4d8 !important; border-radius: 6px !important;
+  background: #e2f3ec !important; color: #08765b !important; -webkit-text-fill-color: currentColor !important; border-color: #c2e4d8 !important; border-radius: 9px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel :is(.admin-support-ticket-message,.admin-support-ticket-reply) {
-  border-radius: 6px !important; padding: 12px !important; font-size: 13px !important; line-height: 1.65 !important; overflow-wrap: anywhere;
+  border-radius: 10px !important; padding: 12px !important; font-size: 13px !important; line-height: 1.65 !important; overflow-wrap: anywhere;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-unified-support-thread {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 8px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-unified-support-thread-list > [data-admin-pro-thread-role="customer"] {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 7px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 10px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-unified-support-thread-list > [data-admin-pro-thread-role="admin"] {
-  background: #e2f3ec !important; border-color: #c2e4d8 !important; border-inline-start-color: #08765b !important; border-radius: 7px !important;
+  background: #e2f3ec !important; border-color: #c2e4d8 !important; border-inline-start-color: #08765b !important; border-radius: 10px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel [data-admin-pro-thread-role="admin"] > div > :is(b,span) {
   color: #08765b !important; -webkit-text-fill-color: currentColor !important;
@@ -334,10 +335,10 @@
   color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-size: 13px !important; line-height: 1.65 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-reply-form > textarea {
-  background: #fff !important; color: #152229 !important; border-color: #718187 !important; border-radius: 6px !important; box-shadow: none !important;
+  background: #fff !important; color: #152229 !important; border-color: #718187 !important; border-radius: 9px !important; box-shadow: none !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-reply-form > button {
-  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; border-radius: 6px !important; font-weight: 600 !important; min-height: 44px !important;
+  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; border-radius: 9px !important; font-weight: 600 !important; min-height: 44px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-reply-form > textarea:focus-visible {
   outline: 2px solid #08765b !important; outline-offset: 2px;
@@ -673,13 +674,13 @@
 
 /* Studio — staff and security. Presentation only; never alter authorization, warning or access state semantics. */
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-context {
-  background: #f0f1f2 !important; color: #4d5d63 !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 12px !important; line-height: 1.65 !important;
+  background: #f0f1f2 !important; color: #4d5d63 !important; border: 1px solid #d8dfe0 !important; border-radius: 10px !important; padding: 12px !important; line-height: 1.65 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-context > strong {
   font-size: 14px !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff > :is(.admin-staff-panel,.admin-staff-list-panel) {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 16px !important; box-shadow: none !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 14px !important; padding: 16px !important; box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-staff-panel > h3 {
   font-size: 18px !important; font-weight: 700 !important; line-height: 1.45 !important; border-color: #d8dfe0 !important;
@@ -688,19 +689,19 @@
   font-size: 18px !important; font-weight: 700 !important; line-height: 1.45 !important; min-width: 0; overflow-wrap: anywhere;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-staff-list-panel > div:first-child > button {
-  min-height: 44px !important; border-radius: 6px !important; background: #fff !important; border-color: #718187 !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
+  min-height: 44px !important; border-radius: 9px !important; background: #fff !important; border-color: #718187 !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff :is(.admin-staff-existing-form,.admin-staff-create-fields,.admin-unified-staff-permissions) :is(input:not([type="checkbox"]),select) {
-  border-radius: 6px !important; box-shadow: none !important;
+  border-radius: 9px !important; box-shadow: none !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff :is(.admin-staff-existing-form > button,.admin-staff-create-submit,[data-admin-staff-action="save"]) {
-  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; border-radius: 6px !important; font-weight: 600 !important; min-height: 44px !important; white-space: normal !important;
+  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; border-radius: 9px !important; font-weight: 600 !important; min-height: 44px !important; white-space: normal !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-permissions {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 12px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-staff-permission-grid > label {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 6px !important; font-size: 13px !important; line-height: 1.5 !important; color: #152229 !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 9px !important; font-size: 13px !important; line-height: 1.5 !important; color: #152229 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-staff-permission-grid > label:has(input:checked) {
   background: #e2f3ec !important; border-color: #08765b !important;
@@ -712,16 +713,17 @@
   accent-color: #08765b;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-summary > div {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 12px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 12px !important;
+  box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-summary > div > strong {
   color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-size: 24px !important; font-weight: 700 !important; line-height: 1.35 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-workspace-staff-filters :is(input,select,button) {
-  min-height: 44px !important; border-radius: 6px !important;
+  min-height: 44px !important; border-radius: 9px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff [data-admin-pro-staff-card] {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; box-shadow: none !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff [data-admin-pro-staff-card] > div:first-child > div:first-child > div:first-child > strong {
   font-size: 16px !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-weight: 700 !important; line-height: 1.5 !important; overflow-wrap: anywhere; min-width: 0;
@@ -730,7 +732,7 @@
   font-size: 13px !important; color: #4d5d63 !important; -webkit-text-fill-color: currentColor !important; line-height: 1.5 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-actions > button {
-  border-radius: 6px !important; font-weight: 600 !important; min-height: 44px !important;
+  border-radius: 9px !important; font-weight: 600 !important; min-height: 44px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-actions > button[aria-expanded] {
   background: #e2f3ec !important; color: #08765b !important; -webkit-text-fill-color: currentColor !important; border-color: #c2e4d8 !important;
@@ -745,16 +747,16 @@
   flex-wrap: wrap;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-permissions > div:last-child:has([data-admin-staff-action="save"]) > button {
-  min-height: 44px !important; border-radius: 6px !important; flex: 1 1 120px;
+  min-height: 44px !important; border-radius: 9px !important; flex: 1 1 120px;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-settings-panel .admin-security-notice {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 16px !important; box-shadow: none !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 14px !important; padding: 16px !important; box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-settings-panel .admin-security-notice > h3 {
   font-size: 18px !important; font-weight: 700 !important; line-height: 1.45 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-settings-panel .admin-unified-security-summary {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 6px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 10px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-settings-panel .admin-unified-security-summary > strong {
   color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-size: 15px !important;
@@ -1112,6 +1114,29 @@
 }
 @media (max-width: 639px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-studio-page-header .admin-pro-page-identity > h2 > .admin-studio-module-title-icon {inline-size: 28px; block-size: 28px; margin-inline-end: 7px;}
+}
+
+/* Emerald 3D — Stage 7: customer, support and staff workspace surfaces. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-crm-panel,.admin-broadcasts-panel) {
+  border-radius: 14px !important; box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-legacy-message-card {
+  border-radius: 12px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-unified-crm-identity h4,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-crm-panel .admin-crm-contact-line > b,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-support-panel .admin-support-ticket-meta > span,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-email {
+  overflow-wrap: anywhere; word-break: normal;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-workspace-crm-filters,.admin-crm-user-actions,.admin-crm-edit-panel,.admin-workspace-support-filters,.admin-support-reply-form,.admin-workspace-staff-filters,.admin-staff-create-fields,.admin-unified-staff-actions,.admin-unified-broadcast-form) :is(input,select,button,textarea):focus-visible {
+  outline: 2px solid #08765b !important; outline-offset: 2px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-broadcasts-panel .admin-unified-broadcast-form :is(input,textarea,button) {
+  border-radius: 9px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-staff .admin-unified-staff-summary > div > strong {
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
 }
 
 /* Emerald 3D — Stage 6: financial and supply workspace surfaces. */

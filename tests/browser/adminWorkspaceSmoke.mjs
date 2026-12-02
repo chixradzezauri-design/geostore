@@ -1026,6 +1026,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.ok(await shell.locator('[data-admin-pro-crm-summary]').isVisible());
           await shell.locator('.admin-workspace-crm-filters').getByRole('button',{name:'გასუფთავება',exact:true}).click();
           assert.equal(await shell.locator('#admin-workspace-crm-filter').inputValue(),'all');
+          const crmPaint=await shell.locator('.admin-crm-panel').evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(crmPaint.radius>=14&&crmPaint.shadow!=='none','Emerald CRM workspace retains depth');
           const segments=shell.locator('.admin-marketing-segments');
           await segments.getByRole('combobox',{name:'სეგმენტის ფილტრი'}).selectOption('vip');
           const metric=segments.locator('[data-admin-segment-card] > p.text-white');
@@ -1162,6 +1164,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
           });
           assert.ok(messageContrast>=4.5,'Support message text meets WCAG AA normal-text contrast on its own surface');
+          const supportPaint=await shell.locator('.admin-support-ticket').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(supportPaint.radius>=12&&supportPaint.shadow!=='none','Emerald support card retains depth');
         }
       }
       assert.equal(visualBaseline.length,Object.keys(modules).length,'Every permitted module has a visual baseline');
