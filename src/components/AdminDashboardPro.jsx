@@ -2990,6 +2990,7 @@ export default function AdminDashboardPro({
   }, [orders, expenses, products, analyticsPeriod]);
 
   const financialOverview = analyticsData;
+  const salesTrendMaxRevenue = financialOverview.salesTrend.reduce((max, item) => Math.max(max, item.revenue), 1);
   // Never describe missing, inaccessible or stale expense data as verified profit.
   // Computed finance datasets remain unchanged; this gates report presentation/export.
   const expensesVerifiedForReports = hasExpensesPermission && expensesReady && !expensesError;
@@ -6363,21 +6364,22 @@ export default function AdminDashboardPro({
               <p className="text-xs text-slate-400">კუპონით ბრუნვა არ ადასტურებს აქციის მიერ გამოწვეულ დამატებით გაყიდვას ან მოგებას. სარეკლამო ხარჯი, ვიზიტები, კონვერსია, ROI და კონკრეტულ Flash Sale კამპანიასთან კავშირი ჯერ არ იზომება.</p>
             </section>
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-              <div className="bg-slate-900/80 border border-cyan-500/30 p-4 sm:p-5 rounded-2xl space-y-3 shadow-lg">
+              <div className="admin-finance-trend-panel min-w-0 bg-slate-900/80 border border-cyan-500/30 p-4 sm:p-5 rounded-2xl space-y-3 shadow-lg">
                 <div className="flex items-center justify-between gap-3 border-b border-cyan-500/20 pb-3">
                   <h3 className="font-black text-white text-sm">გაყიდვების დინამიკა</h3>
                   <span className="text-[10px] text-slate-400">{analyticsPeriod === '30' || analyticsPeriod === '90' ? 'დღეების მიხედვით' : 'თვეების მიხედვით'}</span>
                 </div>
                 {!ordersVerifiedForReports ? <p className="text-amber-200 text-xs py-4">შეკვეთების სრული ისტორია ჯერ არ არის დადასტურებული.</p> : financialOverview.salesTrend.length === 0 ? <p className="text-slate-500 text-xs py-6">არჩეულ პერიოდში ჩაბარებული გაყიდვები არ არის.</p> : (
                   <div className="admin-analytics-trend-scroll max-w-full overflow-x-auto" role="region" aria-label="გაყიდვების დინამიკის გადახვევადი გრაფიკი" tabIndex={0}>
-                    <div className="admin-analytics-trend-bars flex items-end gap-1.5 h-44 pt-3" style={{ minWidth: `max(100%, ${financialOverview.salesTrend.length * 44}px)` }} role="list">
+                    <div className="admin-analytics-trend-bars flex items-end gap-1.5 h-44 pt-3" style={{ minWidth: `max(100%, ${financialOverview.salesTrend.length * 96}px)` }} role="list">
                       {financialOverview.salesTrend.map(point => {
-                        const maxRevenue = Math.max(1, ...financialOverview.salesTrend.map(item => item.revenue));
-                        const height = Math.max(0, (point.revenue / maxRevenue) * 100);
+                        const height = Math.max(0, Math.min(100, (point.revenue / salesTrendMaxRevenue) * 100));
                         return (
                           <div key={point.key} role="listitem" aria-label={`${point.label}: ${point.revenue.toFixed(2)} ₾ · ${point.orders} შეკვეთა`} className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-1" title={`${point.label}: ${point.revenue.toFixed(2)} ₾ · ${point.orders} შეკვეთა`}>
-                            <div className="admin-unified-chart-column" aria-hidden="true"><div data-admin-pro-finance-bar="true" className="w-full rounded-t-md bg-cyan-400/80 hover:bg-cyan-300 transition-colors" style={{ height: `${height}%` }} /></div>
-                            <span aria-hidden="true" className="text-[8px] text-slate-500 whitespace-nowrap">{point.label}</span>
+                            <span className="admin-finance-trend-value text-xs font-bold tabular-nums" aria-hidden="true">{point.revenue.toFixed(2)} ₾</span>
+                            <div className="admin-unified-chart-column" aria-hidden="true"><div data-admin-pro-finance-bar="true" data-finance-bar-positive={height > 0 ? "true" : "false"} className="w-full rounded-t-md bg-cyan-400/80 hover:bg-cyan-300 transition-colors" style={{ height: `${height}%` }} /></div>
+                            <span aria-hidden="true" className="admin-finance-trend-label text-[8px] text-slate-500 whitespace-nowrap">{point.label}</span>
+                            <span aria-hidden="true" className="admin-finance-trend-orders text-xs text-slate-400">{point.orders} შეკვეთა</span>
                           </div>
                         );
                       })}

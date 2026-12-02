@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('video 04 finance depth is scoped to Studio analytics and retains verified data guards',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 04 stage 1')[1];
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const prefix='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics';
+ assert.ok(css);
+ for(const line of css.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('.')))assert.ok(line.startsWith(prefix),line);
+ for(const token of ['data-admin-unified-net="loss"','data-admin-unified-net="pending"','data-finance-bar-positive="false"','admin-finance-trend-value','min-height:44px','prefers-reduced-motion'])assert.ok(css.includes(token),token);
+ assert.ok(app.includes('disabled={expenseExportBusy || !verifiedFinanceSnapshot || expensesLoading || Boolean(expenseMutationBusy)}'));
+ assert.ok(app.includes('!ordersVerifiedForReports ? <p className="text-amber-200 text-xs py-4">'));
+ assert.ok(app.includes('point.revenue.toFixed(2)'));
+ assert.ok(app.includes('Math.max(0, Math.min(100, (point.revenue / salesTrendMaxRevenue) * 100))'));
+ assert.ok(app.includes('data-finance-bar-positive={height > 0 ? "true" : "false"}'));
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events:\s*none/);
+});

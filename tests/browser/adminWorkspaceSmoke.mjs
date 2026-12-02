@@ -406,6 +406,12 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                     for(const item of scroll.querySelectorAll('[role="listitem"]')){
                       const rect=item.getBoundingClientRect();
                       if(rect.width>0&&rect.width<55.5)issues.push('finance chart column too narrow');
+                      const value=item.querySelector('.admin-finance-trend-value');
+                      const label=item.querySelector('.admin-finance-trend-label');
+                      const bar=item.querySelector('[data-admin-pro-finance-bar]');
+                      if(!value||!label||!bar||!value.textContent.includes('₾'))issues.push('finance chart exact value missing');
+                      if(value&&!fits(value.getBoundingClientRect(),rect))issues.push('finance chart value outside column');
+                      if(bar?.dataset.financeBarPositive==='false'&&bar.getBoundingClientRect().height>0.5)issues.push('finance zero value must not have a visible bar');
                     }
                   }
                 }else{

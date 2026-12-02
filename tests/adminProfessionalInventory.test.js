@@ -15,7 +15,7 @@ test('PRO inventory keeps verified recommendation and revision safeguards',()=>{
 
 test('video 03 planning-only tactile redesign keeps server safeguards and accessible controls',()=>{
  const app=read('src/components/AdminDashboardPro.jsx');
- const css=read('src/adminStudioWorkspace.css').split('/* Video 03 — sculpted replenishment workspace')[1];
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 03 — sculpted replenishment workspace')[1]?.split('/* Video 04 stage 1')[0];
  assert.ok(css);
  const prefix='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"]';
  for(const line of css.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('.')))assert.ok(line.startsWith(prefix),line);
