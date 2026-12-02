@@ -71,12 +71,15 @@ export default function AdminSupplierWorkspace({adminUserId,loadSession,supabase
   };
   return <section className="admin-supplier-workspace min-w-0 space-y-4" aria-labelledby="admin-supplier-workspace-title" aria-busy={busy}>
     <div className="flex flex-wrap items-start justify-between gap-2">
-      <div className="min-w-0"><h3 id="admin-supplier-workspace-title" className="text-sm font-black text-white">სერვერული მომწოდებლები</h3><p className="text-xs text-slate-400">სხვა მოწყობილობიდან ცვლილებების სანახავად განაახლეთ სია. ადგილობრივი დაგეგმვა ცალკეა.</p></div>
+      <div className="min-w-0"><h3 id="admin-supplier-workspace-title" tabIndex={-1} className="text-sm font-black text-white">სერვერული მომწოდებლები</h3><p className="text-xs text-slate-400">სხვა მოწყობილობიდან ცვლილებების სანახავად განაახლეთ სია. ადგილობრივი დაგეგმვა ცალკეა.</p></div>
       <button type="button" className={action} disabled={busy} onClick={()=>void run('loading')}>სერვერული სიის განახლება</button>
     </div>
     <p data-supplier-state={phase} role="status" className="text-xs text-slate-300">{phase==='ready'?'სერვერული სია დადასტურებულია · '+rows.length+' ჩანაწერი':phase==='loading'?'სერვერული სია იტვირთება…':phase==='saving'?'ცვლილება და სია მოწმდება…':'სერვერული სია ვერ დადასტურდა. ცვლილებები დაბლოკილია.'}</p>
     {error&&<p role="alert" className="text-xs text-amber-200 break-words">{error} განაახლეთ სია ხელახალ შენახვამდე.</p>}
     {notice&&<p role="status" className="text-xs text-emerald-300">{notice}</p>}
+    {ready&&<div className="admin-video05-supplier-counts" aria-label="დადასტურებული მომწოდებლების რაოდენობა">
+      {[['all','სულ',rows.length],['active','აქტიური',rows.filter(row=>row.is_active).length],['archived','არქივი',rows.filter(row=>!row.is_active).length]].map(([key,label,count])=><button key={key} type="button" data-video05-supplier-count={key} aria-pressed={filter===key} onClick={()=>setFilter(key)}><span>{label}</span><strong>{count}</strong></button>)}
+    </div>}
     <form onSubmit={submit} aria-label="სერვერული მომწოდებლის მართვა" className="admin-unified-supplier-form grid grid-cols-1 sm:grid-cols-2 gap-2">
       <label className="min-w-0 text-xs text-slate-300">სერვერული მომწოდებლის სახელი<input aria-label="სერვერული მომწოდებლის სახელი" className={control+' block w-full mt-1'} required maxLength={100} readOnly={editing!==null} disabled={!ready} value={draft.name} onChange={e=>setDraft(old=>({...old,name:e.target.value}))}/></label>
       <label className="min-w-0 text-xs text-slate-300">საკომისიო (%)<input aria-label="სერვერული საკომისიო" type="number" inputMode="decimal" min="0" max="100" step="0.01" required className={control+' block w-full mt-1'} disabled={!ready} value={draft.commission} onChange={e=>setDraft(old=>({...old,commission:e.target.value}))}/></label>
@@ -86,8 +89,8 @@ export default function AdminSupplierWorkspace({adminUserId,loadSession,supabase
     </form>
     {ready&&<>
       <div className="flex flex-wrap gap-2"><input type="search" aria-label="სერვერული მომწოდებლის ძიება" className={control+' flex-1'} value={search} onChange={e=>setSearch(e.target.value)} placeholder="სახელის ძიება"/><select aria-label="სერვერული მომწოდებლის სტატუსი" className={control} value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">ყველა</option><option value="active">აქტიური</option><option value="archived">არქივი</option></select></div>
-      <p role="status" className="text-xs text-slate-400">ნაჩვენებია {matching.length} / {rows.length}</p>
-      {matching.length===0&&<p className="text-xs text-slate-400">შესაბამისი სერვერული მომწოდებელი არ არის.</p>}
+      <div className="admin-video05-filter-result"><p role="status" className="text-xs text-slate-400">ნაჩვენებია {matching.length} / {rows.length}</p>{(search||filter!=='all')&&<button type="button" className={action} onClick={()=>{setSearch('');setFilter('all');}}>ფილტრების გასუფთავება</button>}</div>
+      {matching.length===0&&<p className="admin-video05-empty text-xs text-slate-400">{rows.length===0?'დადასტურებული სერვერული სია ცარიელია. დაამატეთ მომწოდებელი ან გამოიყენეთ უსაფრთხო იმპორტი.':'ამ ფილტრებით მომწოდებელი ვერ მოიძებნა.'}</p>}
       <div className="admin-unified-supplier-list grid grid-cols-1 sm:grid-cols-2 gap-2">{matching.map(row=><article key={row.id} className="admin-supplier-card min-w-0 rounded-xl border border-slate-700 p-3 space-y-2"><h4 className="text-sm font-bold text-white break-words">{row.name}</h4><div className="admin-pro-supplier-meta"><p className="text-xs text-slate-300">საკომისიო: <strong className="tabular-nums">{row.commission}%</strong></p><span data-admin-pro-supplier-status={row.is_active?"active":"archived"}>{row.is_active?'აქტიური':'არქივი'}</span></div><div className="flex flex-wrap gap-2"><button type="button" aria-label={'სერვერული საკომისიოს შეცვლა: '+row.name} className={action} onClick={()=>{setEditing(row);setDraft({name:row.name,commission:String(row.commission)});}}>რედაქტირება</button><button type="button" aria-label={(row.is_active?'არქივში გადატანა: ':'გააქტიურება: ')+row.name} className={action} onClick={()=>toggle(row)}>{row.is_active?'არქივი':'გააქტიურება'}</button></div></article>)}</div>
       <div className="rounded-xl border border-slate-700 p-3 space-y-2">
         <h4 className="text-sm font-black text-white">ადგილობრივი ჩანაწერების უსაფრთხო იმპორტი</h4>

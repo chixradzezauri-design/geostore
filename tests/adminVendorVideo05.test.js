@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('video 05 supply command navigation remains owner scoped and uses actual mounted headings',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),supplier=read('src/components/AdminSupplierWorkspace.jsx'),purchase=read('src/components/AdminPurchaseWorkspace.jsx');
+ assert.ok(app.includes("isOwner && visibleAdminTab === 'vendors' && <nav"));
+ for(const [code,id] of [[app,'admin-video05-local-title'],[supplier,'admin-supplier-workspace-title'],[purchase,'admin-purchase-title']])assert.ok(code.includes('id="'+id+'" tabIndex={-1}'));
+ assert.ok(app.includes("section.scrollIntoView({block:'start',behavior:'auto'})"));
+ assert.ok(supplier.includes('ready&&<div className="admin-video05-supplier-counts"'));
+ assert.ok(supplier.includes('aria-pressed={filter===key}'));
+ assert.ok(supplier.includes("setSearch('');setFilter('all')"));
+ assert.ok(purchase.includes("!orders.some(o=>status==='all'||o.status===status)"));
+});
+test('video 05 sculpted supply style is studio scoped and keeps controls accessible',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 05 stage 1')[1];
+ const prefix='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel';
+ for(const line of css.split('\n').map(x=>x.trim()).filter(x=>x.startsWith('.')))assert.ok(line.startsWith(prefix),line);
+ for(const token of ['admin-video05-supply-art','admin-video05-supplier-counts','data-admin-pro-supply-metric','min-height:44px','font-size:16px','prefers-reduced-motion:reduce'])assert.ok(css.includes(token),token);
+});

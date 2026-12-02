@@ -8372,12 +8372,29 @@ export default function AdminDashboardPro({
 
         {(visibleAdminTab === 'vendors' || adminContentTab === 'vendors') && (
           <div className="admin-vendors-panel space-y-4">
-            <div className="admin-unified-supply-context"><h3>მომარაგების მართვა</h3><p>სერვერული მომწოდებლები, შესყიდვები და მხოლოდ ამ მოწყობილობაზე შენახული დაგეგმვის ჩანაწერები ერთმანეთისგან გამოყოფილია.</p></div>
+            <div className="admin-unified-supply-context admin-video05-command">
+              <div className="admin-video05-hero">
+                <svg className="admin-video05-supply-art" viewBox="0 0 112 96" aria-hidden="true" focusable="false">
+                  <ellipse cx="57" cy="84" rx="49" ry="8" fill="#123c2d" opacity=".13"/>
+                  <path d="M9 61 56 40 103 61 56 83Z" fill="#d1bd91"/>
+                  <path d="M9 61 56 83 56 88 9 66Z" fill="#9c8055"/><path d="M56 83 103 61 103 66 56 88Z" fill="#755c38"/>
+                  <path d="M16 35 48 20 79 35 47 51Z" fill="#b5e5ca"/><path d="M16 35 47 51 47 75 16 59Z" fill="#378f70"/><path d="M47 51 79 35 79 59 47 75Z" fill="#176047"/>
+                  <path d="M31 28 63 43 56 47 24 32Z" fill="#e3f6de"/><path d="M56 47 63 43 63 55 56 59Z" fill="#a9c8ae"/>
+                  <path d="M54 16 76 5 99 16 77 28Z" fill="#f8e5b3"/><path d="M54 16 77 28 77 49 54 37Z" fill="#caa461"/><path d="M77 28 99 16 99 37 77 49Z" fill="#9c753b"/>
+                  <path d="M64 11 87 22 81 25 58 14Z" fill="#fff4d7"/><path d="M81 25 87 22 87 34 81 37Z" fill="#e5d1a0"/>
+                  <circle cx="91" cy="67" r="13" fill="#0d5744" stroke="#90d8b4" strokeWidth="2"/><path d="m85 67 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                <div className="min-w-0"><span className="admin-video05-eyebrow">SUPPLY · 3D PRO</span><h3>მომარაგების მართვა</h3><p>სერვერული მომწოდებლები, შესყიდვები და მხოლოდ ამ მოწყობილობაზე შენახული დაგეგმვის ჩანაწერები ერთმანეთისგან გამოყოფილია.</p></div>
+              </div>
+              {isOwner && visibleAdminTab === 'vendors' && <nav aria-label="მომარაგების სწრაფი ნავიგაცია" className="admin-video05-nav">
+                {[['admin-supplier-workspace-title','მომწოდებლები'],['admin-purchase-title','შესყიდვები'],['admin-video05-local-title','ლოკალური დაგეგმვა']].map(([id,label])=><button key={id} type="button" onClick={()=>{const section=document.getElementById(id);if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:'auto'});}}}>{label}</button>)}
+              </nav>}
+            </div>
             {isOwner && visibleAdminTab === 'vendors' && <React.Suspense fallback={<AdminSectionLoading />}><AdminSupplierWorkspace key={adminUserId} adminUserId={adminUserId} loadSession={()=>supabase.auth.getSession()} supabaseUrl={SUPABASE_URL} apiKey={SUPABASE_ANON_KEY} localRows={vendorsList}/></React.Suspense>}
             {isOwner && visibleAdminTab === 'vendors' && <React.Suspense fallback={<AdminSectionLoading />}><AdminPurchaseWorkspace key={'purchases-'+adminUserId} adminUserId={adminUserId} loadSession={()=>supabase.auth.getSession()} supabaseUrl={SUPABASE_URL} apiKey={SUPABASE_ANON_KEY} products={products} refreshProducts={refreshProducts}/></React.Suspense>}
             {visibleAdminTab === 'admin_visual_editor' && <p className="text-xs text-slate-400">სერვერული მომწოდებლების მართვა ხელმისაწვდომია რეალურ განყოფილებაში, არა დიზაინის წინასწარ ხედში.</p>}
             <div className="admin-local-vendor-entry-panel min-w-0 border space-y-4">
-              <h3 className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
+              <h3 id="admin-video05-local-title" tabIndex={-1} className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <Store className="w-5 h-5 text-emerald-400" /> {editingVendorId !== null ? "ლოკალური საკომისიოს რედაქტირება" : "ლოკალური დაგეგმვის ჩანაწერი"}
               </h3>
               <p className="admin-unified-local-supply-notice text-xs text-amber-200">მომწოდებლების დაგეგმვის სია ინახება მხოლოდ ამ მოწყობილობაზე. საკომისიო არ ცვლის შეკვეთების ფასებსა და ფინანსურ ანგარიშებს.</p>
