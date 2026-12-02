@@ -214,6 +214,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         const activeNav=shell.locator('[data-admin-visual-nav-item="true"][aria-current="page"]');
         assert.equal(await activeNav.count(),1,'Exactly one active authorized navigation item');
         assert.ok((await shell.locator('.admin-pro-section-context').textContent())?.trim(),'Active group context is visible');
+        if(tab==='vendors'){
+          await shell.locator('.admin-supplier-workspace [data-supplier-state="ready"]').waitFor({state:'visible'});
+          await shell.locator('.admin-purchase-workspace [data-purchase-state="ready"]').waitFor({state:'visible'});
+          await shell.locator('.admin-video05-payment-center [data-admin-pro-supply-metric="balance_tetri"]').waitFor({state:'visible'});
+        }
         // Reuse the same intercepted session, no extra deploy or login per width.
         // Resize before mutating any local fixture UI and restore the entry width.
         if (width === widths[0]) {
@@ -464,6 +469,38 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(supplyIssues,[],engine+' '+targetWidth+'px: inventory and supply controls stay inside their regions');
+              if(tab==='vendors'){
+                const issues=await shell.locator('.admin-vendors-panel').evaluate(scope=>{
+                  const issues=[],outer=scope.getBoundingClientRect();
+                  for(const panel of scope.querySelectorAll('.admin-video05-command,.admin-supplier-workspace,.admin-purchase-workspace,.admin-video05-payment-center,.admin-video05-history,.admin-video05-import-center,.admin-local-vendor-entry-panel,.admin-local-vendor-list-panel')){
+                    const r=panel.getBoundingClientRect();
+                    if(r.width<1||r.left<outer.left-2||r.right>outer.right+2)issues.push('panel bounds '+panel.className);
+                  }
+                  for(const node of scope.querySelectorAll('button,input,select,textarea')){
+                    const r=node.getBoundingClientRect(),style=getComputedStyle(node);
+                    if(!r.width||!r.height||style.visibility!=='visible')continue;
+                    if(r.left<outer.left-2||r.right>outer.right+2||r.height<43.5)issues.push('control bounds '+(node.getAttribute('aria-label')||node.textContent.trim().slice(0,50)||node.tagName));
+                    if((node.tagName==='INPUT'||node.tagName==='SELECT')&&innerWidth<640&&parseFloat(style.fontSize)<15.5)issues.push('mobile native font '+(node.getAttribute('aria-label')||node.tagName));
+                  }
+                  for(const node of scope.querySelectorAll('.admin-video05-supplier-counts button,.admin-video05-history-counts button,.admin-video05-import-counts button,.admin-video05-local-tag,.admin-video05-nav button')){
+                    if(parseFloat(getComputedStyle(node).fontSize)<12)issues.push('vendor label size');
+                  }
+                  const directory=scope.querySelector('.admin-video05-directory-controls');
+                  if(directory){
+                    if(directory.scrollWidth>directory.clientWidth+2)issues.push('supplier directory internal overflow');
+                    for(const label of directory.querySelectorAll('label')){
+                      if(label.scrollWidth>label.clientWidth+2)issues.push('supplier directory label internal overflow');
+                    }
+                    if(scope.clientWidth<460&&getComputedStyle(directory).gridTemplateColumns.trim().split(/\s+/).length!==1)issues.push('supplier directory must stack at narrow workspace widths');
+                  }
+                  for(const node of scope.querySelectorAll('.admin-supplier-card,[data-admin-pro-supply-metric]')){
+                    const s=getComputedStyle(node);
+                    if(parseFloat(s.borderTopLeftRadius)<10||s.boxShadow==='none')issues.push('vendor metric depth');
+                  }
+                  return issues;
+                });
+                assert.deepEqual(issues,[],engine+' '+targetWidth+'px: video 05 vendor workspace geometry and native controls');
+              }
               if(tab==='replenishment'){
                 const issues=await shell.evaluate(root=>{
                   const result=[];
@@ -1237,6 +1274,18 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const supplierPaint=await supplier.locator('.admin-supplier-card').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
           assert.ok(supplierPaint.radius>=12&&supplierPaint.shadow!=='none','Emerald supplier card retains depth');
           assert.equal(await supplier.locator('[data-admin-pro-supplier-status="active"]').count(),1,'Active supplier status retains server identity');
+          await supplier.locator('[data-video05-supplier-count="archived"]').click();
+          assert.equal(await supplier.locator('.admin-supplier-card').count(),0);
+          await supplier.locator('[data-video05-supplier-count="all"]').click();
+          await supplier.getByRole('searchbox',{name:'სერვერული მომწოდებლის ძიება'}).fill('not-a-fixture');
+          assert.equal(await supplier.locator('.admin-supplier-card').count(),0);
+          await supplier.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).click();
+          assert.equal(await supplier.locator('.admin-supplier-card').count(),1);
+          await purchase.locator('[data-video05-history-status="all"]').click();
+          assert.equal(await purchase.getByRole('combobox',{name:'შესყიდვის სტატუსი',exact:true}).inputValue(),'all');
+          assert.ok(await purchase.locator('.admin-video05-payment-zero').isVisible(),'Zero verified balance has no fabricated ratio');
+          await shell.locator('.admin-video05-nav').getByRole('button',{name:'ლოკალური დაგეგმვა',exact:true}).click();
+          assert.equal(await page.evaluate(()=>document.activeElement?.id),'admin-video05-local-title','Vendor jump focuses the actual local heading');
         }
         if (tab === 'users') {
           await page.locator('#admin-workspace-crm-filter').selectOption('vip');

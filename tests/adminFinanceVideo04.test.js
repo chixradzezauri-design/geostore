@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('video 04 finance depth is scoped to Studio analytics and retains verified data guards',()=>{
- const css=read('src/adminStudioWorkspace.css').split('/* Video 04 stage 1')[1];
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 04 stage 1')[1]?.split('/* Video 05 stage 1')[0];
  const app=read('src/components/AdminDashboardPro.jsx');
  const prefix='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics';
  assert.ok(css);

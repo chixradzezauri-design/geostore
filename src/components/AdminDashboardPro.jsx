@@ -1,3 +1,4 @@
+import {localVendorDirectory} from '../utils/localVendorReview.js';
 // src/components/AdminDashboardPro.jsx - Ultimate Full Elite Edition with Advanced Order Details Modal
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { 
@@ -2166,6 +2167,9 @@ export default function AdminDashboardPro({
   const couponMutationRef = useRef(null);
   const [vendorForm, setVendorForm] = useState({ name: '', commission: '' });
   const [vendorSearch, setVendorSearch] = useState('');
+  const [vendorSort, setVendorSort] = useState('name');
+  const [vendorPage, setVendorPage] = useState(1);
+  const localVendorView = useMemo(() => localVendorDirectory(vendorsList,{search:vendorSearch,sort:vendorSort,page:vendorPage}),[vendorsList,vendorSearch,vendorSort,vendorPage]);
   const [editingVendorId, setEditingVendorId] = useState(null);
   
   const [newCatName, setNewCatName] = useState('');
@@ -8372,12 +8376,29 @@ export default function AdminDashboardPro({
 
         {(visibleAdminTab === 'vendors' || adminContentTab === 'vendors') && (
           <div className="admin-vendors-panel space-y-4">
-            <div className="admin-unified-supply-context"><h3>მომარაგების მართვა</h3><p>სერვერული მომწოდებლები, შესყიდვები და მხოლოდ ამ მოწყობილობაზე შენახული დაგეგმვის ჩანაწერები ერთმანეთისგან გამოყოფილია.</p></div>
+            <div className="admin-unified-supply-context admin-video05-command">
+              <div className="admin-video05-hero">
+                <svg className="admin-video05-supply-art" viewBox="0 0 112 96" aria-hidden="true" focusable="false">
+                  <ellipse cx="57" cy="84" rx="49" ry="8" fill="#123c2d" opacity=".13"/>
+                  <path d="M9 61 56 40 103 61 56 83Z" fill="#d1bd91"/>
+                  <path d="M9 61 56 83 56 88 9 66Z" fill="#9c8055"/><path d="M56 83 103 61 103 66 56 88Z" fill="#755c38"/>
+                  <path d="M16 35 48 20 79 35 47 51Z" fill="#b5e5ca"/><path d="M16 35 47 51 47 75 16 59Z" fill="#378f70"/><path d="M47 51 79 35 79 59 47 75Z" fill="#176047"/>
+                  <path d="M31 28 63 43 56 47 24 32Z" fill="#e3f6de"/><path d="M56 47 63 43 63 55 56 59Z" fill="#a9c8ae"/>
+                  <path d="M54 16 76 5 99 16 77 28Z" fill="#f8e5b3"/><path d="M54 16 77 28 77 49 54 37Z" fill="#caa461"/><path d="M77 28 99 16 99 37 77 49Z" fill="#9c753b"/>
+                  <path d="M64 11 87 22 81 25 58 14Z" fill="#fff4d7"/><path d="M81 25 87 22 87 34 81 37Z" fill="#e5d1a0"/>
+                  <circle cx="91" cy="67" r="13" fill="#0d5744" stroke="#90d8b4" strokeWidth="2"/><path d="m85 67 4 4 8-9" fill="none" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+                <div className="min-w-0"><span className="admin-video05-eyebrow">SUPPLY · 3D PRO</span><h3>მომარაგების მართვა</h3><p>სერვერული მომწოდებლები, შესყიდვები და მხოლოდ ამ მოწყობილობაზე შენახული დაგეგმვის ჩანაწერები ერთმანეთისგან გამოყოფილია.</p></div>
+              </div>
+              {isOwner && visibleAdminTab === 'vendors' && <nav aria-label="მომარაგების სწრაფი ნავიგაცია" className="admin-video05-nav">
+                {[['admin-supplier-workspace-title','მომწოდებლები'],['admin-purchase-title','შესყიდვები'],['admin-video05-local-title','ლოკალური დაგეგმვა']].map(([id,label])=><button key={id} type="button" onClick={()=>{const section=document.getElementById(id);if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start',behavior:'auto'});}}}>{label}</button>)}
+              </nav>}
+            </div>
             {isOwner && visibleAdminTab === 'vendors' && <React.Suspense fallback={<AdminSectionLoading />}><AdminSupplierWorkspace key={adminUserId} adminUserId={adminUserId} loadSession={()=>supabase.auth.getSession()} supabaseUrl={SUPABASE_URL} apiKey={SUPABASE_ANON_KEY} localRows={vendorsList}/></React.Suspense>}
             {isOwner && visibleAdminTab === 'vendors' && <React.Suspense fallback={<AdminSectionLoading />}><AdminPurchaseWorkspace key={'purchases-'+adminUserId} adminUserId={adminUserId} loadSession={()=>supabase.auth.getSession()} supabaseUrl={SUPABASE_URL} apiKey={SUPABASE_ANON_KEY} products={products} refreshProducts={refreshProducts}/></React.Suspense>}
             {visibleAdminTab === 'admin_visual_editor' && <p className="text-xs text-slate-400">სერვერული მომწოდებლების მართვა ხელმისაწვდომია რეალურ განყოფილებაში, არა დიზაინის წინასწარ ხედში.</p>}
             <div className="admin-local-vendor-entry-panel min-w-0 border space-y-4">
-              <h3 className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
+              <h3 id="admin-video05-local-title" tabIndex={-1} className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <Store className="w-5 h-5 text-emerald-400" /> {editingVendorId !== null ? "ლოკალური საკომისიოს რედაქტირება" : "ლოკალური დაგეგმვის ჩანაწერი"}
               </h3>
               <p className="admin-unified-local-supply-notice text-xs text-amber-200">მომწოდებლების დაგეგმვის სია ინახება მხოლოდ ამ მოწყობილობაზე. საკომისიო არ ცვლის შეკვეთების ფასებსა და ფინანსურ ანგარიშებს.</p>
@@ -8392,23 +8413,28 @@ export default function AdminDashboardPro({
             </div>
             <div className="admin-local-vendor-list-panel min-w-0 border space-y-4">
               <h3 className="font-black text-white text-base">ლოკალური მომწოდებლები ({vendorsList?.length || 0})</h3>
-              <div className="flex flex-wrap items-end gap-2"><div className="min-w-0 flex-1"><label htmlFor="admin-workspace-vendor-search" className="block text-xs text-slate-300 mb-1">მომწოდებლის ძიება</label><input id="admin-workspace-vendor-search" type="search" value={vendorSearch} onChange={e => setVendorSearch(e.target.value)} placeholder="სახელის ძიება" className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white text-xs" /></div>{vendorSearch && <button type="button" onClick={() => setVendorSearch('')} className="rounded-xl bg-slate-800 px-3 text-xs text-slate-200">გასუფთავება</button>}</div>
-              {!(vendorsList || []).some(v => String(v.name || '').toLocaleLowerCase().includes(vendorSearch.trim().toLocaleLowerCase())) && <p className="text-xs text-slate-400">მომწოდებელი ვერ მოიძებნა.</p>}
+              <div className="admin-video05-local-summary" aria-label="ლოკალური ჩანაწერების ხარისხი">{[['სულ',localVendorView.total],['დუბლირებული სახელები (ჩანაწერები)',localVendorView.duplicates],['შესასწორებელი',localVendorView.invalid]].map(([label,count])=><div key={label}><span>{label}</span><strong>{count}</strong></div>)}</div>
+              <div className="admin-video05-local-controls"><label htmlFor="admin-workspace-vendor-search">მომწოდებლის ძიება<input id="admin-workspace-vendor-search" type="search" value={vendorSearch} onChange={e => {setVendorSearch(e.target.value);setVendorPage(1);}} placeholder="სახელის ძიება" className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 text-white text-xs" /></label><label>დალაგება<select aria-label="ლოკალური მომწოდებლების დალაგება" value={vendorSort} onChange={e=>{setVendorSort(e.target.value);setVendorPage(1);}} className="w-full"><option value="name">სახელის მიხედვით</option><option value="commission-high">მაღალი საკომისიო</option><option value="commission-low">დაბალი საკომისიო</option></select></label>{(vendorSearch||vendorSort!=='name')&&<button type="button" onClick={()=>{setVendorSearch('');setVendorSort('name');setVendorPage(1);}} className="rounded-xl bg-slate-800 px-3 text-xs text-slate-200">გასუფთავება</button>}</div>
+              <p role="status">ნაპოვნია {localVendorView.matched} / {localVendorView.total}</p>
+              {localVendorView.matched===0&&<p className="admin-video05-empty text-xs text-slate-400">{localVendorView.total===0?'ამ მოწყობილობაზე ჩანაწერები არ არის.':'მომწოდებელი ვერ მოიძებნა.'}</p>}
               <div className="admin-vendor-list grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {(vendorsList || []).filter(v => String(v.name || '').toLocaleLowerCase().includes(vendorSearch.trim().toLocaleLowerCase())).map(v => (
-                  <div key={v.id} className="admin-vendor-card min-w-0 p-3 rounded-xl border flex flex-col gap-2 text-xs">
+                {localVendorView.rows.map(({row:v,index,valid,duplicate}) => (
+                  <div key={String(v?.id??'invalid')+'-'+index} className="admin-vendor-card min-w-0 p-3 rounded-xl border flex flex-col gap-2 text-xs">
                     <div>
-                      <h4 className="font-bold text-white text-sm">{v.name}</h4>
-                      <p className="text-emerald-400 font-bold mt-0.5">კომისია: {v.commission}%</p>
+                      <h4 className="font-bold text-white text-sm">{String(v?.name??'უსახელო ჩანაწერი')}</h4>
+                      <p className="text-emerald-400 font-bold mt-0.5">კომისია: {valid?valid.commission+'%':'—'}</p>
+                      {valid&&<div className="admin-video05-local-track" aria-hidden="true"><span style={{width:valid.commission+'%'}}/></div>}
+                      {(!valid||duplicate)&&<p className="admin-video05-local-warning">{!valid?'მონაცემები შესასწორებელია. ':''}{duplicate?'სახელი მეორდება — იმპორტი დაბლოკილია.':''}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[9px] font-black">{v.status}</span>
-                      <button type="button" onClick={() => { setEditingVendorId(v.id); setVendorForm({ name: v.name || "", commission: String(v.commission ?? "") }); }} aria-label={`საკომისიოს შეცვლა: ${v.name}`} className="admin-workspace-secondary-action rounded-xl bg-slate-800 px-3 text-slate-200">რედაქტირება</button>
-                      <button type="button" aria-label={`მომწოდებლის წაშლა: ${v.name}`} onClick={() => handleDeleteVendor(v.id)} className="admin-workspace-danger-action text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4" /></button>
+                      <span className="admin-video05-local-tag">მხოლოდ ამ მოწყობილობაზე</span>
+                      {v?.id!=null&&<><button type="button" disabled={!isOwner} onClick={() => { if(!isOwner)return; if((vendorForm.name||vendorForm.commission)&&editingVendorId!==v.id&&!window.confirm('შეუნახავი მონახაზი შეიცვალოს?'))return; if(editingVendorId!==v.id){setEditingVendorId(v.id); setVendorForm({ name: String(v.name||""), commission: String(v.commission ?? "") });} const heading=document.getElementById('admin-video05-local-title');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start',behavior:'auto'}); }} aria-label={`საკომისიოს შეცვლა: ${v.name}`} className="admin-workspace-secondary-action rounded-xl bg-slate-800 px-3 text-slate-200">რედაქტირება</button>
+                      <button type="button" disabled={!isOwner} aria-label={`მომწოდებლის წაშლა: ${v.name}`} onClick={() => handleDeleteVendor(v.id)} className="admin-workspace-danger-action text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4" /></button></>}
                     </div>
                   </div>
                 ))}
               </div>
+              {localVendorView.pages>1&&<nav className="admin-video05-local-pages" aria-label="ლოკალური მომწოდებლების გვერდები"><button type="button" disabled={localVendorView.page===1} onClick={()=>setVendorPage(localVendorView.page-1)}>წინა</button><span role="status">{localVendorView.page} / {localVendorView.pages}</span><button type="button" disabled={localVendorView.page===localVendorView.pages} onClick={()=>setVendorPage(localVendorView.page+1)}>შემდეგი</button></nav>}
             </div>
           </div>
         )}
