@@ -59,6 +59,7 @@ import { compareBusinessPeriods, forecastBusinessSales, georgianBusinessDay } fr
 import { analyzeBusinessCustomers } from '../utils/businessCustomerAnalytics.js';
 import { analyzeBusinessCampaigns } from '../utils/businessCampaignAnalytics.js';
 import { financeVisualWidths, financeVisualShare } from '../utils/financeVisualWidths.js';
+import { filterFinanceStockGroups } from '../utils/financeStockAlerts.js';
 const AdminSupplierWorkspace = React.lazy(() => import('./AdminSupplierWorkspace'));
 const AdminPurchaseWorkspace = React.lazy(() => import('./AdminPurchaseWorkspace'));
 const AdminMarketingSegments = React.lazy(() => import('./AdminMarketingSegments.jsx'));
@@ -1316,6 +1317,8 @@ export default function AdminDashboardPro({
   const [orderStatusFilter, setOrderStatusFilter] = useState('ყველა');
   const [orderPageByStatus, setOrderPageByStatus] = useState({});
   const [analyticsPeriod, setAnalyticsPeriod] = useState('all');
+  const [financeStockQuery, setFinanceStockQuery] = useState('');
+  const [financeStockFilter, setFinanceStockFilter] = useState('all');
   const [businessComparisonDays, setBusinessComparisonDays] = useState(30);
   const [businessForecastHorizon, setBusinessForecastHorizon] = useState(7);
   const [businessCustomerDays, setBusinessCustomerDays] = useState(30);
@@ -3011,6 +3014,13 @@ export default function AdminDashboardPro({
     () => groupLowStockInventory(financialOverview.lowStockProducts),
     [financialOverview.lowStockProducts]
   );
+  const financeStockCounts = useMemo(() => {
+    const all = financialOverview.lowStockProducts.length;
+    const out = financialOverview.lowStockProducts.filter(position => position._stockValue === 0).length;
+    return {all,out,low:all-out};
+  }, [financialOverview.lowStockProducts]);
+  const filteredFinanceStockGroups = useMemo(() => filterFinanceStockGroups(lowStockGroups,financeStockQuery,financeStockFilter),[lowStockGroups,financeStockQuery,financeStockFilter]);
+  const financeStockVisibleCount = filteredFinanceStockGroups.reduce((sum,group)=>sum+group.positions.length,0);
   const incomeSources = analyticsData.incomeSources;
   const expenseBreakdown = analyticsData.expenseBreakdown;
 
@@ -6394,7 +6404,7 @@ export default function AdminDashboardPro({
                 )}
                 <p className="text-[10px] text-slate-400">ჯამური ბრუნვა: <b className="text-cyan-300">{ordersVerifiedForReports ? financialOverview.salesTrend.reduce((sum, point) => sum + point.revenue, 0).toFixed(2) + " ₾" : "—"}</b> · ჩაბარებული შეკვეთები: {ordersVerifiedForReports ? financialOverview.salesTrend.reduce((sum, point) => sum + point.orders, 0) : "—"}</p>
               </div>
-              <div className="min-w-0 bg-slate-900/80 border border-amber-500/30 p-3 sm:p-4 rounded-2xl space-y-3 shadow-xl">
+              <div className="admin-finance-stock-panel min-w-0 bg-slate-900/80 border border-amber-500/30 p-3 sm:p-4 rounded-2xl space-y-3 shadow-xl">
                 <div className="flex items-start justify-between gap-2 border-b border-amber-500/20 pb-2">
                   <div className="min-w-0">
                     <h3 className="font-black text-white text-sm">მარაგის გაფრთხილებები</h3>
@@ -6406,32 +6416,40 @@ export default function AdminDashboardPro({
                   </div>
                 </div>
                 {financialOverview.lowStockProducts.length === 0 ? (
-                  <p className="text-emerald-300 text-xs py-3">ყველა პროდუქტს საკმარისი მარაგი აქვს ან მარაგი მითითებული არ არის.</p>
+                  <p className="text-emerald-300 text-xs py-3">ხელმისაწვდომ მონაცემებში 0–5 ერთეულის მარაგის პოზიცია არ მოიძებნა. მიუთითებელი მარაგი ამ ანგარიშში არ ითვლება.</p>
                 ) : (
                   <>
-                    <div className="flex items-center justify-between text-[10px] text-slate-500">
-                      <span>{financialOverview.lowStockProducts.length} დაბალი მარაგის პოზიცია</span>
-                      <span>დააჭირე პროდუქტს დეტალებისთვის</span>
+                    <div className="admin-finance-stock-filters">
+                      <div role="group" aria-label="მარაგის გაფრთხილების ფილტრი" className="admin-finance-stock-segments">
+                        {[['all','ყველა'],['out','ნულოვანი'],['low','1–5 ცალი']].map(([key,label])=><button key={key} type="button" aria-pressed={financeStockFilter===key} data-finance-stock-filter={key} onClick={()=>setFinanceStockFilter(key)}><span>{label}</span><strong>{financeStockCounts[key]}</strong></button>)}
+                      </div>
+                      <label className="admin-finance-stock-search"><span>პროდუქტის ან ვარიანტის ძიება</span><input type="search" value={financeStockQuery} onChange={e=>setFinanceStockQuery(e.target.value)} placeholder="სახელი, SKU, ვარიანტი" /></label>
+                      {(financeStockQuery || financeStockFilter!=='all') && <button type="button" className="admin-finance-stock-reset" onClick={()=>{setFinanceStockQuery('');setFinanceStockFilter('all');}}>ფილტრების გასუფთავება</button>}
                     </div>
-                    <div className="max-h-[320px] overflow-y-auto overscroll-contain pr-1 space-y-1.5">
-                      {lowStockGroups.map(group => {
+                    <div className="admin-finance-stock-result flex flex-wrap items-center justify-between text-xs text-slate-500" role="status">
+                      <span>{filteredFinanceStockGroups.length} პროდუქტი · {financeStockVisibleCount} / {financeStockCounts.all} პოზიცია</span>
+                      <span>გახსენი პროდუქტი დეტალებისთვის</span>
+                    </div>
+                    {filteredFinanceStockGroups.length===0 && <p className="admin-finance-stock-empty text-xs">ამ ფილტრებით პოზიცია ვერ მოიძებნა.</p>}
+                    <div className="admin-finance-stock-list max-h-[320px] overflow-y-auto overscroll-contain pr-1 space-y-1.5" role="region" aria-label="მარაგის გაფრთხილების შედეგები" tabIndex={0}>
+                      {filteredFinanceStockGroups.map(group => {
                         const zeroCount = group.positions.filter(position => position._stockValue === 0).length;
                         return (
-                          <details key={group.key} className="group rounded-xl border border-slate-800 bg-slate-950/50">
+                          <details key={group.key} data-finance-stock-status={zeroCount>0?"out":"low"} className="group rounded-xl border border-slate-800 bg-slate-950/50">
                             <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex flex-col items-stretch gap-2 px-3 py-2.5 sm:flex-row sm:items-center">
                               <div className="min-w-0 flex-1">
                                 <b className="block whitespace-normal [overflow-wrap:anywhere] text-xs text-slate-100">{group.name}</b>
-                                <span className="block whitespace-normal [overflow-wrap:anywhere] text-[10px] text-slate-500">{group.sku} · {group.positions.length} ვარიანტი</span>
+                                <span className="block whitespace-normal [overflow-wrap:anywhere] text-[10px] text-slate-500">{group.sku} · {group.positions.length} ნაჩვენები პოზიცია</span>
                               </div>
                               <div className="flex shrink-0 items-center gap-1.5">
                                 {zeroCount > 0 && <span className="rounded-full bg-rose-500/10 px-2 py-1 text-[9px] font-bold text-rose-300">{zeroCount} ნული</span>}
-                                <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[9px] font-bold text-amber-300">{group.positions.length} პოზ.</span>
+                                <span className="rounded-full bg-amber-500/10 px-2 py-1 text-[9px] font-bold text-amber-300">{group.positions.length-zeroCount} დაბალი</span>
                                 <ChevronDown className="h-3.5 w-3.5 text-slate-500 transition-transform group-open:rotate-180" />
                               </div>
                             </summary>
                             <div className="border-t border-slate-800 px-3 py-2 space-y-1.5">
                               {group.positions.map(position => (
-                                <div key={position._inventoryKey} className="flex items-center justify-between gap-3 text-[11px]">
+                                <div key={position._inventoryKey} data-finance-stock-position={position._stockValue===0?"out":"low"} className="admin-finance-stock-position flex items-center justify-between gap-3 text-[11px]">
                                   <span className="min-w-0 whitespace-normal [overflow-wrap:anywhere] text-slate-400">{position.variantName || 'საერთო მარაგი'}</span>
                                   <span className={position._stockValue === 0 ? 'shrink-0 font-bold text-rose-300' : 'shrink-0 font-bold text-amber-300'}>
                                     {position._stockValue === 0 ? 'ნულოვანი მარაგი' : `${position._stockValue} ცალი`}
@@ -6460,11 +6478,11 @@ export default function AdminDashboardPro({
                   </div>
                 ))}
               </div>
-              <div className="bg-slate-900/80 border border-emerald-500/30 p-4 sm:p-5 rounded-2xl space-y-3 shadow-lg">
+              <div className="admin-finance-stock-stats min-w-0 bg-slate-900/80 border border-emerald-500/30 p-4 sm:p-5 rounded-2xl space-y-3 shadow-lg">
                 <h3 className="font-black text-white text-sm">მარაგის სტატისტიკა</h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-slate-950/70 rounded-2xl p-4"><p className="text-[10px] text-slate-400">დაბალი მარაგის პოზიციები</p><b className="text-2xl text-amber-300">{financialOverview.lowStockProducts.length}</b></div>
-                  <div className="bg-slate-950/70 rounded-2xl p-4"><p className="text-[10px] text-slate-400">ნულოვანი მარაგი</p><b className="text-2xl text-rose-300">{financialOverview.lowStockProducts.filter(product => product._stockValue === 0).length}</b></div>
+                  <div className="bg-slate-950/70 rounded-2xl p-4"><p className="text-[10px] text-slate-400">დაბალი მარაგი (1–5)</p><b className="text-2xl text-amber-300">{financeStockCounts.low}</b></div>
+                  <div className="bg-slate-950/70 rounded-2xl p-4"><p className="text-[10px] text-slate-400">ნულოვანი მარაგი</p><b className="text-2xl text-rose-300">{financeStockCounts.out}</b></div>
                 </div>
                 <p className="text-[10px] text-slate-500">მონაცემები ითვალისწინებს როგორც პროდუქტის საერთო მარაგს, ისე თითოეული ინდივიდუალური ვარიანტის მარაგს.</p>
               </div>

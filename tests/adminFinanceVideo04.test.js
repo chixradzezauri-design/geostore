@@ -22,3 +22,9 @@ test('business relief comparisons remain inside the verified reports and preserv
  for(const token of ['financeVisualWidths([current,previous])','financeVisualWidths([values.low,values.baseline,values.high])','financeVisualShare(businessCampaigns.couponShare)','businessForecast.status===\'ready\'','businessCustomers.status!==\'ready\'','businessCampaigns.status!==\'ready\'','verified: isOwner && ordersVerifiedForReports','არ წარმოადგენს სტატისტიკურ სანდოობის ინტერვალს'])assert.ok(app.includes(token),token);
  for(const token of ['admin-finance-relief-track','data-finance-change="down"','admin-finance-share-grid'])assert.ok(css.includes(token),token);
 });
+
+test('finance stock filters only display existing positions and retain a separate zero count',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminStudioWorkspace.css');
+ for(const token of ['filterFinanceStockGroups(lowStockGroups,financeStockQuery,financeStockFilter)','aria-pressed={financeStockFilter===key}','filteredFinanceStockGroups.map','financeStockCounts.low','financeStockCounts.out','data-finance-stock-position'])assert.ok(app.includes(token),token);
+ for(const token of ['admin-finance-stock-segments','admin-finance-stock-search','admin-finance-stock-list','data-finance-stock-status="out"'])assert.ok(css.includes(token),token);
+});

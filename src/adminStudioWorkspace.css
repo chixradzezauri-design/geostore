@@ -2834,3 +2834,97 @@
 @media (max-width:359px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison {padding:9px !important;}
 }
+
+/* Video 04 stage 4 — read-only stock alert command center with sculpted status controls. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(.admin-finance-stock-panel,.admin-finance-stock-stats) {
+  min-width:0; padding:12px !important; border:1px solid #bfd2c7 !important; border-radius:16px !important; background:linear-gradient(150deg,#fff,#f4f8f5 70%,#e6efe9) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #193d2e10,0 4px 8px #193d2e17,0 9px 18px #193d2e0b !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel > div:first-child {
+  gap:8px !important; align-items:center; border-color:#c7d9ce !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel > div:first-child b {
+  color:#754300 !important; -webkit-text-fill-color:currentColor !important; font-size:20px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(.admin-finance-stock-panel,.admin-finance-stock-stats) h3 {
+  color:#203b31 !important; font-size:15px !important; line-height:1.45;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-filters {
+  display:grid; gap:8px; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments > button {
+  min-width:0; min-height:48px; display:grid; justify-items:center; align-content:center; gap:3px; border:1px solid #b7cfc0 !important; border-radius:9px; padding:5px 3px !important; color:#294b3d !important; -webkit-text-fill-color:currentColor !important; background:linear-gradient(145deg,#fff,#e6efe9) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #193d2e13,0 2px 4px #193d2e18 !important; font-size:12px !important; line-height:1.35; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments > button strong {
+  font-size:17px; font-variant-numeric:tabular-nums;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments > button[data-finance-stock-filter="out"] {
+  color:#8c2035 !important; background:linear-gradient(145deg,#fff,#f7e3e7) !important; border-color:#dbb2bc !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments > button[data-finance-stock-filter="low"] {
+  color:#754300 !important; background:linear-gradient(145deg,#fff,#f8ebce) !important; border-color:#dbc28f !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments > button[aria-pressed="true"] {
+  outline:2px solid #08765b; outline-offset:-2px; box-shadow:inset 0 3px 5px #193d2e25 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-search {
+  display:grid; gap:4px; min-width:0; color:#40594e !important; font-size:12px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-search input {
+  box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:44px; padding:8px 10px !important; color:#203b31 !important; -webkit-text-fill-color:currentColor !important; background:#fff !important; border:1px solid #a8c3b2 !important; border-radius:9px; box-shadow:inset 0 2px 4px #193d2e15 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-reset {
+  min-height:44px; color:#14594a !important; -webkit-text-fill-color:currentColor !important; border:1px solid #a8c3b2 !important; background:#eef5ef !important; border-radius:9px; font-size:12px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-result {
+  gap:4px; font-size:12px !important; color:#40594e !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-list {
+  max-height: min(380px,65vh) !important; overflow-y:auto !important; overscroll-behavior:contain; padding:3px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel details[data-finance-stock-status="out"] {
+  border-inline-start:3px solid #9c2538 !important; background:linear-gradient(145deg,#fff,#f8e9eb) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel details[data-finance-stock-status="low"] {
+  border-inline-start:3px solid #b17b29 !important; background:linear-gradient(145deg,#fff,#f8f1e1) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel details[open] > summary {
+  border-bottom:1px solid #c8d8ce;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel details > summary > div:last-child {
+  flex-wrap:wrap; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-position {
+  gap:6px !important; flex-wrap:wrap; padding:4px 0; line-height:1.5; font-size:12px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-position > span:first-child {
+  flex:1 1 80px; min-width:0; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-position > span:last-child {
+  font-size:12px !important; overflow-wrap:anywhere; white-space:normal; max-width:100%;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-stats > div.grid > div {
+  min-width:0; padding:10px !important; border:1px solid #dbc28f; border-radius:11px !important; background:linear-gradient(145deg,#fff,#f8ebce) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #193d2e0b,0 3px 5px #193d2e14 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-stats > div.grid > div:last-child {
+  border-color:#dbb2bc; background:linear-gradient(145deg,#fff,#f7e3e7) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-stats > div.grid b {
+  color:#754300 !important; -webkit-text-fill-color:currentColor !important; font-size:21px !important; font-variant-numeric:tabular-nums;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-stats > div.grid > div:last-child b {
+  color:#8c2035 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel :is(input,button,summary,.admin-finance-stock-list):focus-visible {
+  outline:2px solid #08765b !important; outline-offset:2px;
+}
+@media (max-width:639px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-search input {font-size:16px !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-panel details > summary {align-items:stretch !important;}
+}
+@media (max-width:359px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(.admin-finance-stock-panel,.admin-finance-stock-stats) {padding:9px !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-stock-segments > button {font-size:11px !important;}
+}
