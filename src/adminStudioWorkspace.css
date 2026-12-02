@@ -2532,3 +2532,34 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] :is(button,input,select) {transition: none !important; animation: none !important;}
 }
+
+/* Video 03 stage 9.1 — WebKit native select sizing: avoid intrinsic-width overflow on phones. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] {
+  grid-template-columns: minmax(0,1fr);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters {
+  min-inline-size: 0; max-inline-size: 100%; box-sizing: border-box;
+  grid-auto-columns: minmax(0,1fr);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > :is(label,select,button,[role="status"]) {
+  min-width: 0 !important; min-inline-size: 0 !important; max-width: 100% !important;
+  max-inline-size: 100% !important; box-sizing: border-box;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > select {
+  width: 100% !important; inline-size: 100% !important; justify-self: stretch;
+}
+@media (max-width: 479px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-auto-flow: row; align-items: stretch;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > :is(label,select,button,[role="status"]) {
+    grid-column: 1/-1 !important; grid-row: auto !important;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > label {
+    line-height: 1.4 !important; overflow-wrap: anywhere;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-workspace-replenishment-filters > select {
+    min-height: 44px !important; font-size: 16px !important;
+  }
+}
