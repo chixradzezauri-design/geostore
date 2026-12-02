@@ -2563,3 +2563,130 @@
     min-height: 44px !important; font-size: 16px !important;
   }
 }
+
+/* Video 04 stage 1 — isolated Emerald Finance 3D controls, KPI hierarchy and readable stock alerts. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics {
+  min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:12px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics > * + * {
+  margin-block-start:0 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-toolbar {
+  min-width:0; padding:11px !important; border:1px solid #bfd2c7 !important; border-radius:14px !important; background:linear-gradient(145deg,#fff,#eff7f1 65%,#e2efe6) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #183c2912,0 3px 6px #15222914,0 7px 14px #1522290d !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-heading h3 {
+  color:#203e32 !important; font-size:17px !important; font-weight:800 !important; line-height:1.4;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-heading p {
+  color:#465d52 !important; font-size:12px !important; line-height:1.5 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > :is(button,select) {
+  box-sizing:border-box; min-width:0 !important; max-width:100% !important; min-height:44px !important; white-space:normal;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > select {
+  color:#203b31 !important; -webkit-text-fill-color:currentColor !important; background:#fff !important; border:1px solid #9fb9a9 !important; box-shadow:inset 0 2px 4px #15222915,0 1px 0 #fff !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > button:not(:disabled) {
+  color:#fff !important; -webkit-text-fill-color:currentColor !important; background:linear-gradient(155deg,#16896a,#075540) !important; border:1px solid #075540 !important; box-shadow:inset 0 1px 0 #ffffff65,inset 0 -3px 0 #053d30a0,0 3px 5px #15222925 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > button:not(:disabled):active {
+  box-shadow:inset 0 3px 5px #052f2766 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > button:disabled {
+  color:#53675d !important; -webkit-text-fill-color:currentColor !important; background:#e7eeea !important; opacity:1 !important; border:1px solid #c3d2c9 !important; box-shadow:none !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-workspace-finance-state {
+  padding:9px 10px !important; border:1px solid #c2d7ca !important; border-radius:10px !important; font-size:12px !important; line-height:1.5 !important; overflow-wrap:anywhere; color:#254b3b !important; -webkit-text-fill-color:currentColor !important; background:#e8f3ec !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics [data-admin-pro-finance-state="pending"] {
+  color:#754300 !important; background:#fff3d9 !important; border-color:#dec58d !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-unified-finance-section-title {
+  font-size:15px !important; font-weight:800 !important; color:#203b31 !important; line-height:1.45 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis {
+  min-width:0; gap:8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-pro-finance-kpi] {
+  --finance04-ink:#23644d; --finance04-soft:#deeee4; --finance04-edge:#b0cfbd; min-width:0; padding:10px !important; gap:5px !important; grid-template-rows:auto auto auto !important; align-content:start; border-color:#c6d6cd !important; background:linear-gradient(155deg,#fff,#f7faf8 62%,#eaf2ed) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #1522290c,0 3px 5px #15222917,0 7px 12px #15222912 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > :is([data-admin-pro-finance-kpi="expense"],[data-admin-pro-finance-kpi="cancelled"]) {
+  --finance04-ink:#8c293c; --finance04-soft:#fbe7e9; --finance04-edge:#dfb6bf;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > :is([data-admin-pro-finance-kpi="delivered"],[data-admin-pro-finance-kpi="average"]) {
+  --finance04-ink:#315a77; --finance04-soft:#e3edf5; --finance04-edge:#b5cbdc;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-pro-finance-kpi="addons"] {
+  --finance04-ink:#655083; --finance04-soft:#ede8f5; --finance04-edge:#d1c4e2;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-pro-finance-kpi] > p:first-child {
+  min-width:0; min-height:0 !important; gap:6px !important; color:#344e42 !important; font-size:12px !important; line-height:1.45 !important; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-pro-finance-kpi] > p:first-child > svg {
+  box-sizing:content-box; width:16px; height:16px; padding:5px; flex-shrink:0; color:var(--finance04-ink) !important; border-radius:8px; border:1px solid var(--finance04-edge); background:linear-gradient(145deg,#fff,var(--finance04-soft)); box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #1522290c,0 2px 3px #15222918;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-pro-finance-kpi] > .admin-analytics-value {
+  font-size:clamp(17px,2.1vw,25px) !important; font-weight:800 !important; line-height:1.3 !important; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-pro-finance-kpi] > .admin-analytics-note {
+  font-size:12px !important; line-height:1.4 !important; color:#41594d !important; white-space:normal !important; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-unified-net="loss"] {
+  border-inline-start-color:#9c2538 !important; --finance04-ink:#8c293c; --finance04-soft:#fbe7e9; --finance04-edge:#dfb6bf;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-unified-net="pending"] {
+  border-inline-start-color:#ab741f !important; --finance04-ink:#754300; --finance04-soft:#fff0cf; --finance04-edge:#d9bd84;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-unified-net="loss"] > .admin-analytics-value {
+  color:#8c2035 !important; -webkit-text-fill-color:currentColor !important; background:linear-gradient(145deg,#fff2f3,#f5dce1) !important; border:1px solid #e3b8c0; border-radius:8px; padding:6px 8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-unified-net="nonnegative"] > .admin-analytics-value {
+  color:#14594a !important; -webkit-text-fill-color:currentColor !important; background:linear-gradient(145deg,#f1faf4,#dceee3) !important; border:1px solid #b0cfbd; border-radius:8px; padding:6px 8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis [data-admin-unified-net="pending"] > .admin-analytics-value {
+  color:#754300 !important; -webkit-text-fill-color:currentColor !important; background:#fff3d9 !important; border-radius:8px; padding:6px 8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group {
+  min-width:0; border-color:#c8d8ce !important; background:linear-gradient(150deg,#fff,#ecf3ee) !important; border-radius:11px !important; box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #1522290b,0 2px 4px #15222914 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary {
+  min-height:44px; min-width:0; padding:8px 10px !important; gap:6px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary b {
+  font-size:13px !important; color:#203b31 !important; -webkit-text-fill-color:currentColor !important; line-height:1.45 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary span {
+  font-size:12px !important; color:#40594e !important; -webkit-text-fill-color:currentColor !important; line-height:1.4 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group :is(.text-rose-300,.text-amber-300) {
+  color:#754300 !important; -webkit-text-fill-color:currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group .text-rose-300 {
+  color:#8c2035 !important; -webkit-text-fill-color:currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary .bg-amber-500\\/10 {
+  background:#fff0cf !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary .bg-rose-500\\/10 {
+  background:#fce5e8 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > div {
+  border-color:#c8d8ce !important; background:#f8fbf9 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > div .text-slate-400 {
+  color:#40594e !important; -webkit-text-fill-color:currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(button,select,summary):focus-visible {
+  outline:2px solid #08765b !important; outline-offset:2px;
+}
+@media (max-width:639px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > :is(button,select) {width:100% !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > select {font-size:16px !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-pro-finance-kpi] {padding:9px !important;}
+}
+@media (max-width:359px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis {grid-template-columns:minmax(0,1fr) !important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(button,select,summary,summary svg) {transition:none !important; animation:none !important;}
+}
