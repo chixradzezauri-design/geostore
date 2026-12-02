@@ -481,6 +481,22 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 const categoryTabs=shell.locator('.admin-reference-category-tabs');
                 assert.ok(await categoryTabs.isVisible(),'Quick category filters visible');
                 assert.ok(await shell.locator('.admin-reference-add-product').isVisible(),'Add product shortcut retained');
+                const editorIssues=await shell.locator('.admin-product-form').evaluate(form=>{
+                  const bounds=form.getBoundingClientRect(),issues=[];
+                  for(const node of form.querySelectorAll('input[type="text"],input[type="number"],select,textarea,button')){
+                    const rect=node.getBoundingClientRect();
+                    if(!rect.width||!rect.height)continue;
+                    if(rect.height<43.5||rect.left<bounds.left-2||rect.right>bounds.right+2)issues.push('editor control geometry: '+(node.id||node.getAttribute('aria-label')||node.tagName));
+                    if(node.matches('input,select,textarea')&&window.innerWidth<=639&&parseFloat(getComputedStyle(node).fontSize)<16)issues.push('mobile editor input font');
+                  }
+                  const sections=form.querySelectorAll('.admin-product-attributes,.admin-product-variants-editor,.admin-product-gallery,.admin-workspace-product-content');
+                  for(const section of sections){
+                    const style=getComputedStyle(section);
+                    if(style.boxShadow==='none'||parseFloat(style.borderTopLeftRadius)<10)issues.push('editor surface depth');
+                  }
+                  return issues;
+                });
+                assert.deepEqual(editorIssues,[],engine+' '+targetWidth+'px: product editor fields and 3D surfaces stay readable and bounded');
                 if(targetWidth===768){
                   const row=shell.locator('.admin-product-row').first();
                   const layout=await row.evaluate(el=>{const a=el.querySelector('.admin-product-identity').getBoundingClientRect(),b=el.querySelector('.admin-product-controls').getBoundingClientRect();return {paired:a.right<=b.left+2,columns:getComputedStyle(el.querySelector('.admin-product-controls')).gridTemplateColumns.split(/\s+/).length};});
@@ -1092,6 +1108,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             return {height:button.height,below:button.top>=photo.bottom-2,position:getComputedStyle(action).position};
           });
           assert.ok(galleryLayout.height>=43.5&&galleryLayout.below&&galleryLayout.position==='static','Gallery removal stays below the photo and retains a touch target');
+          assert.equal(await shell.locator('.admin-workspace-gallery-card[data-admin-video02-primary="true"]').count(),1,'Gallery marks exactly one primary photo');
+          assert.ok(await shell.locator('.admin-workspace-gallery-primary').isVisible(),'Gallery primary photo label remains visible');
           const optimized=await thumbnail.getAttribute('src');
           assert.ok(optimized?.startsWith('data:image/webp;base64,'),'Eligible JPEG must convert to WebP');
           const encoded=Buffer.from(optimized.split(',')[1],'base64');

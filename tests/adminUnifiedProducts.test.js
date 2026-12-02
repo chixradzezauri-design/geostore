@@ -43,3 +43,57 @@ test('Studio product catalogue removes nested decorative frames and retains edit
  assert.match(css,/\.admin-product-controls > div \{[^}]*border: 0 !important/);
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events\s*:\s*none|overflow\s*:\s*(?:hidden|clip)|word-break:\s*break-all|\[data-admin-pro-stock=|\[data-admin-pro-publication=/);
 });
+
+test('video 02 editor shortcuts reach category attributes and conditional stock without hiding inputs',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'), css=read('src/adminStudioWorkspace.css').split('/* Video 02 — editor navigation')[1];
+ for(const target of ['admin-unified-product-attributes','admin-unified-size-color-stock']){
+  assert.equal(app.split('id="'+target+'"').length,2,target);
+  assert.ok(app.includes("['"+target+"',"));
+ }
+ assert.ok(app.includes('...(('+ 'isClothing || isShoes) ?'));
+ for(const token of ['sizeColorStock.length','productVariants.length','handleSizeColorStockChange','handleCustomVariantStockChange','onSubmit={handleSaveProduct}','aria-label="ზომები"','aria-label="ფერები"'])assert.ok(app.includes(token),token);
+ assert.ok(css.includes('min-height: 44px'));
+ assert.ok(css.includes('repeat(2,minmax(0,1fr))'));
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(hidden|clip)/);
+});
+
+test('video 02 quick product updates lock each field, preserve compare-and-set and ignore stale sessions',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const body=app.split('const handleQuickUpdateProduct = async')[1].split('const handleImageChange')[0];
+ for(const token of ['!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)','quickProductInFlight.current.get(busyKey) === requestSessionVersion','p_expected_value: currentValue','p_new_value: val','savedValue !== val','quickProductInFlight.current.delete(busyKey)','setQuickProductNotice','current.variants.length > 0','activeFlashSaleEnd > Date.now()'])assert.ok(body.includes(token),token);
+ assert.ok(body.indexOf('quickProductInFlight.current.set(busyKey, requestSessionVersion)')<body.indexOf('await getSupabaseHeaders()'));
+ assert.ok(body.indexOf('if (!isCurrentAdminSession(requestSessionVersion)) return;',body.indexOf('await response.json()'))<body.indexOf('setProducts(prev'));
+ for(const field of ['priceGEL','purchaseCost','stock'])assert.ok(app.includes("readOnly={quickProductBusy.has('"+field+":' + String(p.id))}"));
+ assert.ok(app.includes('quickProductInFlight.current.clear()'));
+});
+
+test('video 02 gallery protects saved last photo, session and all live product references',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminStudioWorkspace.css').split('/* Video 02 — layered gallery surfaces')[1];
+ for(const token of ['collectReferencedProductImageUrls(productRows);','handleRemoveGalleryPhoto(idx)','editingProductId && selectedImages.length === 1','setSelectedImages(prev => prev.filter','productImageBatchRef.current===batch && isCurrentAdminSession(requestSessionVersion)','aria-busy={productImagesBusy}','data-admin-video02-primary'])assert.ok(app.includes(token),token);
+ assert.ok(css.includes('data-admin-video02-primary="true"'));
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden/);
+});
+
+test('video 02 product saves lock the editor, guard sessions and preserve images after uncertain dispatch',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const save=app.split('const handleSaveProduct = async')[1].split('const handleExportProducts')[0];
+ for(const token of ['productSaveInFlight.current = operation','!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)','productRowInFlight.current.size || quickProductInFlight.current.size','productSaveDispatched = true','!productSaveCommitted && !productSaveDispatched','if (!currentSession()) return;','productSaveInFlight.current = null','p_size_color_stocks: changedSizeColorStocks','p_custom_variant_stocks: changedCustomVariantStocks'])assert.ok(save.includes(token),token);
+ assert.ok(save.indexOf('productSaveInFlight.current = operation')<save.indexOf('await uploadProductImage'));
+ assert.ok(app.includes('inert={productSaveBusy ? "" : undefined}'));
+ assert.ok(app.includes('setProductSaveNotice(null)'));
+ for(const name of ['handleDeleteProduct','handleToggleProductPublished']){
+  const body=app.split('const '+name+' = async')[1].split('\n  };')[0];
+  assert.ok(body.includes('productRowInFlight.current.set(key, operation)'));
+  assert.ok(body.includes('!isCurrentAdminSession(requestSessionVersion)'));
+ }
+});
+
+test('video 02 final studio polish remains local to product workspace and preserves focus and motion preferences',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 02 — final tactile polish')[1];
+ assert.ok(css);
+ const scope='.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel';
+ for(const line of css.split('\n').map(s=>s.trim()).filter(s=>s.startsWith('.')))assert.ok(line.startsWith(scope),line);
+ for(const token of ['min-height: 44px','font-size: 16px','outline: 2px solid #08765b','prefers-reduced-motion: reduce','box-shadow: inset'])assert.ok(css.includes(token),token);
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(?:hidden|clip)|pointer-events:\s*none/);
+ assert.ok(read('tests/browser/adminWorkspaceSmoke.mjs').includes('product editor fields and 3D surfaces stay readable and bounded'));
+});
