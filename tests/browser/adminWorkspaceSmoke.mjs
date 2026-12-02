@@ -528,6 +528,14 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               assert.equal(navigation.optionGroups,5,'Compact picker retains all five authorized groups');
               if(targetWidth >= 1024) assert.equal(navigation.groups,5,'All authorized module groups have visible headings');
               assert.deepEqual(navigation.issues,[],engine+' '+targetWidth+'px: menu tracks do not collide');
+              const refDashboard=shell.locator('[data-admin-reference-dashboard="true"]');
+              assert.equal(await refDashboard.count(),1,'Independent reference dashboard is mounted');
+              assert.equal(await refDashboard.locator('.admin-reference-kpi').count(),4,'Reference dashboard has four genuine summary metrics');
+              const referenceGeometry=await refDashboard.evaluate(node=>{
+                const bounds=node.getBoundingClientRect(),cards=[...node.querySelectorAll('.admin-reference-kpi,.admin-reference-panel')];
+                return cards.every(card=>{const rect=card.getBoundingClientRect();return rect.left>=bounds.left-2&&rect.right<=bounds.right+2&&rect.height>=44;});
+              });
+              assert.ok(referenceGeometry,engine+' '+targetWidth+'px: reference dashboard cards stay within workspace');
               const overviewIssues = await shell.locator('.admin-command-center').evaluate(node => {
                 const cards = [...node.querySelectorAll('.admin-command-kpi')];
                 const panels = [...node.querySelectorAll('.admin-command-panel')];

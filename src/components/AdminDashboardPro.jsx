@@ -5591,6 +5591,7 @@ export default function AdminDashboardPro({
 
         {(visibleAdminTab === 'command' || adminContentTab === 'command') && (
           <section className="admin-command-center space-y-3 sm:space-y-5" aria-labelledby="admin-command-title">
+            {studioAppearance && isOwner && visibleAdminTab === 'command' && <AdminEmeraldOverview orders={orders} ordersVerified={ordersVerifiedForReports} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} netProfit={verifiedFinanceSnapshot ? financialOverview.netProfit : null} period={analyticsPeriod} products={hasProductsPermission ? products : null} lowStock={hasProductsPermission && replenishmentSettingsReady && !replenishmentError ? commandCenterLowStockGroups : null} onNavigate={setAdminTab} canNavigate={canAccessAdminTab} />}
             <div className="admin-command-hero admin-pro-overview-intro rounded-xl border p-3 sm:p-4 admin-studio-overview-intro">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
                 <div className="min-w-0">
@@ -5627,7 +5628,7 @@ export default function AdminDashboardPro({
               </button>
             </div>
 
-            {studioAppearance && isOwner && <AdminEmeraldOverview orders={orders} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} onAnalytics={() => setAdminTab('analytics')} />}
+            
 
             <div className="admin-command-panels grid grid-cols-1 xl:grid-cols-2 gap-2.5 sm:gap-4">
               <div className="admin-command-panel min-w-0 rounded-2xl border p-3 sm:p-5">
