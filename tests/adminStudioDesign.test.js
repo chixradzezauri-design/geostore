@@ -81,5 +81,5 @@ test('Emerald Studio uses restrained depth and preserves accessible mobile rows'
  assert.match(depth,/linear-gradient/);
  assert.match(depth,/box-shadow:/);
  assert.match(depth,/max-width: 767px/);
- assert.doesNotMatch(depth,/transform:|pointer-events:|display:\s*none/);
+ assert.doesNotMatch(depth,/(?:^|[;{\s])(?:-webkit-)?transform\s*:|pointer-events\s*:|display\s*:\s*none/);
 });

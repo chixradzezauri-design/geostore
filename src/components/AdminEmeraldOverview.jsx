@@ -1,4 +1,4 @@
-import React,{useMemo} from 'react';
+import React,{useId,useMemo} from 'react';
 import {BarChart3} from 'lucide-react';
 import {buildAdminEmeraldTrend} from '../utils/adminEmeraldTrend.js';
 
@@ -25,11 +25,56 @@ function ShopIllustration(){
   <path d="m199 101 24-9 25 9-25 9z" fill="#f1d6af"/><path d="m199 101 24 9v21l-24-9z" fill="#dbb57d"/><path d="m223 110 25-9v21l-25 9z" fill="#bd925f"/>
  </svg>;
 }
+// Decorative artwork only. Never uses fixture totals, customer portraits or network assets.
 function MetricArt({kind}){
- return <svg viewBox="0 0 96 84" aria-hidden="true" focusable="false" className="admin-reference-art">
-  <defs><linearGradient id={'emerald-art-'+kind} x1="0" y1="0" x2="1" y2="1"><stop stopColor={kind==='coins'||kind==='box'?'#ffe4ad':'#91e8bd'}/><stop offset=".55" stopColor={kind==='coins'||kind==='box'?'#d99a40':'#239d6e'}/><stop offset="1" stopColor={kind==='coins'||kind==='box'?'#9e6323':'#075d44'}/></linearGradient></defs>
-  <ellipse cx="49" cy="74" rx="36" ry="6" fill="#153e34" opacity=".12"/>
-  {kind==='cart'?<><path d="M12 13h12l9 43h42l10-32-54-5" fill="none" stroke="#137b58" strokeWidth="5" strokeLinejoin="round"/><path d="m32 25 50 5-8 23H38z" fill="url(#emerald-art-cart)" opacity=".55"/><path d="m39 26 5 28m9-27 2 28m10-26-1 25m-29-16 44 4M37 47l40 3" stroke="#08765b" strokeWidth="2"/><path d="M32 57l-4 8h45" fill="none" stroke="#506c60" strokeWidth="4"/><circle cx="38" cy="70" r="6" fill="#263b35"/><circle cx="69" cy="70" r="6" fill="#263b35"/><circle cx="38" cy="70" r="2" fill="#b4c6bf"/><circle cx="69" cy="70" r="2" fill="#b4c6bf"/></>:kind==='bars'?<>{[24,36,47,60,70].map((h,i)=><g key={i}><rect x={8+i*16} y={72-h} width="12" height={h} rx="2" fill="url(#emerald-art-bars)"/><path d={`M${20+i*16} ${72-h}l4-3v${h}l-4 3z`} fill="#075d44"/><ellipse cx={14+i*16} cy={72-h} rx="7" ry="3" fill="#a3e6b7"/></g>)}</>:kind==='coins'?<>{[[24,58,3],[55,36,6],[74,51,4]].map(([x,y,n])=><g key={x}>{Array.from({length:n},(_,i)=><g key={i}><path d={`M${x-15} ${y-i*6}v5q15 10 30 0v-5z`} fill="url(#emerald-art-coins)" stroke="#ae7627" strokeWidth=".8"/><ellipse cx={x} cy={y-i*6} rx="15" ry="5" fill="#ffdf8c" stroke="#c48a31" strokeWidth="1"/></g>)}</g>)}</>:<><path d="m10 28 39-16 38 15-38 18z" fill="#f4d6a5"/><path d="m10 28 39 17v34L10 61z" fill="url(#emerald-art-box)"/><path d="m49 45 38-18v34L49 79z" fill="#b3834e"/><path d="m26 21 38 16v12l-8 4V41L18 25z" fill="#fff0d5"/><path d="m57 64 15-7v7l-15 7z" fill="#eadbc3"/></>}
+ const prefix=useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const id=name=>prefix+'-'+name;
+ const paint=name=>'url(#'+id(name)+')';
+ return <svg viewBox="0 0 112 100" aria-hidden="true" focusable="false" className="admin-reference-art" data-art-kind={kind}>
+  <defs>
+   <linearGradient id={id('green')} x1="0" y1="0" x2="1" y2=".2"><stop stopColor="#a8eccb"/><stop offset=".25" stopColor="#54c68e"/><stop offset=".6" stopColor="#188b61"/><stop offset="1" stopColor="#07543d"/></linearGradient>
+   <linearGradient id={id('greenSide')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#238d63"/><stop offset="1" stopColor="#064331"/></linearGradient>
+   <linearGradient id={id('metal')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ecfff1"/><stop offset=".3" stopColor="#6dcf9a"/><stop offset=".6" stopColor="#08765b"/><stop offset="1" stopColor="#184333"/></linearGradient>
+   <linearGradient id={id('gold')} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#a76a19"/><stop offset=".24" stopColor="#ffdd83"/><stop offset=".5" stopColor="#e9ac38"/><stop offset=".82" stopColor="#b16b18"/><stop offset="1" stopColor="#f2c356"/></linearGradient>
+   <radialGradient id={id('coinTop')} cx=".38" cy=".28" r=".8"><stop stopColor="#fff3b1"/><stop offset=".65" stopColor="#f5c14b"/><stop offset="1" stopColor="#be7c21"/></radialGradient>
+   <linearGradient id={id('paper')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#efd3a9"/><stop offset="1" stopColor="#bd925e"/></linearGradient>
+   <linearGradient id={id('paperSide')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#cda06d"/><stop offset="1" stopColor="#967047"/></linearGradient>
+   <radialGradient id={id('shadow')}><stop stopColor="#1b3028" stopOpacity=".29"/><stop offset="1" stopColor="#1b3028" stopOpacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="57" cy="90" rx="48" ry="9" fill={paint('shadow')}/>
+  {kind==='cart'?<>
+   <path d="m12 17 15 0 11 51 52-4 12-39-69-5" fill="none" stroke="#07543d" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round"/>
+   <path d="m13 15 15 0 12 50 49-4 11-36" fill="none" stroke={paint('metal')} strokeWidth="3" strokeLinecap="round"/>
+   <path d="m32 25 67 4-10 31-49 5z" fill="#d0f4dd" fillOpacity=".25"/>
+   <path d="M36 33l56 3m-54 7 52 0m-50 9 47-4M44 26l6 36m7-35 3 34m10-33-1 32m13-31-5 30" stroke={paint('metal')} strokeWidth="2.4" strokeLinejoin="round"/>
+   <path d="M39 67 32 79l53-3" fill="none" stroke="#31574a" strokeWidth="4" strokeLinecap="round"/>
+   <path d="M39 68 34 77l50-3" fill="none" stroke="#a2b9ac" strokeWidth="1.4"/>
+   {[39,82].map(x=><g key={x}><ellipse cx={x} cy="84" rx="7" ry="8" fill="#26312e"/><ellipse cx={x} cy="83" rx="3.5" ry="4" fill="#b7cac0"/><circle cx={x-1} cy="82" r="1.2" fill="#f4faf7"/></g>)}
+   <path d="M11 15h15" stroke="#255141" strokeWidth="5" strokeLinecap="round"/><path d="M12 14h12" stroke="#89bca3" strokeWidth="1.6" strokeLinecap="round"/>
+  </>:kind==='bars'?<>
+   {[27,40,52,66,79].map((height,i)=>{const x=9+i*18,y=86-height;return <g key={i}>
+    <path d={`M${x} ${y}l7-5 13 1-7 5z`} fill="#e1b35c"/>
+    <path d={`M${x+13} ${y+1}l7-5v${height-1}l-7 5z`} fill={paint('greenSide')}/>
+    <rect x={x} y={y} width="13" height={height} rx="1.8" fill={paint('green')}/>
+    <path d={`M${x+2} ${y+3}v${height-6}`} stroke="#beefd5" strokeOpacity=".8" strokeWidth="1.2"/>
+   </g>})}
+  </>:kind==='coins'?<>
+   {[[27,73,4],[72,75,5],[56,55,8]].map(([x,y,n])=><g key={x}>{Array.from({length:n},(_,i)=><g key={i}>
+    <path d={`M${x-16} ${y-i*5}v5c0 8 32 8 32 0v-5z`} fill={paint('gold')} stroke="#b27929" strokeWidth=".6"/>
+    <ellipse cx={x} cy={y-i*5} rx="16" ry="5.4" fill={paint('coinTop')} stroke="#c18a34" strokeWidth=".7"/>
+    <ellipse cx={x} cy={y-i*5} rx="12.5" ry="3.5" fill="none" stroke="#fbe9a4" strokeWidth=".7"/>
+    <path d={`M${x-12} ${y-i*5+3}v3m4-2v3m18-3v-3`} stroke="#9f681a" strokeOpacity=".45" strokeWidth=".7"/>
+   </g>)}</g>)}
+  </>:<>
+   <path d="M14 31 56 12 100 29 57 49Z" fill="#f4dbb8" stroke="#e3c49d" strokeWidth=".7"/>
+   <path d="M14 31 57 49 57 90 14 71Z" fill={paint('paper')}/>
+   <path d="M57 49 100 29 100 70 57 90Z" fill={paint('paperSide')}/>
+   <path d="m35 22 44 18-10 5-44-18z" fill="#fff0d1" opacity=".94"/>
+   <path d="m69 44 10-5v15l-10 5z" fill="#eed4a8"/>
+   <path d="m55 48 2 41" stroke="#f3d7ae" strokeWidth="1.4"/>
+   <path d="m66 69 20-9v13l-20 9z" fill="#eee5d4"/><path d="m69 71 13-6m-13 9 9-4" stroke="#77674f" strokeWidth="1"/>
+   <path d="m19 66 11 5" stroke="#957550" strokeWidth="1.5"/>
+  </>}
  </svg>;
 }
 const metricValue=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('ka-GE'):'—';
@@ -46,7 +91,7 @@ export default function AdminEmeraldOverview({orders,ordersVerified,verified,rep
  const navigate=tab=>{if(canNavigate(tab))onNavigate(tab);};
  return <div className="admin-reference-dashboard" data-admin-reference-dashboard="true">
   <div className="admin-reference-kpis" aria-label="მაღაზიის ძირითადი მაჩვენებლები">
-   {stats.map(item=><button type="button" key={item.kind} className="admin-reference-kpi" disabled={!canNavigate(item.tab)} onClick={()=>navigate(item.tab)}><span className="admin-reference-kpi-label">{item.title}</span><strong>{item.value}</strong><small>{item.note}</small><MetricArt kind={item.kind}/></button>)}
+   {stats.map(item=><button type="button" key={item.kind} data-metric={item.kind} className="admin-reference-kpi" disabled={!canNavigate(item.tab)} onClick={()=>navigate(item.tab)}><span className="admin-reference-kpi-label"><span className="admin-reference-kpi-dot" data-kind={item.kind} aria-hidden="true"/>{item.title}</span><strong>{item.value}</strong><small>{item.note}</small><MetricArt kind={item.kind}/></button>)}
   </div>
   <div className="admin-reference-middle">
    <section className="admin-reference-panel admin-reference-sales" aria-labelledby="admin-emerald-sales-title">

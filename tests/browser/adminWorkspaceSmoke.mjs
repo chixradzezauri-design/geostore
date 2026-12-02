@@ -539,6 +539,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               const refDashboard=shell.locator('[data-admin-reference-dashboard="true"]');
               assert.equal(await refDashboard.count(),1,'Independent reference dashboard is mounted');
               assert.equal(await refDashboard.locator('.admin-reference-kpi').count(),4,'Reference dashboard has four genuine summary metrics');
+              const artwork=await refDashboard.locator('.admin-reference-kpi').evaluateAll(cards=>cards.map(card=>{
+                const svg=card.querySelector('svg[data-art-kind]'),r=svg?.getBoundingClientRect(),s=getComputedStyle(card);
+                return {kind:svg?.dataset.artKind,artWidth:r?.width,artHeight:r?.height,shadow:s.boxShadow,hidden:svg?.getAttribute('aria-hidden'),ids:svg?[...svg.querySelectorAll('defs [id]')].map(el=>el.id):[]};
+              }));
+              assert.deepEqual(artwork.map(x=>x.kind),['cart','bars','coins','box']);
+              assert.ok(artwork.every(x=>x.artWidth>30&&x.artHeight>30&&x.shadow!=='none'&&x.hidden==='true'&&x.ids.length>=8),'Four visible independent decorative material illustrations');
+              assert.equal(new Set(artwork.flatMap(x=>x.ids)).size,artwork.flatMap(x=>x.ids).length,'SVG paint definitions are unique');
               const referenceGeometry=await refDashboard.evaluate(node=>{
                 const bounds=node.getBoundingClientRect(),cards=[...node.querySelectorAll('.admin-reference-kpi,.admin-reference-panel')];
                 return cards.every(card=>{const rect=card.getBoundingClientRect();return rect.left>=bounds.left-2&&rect.right<=bounds.right+2&&rect.height>=44;});

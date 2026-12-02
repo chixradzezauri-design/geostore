@@ -1472,6 +1472,21 @@
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar {padding:8px!important;}
 }
 
+/* Reference reconstruction — pass 3: material depth and compact metric cards. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi {grid-template-columns:minmax(0,1fr) clamp(48px,6vw,80px)!important;grid-template-rows:auto auto auto!important;align-content:center!important;min-height:114px!important;padding:12px!important;gap:5px 8px!important;border:1px solid #e0e4e2!important;background:linear-gradient(155deg,#fff 0%,#f8f9f8 52%,#eef1ef 100%)!important;box-shadow:inset 0 1px 0 #fff,0 2px 4px #15222912,0 7px 15px #15222918!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi-label {display:flex!important;align-items:center;gap:6px;line-height:1.4!important;font-weight:700!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi-dot {flex:0 0 8px;width:8px;height:8px;border-radius:3px;background:#12865f!important;box-shadow:inset 0 1px 0 #a0eac6,0 1px 2px #07543d35;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi-dot[data-kind="coins"],.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi-dot[data-kind="box"] {background:#c2872e!important;box-shadow:inset 0 1px 0 #ffdf95,0 1px 2px #8c632835;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi > strong {font-size:clamp(18px,1.65vw,26px)!important;letter-spacing:-.025em!important;line-height:1.15!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi > small {justify-self:start;max-width:100%;padding:3px 6px;border-radius:5px;background:#e3f1e8!important;color:#315c49!important;font-size:12px!important;line-height:1.35!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi > .admin-reference-art {width:100%!important;height:auto!important;max-height:92px!important;filter:drop-shadow(0 2px 1px #15222910);}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi:focus-visible {outline:2px solid #08765b!important;outline-offset:3px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi:disabled {cursor:default!important;}
+@container (max-width:559px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi {min-height:82px!important;grid-template-columns:minmax(0,1fr) 62px!important;padding:9px 11px!important;gap:3px 8px!important;}
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi > .admin-reference-art {max-height:62px!important;}
+}
+
 /* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
 @media (max-width: 359px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis,.admin-command-panels) {
