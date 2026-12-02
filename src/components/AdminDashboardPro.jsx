@@ -5511,6 +5511,17 @@ export default function AdminDashboardPro({
     (replenishmentStockFilter === 'low' && position.isLowStock) ||
     (replenishmentStockFilter === 'healthy' && !position.isLowStock)
   );
+  const replenishmentSummary = replenishmentPositions.reduce((total, position) => {
+    total.low += Number(position.isLowStock);
+    total.out += Number(position.isOutOfStock);
+    total.quantity += position.suggestedQuantity;
+    return total;
+  }, { low: 0, out: 0, quantity: 0 });
+  const toggleReplenishmentSummaryFilter = filter => {
+    if (filter !== 'out' && (filter !== 'low' || !replenishmentSummaryVerified)) return;
+    setReplenishmentStockFilter(current => current === filter ? 'all' : filter);
+    setReplenishmentPage(1);
+  };
   const totalReplenishmentPages = Math.max(1, Math.ceil(filteredReplenishmentPositions.length / REPLENISHMENT_PER_PAGE));
   const safeReplenishmentPage = Math.min(Math.max(1, replenishmentPage), totalReplenishmentPages);
   const paginatedReplenishmentPositions = filteredReplenishmentPositions.slice(
@@ -6050,9 +6061,24 @@ export default function AdminDashboardPro({
             </div>
             <p className="admin-workspace-inventory-hint">{replenishmentSummaryVerified ? 'ჯამური რეკომენდაციები ეფუძნება შენახულ პარამეტრებს; დაუმახსოვრებელი ცვლილებები ჩანს შესაბამის ბარათზე.' : 'შევსების რეკომენდაციები ჯერ არ არის დადასტურებული. განაახლეთ პარამეტრები.'}</p>
             <div data-admin-pro-inventory-summary="planning" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-rose-500/20 bg-rose-500/5 p-4"><p className="text-[10px] font-bold text-slate-400">დაბალი მარაგის პოზიციები</p><strong className="mt-2 block text-2xl font-black tabular-nums text-rose-300">{replenishmentSummaryVerified ? replenishmentPositions.filter(position => position.isLowStock).length : "—"}</strong></div>
-              <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4"><p className="text-[10px] font-bold text-slate-400">ნულოვანი მარაგი (ჩატვირთული)</p><strong className="mt-2 block text-2xl font-black tabular-nums text-amber-300">{replenishmentPositions.filter(position => position.isOutOfStock).length}</strong></div>
-              <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4"><p className="text-[10px] font-bold text-slate-400">სულ შესავსები ერთეულები</p><strong className="mt-2 block text-2xl font-black tabular-nums text-emerald-300">{replenishmentSummaryVerified ? replenishmentPositions.reduce((sum, position) => sum + position.suggestedQuantity, 0) : "—"}</strong></div>
+              <div className="admin-video03-summary-card rounded-2xl border p-4" data-admin-video03-tone="warning" data-active={replenishmentStockFilter === 'low' ? 'true' : undefined}>
+                <p className="text-xs font-bold">დაბალი მარაგის პოზიციები</p>
+                <button type="button" className="admin-video03-summary-action" aria-label="დაბალი მარაგის ფილტრი" aria-pressed={replenishmentStockFilter === 'low'} disabled={!replenishmentSummaryVerified} onClick={() => toggleReplenishmentSummaryFilter('low')}>
+                  <strong className="tabular-nums">{replenishmentSummaryVerified ? replenishmentSummary.low : "—"}</strong><span className="admin-video03-summary-symbol"><Truck aria-hidden="true" className="w-5 h-5" /></span><span className="admin-video03-summary-action-label">{replenishmentStockFilter === 'low' ? 'ყველას ნახვა' : 'ნახვა'}<ChevronRight aria-hidden="true" className="w-3 h-3" /></span>
+                </button>
+              </div>
+              <div className="admin-video03-summary-card rounded-2xl border p-4" data-admin-video03-tone="danger" data-active={replenishmentStockFilter === 'out' ? 'true' : undefined}>
+                <p className="text-xs font-bold">ნულოვანი მარაგი (ჩატვირთული)</p>
+                <button type="button" className="admin-video03-summary-action" aria-label="ამოწურული მარაგის ფილტრი" aria-pressed={replenishmentStockFilter === 'out'} onClick={() => toggleReplenishmentSummaryFilter('out')}>
+                  <strong className="tabular-nums">{replenishmentSummary.out}</strong><span className="admin-video03-summary-symbol"><Truck aria-hidden="true" className="w-5 h-5" /></span><span className="admin-video03-summary-action-label">{replenishmentStockFilter === 'out' ? 'ყველას ნახვა' : 'ნახვა'}<ChevronRight aria-hidden="true" className="w-3 h-3" /></span>
+                </button>
+              </div>
+              <div className="admin-video03-summary-card admin-video03-summary-total rounded-2xl border p-4" data-admin-video03-tone="positive">
+                <p className="text-xs font-bold">სულ შესავსები ერთეულები</p>
+                <strong className="mt-2 block text-2xl font-black tabular-nums">{replenishmentSummaryVerified ? replenishmentSummary.quantity : "—"}</strong>
+                <span className="admin-video03-summary-symbol"><PackageCheck aria-hidden="true" className="w-5 h-5" /></span>
+                <span className="admin-video03-summary-caption">ყველა პოზიციის ჯამი</span>
+              </div>
             </div>
             {replenishmentError && <div role="alert" className="admin-stock-feedback admin-stock-feedback-error border p-3 text-xs leading-5">{replenishmentError}</div>}
             {replenishmentLoading && <p role="status" className="admin-stock-feedback admin-stock-feedback-pending border p-3 text-xs">შევსების პარამეტრები იტვირთება…</p>}

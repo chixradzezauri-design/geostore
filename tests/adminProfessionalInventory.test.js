@@ -32,3 +32,13 @@ test('video 03 compact planning cards keep snapshot and editable fields together
  assert.equal(card.split('type="number" disabled={!replenishmentSettingsReady || Boolean(replenishmentSavingKey) || replenishmentLoading}').length-1,2);
  assert.ok(app.includes('სისტემა მარაგს ავტომატურად არ ცვლის'));
 });
+
+test('video 03 summary filters toggle the existing filter without changing stock or draft values',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const body=app.split('const toggleReplenishmentSummaryFilter = filter => {')[1].split('const totalReplenishmentPages')[0];
+ assert.ok(body.includes("filter !== 'low' || !replenishmentSummaryVerified"));
+ assert.ok(body.includes("current === filter ? 'all' : filter"));
+ assert.ok(body.includes('setReplenishmentPage(1)'));
+ assert.doesNotMatch(body,/fetch\(|setProducts\(|setReplenishmentDrafts\(/);
+ for(const token of ['aria-pressed={replenishmentStockFilter === \'low\'}','aria-pressed={replenishmentStockFilter === \'out\'}','disabled={!replenishmentSummaryVerified}','ყველა პოზიციის ჯამი'])assert.ok(app.includes(token),token);
+});

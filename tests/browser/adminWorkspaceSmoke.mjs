@@ -836,6 +836,21 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
           assert.equal(await query.inputValue(),'','Stock planning reset restores search');
           assert.equal(await shell.locator('#admin-workspace-replenishment-filter').inputValue(),'all');
+          const stockFilter=shell.locator('#admin-workspace-replenishment-filter');
+          const outTile=shell.getByRole('button',{name:'ამოწურული მარაგის ფილტრი'});
+          await outTile.click();
+          assert.equal(await stockFilter.inputValue(),'out','Out-of-stock metric applies existing filter');
+          assert.equal(await outTile.getAttribute('aria-pressed'),'true');
+          await outTile.click();
+          assert.equal(await stockFilter.inputValue(),'all','Metric filter toggles back to all');
+          const lowTile=shell.getByRole('button',{name:'დაბალი მარაგის ფილტრი'});
+          if(await lowTile.isEnabled()){
+            await lowTile.click();
+            assert.equal(await stockFilter.inputValue(),'low');
+            assert.equal(await lowTile.getAttribute('aria-pressed'),'true');
+            await stockFilter.selectOption('all');
+            assert.equal(await lowTile.getAttribute('aria-pressed'),'false');
+          }
         }
         if(tab==='orders'){
           const search=shell.getByRole('textbox',{name:'შეკვეთების ძებნა'});
