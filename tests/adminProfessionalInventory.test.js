@@ -47,3 +47,9 @@ test('video 03 sort controls use saved data only and retain filter reset',()=>{
  const app=read('src/components/AdminDashboardPro.jsx');
  for(const token of ['sortInventoryReplenishmentPlan(filterInventoryReplenishmentPlan','id="admin-video03-sort"','setReplenishmentSort(\'priority\')','disabled={!replenishmentSummaryVerified}','replenishmentSort, replenishmentSummaryVerified'])assert.ok(app.includes(token),token);
 });
+
+test('video 03 coverage stays read-only and hides unverified or conflicted projections',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'), css=read('src/adminStudioWorkspace.css');
+ for(const token of ['calculateReplenishmentCoverage(position.stock, thresholdValue, targetValue, replenishmentSummaryVerified && !hasConflict)','role="meter"','aria-valuemax={coverage.target}','aria-valuenow={coverage.filled}','coverage.fillWidth','coverage.thresholdWidth','replenishmentSummaryVerified && !hasConflict ? (draftPreview.valid','წინასწარი გამოთვლა'])assert.ok(app.includes(token),token);
+ for(const token of ['admin-video03-coverage-track','admin-video03-coverage-fill','admin-video03-coverage-threshold'])assert.ok(css.includes(token),token);
+});

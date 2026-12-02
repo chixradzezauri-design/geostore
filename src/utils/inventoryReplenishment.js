@@ -120,3 +120,17 @@ export const sortInventoryReplenishmentPlan = (positions, mode = 'priority', ver
     return priority(a, b);
   });
 };
+
+/** Read-only stock coverage against the proposed target, without changing the reorder rule. */
+export const calculateReplenishmentCoverage = (stock, thresholdInput, targetInput, verified = false) => {
+  if (!verified || !calculateReplenishmentDraftPreview(stock, thresholdInput, targetInput).valid) return null;
+  const target = Number(targetInput);
+  const threshold = Number(thresholdInput);
+  const filled = Math.min(stock, target);
+  return {
+    target, threshold, filled,
+    percent: Math.floor(filled * 100 / target),
+    fillWidth: filled * 100 / target,
+    thresholdWidth: threshold * 100 / target
+  };
+};

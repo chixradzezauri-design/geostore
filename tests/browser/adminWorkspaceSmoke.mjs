@@ -841,6 +841,12 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await sort.inputValue(),'name');
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
           assert.equal(await sort.inputValue(),'priority','Planning reset restores priority sorting');
+          const invalidMeters=await shell.locator('.admin-replenishment-row [role="meter"]').evaluateAll(nodes=>nodes.filter(node=>{
+            const value=Number(node.getAttribute('aria-valuenow')),max=Number(node.getAttribute('aria-valuemax'));
+            const rect=node.getBoundingClientRect(),fill=node.querySelector('.admin-video03-coverage-fill')?.getBoundingClientRect();
+            return !Number.isFinite(value)||!Number.isFinite(max)||max<=0||value<0||value>max||!fill||fill.width>rect.width+1;
+          }).length);
+          assert.equal(invalidMeters,0,'Verified stock coverage stays within target and track');
           const stockFilter=shell.locator('#admin-workspace-replenishment-filter');
           const outTile=shell.getByRole('button',{name:'ამოწურული მარაგის ფილტრი'});
           await outTile.click();
