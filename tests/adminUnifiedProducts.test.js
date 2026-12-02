@@ -73,3 +73,17 @@ test('video 02 gallery protects saved last photo, session and all live product r
  assert.ok(css.includes('data-admin-video02-primary="true"'));
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden/);
 });
+
+test('video 02 product saves lock the editor, guard sessions and preserve images after uncertain dispatch',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const save=app.split('const handleSaveProduct = async')[1].split('const handleExportProducts')[0];
+ for(const token of ['productSaveInFlight.current = operation','!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)','productRowInFlight.current.size || quickProductInFlight.current.size','productSaveDispatched = true','!productSaveCommitted && !productSaveDispatched','if (!currentSession()) return;','productSaveInFlight.current = null','p_size_color_stocks: changedSizeColorStocks','p_custom_variant_stocks: changedCustomVariantStocks'])assert.ok(save.includes(token),token);
+ assert.ok(save.indexOf('productSaveInFlight.current = operation')<save.indexOf('await uploadProductImage'));
+ assert.ok(app.includes('inert={productSaveBusy ? "" : undefined}'));
+ assert.ok(app.includes('setProductSaveNotice(null)'));
+ for(const name of ['handleDeleteProduct','handleToggleProductPublished']){
+  const body=app.split('const '+name+' = async')[1].split('\n  };')[0];
+  assert.ok(body.includes('productRowInFlight.current.set(key, operation)'));
+  assert.ok(body.includes('!isCurrentAdminSession(requestSessionVersion)'));
+ }
+});

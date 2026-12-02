@@ -2132,3 +2132,11 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-gallery-card .admin-workspace-gallery-select {
   background: #fff linear-gradient(145deg,#fff,#eaf1ed) !important; border: 1px solid #c3d5cb !important; border-radius: 8px !important; color: #24443a !important; box-shadow: 0 2px 4px #15222915 !important; padding: 4px !important;
 }
+
+/* Video 02 — tactile, compact save status. Keep feedback outside the locked editor. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-save-feedback {
+  background: #fff linear-gradient(150deg,#fff,#edf3ef); border: 1px solid #c6d8ce; border-radius: 10px; padding: 9px 12px; color: #24443a; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; box-shadow: inset 0 1px 0 #fff,0 2px 5px #15222912;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-save-feedback[data-result="error"] {background:#fce5e8;color:#9c2538;border-color:#e4b4bf;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-save-feedback[data-result="success"] {background:#e5f4eb;color:#14594a;border-color:#a4cdb8;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form[aria-busy="true"] {opacity:.75;}

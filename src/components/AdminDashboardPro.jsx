@@ -1300,6 +1300,11 @@ export default function AdminDashboardPro({
   const [productCategoryFilter, setProductCategoryFilter] = useState('ყველა');
   const [productPage, setProductPage] = useState(1);
   const [productPublishBusyIds, setProductPublishBusyIds] = useState({});
+  const productSaveInFlight = useRef(null);
+  const [productSaveBusy, setProductSaveBusy] = useState(false);
+  const productRowInFlight = useRef(new Map());
+  const [productDeleteBusy, setProductDeleteBusy] = useState(() => new Set());
+  const [productSaveNotice, setProductSaveNotice] = useState(null);
   const [quickProductDrafts, setQuickProductDrafts] = useState({});
   const quickProductInFlight = useRef(new Map());
   const [quickProductBusy, setQuickProductBusy] = useState(() => new Set());
@@ -2630,6 +2635,12 @@ export default function AdminDashboardPro({
     replenishmentRecoveryRef.current = false;
     invalidateProductImageBatch();
     setSelectedImages([]);
+    productSaveInFlight.current = null;
+    setProductSaveBusy(false);
+    setProductSaveNotice(null);
+    productRowInFlight.current.clear();
+    setProductDeleteBusy(new Set());
+    setProductPublishBusyIds({});
     quickProductInFlight.current.clear();
     setQuickProductBusy(new Set());
     setQuickProductNotice(null);
@@ -3474,42 +3485,66 @@ export default function AdminDashboardPro({
   };
 
   const handleDeleteProduct = async (id) => {
+    const requestSessionVersion = adminSessionVersion.current;
+    const key = String(id);
+    if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion) || productSaveInFlight.current || productRowInFlight.current.has(key) || [...quickProductInFlight.current.keys()].some(k => k.endsWith(':' + key))) return;
     if (!window.confirm('ნამდვილად გსურთ ამ პროდუქტის წაშლა ბაზიდან?')) return;
+    const operation = {};
+    productRowInFlight.current.set(key, operation);
+    setProductDeleteBusy(prev => new Set(prev).add(key));
     const productToDelete = (products || []).find(product => String(product.id) === String(id));
     try {
+      const headers = await getSupabaseHeaders();
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
       const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/admin_delete_product', {
-        method: 'POST', headers: await getSupabaseHeaders(),
+        method: 'POST', headers,
         body: JSON.stringify({ p_product_id: String(id) })
       });
       if (!res.ok) throw new Error(await res.text());
       if (await res.json() !== true) throw new Error('პროდუქტი ვერ წაიშალა ან აღარ არსებობს.');
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
+      if (String(editingProductId) === key) resetProductEditor();
       if (typeof setProducts === 'function') setProducts(prev => (prev || []).filter(p => String(p.id) !== String(id)));
       const productImages = [
         ...(Array.isArray(productToDelete?.gallery) ? productToDelete.gallery : []),
         productToDelete?.image
       ].filter(Boolean);
       const imagesCleaned = await deleteProductImages(productImages, id);
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
       logActivity('წაიშალა პროდუქტი ბაზიდან (ID: ' + id + ')');
       alert(imagesCleaned
-        ? '✅ პროდუქტი და მისი ატვირთული ფოტოები წარმატებით წაიშალა!'
+        ? 'პროდუქტი წაიშალა. გამოყენებული ისტორიული ფოტოები დაცულია.'
         : 'პროდუქტი წაიშალა, მაგრამ ზოგი ფოტო Storage-დან ვერ წაიშალა. პროდუქტი აღარ ჩანს მაღაზიაში; დარჩენილი ფოტოების გასუფთავება ცალკე იქნება საჭირო.');
-    } catch (error) { alert('წაშლა ვერ შესრულდა: ' + (error.message || 'ქსელის შეცდომა')); }
+    } catch (error) {
+      if (isCurrentAdminSession(requestSessionVersion)) alert('წაშლა ვერ დადასტურდა. გადაამოწმეთ პროდუქტის სია.');
+    } finally {
+      if (productRowInFlight.current.get(key) === operation) {
+        productRowInFlight.current.delete(key);
+        if (isCurrentAdminSession(requestSessionVersion)) setProductDeleteBusy(prev => { const next = new Set(prev); next.delete(key); return next; });
+      }
+    }
   };
 
   const handleToggleProductPublished = async (id) => {
+    const requestSessionVersion = adminSessionVersion.current;
+    if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion) || productSaveInFlight.current) return;
     const product = (products || []).find(item => String(item.id) === String(id));
     if (!product) return alert('პროდუქტი ვერ მოიძებნა. განაახლეთ სია და სცადეთ თავიდან.');
     const key = String(id);
-    if (productPublishBusyIds[key]) return;
+    if (productPublishBusyIds[key] || productRowInFlight.current.has(key) || [...quickProductInFlight.current.keys()].some(k => k.endsWith(':' + key))) return;
+    const operation = {};
+    productRowInFlight.current.set(key, operation);
 
     const currentPublished = product.isPublished !== false && product.is_published !== false;
     const nextPublished = !currentPublished;
     setProductPublishBusyIds(prev => ({ ...prev, [key]: true }));
 
     try {
+      const headers = await getSupabaseHeaders();
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_quick_update_product`, {
         method: 'POST',
-        headers: await getSupabaseHeaders(),
+        headers,
         body: JSON.stringify({
           p_product_id: key,
           p_field: 'is_published',
@@ -3519,6 +3554,7 @@ export default function AdminDashboardPro({
       });
       if (!response.ok) throw new Error(await response.text());
       const savedProduct = await response.json();
+      if (!isCurrentAdminSession(requestSessionVersion)) return;
       if (!savedProduct || String(savedProduct.id) !== key || savedProduct.is_published !== nextPublished) {
         throw new Error('სტატუსი ვერ დადასტურდა. შესაძლოა პროდუქტი სხვა ადმინისტრატორმა პარალელურად შეცვალა. განაახლეთ სია.');
       }
@@ -3531,19 +3567,19 @@ export default function AdminDashboardPro({
       }
       logActivity((nextPublished ? 'გამოქვეყნდა' : 'დაიმალა') + ' პროდუქტი: ' + (product.name || key));
     } catch (error) {
-      alert('პროდუქტის გამოქვეყნების სტატუსი ვერ შეიცვალა: ' + (error.message || 'ქსელის შეცდომა'));
+      if (isCurrentAdminSession(requestSessionVersion)) alert('გამოქვეყნების სტატუსი ვერ დადასტურდა. გადაამოწმეთ პროდუქტის სია.');
     } finally {
-      setProductPublishBusyIds(prev => {
-        const next = { ...prev };
-        delete next[key];
-        return next;
-      });
+      if (productRowInFlight.current.get(key) === operation) {
+        productRowInFlight.current.delete(key);
+        if (isCurrentAdminSession(requestSessionVersion)) setProductPublishBusyIds(prev => { const next = { ...prev }; delete next[key]; return next; });
+      }
     }
   };
 
   const handleQuickUpdateProduct = async (id, field, value) => {
     const requestSessionVersion = adminSessionVersion.current;
     if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)) return;
+    if (productSaveInFlight.current || productRowInFlight.current.has(String(id))) return;
     const busyKey = field + ':' + String(id);
     if (quickProductInFlight.current.get(busyKey) === requestSessionVersion) return;
     const current = (products || []).find(p => String(p.id) === String(id));
@@ -3656,6 +3692,9 @@ export default function AdminDashboardPro({
   };
 
   const handleEditProduct = (p) => {
+    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productSaveInFlight.current || productRowInFlight.current.has(String(p.id)) || [...quickProductInFlight.current.keys()].some(k => k.endsWith(':' + String(p.id)))) return;
+    setProductSaveNotice(null);
+    setNewVarName(''); setNewVarPrice(''); setNewVarStock('');
     invalidateProductImageBatch();
     const savedSizes = Array.isArray(p.availableSizes)
       ? p.availableSizes
@@ -3698,6 +3737,7 @@ export default function AdminDashboardPro({
   };
 
   const resetProductEditor = () => {
+    setNewVarName(''); setNewVarPrice(''); setNewVarStock('');
     invalidateProductImageBatch();
     setEditingProductId(null);
     setProductForm(productFormInitial);
@@ -3714,6 +3754,9 @@ export default function AdminDashboardPro({
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
+    const requestSessionVersion = adminSessionVersion.current;
+    if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion) || productSaveInFlight.current) return;
+    if (productRowInFlight.current.size || quickProductInFlight.current.size) return alert('დაელოდეთ კატალოგის მიმდინარე ცვლილებების დასრულებას.');
     if(productImageBatchRef.current)return alert('დაელოდეთ ფოტოების დამუშავების დასრულებას.');
     const productName = String(productForm.name || '').trim();
     if (!productName || productForm.priceGEL === '') return alert('შეავსეთ პროდუქტის სახელი და ფასი.');
@@ -3854,6 +3897,12 @@ export default function AdminDashboardPro({
     // Once the catalogue row is committed, uploaded photos may already be live references.
     // Never roll them back if a later variant-stock step fails.
     let productSaveCommitted = false;
+    let productSaveDispatched = false;
+    const operation = {};
+    productSaveInFlight.current = operation;
+    setProductSaveBusy(true);
+    setProductSaveNotice(null);
+    const currentSession = () => isCurrentAdminSession(requestSessionVersion) && productSaveInFlight.current === operation;
 
     try {
       const sourceImages = selectedImages.length > 0 ? selectedImages : [];
@@ -3865,10 +3914,12 @@ export default function AdminDashboardPro({
       }
       newlyUploadedImages = [];
       for (let index = 0; index < sourceImages.length; index += 1) {
+        if (!currentSession()) return;
         const sourceImage = sourceImages[index];
         const uploadedImage = await uploadProductImage(sourceImage, prodId, index);
         galleryImages.push(uploadedImage);
         if (String(sourceImage || '').startsWith('data:')) newlyUploadedImages.push(uploadedImage);
+        if (!currentSession()) return;
       }
       const mainImage = galleryImages[0] || null;
       newProdPayload = {
@@ -3911,9 +3962,12 @@ export default function AdminDashboardPro({
         // UPDATE is intentionally revoked by the staff-permission migration.
         const updatePayload = { ...newProdPayload };
         delete updatePayload.stock;
+        const headers = await getSupabaseHeaders();
+        if (!currentSession()) return;
+        productSaveDispatched = true;
         const updateResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_update_product_with_stock`, {
           method: 'POST',
-          headers: await getSupabaseHeaders(),
+          headers,
           body: JSON.stringify({
             p_product: updatePayload,
             p_size_color_stocks: changedSizeColorStocks,
@@ -3923,6 +3977,7 @@ export default function AdminDashboardPro({
         if (!updateResponse.ok) throw new Error(await updateResponse.text());
         productSaveCommitted = true;
         const updateResult = await updateResponse.json();
+        if (!currentSession()) return;
         savedProductRow = updateResult?.product || null;
         savedVariantStockResult = updateResult?.stock?.size_color ?? null;
         savedCustomVariantStockResult = updateResult?.stock?.custom ?? null;
@@ -3930,12 +3985,16 @@ export default function AdminDashboardPro({
           throw new Error('სერვერმა განახლებული პროდუქტის დადასტურებული ჩანაწერი ვერ დააბრუნა. განაახლეთ სია და გადაამოწმეთ პროდუქტი.');
         }
       } else {
+        const headers = await getSupabaseHeaders();
+        if (!currentSession()) return;
+        productSaveDispatched = true;
         const createResponse = await fetch(SUPABASE_URL + '/rest/v1/rpc/admin_save_product', {
-          method: 'POST', headers: await getSupabaseHeaders(), body: JSON.stringify({ p_product: newProdPayload })
+          method: 'POST', headers, body: JSON.stringify({ p_product: newProdPayload })
         });
         if (!createResponse.ok) throw new Error(await createResponse.text());
         productSaveCommitted = true;
         const createdResult = await createResponse.json();
+        if (!currentSession()) return;
         savedProductRow = Array.isArray(createdResult) ? createdResult[0] : createdResult;
         if (
           !savedProductRow ||
@@ -3973,6 +4032,7 @@ export default function AdminDashboardPro({
         const removedImages = previousImages.filter(url => !galleryImages.includes(url));
         if (removedImages.length > 0) {
           imageCleanupWarning = !(await deleteProductImages(removedImages, prodId));
+          if (!currentSession()) return;
         }
       }
       const savedVariants = Array.isArray(savedProductRow?.variants) ? savedProductRow.variants : newProdPayload.variants;
@@ -4012,6 +4072,7 @@ export default function AdminDashboardPro({
       }
       const wasEditing = Boolean(editingProductId);
       resetProductEditor();
+      setProductSaveNotice({ type: 'success', text: wasEditing ? 'პროდუქტი განახლდა.' : 'პროდუქტი დაემატა.' });
       logActivity((wasEditing ? 'განახლდა' : 'დაემატა') + ' პროდუქტი: ' + newProdPayload.name);
       alert(imageCleanupWarning
         ? (wasEditing
@@ -4019,10 +4080,17 @@ export default function AdminDashboardPro({
           : 'პროდუქტი დაემატა, მაგრამ ძველი ფოტოების ნაწილი Storage-დან ვერ წაიშალა.')
         : (wasEditing ? 'პროდუქტი სრულად განახლდა! მარაგი შენარჩუნებულია.' : 'პროდუქტი წარმატებით დაემატა!'));
     } catch (error) {
-      if (!productSaveCommitted && newlyUploadedImages.length > 0) {
+      if (!currentSession()) return;
+      // A lost RPC response can be ambiguous. Preserve uploaded images after dispatch.
+      if (!productSaveCommitted && !productSaveDispatched && newlyUploadedImages.length > 0) {
         await deleteProductImages(newlyUploadedImages, prodId);
       }
-      alert(error.message || 'პროდუქტის ან ფოტოს შენახვა ვერ მოხერხდა.');
+      if (currentSession()) setProductSaveNotice({ type: 'error', text: productSaveDispatched ? 'შენახვის შედეგი ვერ დადასტურდა. ხელახლა შენახვამდე გადაამოწმეთ პროდუქტის სია.' : (error.message || 'პროდუქტის ან ფოტოს შენახვა ვერ მოხერხდა.') });
+    } finally {
+      if (productSaveInFlight.current === operation) {
+        productSaveInFlight.current = null;
+        if (isCurrentAdminSession(requestSessionVersion)) setProductSaveBusy(false);
+      }
     }
   };
 
@@ -7154,7 +7222,8 @@ export default function AdminDashboardPro({
                   <button key={target} type="button" onClick={() => { const section = document.getElementById(target); section?.scrollIntoView({block: 'start', behavior: 'auto'}); section?.focus({preventScroll: true}); }}>{label}</button>
                 ))}
               </nav>
-              <form id="geostore-product-form" tabIndex={-1} onSubmit={handleSaveProduct} className="admin-product-form space-y-5 text-xs">
+              {(productSaveBusy || productSaveNotice) && <div className="admin-video02-save-feedback" role={productSaveNotice?.type === "error" ? "alert" : "status"} data-result={productSaveBusy ? "pending" : productSaveNotice.type}>{productSaveBusy ? "პროდუქტი ინახება…" : productSaveNotice.text}</div>}
+              <form id="geostore-product-form" tabIndex={-1} onSubmit={handleSaveProduct} inert={productSaveBusy ? "" : undefined} aria-busy={productSaveBusy} className="admin-product-form space-y-5 text-xs">
                 <h4 className="admin-pro-product-section-title">ძირითადი ინფორმაცია</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
@@ -7456,7 +7525,7 @@ export default function AdminDashboardPro({
                       </div>
                     </div>
 
-                    <div aria-label={`პროდუქტის მართვა: ${p.name}`} role="group" className="admin-product-controls flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+                    <div aria-label={`პროდუქტის მართვა: ${p.name}`} role="group" inert={productSaveBusy || productDeleteBusy.has(String(p.id)) ? "" : undefined} aria-busy={productDeleteBusy.has(String(p.id)) || productSaveBusy} className="admin-product-controls flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
                       <div className="flex items-center gap-2">
                         <span className="admin-unified-product-field-label text-slate-400 text-[11px]">თვითღირებულება (₾)</span>
                         <input 
@@ -7557,15 +7626,15 @@ export default function AdminDashboardPro({
                         type="button"
                         onClick={() => handleToggleProductPublished(p.id)}
                         aria-label={`${(p.isPublished ?? p.is_published) === false ? 'გამოქვეყნება' : 'დამალვა'}: ${p.name}`}
-                        disabled={Boolean(productPublishBusyIds[String(p.id)])}
+                        disabled={Boolean(productPublishBusyIds[String(p.id)]) || productDeleteBusy.has(String(p.id)) || productSaveBusy}
                         className={`admin-video-publish inline-flex items-center gap-1.5 rounded-2xl border px-3 py-2.5 text-[10px] font-bold transition disabled:opacity-50 disabled:cursor-wait ${(p.isPublished ?? p.is_published) === false ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20' : 'border-amber-400/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'}`}
                         title={(p.isPublished ?? p.is_published) === false ? 'პროდუქტის მაღაზიაში გამოქვეყნება' : 'პროდუქტის მაღაზიიდან დამალვა'}
                       >
                         {(p.isPublished ?? p.is_published) === false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                         {productPublishBusyIds[String(p.id)] ? 'ინახება…' : (p.isPublished ?? p.is_published) === false ? 'გამოქვეყნება' : 'დამალვა'}
                       </button>
-                      <button type="button" onClick={() => handleEditProduct(p)} aria-label={`რედაქტირება: ${p.name}`} className="admin-video-edit inline-flex items-center justify-center gap-2 text-sky-300 hover:text-sky-200 p-2.5 bg-sky-500/10 rounded-2xl cursor-pointer transition" title="პროდუქტის სრული რედაქტირება"><Edit3 className="w-4 h-4 shrink-0" /><span>რედაქტირება</span></button>
-                      <button type="button" onClick={() => handleDeleteProduct(p.id)} aria-label={`წაშლა: ${p.name}`} className="admin-video-delete inline-flex items-center justify-center gap-2 text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4 shrink-0" /><span>წაშლა</span></button>
+                      <button type="button" onClick={() => handleEditProduct(p)} disabled={productSaveBusy || productDeleteBusy.has(String(p.id)) || Boolean(productPublishBusyIds[String(p.id)])} aria-label={`რედაქტირება: ${p.name}`} className="admin-video-edit inline-flex items-center justify-center gap-2 text-sky-300 hover:text-sky-200 p-2.5 bg-sky-500/10 rounded-2xl cursor-pointer transition" title="პროდუქტის სრული რედაქტირება"><Edit3 className="w-4 h-4 shrink-0" /><span>რედაქტირება</span></button>
+                      <button type="button" onClick={() => handleDeleteProduct(p.id)} disabled={productSaveBusy || productDeleteBusy.has(String(p.id)) || Boolean(productPublishBusyIds[String(p.id)])} aria-label={`წაშლა: ${p.name}`} className="admin-video-delete inline-flex items-center justify-center gap-2 text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4 shrink-0" /><span>წაშლა</span></button>
                     </div>
                   </div>
                 ))}
