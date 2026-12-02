@@ -1354,6 +1354,46 @@
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-emerald-overview {grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);}
 }
 
+/* Emerald 3D — Stage 9: measured toolbar cascade and compact mobile chrome. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar {
+  background: linear-gradient(150deg,#fff,#f6f8f7) !important; border: 1px solid #d8dfe0 !important;
+  border-radius: 12px !important; box-shadow: 0 3px 10px rgba(21,34,41,.08) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar > .admin-emerald-toolbar-actions {
+  display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+  align-items: center !important; gap: 8px !important; min-width: 0;
+  background: transparent !important; box-shadow: none !important; padding: 0 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-toolbar-actions > button {
+  flex: 0 0 auto !important; width: auto !important; min-width: 44px !important;
+  min-height: 44px !important; padding: 8px !important; background: #fff !important;
+  border: 1px solid #d8dfe0 !important; border-radius: 9px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-profile {
+  flex: 0 1 auto !important; width: auto !important; min-width: 0; min-height: 44px;
+  padding: 6px 8px !important; border: 1px solid #d8dfe0 !important; border-radius: 9px !important;
+  background: #f6f8f7 !important; color: #152229 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-profile > span {
+  font-size: 13px !important; line-height: 1.5 !important; font-weight: 600 !important;
+  background: transparent !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
+  overflow-wrap: anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-search-field {
+  background: #f6f8f7 !important; border: 1px solid #718187 !important;
+  box-shadow: none !important; min-width: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-search-field > input:focus-visible {
+  outline: none !important; box-shadow: none !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-search-field:focus-within {outline: 2px solid #08765b !important; outline-offset: 2px;}
+@media (max-width: 767px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar {display: flex !important; flex-direction: row !important; flex-wrap: wrap !important; padding: 8px !important; gap: 8px !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar > .admin-emerald-search {flex: 1 1 100% !important; min-width: 0 !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar > .admin-emerald-toolbar-actions {flex: 1 1 100% !important; width: 100% !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar .admin-emerald-profile {margin-inline-start: auto; flex: 0 1 auto !important;}
+}
+
 /* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
 @media (max-width: 359px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis,.admin-command-panels) {

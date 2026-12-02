@@ -125,6 +125,19 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       assert.equal(await shell.locator('.admin-emerald-search-results button').count(),1);
       await emeraldSearch.press('Escape');
       assert.equal(await emeraldSearch.inputValue(),'');
+      const toolbarPaint=await shell.locator('.admin-emerald-toolbar').evaluate(node=>{
+        const style=getComputedStyle(node),actions=node.querySelector('.admin-emerald-toolbar-actions');
+        const buttons=[...actions.querySelectorAll(':scope > button')].map(el=>el.getBoundingClientRect());
+        const profile=actions.querySelector('.admin-emerald-profile').getBoundingClientRect(), bounds=node.getBoundingClientRect();
+        return {background:style.backgroundImage,actions:buttons.map(r=>({top:r.top,width:r.width,height:r.height,left:r.left,right:r.right})),profile:{top:profile.top,left:profile.left,right:profile.right},bounds:{left:bounds.left,right:bounds.right}};
+      });
+      assert.ok(toolbarPaint.background.includes('rgb(255, 255, 255)'),'Emerald toolbar retains light gradient');
+      assert.ok(toolbarPaint.actions.every(r=>r.height>=43.5&&r.width>=43.5&&r.left>=toolbarPaint.bounds.left-2&&r.right<=toolbarPaint.bounds.right+2),'Toolbar touch targets remain bounded');
+      if(width===390){
+        assert.equal(toolbarPaint.actions.length,2,'Both owner shortcuts remain available');
+        assert.ok(Math.abs(toolbarPaint.actions[0].top-toolbarPaint.actions[1].top)<2,'Emerald phone quick actions share a compact row');
+        assert.ok(Math.abs(toolbarPaint.actions[0].top-toolbarPaint.profile.top)<2,'Phone profile shares quick action row');
+      }
       for (const [tab, selector] of Object.entries(modules)) {
         // Desktop and phone use the real exposed navigation controls.
         if (await picker.isVisible()) await picker.selectOption(tab);

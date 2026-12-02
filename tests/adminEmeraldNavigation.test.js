@@ -20,3 +20,11 @@ test('Emerald toolbar uses permission-filtered modules and existing navigation h
  assert.ok(toolbar.includes("items.find(item=>item.id==='messages')"));
  assert.doesNotMatch(toolbar,/localStorage|fetch\(|supabase/);
 });
+
+test('Emerald toolbar overrides legacy mobile full-width buttons while retaining keyboard focus',()=>{
+ const css=readFileSync(new URL('../src/adminStudioWorkspace.css',import.meta.url),'utf8');
+ const stage=css.split('/* Emerald 3D — Stage 9:')[1].split('/* Studio — narrow dashboard')[0];
+ assert.match(stage,/\.admin-emerald-toolbar-actions > button \{[^}]*width: auto !important[^}]*min-height: 44px !important/);
+ assert.match(stage,/\.admin-emerald-search-field:focus-within \{outline: 2px solid #08765b !important/);
+ assert.doesNotMatch(stage,/display:\s*none|visibility:\s*hidden|pointer-events:/);
+});
