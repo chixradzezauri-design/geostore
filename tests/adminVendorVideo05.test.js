@@ -42,3 +42,9 @@ test('purchase history remains a bounded read-only view and does not modify rece
  const app=read('src/components/AdminPurchaseWorkspace.jsx');
  for(const token of ['purchaseHistoryView(phase===\'ready\'?orders:[]','history.total===0','history.rows.map','history.counts[key]','history.pages>1','aria-pressed={selected===o.id}','<PurchaseReceiptProgress lines={currentOrder.admin_purchase_lines}','receive(currentOrder,l)','qty>line.quantity-line.received_quantity','purchaseOperationConfirmed(op,exact)','if(!current())return;'])assert.ok(app.includes(token),token);
 });
+
+test('local and server import review keep distinct sources and explicit confirmation',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),supplier=read('src/components/AdminSupplierWorkspace.jsx');
+ for(const token of ['localVendorDirectory(vendorsList','localVendorView.rows.map','localVendorView.duplicates','handleDeleteVendor(v.id)','onSubmit={handleAddVendor}','if (!isOwner || typeof setVendorsList'])assert.ok(app.includes(token),token);
+ for(const token of ['importReviewView(plan,importFilter,importSearch,importPage)','importReview.rows.map','importOne(item)','plan?.candidates.some','void run(\'saving\',api=>api.create(candidate))','ადგილობრივი ჩანაწერი უცვლელი დარჩება'])assert.ok(supplier.includes(token),token);
+});

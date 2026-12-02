@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createAdminSupplierApi, normalizeSupplierDraft, planLegacySupplierImport } from '../utils/adminSupplierApi.js';
 import { supplierDirectoryView } from '../utils/supplierDirectoryView.js';
+import {importReviewView} from '../utils/localVendorReview.js';
 const blank={name:'',commission:''};
 const control='min-h-11 min-w-0 max-w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white text-sm';
 const action='min-h-11 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-white disabled:opacity-50';
@@ -15,11 +16,13 @@ export default function AdminSupplierWorkspace({adminUserId,loadSession,supabase
   const [filter,setFilter]=useState('all');
   const [sort,setSort]=useState('name');
   const [page,setPage]=useState(1);
+  const [importFilter,setImportFilter]=useState('all'),[importSearch,setImportSearch]=useState(''),[importPage,setImportPage]=useState(1);
   const editHeadingRef=useRef(null);
   const generation=useRef(0),active=useRef(false),operation=useRef(null);
   const ready=phase==='ready';
   const busy=phase==='loading'||phase==='saving';
   const plan=useMemo(()=>ready?planLegacySupplierImport(localRows,rows):null,[localRows,rows,ready]);
+  const importReview=useMemo(()=>importReviewView(plan,importFilter,importSearch,importPage),[plan,importFilter,importSearch,importPage]);
   const directory=useMemo(()=>supplierDirectoryView(rows,{search,filter,sort,page}),[rows,search,filter,sort,page]);
   const matching=directory.rows;
   const editCurrent=editing===null||rows.some(row=>row.id===editing.id&&row.revision===editing.revision);
@@ -109,13 +112,18 @@ export default function AdminSupplierWorkspace({adminUserId,loadSession,supabase
       {matching.length===0&&<p className="admin-video05-empty text-xs text-slate-400">{rows.length===0?'დადასტურებული სერვერული სია ცარიელია. დაამატეთ მომწოდებელი ან გამოიყენეთ უსაფრთხო იმპორტი.':'ამ ფილტრებით მომწოდებელი ვერ მოიძებნა.'}</p>}
       <div className="admin-unified-supplier-list grid grid-cols-1 sm:grid-cols-2 gap-2">{matching.map(row=><article key={row.id} data-video05-supplier-active={row.is_active?'true':'false'} className="admin-supplier-card min-w-0 rounded-xl border border-slate-700 p-3 space-y-2"><div className="admin-video05-supplier-identity"><span className="admin-video05-supplier-icon" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M6 16 20 7 34 16 20 25Z" fill="#a0d8b9"/><path d="M6 16 20 25 20 35 6 27Z" fill="#398e70"/><path d="M20 25 34 16 34 27 20 35Z" fill="#176047"/><path d="M12 12 26 21 23 23 9 14Z" fill="#e5f6dc"/></svg></span><h4 className="text-sm font-bold text-white break-words">{row.name}</h4></div><div className="admin-pro-supplier-meta"><p className="text-xs text-slate-300">საკომისიო: <strong className="tabular-nums">{row.commission}%</strong></p><span data-admin-pro-supplier-status={row.is_active?"active":"archived"}>{row.is_active?'აქტიური':'არქივი'}</span></div><div className="admin-video05-commission-track" aria-hidden="true"><span style={{width:row.commission+'%'}}/></div><p className="admin-video05-supplier-date text-xs text-slate-400">განახლდა: {new Date(row.updated_at).toLocaleDateString('ka-GE',{timeZone:'Asia/Tbilisi',day:'2-digit',month:'2-digit',year:'numeric'})}</p><div className="admin-video05-supplier-actions"><button type="button" aria-label={'სერვერული საკომისიოს შეცვლა: '+row.name} className={action} onClick={()=>editRow(row)}>რედაქტირება</button><button type="button" data-video05-archive-action={row.is_active?'archive':'activate'} aria-label={(row.is_active?'არქივში გადატანა: ':'გააქტიურება: ')+row.name} className={action} onClick={()=>toggle(row)}>{row.is_active?'არქივი':'გააქტიურება'}</button></div></article>)}</div>
       {directory.pages>1&&<nav className="admin-video05-directory-pages" aria-label="მომწოდებლების გვერდები"><button type="button" className={action} disabled={directory.page===1} onClick={()=>setPage(directory.page-1)}>წინა</button><span role="status">{directory.page} / {directory.pages}</span><button type="button" className={action} disabled={directory.page===directory.pages} onClick={()=>setPage(directory.page+1)}>შემდეგი</button></nav>}
-      <div className="rounded-xl border border-slate-700 p-3 space-y-2">
-        <h4 className="text-sm font-black text-white">ადგილობრივი ჩანაწერების უსაფრთხო იმპორტი</h4>
-        <p className="text-xs text-slate-300">გადასატანი: {plan.candidates.length} · უკვე იდენტური: {plan.already.length} · კონფლიქტი: {plan.conflicts.length} · არასწორი: {plan.invalid.length}</p>
-        <p className="text-xs text-slate-400">არცერთი ჩანაწერი ავტომატურად არ გადაიტანება. კონფლიქტები არ გადაიწერება, საწყისი ჩანაწერები არ წაიშლება.</p>
-        {plan.candidates.map(item=><div key={item.name} className="flex flex-wrap items-center justify-between gap-2 text-xs text-white"><span className="min-w-0 break-words">{item.name} · {item.commission}%</span><button type="button" aria-label={'სერვერზე იმპორტი: '+item.name} className={action} onClick={()=>importOne(item)}>იმპორტი</button></div>)}
-        {plan.conflicts.map((item,i)=><div key={i} className="text-xs text-amber-200 break-words">კონფლიქტი: {item.local.map(value=>value.name+' ('+value.commission+'%)').join(', ')}{item.server?' · სერვერზე: '+item.server.name+' ('+item.server.commission+'%)':''}</div>)}
-      </div>
+      <section className="admin-video05-import-center rounded-xl border border-slate-700 p-3 space-y-2" aria-labelledby="admin-video05-import-title">
+        <h4 id="admin-video05-import-title" className="text-sm font-black text-white">ადგილობრივი ჩანაწერების უსაფრთხო იმპორტი</h4>
+        <p className="text-xs text-slate-400">არცერთი ჩანაწერი ავტომატურად არ გადაიტანება. კონფლიქტები არ გადაიწერება, საწყისი ჩანაწერები არ წაიშლება. კონფლიქტის რაოდენობა სახელების ჯგუფებს აღნიშნავს.</p>
+        <div className="admin-video05-import-counts">{[['candidate','გადასატანი'],['already','უკვე იდენტური'],['conflict','კონფლიქტი'],['invalid','არასწორი']].map(([key,label])=><button key={key} type="button" data-video05-import-kind={key} aria-pressed={importFilter===key} onClick={()=>{setImportFilter(importFilter===key?'all':key);setImportPage(1);}}><span>{label}</span><strong>{importReview.counts[key]}</strong></button>)}</div>
+        <label className="text-xs">იმპორტის ჩანაწერების ძიება<input type="search" aria-label="იმპორტის ჩანაწერების ძიება" className={control+' block w-full'} value={importSearch} onChange={e=>{setImportSearch(e.target.value);setImportPage(1);}}/></label>
+        <div className="admin-video05-filter-result"><p role="status">ნაპოვნია {importReview.total} ჩანაწერი / ჯგუფი</p>{(importFilter!=='all'||importSearch)&&<button type="button" className={action} onClick={()=>{setImportFilter('all');setImportSearch('');setImportPage(1);}}>იმპორტის ფილტრების გასუფთავება</button>}</div>
+        {importReview.total===0&&<p className="admin-video05-empty text-xs">შესაბამისი ჩანაწერები არ არის.</p>}
+        {importReview.rows.map(({kind,item,index})=><article key={kind+'-'+index} data-video05-import-kind={kind} className="admin-video05-import-record">
+          {kind==='candidate'?<><span>{item.name} · {item.commission}%</span><button type="button" aria-label={'სერვერზე იმპორტი: '+item.name} className={action} onClick={()=>importOne(item)}>იმპორტი</button></>:kind==='already'?<><span>{item.name} · {item.commission}%</span><p>სერვერზე უკვე იდენტურია</p></>:kind==='conflict'?<><strong>კონფლიქტი — იმპორტი დაბლოკილია</strong><p>ლოკალური: {item.local.map(value=>value.name+' ('+value.commission+'%)').join(', ')}</p>{item.server&&<p>სერვერზე: {item.server.name} ({item.server.commission}%) · {item.server.is_active?'აქტიური':'არქივი'}</p>}</>:<><strong>{typeof item?.name==='string'?item.name:'უსახელო ჩანაწერი'}</strong><p>სახელი ან საკომისიო არასწორია — შეასწორეთ ლოკალურ სიაში.</p></>}
+        </article>)}
+        {importReview.pages>1&&<nav className="admin-video05-directory-pages" aria-label="იმპორტის გვერდები"><button type="button" className={action} disabled={importReview.page===1} onClick={()=>setImportPage(importReview.page-1)}>წინა</button><span role="status">{importReview.page} / {importReview.pages}</span><button type="button" className={action} disabled={importReview.page===importReview.pages} onClick={()=>setImportPage(importReview.page+1)}>შემდეგი</button></nav>}
+      </section>
     </>}
     <p className="text-xs text-slate-400">სერვერული საკომისიო ამ ეტაპზე არ ცვლის პროდუქტების ფასს, შეკვეთას, მარაგს ან ფინანსურ ანგარიშს.</p>
   </section>;
