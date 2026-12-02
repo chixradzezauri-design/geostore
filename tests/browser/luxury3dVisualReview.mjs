@@ -133,6 +133,20 @@ async function review(browser,engine,width){
    assert.equal(await disclosure.evaluate(el=>el.open),true);
    await capture(page,prefix+'-filters');
    assert.ok(await filters.locator('.gs-price-input').first().isVisible(),'Price filters remain accessible');
+   // Exercise the actual controls before closing the compact mobile disclosure.
+   const min=filters.locator('.gs-price-input').first(),max=filters.locator('.gs-price-input').last();
+   const sort=filters.locator('.gs-sort-select'),reset=filters.locator('.gs-filter-reset-all');
+   await sort.selectOption('price-desc');
+   await min.fill('120');
+   await max.fill('20');
+   await page.locator('#gs-price-range-error').waitFor({state:'visible'});
+   assert.equal(await min.getAttribute('aria-invalid'),'true','Luxury invalid range is accessible');
+   await reset.click();
+   await reset.waitFor({state:'detached'});
+   assert.equal(await min.inputValue(),'','Luxury reset clears minimum');
+   assert.equal(await max.inputValue(),'','Luxury reset clears maximum');
+   assert.equal(await sort.inputValue(),'default','Luxury reset restores sorting');
+   await page.locator('#gs-price-range-error').waitFor({state:'detached'});
    await disclosure.locator('summary').click();
    assert.equal(await disclosure.evaluate(el=>el.open),false);
   }else{
