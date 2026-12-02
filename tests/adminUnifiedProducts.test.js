@@ -43,3 +43,16 @@ test('Studio product catalogue removes nested decorative frames and retains edit
  assert.match(css,/\.admin-product-controls > div \{[^}]*border: 0 !important/);
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events\s*:\s*none|overflow\s*:\s*(?:hidden|clip)|word-break:\s*break-all|\[data-admin-pro-stock=|\[data-admin-pro-publication=/);
 });
+
+test('video 02 editor shortcuts reach category attributes and conditional stock without hiding inputs',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'), css=read('src/adminStudioWorkspace.css').split('/* Video 02 — editor navigation')[1];
+ for(const target of ['admin-unified-product-attributes','admin-unified-size-color-stock']){
+  assert.equal(app.split('id="'+target+'"').length,2,target);
+  assert.ok(app.includes("['"+target+"',"));
+ }
+ assert.ok(app.includes('...(('+ 'isClothing || isShoes) ?'));
+ for(const token of ['sizeColorStock.length','productVariants.length','handleSizeColorStockChange','handleCustomVariantStockChange','onSubmit={handleSaveProduct}','aria-label="ზომები"','aria-label="ფერები"'])assert.ok(app.includes(token),token);
+ assert.ok(css.includes('min-height: 44px'));
+ assert.ok(css.includes('repeat(2,minmax(0,1fr))'));
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(hidden|clip)/);
+});

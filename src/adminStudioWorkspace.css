@@ -2043,3 +2043,49 @@
   grid-template-columns: minmax(0,1fr) !important;
 }
 }
+
+/* Video 02 — editor navigation and compact category fields. No hidden form controls. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form {
+  display: grid; gap: 12px; min-width: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form > :not([hidden]) {
+  margin-block-start: 0 !important; min-width: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form :is(#admin-unified-product-attributes,#admin-unified-size-color-stock,#admin-unified-product-description,#admin-unified-product-variants,#admin-unified-product-gallery) {
+  scroll-margin-top: 16px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-video02-section-count {
+  margin-inline-start: auto; flex-shrink: 0; min-width: 28px; padding: 3px 7px; text-align: center; border: 1px solid #c7d9ce; background: #fff; border-radius: 8px; color: #24443a !important; font-size: 12px !important; font-variant-numeric: tabular-nums;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-unified-product-jumps {
+  display: grid !important; grid-template-columns: repeat(auto-fit,minmax(min(100%,105px),1fr)) !important; align-items: stretch;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-unified-product-jumps > button {
+  width: 100%; background: #fff linear-gradient(155deg,#fff,#f0f5f1) !important; color: #24443a !important; border: 1px solid #d0ded6 !important; box-shadow: 0 2px 3px #15222912 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-attributes > .grid {
+  gap: 8px !important; min-width: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-attributes > .grid > div {
+  min-width: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-attributes label {
+  font-size: 12px !important; font-weight: 600 !important; color: #4b6259 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-attributes input[type="text"] {
+  min-height: 44px !important; max-width: 100%; min-width: 0; padding: 8px 9px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-workspace-product-content textarea {
+  min-height: 88px !important; resize: vertical;
+}
+@container product-editor (min-width: 280px) and (max-width: 699px) {
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form > .grid:has(#admin-workspace-product-category) {
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form > .grid > div:has(#admin-workspace-product-category) {
+  grid-column: 1 / -1;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-form .admin-product-attributes > .grid {
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+}
+}
