@@ -157,6 +157,7 @@ export function normalizeCharacterSettings(raw){
   const s=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
   return {
     presentation:pick(s.presentation,['performer','greeting'],'performer'),
+    floatingEnabled:s.floatingEnabled!==false,
     performer:normalizePerformerSettings(s.performer,CHARACTERS.map(c=>c.id)),
     enabled:s.enabled===true, character:pick(s.character,CHARACTERS.map(c=>c.id),'fox'),
     rotation:pick(s.rotation,['fixed','random','daypart','seasonal','sequence'],'fixed'),
@@ -240,6 +241,7 @@ export function characterDisplayReason(settings,{route='home',mobile=false,block
   if(settings==null)return 'unconfirmed';
   const s=normalizeCharacterSettings(settings);
   if(!s.enabled)return 'disabled';
+  if(!s.floatingEnabled)return 'context-only';
   if(!(mobile?s.mobile:s.desktop))return 'device';
   if(blocked)return 'blocked';
   if(!(route==='home'||(s.pages==='catalogue'&&route==='category')))return 'page';
@@ -251,6 +253,8 @@ export function canDisplayCharacter(settings,options={}){
 export function getCharacterScenario(settings,key,{mobile=false,eligible=false}={}){
   const s=normalizeCharacterSettings(settings);
   if(!Object.hasOwn(CHARACTER_SCENARIOS,key)||!s.enabled||!eligible||!(mobile?s.mobile:s.desktop)||!s.scenarios[key].enabled)return null;
+  // Context-only mode retains in-flow helper cards, not animated toast reactions.
+  if(!s.floatingEnabled&&['cartAdded','wishlistAdded'].includes(key))return null;
   return {character:styledCharacter(CHARACTERS.find(c=>c.id===s.scenarios[key].character),s),message:s.scenarios[key].message,lines:CHARACTER_SCENARIOS[key].lines,emotion:s.emotion,season:s.season,appearance:s.appearance};
 }
 // A new published configuration can greet again; identical refreshes cannot.

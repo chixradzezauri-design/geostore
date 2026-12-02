@@ -44,7 +44,7 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
   const publishedKnown=publishedSettings!==null;
   const actualReason=characterDisplayReason(publishedSettings,{mobile:actualMobile,route:'home'});
   const previewReason=characterDisplayReason(publishedSettings,{mobile:previewMobile,route:'home'});
-  const reasons={unconfirmed:'საჯარო ვერსია ჯერ ვერ დადასტურდა',disabled:'გამოქვეყნებული პერსონაჟი გამორთულია',device:'ამ მოწყობილობაზე გამოჩენა გამორთულია',page:'ამ გვერდზე გამოჩენა არ არის დაშვებული',blocked:'გახსნილი ფანჯარა დროებით ბლოკავს მისალმებას',ready:'გამოჩენის ძირითადი პირობები შესრულებულია'};
+  const reasons={unconfirmed:'საჯარო ვერსია ჯერ ვერ დადასტურდა',disabled:'გამოქვეყნებული პერსონაჟი გამორთულია','context-only':'ეკრანზე ავტომატური გამოსვლა გამორთულია — ჩაშენებული რჩევები შენარჩუნებულია',device:'ამ მოწყობილობაზე გამოჩენა გამორთულია',page:'ამ გვერდზე გამოჩენა არ არის დაშვებული',blocked:'გახსნილი ფანჯარა დროებით ბლოკავს მისალმებას',ready:'გამოჩენის ძირითადი პირობები შესრულებულია'};
   const draftDiffers=publishedKnown&&JSON.stringify(s)!==JSON.stringify(normalizeCharacterSettings(publishedSettings));
   const enabledScenarios=Object.values(s.scenarios).filter(item=>item.enabled).length;
   const enabledEvents=s.events.filter(item=>item.enabled&&item.start&&item.end&&item.start<=item.end&&item.end>=today).length;
@@ -96,6 +96,8 @@ export default function AdminCharacterStudio({siteSettings,publishedSettings=nul
       <div><h3 className="text-base font-black text-white">Character Studio</h3><p className="text-xs text-slate-300">12 პერსონაჟი · რჩევები · შეთავაზებები</p></div>
       <label className="flex items-center gap-2 text-sm text-slate-100"><input type="checkbox" checked={s.enabled} disabled={busy} onChange={e=>update({enabled:e.target.checked})}/> საიტზე ჩართვა</label>
     </div>
+    <label className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-600 p-3 text-sm text-slate-100"><input type="checkbox" checked={s.floatingEnabled} disabled={busy||!s.enabled} onChange={e=>update({floatingEnabled:e.target.checked})}/> ეკრანზე პერსონაჟის ავტომატური გამოსვლა და ანიმაცია</label>
+    <p className="text-xs leading-relaxed text-slate-300">გამორთეთ მხოლოდ ეს ღილაკი, რომ თოკზე ჩამოსვლა, მოძრავი პერსონაჟი, კუთხის მისალმება და ანიმაციური რეაქციები აღარ ჩაიტვირთოს. ჩართული სიტუაციური რჩევები კალათაში, ფავორიტებში, პროდუქტის გვერდზე და ძიებისას დარჩება.</p>
     <div data-character-publish-status data-admin-pro-character-state={!publishedKnown?"unknown":draftDiffers?"draft":"published"} role="status" className="admin-character-publish-card border p-3 text-xs space-y-1">
       <p className="font-bold">{publishedKnown?(publishedSettings.enabled?'საჯარო საიტზე: ჩართულია':'საჯარო საიტზე: გამორთულია'):'საჯარო ვერსია ჯერ ვერ დადასტურდა'}</p>
       {draftDiffers?<p className="text-amber-300">მონახაზი განსხვავდება გამოქვეყნებული ვერსიისგან. ზედა ღილაკით „ცვლილებების გამოქვეყნება“ გაააქტიურეთ საიტზე.</p>:<p>საიტზე გამოჩნდება მხოლოდ დადასტურებული გამოქვეყნებული პარამეტრები. ადმინისტრატორსაც შეუძლია საჯარო გვერდზე ნახვა.</p>}
