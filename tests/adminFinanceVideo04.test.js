@@ -34,3 +34,8 @@ test('finance breakdowns and profitability preserve amounts, verification and un
  for(const token of ['financeBreakdownShares(incomeSources.map(source=>source.amount))','financeBreakdownShares(expenseBreakdown.map(expense=>expense.amount))','incomeSourceShares[index].toFixed(1)','expenseCategoryShares[index].toFixed(1)','item.grossProfit !== null && financeVisualShare(item.margin)!==null','item.unknownCostItems','item.estimatedCostItems','orders.slice(0, 5)','data-admin-order-status={getOrderStatusFilterKey(o.status)}'])assert.ok(app.includes(token),token);
  for(const token of ['admin-finance-breakdown-share','data-finance-profit-state="loss"','data-finance-profit-state="unknown"','admin-finance-recent-order','admin-finance-order-id'])assert.ok(css.includes(token),token);
 });
+
+test('finance periods use Georgian calendar and CSV cannot finish on a changed report',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ for(const token of ['financialPeriodContains(value, analyticsPeriod, businessReportingDay)','financialTrendBucket(getFinancialOrderEventDate(order, true), useDailyTrend)','[orders, expenses, products, analyticsPeriod, businessReportingDay]','aiFinanceSnapshotRef.current.analyticsPeriod === analyticsPeriod','aiFinanceSnapshotRef.current.financialOverview === financialOverview','aiFinanceSnapshotRef.current.expensesVerifiedForReports','გრაფიკზე ნაჩვენები ბრუნვა','undatedDeliveredOrders','hiddenTrendBuckets'])assert.ok(app.includes(token),token);
+});

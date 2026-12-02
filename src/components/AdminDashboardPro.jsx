@@ -59,6 +59,7 @@ import { compareBusinessPeriods, forecastBusinessSales, georgianBusinessDay } fr
 import { analyzeBusinessCustomers } from '../utils/businessCustomerAnalytics.js';
 import { analyzeBusinessCampaigns } from '../utils/businessCampaignAnalytics.js';
 import { financeVisualWidths, financeVisualShare, financeBreakdownShares } from '../utils/financeVisualWidths.js';
+import { financialPeriodContains, financialTrendBucket } from '../utils/financialReportingPeriod.js';
 import { filterFinanceStockGroups } from '../utils/financeStockAlerts.js';
 const AdminSupplierWorkspace = React.lazy(() => import('./AdminSupplierWorkspace'));
 const AdminPurchaseWorkspace = React.lazy(() => import('./AdminPurchaseWorkspace'));
@@ -2793,6 +2794,8 @@ export default function AdminDashboardPro({
     return { discountedPrice, revenue, grossProfit, netProfit, profitMargin, markup };
   }, [calcForm]);
 
+  // Report periods follow the Georgian calendar, including the current day.
+  const businessReportingDay = georgianBusinessDay(new Date(flashSaleStatusClock).toISOString());
   const analyticsData = useMemo(() => {
     const isCancelled = order => [
       'გაუქმებული', 'cancelled', 'canceled', 'отменён', 'отменен'
@@ -2800,26 +2803,9 @@ export default function AdminDashboardPro({
     const isDelivered = order => [
       'დასრულებული', 'ჩაბარებულია', 'delivered', 'completed', 'доставлен', 'завершён', 'завершен'
     ].includes(String(order?.status || '').trim().toLowerCase());
-    const parseDate = value => {
-      if (!value) return null;
-      const raw = String(value).trim();
-      const localDate = raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
-      if (localDate) return new Date(Number(localDate[3]), Number(localDate[2]) - 1, Number(localDate[1]));
-      const parsed = new Date(raw);
-      return Number.isNaN(parsed.getTime()) ? null : parsed;
-    };
-    const inPeriod = value => {
-      if (analyticsPeriod === 'all') return true;
-      const date = parseDate(value);
-      if (!date) return false;
-      const days = Number(analyticsPeriod);
-      const today = new Date();
-      today.setHours(23, 59, 59, 999);
-      const from = new Date();
-      from.setHours(0, 0, 0, 0);
-      from.setDate(from.getDate() - days + 1);
-      return date >= from && date <= today;
-    };
+    const inPeriod = value => financialPeriodContains(value, analyticsPeriod, businessReportingDay);
+    const undatedOrderCount = (orders || []).filter(order => georgianBusinessDay(getFinancialOrderEventDate(order, isCancelled(order) || isDelivered(order))) === null).length;
+    const undatedExpenseCount = (expenses || []).filter(expense => georgianBusinessDay(expense.date || expense.created_at || expense.createdAt) === null).length;
 
     const periodOrders = (orders || []).filter(order => {
       const closed = isCancelled(order) || isDelivered(order);
@@ -2939,20 +2925,18 @@ export default function AdminDashboardPro({
     const trendBuckets = new Map();
     const useDailyTrend = analyticsPeriod === '30' || analyticsPeriod === '90';
     deliveredOrders.forEach(order => {
-      const date = parseDate(getFinancialOrderEventDate(order, true));
-      if (!date) return;
-      const key = useDailyTrend
-        ? `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`
-        : `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
-      const label = useDailyTrend
-        ? date.toLocaleDateString('ka-GE', { day: '2-digit', month: 'short' })
-        : date.toLocaleDateString('ka-GE', { month: 'short', year: '2-digit' });
+      const bucket = financialTrendBucket(getFinancialOrderEventDate(order, true), useDailyTrend);
+      if (!bucket) return;
+      const {key,label} = bucket;
       const current = trendBuckets.get(key) || { key, label, revenue: 0, orders: 0 };
       current.revenue += normalizeOrderTotal(order.totalGEL ?? order.total_gel);
       current.orders += 1;
       trendBuckets.set(key, current);
     });
-    const salesTrend = Array.from(trendBuckets.values()).sort((a, b) => a.key.localeCompare(b.key)).slice(useDailyTrend ? -90 : -24);
+    const allTrendBuckets = Array.from(trendBuckets.values()).sort((a,b)=>a.key.localeCompare(b.key));
+    const salesTrend = allTrendBuckets.slice(useDailyTrend ? -90 : -24);
+    const hiddenTrendBuckets = allTrendBuckets.length - salesTrend.length;
+    const undatedDeliveredOrders = deliveredOrders.filter(order => georgianBusinessDay(getFinancialOrderEventDate(order,true)) === null).length;
     const bestSellingProducts = Array.from(productProfitTotals.values())
       .sort((a, b) => b.quantity - a.quantity || b.revenue - a.revenue).slice(0, 5);
     const lowStockProducts = getLowStockInventory(products, 5);
@@ -2973,6 +2957,7 @@ export default function AdminDashboardPro({
     return {
       periodOrders, deliveredOrders, cancelledOrders, cancelledOrderValue, pipelineOrders, periodExpenses, salesTrend, bestSellingProducts, lowStockProducts,
       deliveredOrdersMissingStatusDate, deliveredOrdersWithoutStockTracking, unreconciledDeliveredOrders,
+      undatedOrderCount, undatedExpenseCount, undatedDeliveredOrders, hiddenTrendBuckets,
       totalSalesRevenue, totalDeliveryRevenue, totalProductRevenue, totalAddonRevenue,
       totalExpenses, totalCogs, grossProfit, netProfit,
       estimatedCogsItems, unknownCogsItems,
@@ -2991,7 +2976,7 @@ export default function AdminDashboardPro({
       })).sort((a, b) => (b.grossProfit ?? -Infinity) - (a.grossProfit ?? -Infinity)),
       expenseBreakdown: Array.from(expenseTotals.values()).sort((x, y) => y.amount - x.amount)
     };
-  }, [orders, expenses, products, analyticsPeriod]);
+  }, [orders, expenses, products, analyticsPeriod, businessReportingDay]);
 
   const financialOverview = analyticsData;
   const salesTrendMaxRevenue = financialOverview.salesTrend.reduce((max, item) => Math.max(max, item.revenue), 1);
@@ -3000,9 +2985,7 @@ export default function AdminDashboardPro({
   const expensesVerifiedForReports = hasExpensesPermission && expensesReady && !expensesError;
   const ordersVerifiedForReports = hasOrdersPermission && ordersReady && !ordersError;
   const verifiedFinanceSnapshot = ordersVerifiedForReports && expensesVerifiedForReports;
-  // Existing clock refreshes the reporting date across Tbilisi midnight without
-  // recomputing the ledger every 30 seconds during the same calendar day.
-  const businessReportingDay = georgianBusinessDay(new Date(flashSaleStatusClock).toISOString());
+  // The reporting day is shared with the financial period above.
   const businessComparison = useMemo(() => compareBusinessPeriods({ orders, verified: isOwner && ordersVerifiedForReports, days: businessComparisonDays, now: new Date(businessReportingDay) }), [orders, isOwner, ordersVerifiedForReports, businessComparisonDays, businessReportingDay]);
   const businessForecast = useMemo(() => forecastBusinessSales({ orders, verified: isOwner && ordersVerifiedForReports, horizon: businessForecastHorizon, now: new Date(businessReportingDay) }), [orders, isOwner, ordersVerifiedForReports, businessForecastHorizon, businessReportingDay]);
   const businessCustomers = useMemo(() => analyzeBusinessCustomers({ orders, verified: isOwner && ordersVerifiedForReports, days: businessCustomerDays, now: new Date(businessReportingDay) }), [orders, isOwner, ordersVerifiedForReports, businessCustomerDays, businessReportingDay]);
@@ -3053,7 +3036,10 @@ export default function AdminDashboardPro({
       exportRequestId === expenseFetchRequestRef.current &&
       !expenseMutationInFlightRef.current &&
       !expenseFetchInFlightRef.current &&
-      ordersVerifiedForReportsRef.current;
+      ordersVerifiedForReportsRef.current &&
+      aiFinanceSnapshotRef.current.expensesVerifiedForReports &&
+      aiFinanceSnapshotRef.current.analyticsPeriod === analyticsPeriod &&
+      aiFinanceSnapshotRef.current.financialOverview === financialOverview;
     expenseExportInFlightRef.current = true;
     setExpenseExportBusy(true);
     try {
@@ -3090,6 +3076,9 @@ export default function AdminDashboardPro({
     exportCsv(`geostore-financial-summary-${periodLabel}.csv`,
       ['მაჩვენებელი', 'თანხა (GEL)'],
       [
+        ['საანგარიშო დროის სარტყელი', 'Asia/Tbilisi'],
+        ['შეკვეთები უცნობი თარიღით (შეზღუდულ პერიოდში გამორიცხულია)', financialOverview.undatedOrderCount],
+        ['ხარჯები უცნობი თარიღით (შეზღუდულ პერიოდში გამორიცხულია)', financialOverview.undatedExpenseCount],
         ['ჩაბარებული შეკვეთები', financialOverview.deliveredOrders.length],
         ['გაუქმებული შეკვეთები', financialOverview.cancelledOrders.length],
         ['გაუქმებული შეკვეთების ნომინალური ღირებულება (არ არის დაბრუნების თანხა)', financialOverview.cancelledOrderValue.toFixed(2)],
@@ -6229,6 +6218,8 @@ export default function AdminDashboardPro({
                 )}
               </div>
             )}
+            <p className="text-xs text-slate-400">ფინანსური პერიოდი: თბილისის კალენდარი · მიმდინარე დღე ჩათვლილია.</p>
+            {((ordersVerifiedForReports && financialOverview.undatedOrderCount>0) || (expensesVerifiedForReports && financialOverview.undatedExpenseCount>0)) && <p role="status" className="admin-finance-reconciliation-warning border px-4 py-3 text-xs">უცნობი თარიღი: {ordersVerifiedForReports ? financialOverview.undatedOrderCount : '—'} შეკვეთა · {expensesVerifiedForReports ? financialOverview.undatedExpenseCount : '—'} ხარჯი. {analyticsPeriod==='all'?'მთელი პერიოდის ანგარიშში ჩათვლილია, გრაფიკზე თარიღის გარეშე ვერ განთავსდება.':'არჩეული დღეების ანგარიშიდან გამორიცხულია; სრული ისტორიისთვის აირჩიეთ მთელი პერიოდი.'}</p>}
             <h3 className="admin-unified-finance-section-title">ძირითადი ფინანსური მაჩვენებლები</h3>
             <div role="group" aria-label="ძირითადი ფინანსური მაჩვენებლები" className="admin-analytics-kpis grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3">
               <div data-admin-pro-finance-kpi="revenue" className="admin-analytics-card min-w-0 border space-y-2">
@@ -6404,7 +6395,8 @@ export default function AdminDashboardPro({
                     </div>
                   </div>
                 )}
-                <p className="text-[10px] text-slate-400">ჯამური ბრუნვა: <b className="text-cyan-300">{ordersVerifiedForReports ? financialOverview.salesTrend.reduce((sum, point) => sum + point.revenue, 0).toFixed(2) + " ₾" : "—"}</b> · ჩაბარებული შეკვეთები: {ordersVerifiedForReports ? financialOverview.salesTrend.reduce((sum, point) => sum + point.orders, 0) : "—"}</p>
+                <p className="text-[10px] text-slate-400">გრაფიკზე ნაჩვენები ბრუნვა: <b className="text-cyan-300">{ordersVerifiedForReports ? financialOverview.salesTrend.reduce((sum, point) => sum + point.revenue, 0).toFixed(2) + " ₾" : "—"}</b> · ჩაბარებული შეკვეთები: {ordersVerifiedForReports ? financialOverview.salesTrend.reduce((sum, point) => sum + point.orders, 0) : "—"}</p>
+                {ordersVerifiedForReports && (financialOverview.hiddenTrendBuckets>0 || financialOverview.undatedDeliveredOrders>0) && <p role="status" className="text-xs text-amber-300">გრაფიკი მთელ ანგარიშს არ მოიცავს: გამოტოვებული ძველი პერიოდები — {financialOverview.hiddenTrendBuckets}; თარიღის გარეშე ჩაბარებული შეკვეთები — {financialOverview.undatedDeliveredOrders}.</p>}
               </div>
               <div className="admin-finance-stock-panel min-w-0 bg-slate-900/80 border border-amber-500/30 p-3 sm:p-4 rounded-2xl space-y-3 shadow-xl">
                 <div className="flex items-start justify-between gap-2 border-b border-amber-500/20 pb-2">
