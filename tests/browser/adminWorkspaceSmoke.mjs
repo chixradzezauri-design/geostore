@@ -558,8 +558,15 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 await dock.waitFor({state:'visible'});
                 const dockGeometry=await dock.evaluate(el=>{const r=el.getBoundingClientRect();return {fits:r.left>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2&&r.bottom>=innerHeight-2,touch:[...el.querySelectorAll('button')].every(b=>{const x=b.getBoundingClientRect();return x.width>=43.5&&x.height>=43.5;})};});
                 assert.deepEqual(dockGeometry,{fits:true,touch:true},'Mobile dock stays inside viewport with touch targets');
-                const splitLabels=await dock.locator('button > span').evaluateAll(nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>n.textContent));
-                assert.deepEqual(splitLabels,[],'Phone dock labels fit without splitting letters');
+                const splitLabels=await dock.locator('button > span').evaluateAll(nodes=>nodes.flatMap(n=>{
+                  const label=n.getBoundingClientRect(),button=n.parentElement.getBoundingClientRect();
+                  const range=document.createRange();range.selectNodeContents(n);
+                  const fragments=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+                  const inside=r=>r.left>=button.left-1&&r.right<=button.right+1&&r.top>=button.top-1&&r.bottom<=button.bottom+1;
+                  if(n.scrollWidth<=n.clientWidth+2&&inside(label)&&fragments.length===1&&fragments.every(inside))return [];
+                  return [{label:n.textContent,buttonWidth:Math.round(button.width),labelWidth:Math.round(label.width),textWidth:Math.round(range.getBoundingClientRect().width),lines:fragments.length}];
+                }));
+                assert.deepEqual(splitLabels,[],engine+' '+targetWidth+'px: Phone dock labels fit without splitting letters');
               }else await dock.waitFor({state:'detached'});
 
               if(targetWidth>=1024){
