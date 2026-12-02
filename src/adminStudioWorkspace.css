@@ -1690,3 +1690,12 @@
   max-height: none !important; width: 100% !important; box-sizing: border-box !important;
  }
 }
+
+/* Emerald polish 1 — preserve readable catalogue actions at the measured 320px width. */
+@media (max-width:359px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel button:not(:where(.sr-only,.sr-only *)) {min-inline-size:44px!important;max-inline-size:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.4!important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel button > :is(span,strong) {min-inline-size:0!important;max-inline-size:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-product-controls > :is(.admin-video-publish,.admin-video-edit,.admin-video-delete) {grid-column:1 / -1!important;width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;padding:8px 10px!important;justify-content:center!important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel :is(.admin-unified-product-jumps,.admin-reference-category-tabs,.admin-product-pagination nav) {flex-wrap:wrap!important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-unified-product-jumps > button {flex:1 1 100%!important;width:100%!important;height:auto!important;min-height:44px!important;max-height:none!important;}
+}
