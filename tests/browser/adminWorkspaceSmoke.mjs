@@ -658,6 +658,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         if (layoutOnly) continue;
         if(tab==='analytics'){
           assert.equal(await shell.locator('[data-admin-pro-finance-kpi]').count(),8,'All eight financial KPI cards retained');
+          const financePaint=await shell.locator('[data-admin-pro-finance-kpi]').evaluateAll(nodes=>nodes.map(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};}));
+          assert.ok(financePaint.every(x=>x.radius>=12&&x.shadow!=='none'),'Emerald financial KPI surfaces retain depth');
           assert.ok(await shell.locator('[data-admin-pro-finance-state]').isVisible());
           const period=shell.locator('#admin-analytics-period');
           await period.selectOption('30');
@@ -1015,6 +1017,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await supplier.locator('.admin-supplier-card').count(),0);
           await supplier.getByRole('combobox',{name:'სერვერული მომწოდებლის სტატუსი'}).selectOption('all');
           assert.equal(await supplier.locator('.admin-supplier-card').count(),1);
+          const supplierPaint=await supplier.locator('.admin-supplier-card').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(supplierPaint.radius>=12&&supplierPaint.shadow!=='none','Emerald supplier card retains depth');
           assert.equal(await supplier.locator('[data-admin-pro-supplier-status="active"]').count(),1,'Active supplier status retains server identity');
         }
         if (tab === 'users') {

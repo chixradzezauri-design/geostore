@@ -178,16 +178,18 @@
   border-radius: 8px !important; font-weight: 600 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-toolbar {
-  background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important;
+  background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 14px !important; padding: 14px !important;
+  box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-heading h3 {
   font-size: 18px !important; font-weight: 700 !important; line-height: 1.45 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-actions > :is(button,select) {
-  border-radius: 6px !important; font-size: 13px !important;
+  border-radius: 9px !important; font-size: 13px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-pro-finance-kpi] {
-  background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; gap: 8px !important;
+  background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important; gap: 8px !important;
+  box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-kpis > [data-admin-pro-finance-kpi="net"] {
   border-inline-start: 3px solid #08765b !important;
@@ -205,10 +207,10 @@
   background: transparent !important; color: #4d5d63 !important; -webkit-text-fill-color: currentColor !important; border: 0 !important; padding: 0 !important; font-size: 12px !important; font-weight: 500 !important; line-height: 1.55 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(.admin-business-comparison,.admin-finance-sources-panel,.admin-finance-expenses-panel,.admin-finance-products-panel,.admin-finance-vendors-panel) {
-  background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; box-shadow: none !important;
+  background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 14px !important; padding: 14px !important; box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div.grid > div {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 6px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 9px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics :is(.admin-finance-breakdown-row,.admin-finance-recent-row,.admin-profitability-row) {
   border-color: #d8dfe0 !important; padding-block-end: 9px !important; line-height: 1.55 !important;
@@ -217,7 +219,7 @@
   font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; min-width: 0;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-unified-chart-column > [data-admin-pro-finance-bar] {
-  background: #08765b !important;
+  background: linear-gradient(90deg,#0d8265 0%,#179775 45%,#07664f 100%) !important;
 }
 @container (min-width: 880px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-card-footer {grid-template-columns: minmax(120px,1fr) minmax(0,3fr); align-items: start !important;}
@@ -421,22 +423,25 @@
   min-height: 44px !important; font-size: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-purchase-workspace,.admin-supplier-workspace) .admin-unified-supply-context {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-purchase-workspace :is(.admin-unified-purchase-draft,.admin-unified-purchase-detail), .admin-supplier-workspace .admin-unified-supplier-form {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 8px !important;
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-purchase-workspace :is(.admin-unified-purchase-draft,.admin-unified-purchase-detail), .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-supplier-workspace .admin-unified-supplier-form {
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-purchase-workspace .admin-unified-purchase-line {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 6px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 9px !important;
+  box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-purchase-workspace [data-admin-pro-supply-metric] {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 12px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 12px !important;
+  box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-purchase-workspace .admin-pro-purchase-total {
-  background: #fff !important; border-color: #d8dfe0 !important; border-inline-start-color: #08765b !important; border-radius: 6px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-inline-start-color: #08765b !important; border-radius: 9px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-supplier-workspace .admin-supplier-card {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; box-shadow: none !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-supplier-workspace .admin-supplier-card > h4 {
   font-size: 15px !important; font-weight: 700 !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
@@ -1108,6 +1113,27 @@
 @media (max-width: 639px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-studio-page-header .admin-pro-page-identity > h2 > .admin-studio-module-title-icon {inline-size: 28px; block-size: 28px; margin-inline-end: 7px;}
 }
+
+/* Emerald 3D — Stage 6: financial and supply workspace surfaces. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-profit-calculator,.admin-expenses .admin-expense-entry-panel,.admin-expenses .admin-expense-history-panel,.admin-vendors-panel .admin-local-vendor-entry-panel,.admin-vendors-panel .admin-local-vendor-list-panel,.admin-vendors-panel .admin-supplier-workspace,.admin-vendors-panel .admin-purchase-workspace,.admin-ai-analyst) {
+  border-radius: 14px !important; box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-profit-calculator .admin-calculator-results {
+  border-radius: 12px !important; box-shadow: inset 0 1px 3px rgba(21,34,41,.06) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics [data-admin-pro-finance-kpi] > p:first-child > svg {
+  color: #08765b !important; flex-shrink: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics [data-admin-pro-finance-kpi] > .admin-analytics-value {
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-calculator-results > div > b,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-purchase-workspace .admin-pro-purchase-total {font-variant-numeric: tabular-nums; overflow-wrap: anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-supplier-workspace .admin-supplier-card > h4 {overflow-wrap: anywhere; word-break: normal;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] :is(.admin-analytics-actions,.admin-calculator-field-grid,.admin-expenses,.admin-purchase-workspace,.admin-supplier-workspace,.admin-ai-composer) :is(input,select,button,textarea):focus-visible {
+  outline: 2px solid #08765b !important; outline-offset: 2px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-ai-analyst .admin-ai-chat {border-radius: 12px !important;}
 
 /* Emerald 3D — Stage 5: order, inventory and replenishment surfaces. */
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-card-customer > p {
