@@ -41,6 +41,8 @@ try {
   await runAdminWorkspaceSmoke(browser,host,{widths:[390],layoutOnly:true});
   await browser.close();
   browser = await chromium.launch({ headless: true });
+  // Complete both release-blocking admin matrices before unrelated live storefront tests.
+  await runAdminWorkspaceSmoke(browser,host,{widths:[390],layoutOnly:true});
   await runShoppingModeSmoke(browser, host);
   for (const width of [320, 375, 430, 768, 1024, 1440]) {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 850 }, reducedMotion: 'reduce' });
@@ -227,17 +229,28 @@ try {
       // Hydration can also replace controls after invalid-range validation.
       // Reopen only when the closed native sheet is actually present.
       await ensurePriceFilters();
-      try {
-        await reset.click({timeout:5000});
-      } catch(error) {
-        if(!(await filterSheet.count()) || await filterSheet.isVisible() || await priceMin.isVisible() || !(await reset.count()))throw error;
-        await ensurePriceFilters();
-        assert.equal(await priceMin.inputValue(),'120','Late theme hydration preserves minimum');
-        assert.equal(await priceMax.inputValue(),'20','Late theme hydration preserves maximum');
-        await page.locator('#gs-price-range-error').waitFor({state:'visible',timeout:5000});
-        await reset.click({timeout:5000});
-      }
-      await reset.waitFor({ state: 'detached' });
+       const beforeReset = await page.evaluate(() => ({
+         theme: document.querySelector('.geostore-shell')?.getAttribute('data-gs-storefront-theme') || '',
+         modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal'))
+       }));
+       try {
+         await reset.filter({visible:true}).click({timeout:5000});
+       } catch(error) {
+         // Never force a click or treat an invisible control as a successful reset.
+         // Retry only after an observable public theme/modal transition.
+         const afterReset = await page.evaluate(() => ({
+           theme: document.querySelector('.geostore-shell')?.getAttribute('data-gs-storefront-theme') || '',
+           modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal'))
+         }));
+         const closedSheet = Boolean(await filterSheet.count()) && !(await filterSheet.isVisible()) && !(await priceMin.isVisible());
+         if (!closedSheet && beforeReset.theme === afterReset.theme && beforeReset.modal === afterReset.modal) throw error;
+         await ensurePriceFilters();
+         assert.equal(await priceMin.inputValue(),'120','Late theme hydration preserves minimum');
+         assert.equal(await priceMax.inputValue(),'20','Late theme hydration preserves maximum');
+         await page.locator('#gs-price-range-error').waitFor({state:'visible',timeout:5000});
+         await reset.filter({visible:true}).click({timeout:5000});
+       }
+       await reset.waitFor({ state: 'detached' });
       assert.equal(await priceMin.inputValue(), '', 'Reset clears minimum at ' + width + 'px');
       assert.equal(await priceMax.inputValue(), '', 'Reset clears maximum at ' + width + 'px');
       assert.equal(await page.locator('.gs-sort-select').inputValue(), 'default',
