@@ -12,16 +12,15 @@ test('Stage48 runs the exact same isolated checkout scenario in WebKit at phone 
   assert.match(journeys, /export async function runStage46ProductPurchaseScenarios\(browser, host, widths = \[320, 390, 768, 1440\], \{chroma=false\} = \{\}\)/);
   assert.match(smoke, /runStage46ProductPurchaseScenarios\(browser,host,\[390\],\{chroma:true\}\)/);
   assert.match(journeys, /context\.route\(supabaseOrigin \+ '\/\*\*'/);
-  // Both engines and their OS dependencies must still be installed. The
-  // split commands are equivalent to --with-deps, with bounded diagnostics.
+  // The official image supplies both browser binaries and OS libraries.
+  // The exact matching JS package and actual two-engine launch remain mandatory.
+  assert.match(workflow, /^\s*image: mcr\.microsoft\.com\/playwright:v1\.56\.1-noble\s*$/m);
   assert.match(workflow, /npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1\.56\.1/);
-  const deps = /^\s*\.\/node_modules\/\.bin\/playwright install-deps chromium webkit\s*$/m;
-  const browsers = /^\s*run: \.\/node_modules\/\.bin\/playwright install chromium webkit\s*$/m;
-  assert.match(workflow, deps);
-  assert.match(workflow, browsers);
-  assert.ok(workflow.search(deps) < workflow.search(browsers), 'OS dependencies precede browser installation');
-  assert.match(workflow, /name: Install Chromium and WebKit OS dependencies\n\s+timeout-minutes: 15/);
-  assert.match(workflow, /name: Download pinned Chromium and WebKit browsers\n\s+timeout-minutes: 8/);
+  assert.match(workflow, /name: Verify preinstalled Chromium and WebKit launch\n\s+timeout-minutes: 3/);
+  assert.match(workflow, /for \(const engine of \[chromium,webkit\]\) \{ const browser = await engine\.launch\(\{headless:true\}\)/);
+  assert.ok(workflow.indexOf('Verify preinstalled Chromium and WebKit launch') < workflow.indexOf('Verify phone, tablet, desktop widths'));
+  assert.doesNotMatch(workflow, /playwright install-deps|playwright install --with-deps/);
+
   assert.match(workflow, /^\s*run: node tests\/browser\/realStorefrontSmoke\.mjs\s*$/m);
   assert.doesNotMatch(workflow, /continue-on-error:\s*true/);
 });
