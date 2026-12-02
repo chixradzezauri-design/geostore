@@ -1487,6 +1487,24 @@
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-kpi > .admin-reference-art {max-height:62px!important;}
 }
 
+/* Reference reconstruction — pass 4: true zero-based sales plot and shop scene. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-sales {display:flex;flex-direction:column;justify-content:flex-start;min-height:246px!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-frame {display:grid;grid-template-columns:minmax(32px,auto) minmax(0,1fr);gap:6px;min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-axis {display:flex;flex-direction:column;justify-content:space-between;align-items:end;height:150px;padding-block:8px 6px;font-variant-numeric:tabular-nums;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-axis > span {font-size:12px!important;line-height:1!important;color:#4d5d63!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-body {min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-plot {display:block!important;width:100%!important;height:150px!important;max-width:100%;overflow:visible;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-labels {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));text-align:center;gap:2px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-labels > span {min-width:0;font-size:12px!important;line-height:1.3!important;overflow-wrap:anywhere;color:#4d5d63!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-shop {background:radial-gradient(ellipse at 25% 20%,#fffdf7,#e4eee8 65%,#d3e3d9)!important;box-shadow:inset 0 1px 0 #fff,0 4px 9px #15222920!important;align-content:center;gap:4px!important;padding:12px!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-shop > svg {max-width:300px!important;width:100%!important;height:auto!important;filter:none!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-shop > button {width:auto!important;min-height:44px!important;background:linear-gradient(145deg,#188b64,#086044)!important;border:1px solid #08765b!important;border-radius:7px!important;color:#fff!important;font-size:12px!important;padding:8px 12px!important;box-shadow:0 3px 5px #153e3425!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-shop > button:focus-visible {outline:2px solid #08765b!important;outline-offset:2px;}
+@container (max-width:559px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-chart-labels > span:nth-child(even) {visibility:hidden;}
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-sales {min-height:200px!important;}
+}
+
 /* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
 @media (max-width: 359px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-command-center :is(.admin-command-kpis,.admin-command-panels) {

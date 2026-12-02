@@ -1,28 +1,58 @@
 import React,{useId,useMemo} from 'react';
 import {BarChart3} from 'lucide-react';
-import {buildAdminEmeraldTrend} from '../utils/adminEmeraldTrend.js';
+import {buildAdminEmeraldTrend,projectAdminEmeraldChart} from '../utils/adminEmeraldTrend.js';
 
 const money=new Intl.NumberFormat('ka-GE',{style:'currency',currency:'GEL',maximumFractionDigits:2});
 const shortDate=new Intl.DateTimeFormat('ka-GE',{day:'numeric',month:'short',timeZone:'UTC'});
 const dateLabel=value=>shortDate.format(new Date(value+'T00:00:00Z'));
 
 function ShopIllustration(){
- return <svg aria-hidden="true" focusable="false" viewBox="0 0 280 180" fill="none">
-  <ellipse cx="145" cy="158" rx="111" ry="14" fill="#153e34" opacity=".09"/>
-  <path d="M57 42 180 42 180 151 57 151Z" fill="#e0e5e0"/>
-  <path d="M180 42 218 58 218 138 180 151Z" fill="#aebfba"/>
-  <path d="M57 42 94 25 218 40 180 56Z" fill="#fafffc"/>
-  <rect x="69" y="80" width="61" height="48" rx="4" fill="#b4cfc6"/>
-  <path d="M72 83h55v42H72z" fill="#dcebe6"/><path d="M99 83v42M72 104h55" stroke="#8fae9f" strokeWidth="2"/>
-  <rect x="142" y="80" width="29" height="71" rx="3" fill="#91b5a8"/><path d="M149 88h15v39h-15z" fill="#cde3dc"/><circle cx="164" cy="134" r="2" fill="#29594a"/>
-  <path d="M57 42h123l15 28H42z" fill="#fff"/>
-  {[0,2,4,6].map(i=><path key={i} d={`M${57+i*17.5} 42h17.5l${-15+(i+1)*4.3} 28h-21.8z`} fill="#0b795e"/>)}
-  <path d="M42 70h153v7c0 6-18 9-22 0-5 9-18 9-22 0-5 9-18 9-22 0-5 9-18 9-22 0-5 9-18 9-22 0-5 9-18 9-22 0-5 9-21 9-21 0z" fill="#e7f1ed"/>
-  <path d="M27 111l42-7 13 13-4 42-48 2z" fill="#08765b"/><path d="M69 104l13 13-4 42-10-5z" fill="#07533f"/>
-  <path d="M37 113c0-25 22-28 23-3" stroke="#29463b" strokeWidth="3"/><path d="m51 125 10 6-10 6-10-6zm-10 6v10l10 6 10-6v-10m-10 6v10" stroke="#ecfff7" strokeWidth="1.4"/>
-  <path d="m179 126 34-12 35 12-35 13z" fill="#f2d4a7"/><path d="m179 126 34 13v26l-34-13z" fill="#d6ab72"/><path d="m213 139 35-13v26l-35 13z" fill="#bc8f58"/>
-  <path d="m194 121 35 13v8l-7 3v-8l-35-13z" fill="#fff0cf"/>
-  <path d="m199 101 24-9 25 9-25 9z" fill="#f1d6af"/><path d="m199 101 24 9v21l-24-9z" fill="#dbb57d"/><path d="m223 110 25-9v21l-25 9z" fill="#bd925f"/>
+ const prefix=useId().replace(/[^a-zA-Z0-9_-]/g,'');
+ const id=name=>prefix+'-shop-'+name;
+ const paint=name=>'url(#'+id(name)+')';
+ return <svg aria-hidden="true" focusable="false" data-admin-reference-shop-art="true" viewBox="0 0 320 220" fill="none">
+  <defs>
+   <linearGradient id={id('wall')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fffdf6"/><stop offset="1" stopColor="#d4ded7"/></linearGradient>
+   <linearGradient id={id('side')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#c0d1c5"/><stop offset="1" stopColor="#839d90"/></linearGradient>
+   <linearGradient id={id('roof')} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#50c18e"/><stop offset="1" stopColor="#086044"/></linearGradient>
+   <linearGradient id={id('glass')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#effbf4"/><stop offset=".55" stopColor="#9acbb8"/><stop offset="1" stopColor="#558d79"/></linearGradient>
+   <linearGradient id={id('bag')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#53c394"/><stop offset=".55" stopColor="#13835d"/><stop offset="1" stopColor="#064934"/></linearGradient>
+   <linearGradient id={id('cardboard')} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f3d7ac"/><stop offset="1" stopColor="#b88c59"/></linearGradient>
+   <radialGradient id={id('shadow')}><stop stopColor="#193d31" stopOpacity=".26"/><stop offset="1" stopColor="#193d31" stopOpacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="161" cy="196" rx="153" ry="21" fill={paint('shadow')}/>
+  <path d="m54 176 147-17 77 21-150 24z" fill="#c2d3c9"/><path d="m54 176 74 28 150-24v5l-150 25-74-28z" fill="#8fa99b"/>
+  <path d="M66 59h139v114L66 187Z" fill={paint('wall')}/>
+  <path d="m205 59 49 19v89l-49 6z" fill={paint('side')}/>
+  <path d="m62 58 44-27 149 20-50 19z" fill="#eff8ef"/>
+  <path d="m62 58 143 12v7L62 64z" fill="#c4d8cc"/>
+  <path d="m205 70 50-19v8l-50 18z" fill="#8ca799"/>
+  <path d="m86 48 84 7v21l-84-8z" fill="#f7faf5" stroke="#bdcfc3"/>
+  <text x="128" y="65" fontSize="11" textAnchor="middle" fill="#07543d" fontWeight="700">GEOSTORE</text>
+  <path d="m76 107 70 3v49l-70 6z" fill="#779b88"/>
+  <path d="m80 111 62 3v41l-62 6z" fill={paint('glass')}/>
+  <path d="m110 113v45m-29-24 61 0" stroke="#f0f6ee" strokeWidth="2"/>
+  <path d="m83 115 20 1-20 18z" fill="#fff" opacity=".45"/>
+  <path d="m159 111 35 1v60l-35 4z" fill="#6a9682"/>
+  <path d="m164 116 25 1v41l-25 2z" fill={paint('glass')}/>
+  <circle cx="184" cy="165" r="2" fill="#254b3b"/>
+  <path d="m214 96 29 10v38l-29-7z" fill="#719587"/><path d="m218 101 21 8v30l-21-5z" fill={paint('glass')}/>
+  {Array.from({length:8},(_,n)=><path key={n} d={`M${65+n*17.5} ${73+n*.8}l17.5 .8-2 28-21 0z`} fill={n%2===0?paint('roof'):'#fafbf3'}/>)}
+  <path d="m59 101 153 7v8c-6 8-14 8-20 0-6 8-14 8-20 0-6 8-14 8-20 0-6 8-14 8-20 0-6 8-14 8-20 0-6 8-14 8-20 0-6 8-14 8-20 0-6 6-13 6-13-1z" fill="#e4eee5"/>
+  <path d="m59 101 153 7" stroke="#1a805a" strokeWidth="2"/>
+  <ellipse cx="54" cy="189" rx="43" ry="8" fill={paint('shadow')}/>
+  <path d="m22 130 57-6 17 15-5 50-64 5z" fill={paint('bag')}/>
+  <path d="m79 124 17 15-5 50-13-9z" fill="#07543d"/>
+  <path d="m22 130 57-6 17 15-64 7z" fill="#7dd5af"/>
+  <path d="M37 139c-1-30 28-33 30-3" stroke="#193f32" strokeWidth="3.5" strokeLinecap="round"/>
+  <path d="m53 152 13 7-13 7-13-7zm-13 7v13l13 7 13-7v-13m-13 7v13" stroke="#e8fff0" strokeWidth="1.8"/>
+  {[[218,160,36],[254,174,35],[225,132,28]].map(([x,y,w])=><g key={x+'-'+y}>
+   <path d={`M${x} ${y}l${w} -12 ${w*.65} 10 -${w} 13z`} fill="#f2d7b0"/>
+   <path d={`M${x} ${y}l${w*.65} 11v${w*.7}l-${w*.65} -11z`} fill={paint('cardboard')}/>
+   <path d={`M${x+w*.65} ${y+11}l${w} -13v${w*.7}l-${w} 13z`} fill="#b78b59"/>
+   <path d={`M${x+w*.32} ${y-4}l${w*.65} 11 7-3-${w*.65} -11z`} fill="#fff0cd"/>
+   <path d={`M${x+w*.97} ${y+7}l7-3v11l-7 3z`} fill="#ecd4ac"/>
+  </g>)}
  </svg>;
 }
 // Decorative artwork only. Never uses fixture totals, customer portraits or network assets.
@@ -80,7 +110,7 @@ function MetricArt({kind}){
 const metricValue=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('ka-GE'):'—';
 export default function AdminEmeraldOverview({orders,ordersVerified,verified,reportingDay,netProfit,period,products,lowStock,onNavigate,canNavigate}){
  const trend=useMemo(()=>buildAdminEmeraldTrend({orders,verified,reportingDay}),[orders,verified,reportingDay]);
- const max=trend.status==='ready'?Math.max(1,...trend.buckets.map(b=>b.revenue)):1;
+ const chart=useMemo(()=>projectAdminEmeraldChart(trend),[trend]);
  const recent=useMemo(()=>ordersVerified&&Array.isArray(orders)?[...orders].filter(o=>o?.id!=null).sort((a,b)=>(Date.parse(b.created_at||b.createdAt)||0)-(Date.parse(a.created_at||a.createdAt)||0)).slice(0,4):null,[orders,ordersVerified]);
  const stats=[
   {kind:'cart',title:'შეკვეთები',value:ordersVerified&&Array.isArray(orders)?metricValue(orders.length):'—',note:'ჩატვირთული ისტორია',tab:'orders'},
@@ -98,11 +128,26 @@ export default function AdminEmeraldOverview({orders,ordersVerified,verified,rep
     <header><h3 id="admin-emerald-sales-title"><BarChart3 size={18} aria-hidden="true"/> გაყიდვების დინამიკა</h3><span>30 სრული დღე</span></header>
     {trend.status!=='ready'?<p role="status" className="admin-reference-empty">შეკვეთების სრული ისტორია ჯერ არ არის დადასტურებული.</p>:<>
      <div className="admin-reference-total">{money.format(trend.total)}</div>
-     {trend.orderCount===0?<p className="admin-reference-empty">ამ პერიოდში დასრულებული შეკვეთები არ არის.</p>:<div className="admin-reference-chart" role="list" aria-label="გაყიდვების 3-დღიანი პერიოდები">{trend.buckets.map(bucket=><div role="listitem" className="admin-reference-bar-col" key={bucket.from} aria-label={dateLabel(bucket.from)+': '+money.format(bucket.revenue)}><div className="admin-reference-bar-track"><span style={{height:`${bucket.revenue/max*100}%`}}/></div><small>{dateLabel(bucket.from)}</small></div>)}</div>}
+     {trend.orderCount===0?<p className="admin-reference-empty">ამ პერიოდში დასრულებული შეკვეთები არ არის.</p>:chart&&<div className="admin-reference-chart-frame" aria-label="გაყიდვების გრაფიკი">
+      <div className="admin-reference-chart-axis" aria-hidden="true">{chart.ticks.map((tick,i)=><span key={i}>{tick.toLocaleString('ka-GE',{notation:'compact',maximumFractionDigits:2})}</span>)}</div>
+      <div className="admin-reference-chart-body">
+       <svg className="admin-reference-chart-plot" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        {[10,40,70,100,130].map(y=><line key={y} x1="0" x2="400" y1={y} y2={y} stroke="#d8dfda" strokeWidth=".7" vectorEffect="non-scaling-stroke"/>)}
+        {chart.points.map((p,i)=><g key={i} data-chart-index={i}>
+          <rect x={p.x-12} y={p.y} width="24" height={130-p.y} rx="2" fill="#258e65"/>
+          {p.revenue>0&&<><path d={`M${p.x+12} ${p.y}l4-3v${130-p.y}l-4 3z`} fill="#086044"/><path d={`M${p.x-12} ${p.y}l4-3h24l-4 3z`} fill="#76cf9f"/><line x1={p.x-9} x2={p.x-9} y1={p.y+1} y2="130" stroke="#b3e7c6" strokeWidth=".8" opacity=".8"/></>}
+        </g>)}
+        <polyline data-admin-reference-sales-line="true" points={chart.points.map(p=>p.x+','+p.y).join(' ')} stroke="#176b4a" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" fill="none"/>
+        {chart.points.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="2.4" fill="#fff" stroke="#176b4a" strokeWidth="1.4" vectorEffect="non-scaling-stroke"/>)}
+       </svg>
+       <div className="admin-reference-chart-labels" aria-hidden="true">{trend.buckets.map((b,i)=><span key={b.from} data-label-index={i}>{dateLabel(b.from)}</span>)}</div>
+      </div>
+      <div className="sr-only" role="list" aria-label="გაყიდვების 3-დღიანი პერიოდები">{trend.buckets.map(bucket=><div role="listitem" key={bucket.from}>{dateLabel(bucket.from)} – {dateLabel(bucket.to)}: {money.format(bucket.revenue)}</div>)}</div>
+     </div>}
      {trend.legacyDates>0&&<p className="admin-reference-note">ძველი შეკვეთების ნაწილისთვის გამოყენებულია შექმნის თარიღი.</p>}
     </>}
    </section>
-   <aside className="admin-reference-panel admin-reference-shop"><ShopIllustration/><strong>GEOSTORE</strong><span>შენი მაღაზიის სრული კონტროლი</span></aside>
+   <aside className="admin-reference-panel admin-reference-shop"><ShopIllustration/><strong>GEOSTORE</strong><span>შენი მაღაზიის სრული კონტროლი</span>{canNavigate('products')&&<button type="button" onClick={()=>navigate('products')}>პროდუქტების მართვა →</button>}</aside>
   </div>
   <div className="admin-reference-bottom">
    <section className="admin-reference-panel"><header><h3>ბოლო შეკვეთები</h3>{canNavigate('orders')&&<button type="button" onClick={()=>navigate('orders')}>ყველა შეკვეთა →</button>}</header>

@@ -30,3 +30,13 @@ export function buildAdminEmeraldTrend({orders,verified=false,reportingDay}={}){
   }
   return {status:'ready',total:total/100,orderCount,legacyDates,buckets:buckets.map(({cents,...bucket})=>({...bucket,revenue:cents/100}))};
 }
+
+// Project only verified, finite bucket values onto a shared zero-based scale.
+export function projectAdminEmeraldChart(trend){
+ if(trend?.status!=='ready'||!Array.isArray(trend.buckets)||trend.buckets.length!==10||!trend.buckets.every(b=>typeof b.revenue==='number'&&Number.isFinite(b.revenue)&&b.revenue>=0))return null;
+ const max=Math.max(...trend.buckets.map(b=>b.revenue));
+ const step=max>0?Math.pow(10,Math.floor(Math.log10(max/4))):1;
+ const tick=Math.max(.01,Math.ceil(max/4/step)*step||1);
+ const ceiling=tick*4;
+ return {ceiling,ticks:Array.from({length:5},(_,i)=>ceiling-i*tick),points:trend.buckets.map((b,i)=>({x:20+i*40,y:130-b.revenue/ceiling*120,revenue:b.revenue}))};
+}

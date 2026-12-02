@@ -551,6 +551,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return cards.every(card=>{const rect=card.getBoundingClientRect();return rect.left>=bounds.left-2&&rect.right<=bounds.right+2&&rect.height>=44;});
               });
               assert.ok(referenceGeometry,engine+' '+targetWidth+'px: reference dashboard cards stay within workspace');
+              assert.equal(await refDashboard.locator('[data-admin-reference-shop-art="true"]').count(),1,'Local shop scene exists');
+              const plot=refDashboard.locator('.admin-reference-chart-plot');
+              if(await plot.count()){
+                const points=await plot.locator('[data-admin-reference-sales-line]').getAttribute('points');
+                assert.equal(points.split(' ').length,10,'Sales line shares the ten actual buckets');
+                assert.equal(await plot.locator('[data-chart-index]').count(),10);
+              }
               const overviewIssues = await shell.locator('.admin-command-center').evaluate(node => {
                 const cards = [...node.querySelectorAll('.admin-command-kpi')];
                 const panels = [...node.querySelectorAll('.admin-command-panel')];
