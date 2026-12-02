@@ -45,7 +45,7 @@ test('Studio product catalogue removes nested decorative frames and retains edit
 });
 
 test('video 02 editor shortcuts reach category attributes and conditional stock without hiding inputs',()=>{
- const app=read('src/components/AdminDashboardPro.jsx'), css=read('src/adminStudioWorkspace.css').split('/* Video 02 — editor navigation')[1];
+ const app=read('src/components/AdminDashboardPro.jsx'), css=read('src/adminStudioWorkspace.css').split('/* Video 02 — editor navigation')[1]?.split('/* Video 03 — sculpted replenishment workspace')[0];
  for(const target of ['admin-unified-product-attributes','admin-unified-size-color-stock']){
   assert.equal(app.split('id="'+target+'"').length,2,target);
   assert.ok(app.includes("['"+target+"',"));

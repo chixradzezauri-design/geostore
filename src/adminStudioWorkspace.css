@@ -3379,3 +3379,73 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls {grid-template-columns:minmax(0,1fr);}
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-supplier-actions {grid-template-columns:minmax(0,1fr);}
 }
+
+/* Video 05 stage 3 — Smart Purchase draft, exact line previews and responsive sculpted controls. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-draft-heading {
+  display:grid; grid-template-columns:46px minmax(0,1fr); align-items:center; gap:9px; padding-bottom:8px; border-bottom:1px solid #c2d7c9;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-draft-heading svg {
+  width:46px; height:46px; filter:drop-shadow(0 3px 3px #193d2e26);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search {
+  display:grid; gap:6px; min-width:0; padding:8px; border:1px solid #bdd3c4; border-radius:10px; background:#f4f9f5;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search label {
+  min-width:0; color:#40594e !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search input {
+  margin-top:4px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-line-header {
+  grid-column:1/-1; min-width:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid #d1e0d5; padding-bottom:6px; color:#294b3d; font-size:12px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-line-header > span {
+  border-radius:7px; padding:4px 7px; background:#f7edd6; color:#754300; font-size:12px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace [data-video05-line-state="ready"] .admin-video05-line-header > span {
+  background:#d9eee1; color:#14594a;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace :is([data-video05-line-state="duplicate"],[data-video05-line-state="unavailable"]) .admin-video05-line-header > span {
+  background:#f7e2e7; color:#8c2035;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-unified-purchase-line > label {
+  min-width:0; max-width:100%;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-line-summary {
+  grid-column:1/-1; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; padding:7px; border:1px solid #c6d9cc; border-radius:9px; background:linear-gradient(145deg,#fafffb,#e5f0e8);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-line-summary > p {
+  min-width:0; color:#40594e !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-line-summary strong {
+  color:#14594a !important; -webkit-text-fill-color:currentColor !important; font-size:14px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-draft-total {
+  display:grid; gap:7px; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-draft-total > div:first-child {
+  display:flex; justify-content:space-between; gap:7px; flex-wrap:wrap;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-draft-track {
+  height:10px; border-radius:6px; background:#c9dfd0; box-shadow:inset 0 2px 4px #193d2e24;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-draft-track > span {
+  display:block; max-width:100%; height:100%; border-radius:6px; background:linear-gradient(180deg,#8cd3b0,#218a67 40%,#07543e); box-shadow:inset 0 1px 0 #ffffff80;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-unified-purchase-draft > div:last-child {
+  display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-unified-purchase-draft > div:last-child > button {
+  min-width:0; font-size:12px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-unified-purchase-draft > div:last-child > button[type="submit"] {
+  grid-column:1/-1; background:linear-gradient(145deg,#d2ebdc,#a9d1b9) !important; color:#134d3b !important; -webkit-text-fill-color:currentColor !important; border-color:#98bda7 !important; box-shadow:inset 0 1px 0 #ffffff90,inset 0 -3px 0 #193d2e14,0 3px 5px #193d2e15 !important;
+}
+@container supply-pro (max-width:360px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-unified-purchase-draft > div:last-child {grid-template-columns:minmax(0,1fr);}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-line-summary > p {flex-basis:100%;}
+}
+@container supply-pro (min-width:700px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search {grid-template-columns:minmax(0,1fr) auto; align-items:end;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search > p {grid-column:1/-1;}
+}

@@ -25,3 +25,8 @@ test('supplier directory uses verified row view and revision-bound edits without
  const app=read('src/components/AdminSupplierWorkspace.jsx');
  for(const token of ['supplierDirectoryView(rows,{search,filter,sort,page})','directory.total','directory.pages','row.revision===editing.revision','editHeadingRef.current?.scrollIntoView','if(hasDraft&&!window.confirm','!editCurrent||unchanged','if(acknowledged&&clearDraft)','{clearDraft:true}','api.update(row,{commission:row.commission,is_active:!row.is_active})','width:row.commission'])assert.ok(app.includes(token),token);
 });
+
+test('smart purchase preserves exact draft math, supplier eligibility and confirmations',()=>{
+ const app=read('src/components/AdminPurchaseWorkspace.jsx');
+ for(const token of ['purchaseDraftOptions(eligible,lines,i,catalogQuery)','purchaseDraftPreview(lines,eligible)','formatPurchaseTetri(valid?draftTetri:null)','purchaseDraftHasInput(lines)&&!window.confirm','lines:clean','if(!ready||!valid)return','className="admin-pro-native-control-boundary"','setCatalogQuery(\'\')'])assert.ok(app.includes(token),token);
+});
