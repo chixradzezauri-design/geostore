@@ -203,21 +203,38 @@ try {
       // price inputs live in a real native dialog, not an always-open panel.
       const filterSheet = page.locator('#gs-chroma-filter-sheet');
       const filterTrigger = page.locator('.gs-chroma-filter-trigger');
+      const luxuryDisclosure = page.locator('.gs-luxury-filter-disclosure');
+      const luxurySummary = luxuryDisclosure.locator('summary');
+      const closedLuxuryFilters = async () =>
+        await luxuryDisclosure.count() > 0 && await luxuryDisclosure.evaluate(node=>!node.open);
       const ensurePriceFilters = async () => {
+        // Luxury 3D uses native details; CHROMA uses native dialog.
+        // Legacy, desktop and fast-shopping variants may expose fields inline.
+        const entry = priceMin.filter({visible:true})
+          .or(filterTrigger.filter({visible:true}))
+          .or(luxurySummary.filter({visible:true})).first();
+        await entry.waitFor({state:'visible',timeout:5000});
         if (await priceMin.isVisible()) return;
-        await filterTrigger.waitFor({state:'visible',timeout:5000});
-        await filterTrigger.click({timeout:5000});
-        await filterSheet.waitFor({state:'visible',timeout:5000});
-        assert.equal(await filterSheet.evaluate(node=>node.matches(':modal')),true,'CHROMA filters open in native modal');
-        await priceMin.waitFor({state:'visible',timeout:5000});
+        if (await luxurySummary.isVisible()) {
+          if (await closedLuxuryFilters()) await luxurySummary.click({timeout:5000});
+          await priceMin.waitFor({state:'visible',timeout:5000});
+          assert.equal(await luxuryDisclosure.evaluate(node=>node.open),true,'Luxury filters open in native disclosure');
+        } else {
+          await filterTrigger.waitFor({state:'visible',timeout:5000});
+          await filterTrigger.click({timeout:5000});
+          await filterSheet.waitFor({state:'visible',timeout:5000});
+          assert.equal(await filterSheet.evaluate(node=>node.matches(':modal')),true,'CHROMA filters open in native modal');
+          await priceMin.waitFor({state:'visible',timeout:5000});
+        }
       };
       await ensurePriceFilters();
       try {
         await priceMin.fill('120',{timeout:5000});
         await priceMax.fill('20',{timeout:5000});
       } catch(error) {
-        // Retry only when public settings actually switched to the closed sheet.
-        if(await priceMin.isVisible() || !(await filterSheet.count()) || await filterSheet.isVisible())throw error;
+        // Retry only when public settings actually switched to a closed filter surface.
+        const closedModal = Boolean(await filterSheet.count()) && !(await filterSheet.isVisible());
+        if(await priceMin.isVisible() || (!closedModal && !(await closedLuxuryFilters())))throw error;
         await ensurePriceFilters();
         await priceMin.fill('120',{timeout:5000});
         await priceMax.fill('20',{timeout:5000});
@@ -231,7 +248,8 @@ try {
       await ensurePriceFilters();
        const beforeReset = await page.evaluate(() => ({
          theme: document.querySelector('.geostore-shell')?.getAttribute('data-gs-storefront-theme') || '',
-         modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal'))
+         modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal')),
+         disclosure: document.querySelector('.gs-luxury-filter-disclosure')?.open ?? null
        }));
        try {
          await reset.filter({visible:true}).click({timeout:5000});
@@ -240,10 +258,12 @@ try {
          // Retry only after an observable public theme/modal transition.
          const afterReset = await page.evaluate(() => ({
            theme: document.querySelector('.geostore-shell')?.getAttribute('data-gs-storefront-theme') || '',
-           modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal'))
+           modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal')),
+           disclosure: document.querySelector('.gs-luxury-filter-disclosure')?.open ?? null
          }));
          const closedSheet = Boolean(await filterSheet.count()) && !(await filterSheet.isVisible()) && !(await priceMin.isVisible());
-         if (!closedSheet && beforeReset.theme === afterReset.theme && beforeReset.modal === afterReset.modal) throw error;
+         const closedDisclosure = !(await priceMin.isVisible()) && await closedLuxuryFilters();
+         if (!closedSheet && !closedDisclosure && beforeReset.theme === afterReset.theme && beforeReset.modal === afterReset.modal && beforeReset.disclosure === afterReset.disclosure) throw error;
          await ensurePriceFilters();
          assert.equal(await priceMin.inputValue(),'120','Late theme hydration preserves minimum');
          assert.equal(await priceMax.inputValue(),'20','Late theme hydration preserves maximum');
@@ -265,6 +285,11 @@ try {
         await filterSheet.waitFor({state:'hidden',timeout:5000});
         await page.waitForFunction(()=>document.querySelector('.gs-chroma-filter-trigger')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
         assert.equal(await filterTrigger.getAttribute('aria-expanded'),'false','CHROMA filter sheet closes before opening menu');
+      }
+      if(await luxuryDisclosure.count() && await luxuryDisclosure.evaluate(node=>node.open)){
+        await luxurySummary.click({timeout:5000});
+        await priceMin.waitFor({state:'hidden',timeout:5000});
+        assert.equal(await luxuryDisclosure.evaluate(node=>node.open),false,'Luxury filter disclosure closes before opening menu');
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 2,
         'No horizontal overflow after search/filter actions at ' + width + 'px');
