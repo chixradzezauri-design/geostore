@@ -884,6 +884,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.ok(await palette.evaluate(node=>node.open),'Shortcut opens existing palette without modifying a setting');
           await palette.locator(':scope > summary').click();
           assert.deepEqual(writes,[],'Opening editor sections never writes settings');
+          const editorPaint=await shell.locator('.admin-visual-editor-panel > .admin-unified-editor-header').evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(editorPaint.radius>=14&&editorPaint.shadow!=='none','Emerald editor chrome retains depth');
           // Exercise the actual preview's document-capture guard against a
           // populated support ticket, without allowing any server mutation.
           const previewModule=editor.locator('[data-admin-pro-editor-preview-tools] select');
@@ -1033,6 +1035,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const metric=segments.locator('[data-admin-segment-card] > p.text-white');
           await metric.waitFor({state:'visible'});
           assert.equal(await metric.count(),1,'VIP filter shows one segment');
+          const segmentPaint=await segments.locator('[data-admin-segment-card]').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(segmentPaint.radius>=12&&segmentPaint.shadow!=='none','Emerald marketing segment retains depth');
           const metricInk=await metric.evaluate(el=>getComputedStyle(el).color);
           assert.equal(metricInk,'rgb(21, 34, 41)','Segment number uses readable workspace foreground');
           const warning=segments.locator('.admin-marketing-campaigns > p.text-amber-200').first();
