@@ -48,3 +48,11 @@ test('local and server import review keep distinct sources and explicit confirma
  for(const token of ['localVendorDirectory(vendorsList','localVendorView.rows.map','localVendorView.duplicates','handleDeleteVendor(v.id)','onSubmit={handleAddVendor}','if (!isOwner || typeof setVendorsList'])assert.ok(app.includes(token),token);
  for(const token of ['importReviewView(plan,importFilter,importSearch,importPage)','importReview.rows.map','importOne(item)','plan?.candidates.some','void run(\'saving\',api=>api.create(candidate))','ადგილობრივი ჩანაწერი უცვლელი დარჩება'])assert.ok(supplier.includes(token),token);
 });
+
+test('video 05 responsive design depends on actual supply workspace and checks isolated devices',()=>{
+ const css=read('src/adminStudioWorkspace.css').split('/* Video 05 stage 7')[1];
+ const smoke=read('tests/browser/adminWorkspaceSmoke.mjs');
+ for(const token of ['@container supply-pro (min-width: 360px)','@container supply-pro (min-width: 620px)','@container supply-pro (min-width: 980px)','min-height:44px','overflow-wrap:anywhere','prefers-reduced-motion'])assert.ok(css.includes(token),token);
+ assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|overflow:\s*(hidden|clip)/);
+ for(const token of ['video 05 vendor workspace geometry and native controls','Zero verified balance has no fabricated ratio','Vendor jump focuses the actual local heading','320, 360, 390, 430, 768, 1024, 1440, 1920'])assert.ok(smoke.includes(token),token);
+});
