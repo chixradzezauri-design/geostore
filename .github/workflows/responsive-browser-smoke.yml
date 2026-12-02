@@ -37,10 +37,25 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build actual production CSS
         run: npm run build
-      - name: Install pinned Chromium and WebKit test browsers
+      - name: Install pinned Playwright package
+        timeout-minutes: 4
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium webkit
+          npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          ./node_modules/.bin/playwright --version
+
+      # Bound mirror stalls on this disposable Linux runner, without skipping
+      # required OS libraries or changing package verification.
+      - name: Install Chromium and WebKit OS dependencies
+        timeout-minutes: 15
+        run: |
+          printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "45";' 'Acquire::https::Timeout "45";' | sudo tee /etc/apt/apt.conf.d/99-geostore-ci > /dev/null
+          ./node_modules/.bin/playwright install-deps chromium webkit
+
+      - name: Download pinned Chromium and WebKit browsers
+        timeout-minutes: 8
+        env:
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
+        run: ./node_modules/.bin/playwright install chromium webkit
       - name: Verify phone, tablet, desktop widths
         run: node tests/browser/responsiveLayout.mjs
       - name: Capture actual CHROMA storefront in isolated browser
