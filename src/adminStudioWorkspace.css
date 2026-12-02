@@ -113,7 +113,8 @@
 /* Studio — order and finance workspaces. Only the independent Studio appearance;
    preserve existing status colors, verification notices, native controls and handlers. */
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 16px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 14px !important; padding: 16px !important;
+  box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-orders-header {
   gap: 12px !important; padding-block-end: 12px !important; border-color: #d8dfe0 !important;
@@ -125,19 +126,20 @@
   gap: 8px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-status-filters {
-  background: #f0f1f2 !important; border-radius: 7px !important; border-color: #d8dfe0 !important; gap: 4px !important;
+  background: #f0f1f2 !important; border-radius: 10px !important; border-color: #d8dfe0 !important; gap: 4px !important;
+  box-shadow: inset 0 1px 3px rgba(21,34,41,.07) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-status-filters > button {
-  border-radius: 5px !important; font-size: 13px !important; min-height: 44px !important;
+  border-radius: 8px !important; font-size: 13px !important; min-height: 44px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-status-filters > button[aria-pressed="true"] {
-  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; box-shadow: none !important;
+  background: #08765b !important; color: #fff !important; -webkit-text-fill-color: currentColor !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.15),0 2px 4px rgba(8,79,58,.18) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-orders-list {
   display: grid !important; gap: 12px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-orders-list > .admin-order-card {
-  margin: 0 !important; background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; gap: 10px !important; box-shadow: none !important;
+  margin: 0 !important; background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important; gap: 10px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-card-heading {
   padding-block-end: 10px !important; border-color: #d8dfe0 !important;
@@ -167,13 +169,13 @@
   padding-block-start: 10px !important; border-color: #d8dfe0 !important; gap: 8px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-actions > [data-admin-order-action] {
-  border-radius: 6px !important; min-height: 44px !important; font-weight: 600 !important; justify-content: center !important;
+  border-radius: 9px !important; min-height: 44px !important; font-weight: 600 !important; justify-content: center !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-status-actions {
-  background: #f0f1f2 !important; border-radius: 7px !important; border-color: #d8dfe0 !important; gap: 4px !important;
+  background: #f0f1f2 !important; border-radius: 10px !important; border-color: #d8dfe0 !important; gap: 4px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-status-actions > button {
-  border-radius: 5px !important; font-weight: 600 !important;
+  border-radius: 8px !important; font-weight: 600 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-toolbar {
   background: #fff !important; border: 1px solid #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important;
@@ -346,7 +348,8 @@
 
 /* Studio — inventory and supply. Presentation only; retain ledger, status, stock and purchasing contracts. */
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] {
-  background-color: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 16px !important;
+  background-color: #fff !important; border-color: #d8dfe0 !important; border-radius: 14px !important; padding: 16px !important;
+  box-shadow: inset 0 1px 0 #fff,0 4px 10px rgba(21,34,41,.10),0 1px 2px rgba(21,34,41,.06) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] > div:first-child {
   border-color: #d8dfe0 !important; padding-block-end: 12px !important; gap: 12px !important;
@@ -358,13 +361,13 @@
   font-size: 18px !important; font-weight: 700 !important; line-height: 1.45 !important; color: #152229 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-inventory-history-toolbar > :is(input,button) {
-  min-height: 44px !important; border-radius: 6px !important; box-shadow: none !important;
+  min-height: 44px !important; border-radius: 9px !important; box-shadow: none !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-stock-refresh {
-  background: #fff !important; border-color: #718187 !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important; border-radius: 6px !important;
+  background: #fff !important; border-color: #718187 !important; color: #152229 !important; -webkit-text-fill-color: currentColor !important; border-radius: 9px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] [data-admin-pro-inventory-summary] > div {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; box-shadow: none !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] [data-admin-pro-inventory-summary] > div > p {
   font-size: 13px !important; line-height: 1.5 !important; font-weight: 500 !important; color: #4d5d63 !important; -webkit-text-fill-color: currentColor !important;
@@ -373,7 +376,7 @@
   font-size: 26px !important; font-weight: 700 !important; line-height: 1.3 !important; font-variant-numeric: tabular-nums; color: #152229 !important; -webkit-text-fill-color: currentColor !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-inventory-table-scroll {
-  border-color: #d8dfe0 !important; border-radius: 7px !important;
+  border-color: #d8dfe0 !important; border-radius: 10px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] [data-admin-pro-inventory-table] thead {
   background: #e9eeed !important;
@@ -391,7 +394,7 @@
   background: #e2f3ec !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-row {
-  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 8px !important; padding: 14px !important; box-shadow: none !important; gap: 10px !important;
+  background: #fff !important; border-color: #d8dfe0 !important; border-radius: 12px !important; padding: 14px !important; box-shadow: inset 0 1px 0 #fff,0 2px 5px rgba(21,34,41,.08) !important; gap: 10px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-product > strong {
   color: #152229 !important; -webkit-text-fill-color: currentColor !important; font-size: 15px !important; font-weight: 700 !important;
@@ -400,7 +403,7 @@
   font-size: 12px !important; color: #4d5d63 !important; -webkit-text-fill-color: currentColor !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-metric {
-  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 6px !important; padding: 10px !important;
+  background: #f0f1f2 !important; border-color: #d8dfe0 !important; border-radius: 9px !important; padding: 10px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-metric > :is(label,span) {
   color: #4d5d63 !important; -webkit-text-fill-color: currentColor !important; font-size: 12px !important; line-height: 1.5 !important;
@@ -409,10 +412,10 @@
   background: #e2f3ec !important; border-color: #c2e4d8 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-metric > input {
-  border-radius: 6px !important; min-height: 44px !important;
+  border-radius: 8px !important; min-height: 44px !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-save > button {
-  border-radius: 6px !important; font-weight: 600 !important;
+  border-radius: 9px !important; font-weight: 600 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-save > div > button {
   min-height: 44px !important; font-size: 12px !important;
@@ -1104,6 +1107,33 @@
 }
 @media (max-width: 639px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-studio-page-header .admin-pro-page-identity > h2 > .admin-studio-module-title-icon {inline-size: 28px; block-size: 28px; margin-inline-end: 7px;}
+}
+
+/* Emerald 3D — Stage 5: order, inventory and replenishment surfaces. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-card-customer > p {
+  min-inline-size: 0; overflow-wrap: anywhere; word-break: normal;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-actions > [data-admin-order-action="details"]:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16),0 2px 4px rgba(8,79,58,.16) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-card-heading [data-admin-pro-order-total="true"] {font-variant-numeric: tabular-nums;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] [data-admin-pro-inventory-summary] > div > strong {overflow-wrap: anywhere; font-variant-numeric: tabular-nums;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-product > strong {overflow-wrap: anywhere; line-height: 1.5;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] .admin-replenishment-metric > :is(label,span) {overflow-wrap: anywhere; word-break: normal;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-orders-toolbar :is(button,input,select):focus-visible,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-orders-panel .admin-order-actions > button:focus-visible,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view] :is(.admin-inventory-history-toolbar,.admin-replenishment-row) :is(input,button,select):focus-visible {
+  outline: 2px solid #08765b !important; outline-offset: 2px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-order-detail-modal {
+  border-radius: 14px !important;
+  box-shadow: 0 16px 48px rgba(21,34,41,.28) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-order-detail-modal :is(.admin-order-customer,.admin-order-item,.admin-order-financials) {
+  border-radius: 10px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-order-detail-modal .admin-order-detail-footer > button {
+  border-radius: 9px !important;
 }
 
 /* Emerald 3D — Stage 4: catalog surfaces and tactile controls. */

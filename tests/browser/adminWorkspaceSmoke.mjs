@@ -442,6 +442,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               });
               assert.deepEqual(filterIssues,[],engine+' '+targetWidth+'px: order filters fit without duplicate controls');
+              if(targetWidth===390 || targetWidth===1440){
+                const paint=await shell.locator('.admin-orders-panel').evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+                assert.ok(paint.radius>=14,'Emerald order workspace radius');
+                assert.notEqual(paint.shadow,'none','Emerald order workspace depth');
+              }
             }
             if (tab === 'products' || tab === 'categories') {
               const catalogIssues = await shell.evaluate((root, currentTab) => {
@@ -673,6 +678,9 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         }
         if(tab==='replenishment'){
           assert.equal(await shell.locator('[data-admin-pro-inventory-summary="planning"] > div').count(),3,'Three planning metrics remain');
+          const metricPaint=await shell.locator('[data-admin-pro-inventory-summary="planning"] > div').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(metricPaint.radius>=12,'Emerald stock metric radius');
+          assert.notEqual(metricPaint.shadow,'none','Emerald stock metric depth');
           const query=shell.getByRole('searchbox',{name:'მარაგის შევსების გეგმის ძიება'});
           await query.fill('fixture-no-match-31c8');
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
