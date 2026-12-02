@@ -1294,10 +1294,12 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         }
       }
       assert.equal(visualBaseline.length,selectedModules.length,'Every selected module has a visual baseline');
+      if (moduleScope === null) assert.equal(visualBaseline.length,Object.keys(modules).length,'Full release checks all modules');
       assert.equal(new Set(visualBaseline.map(row=>row.module)).size,selectedModules.length);
       console.log('ADMIN_VISUAL_BASELINE '+JSON.stringify({engine,width,modules:visualBaseline}));
       if (width === widths[0]) {
         assert.equal(matrix.length, selectedModules.length * auditWidths.length,'All selected modules measured at all requested widths');
+        if (moduleScope === null) assert.equal(matrix.length, Object.keys(modules).length * auditWidths.length,'Full release checks all module/device pairs');
         assert.equal(new Set(matrix.map(row=>row.module+':'+row.width)).size,matrix.length,'No duplicate device/module measurements');
         console.log('ADMIN_DEVICE_MATRIX '+JSON.stringify({engine,widths:auditWidths,measurements:matrix,failures:layoutFailures}));
       }

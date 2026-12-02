@@ -72,3 +72,10 @@ test('visual diagnostics identify fixed regions and expanded editor controls wit
  assert.ok(smoke.includes('Expanded palette geometry check never writes settings'));
  assert.ok(smoke.includes('targetWidth===320||targetWidth===1920'));
 });
+
+test('focused order smoke is opt-in and has a distinct non-release check name',()=>{
+ const runner=read('tests/browser/realStorefrontSmoke.mjs'),workflow=read('.github/workflows/responsive-browser-smoke.yml');
+ for(const token of ["process.argv.includes('--admin-orders-only')","moduleScope: ['orders']",'for (const engine of [webkit, chromium])'])assert.ok(runner.includes(token),token);
+ for(const token of ['default: full','Focused orders development smoke (not release gate)','Chromium and WebKit mobile checkout smoke',"github.event_name == 'workflow_dispatch' && inputs.scope || 'full'"])assert.ok(workflow.includes(token),token);
+ assert.ok(read('tests/browser/adminWorkspaceSmoke.mjs').includes('if (moduleScope === null) assert.equal(matrix.length, Object.keys(modules).length * auditWidths.length'));
+});

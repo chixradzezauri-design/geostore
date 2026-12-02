@@ -23,3 +23,12 @@ test('Admin PRO audit branch disables preview and retains original admin CSS cas
  assert.ok(!dashboard.includes('saveAdminPanelVisualDesignToCloud(staffWorkspaceVisualStyle'));
  assert.equal(JSON.parse(read('vercel.json')).git.deploymentEnabled['internal-admin-professional-ui-2026-11-26'],false);
 });
+
+test('focused module baseline is explicit and cannot relax the default full release check',()=>{
+ const smoke=read('tests/browser/adminWorkspaceSmoke.mjs');
+ assert.ok(smoke.includes('moduleScope = null'));
+ assert.ok(smoke.includes('moduleScope === null ? Object.entries(modules)'));
+ assert.ok(smoke.includes('moduleScope.every(tab => Object.hasOwn(modules, tab))'));
+ assert.ok(smoke.includes('visualBaseline.length,selectedModules.length'));
+ assert.ok(smoke.includes('if (moduleScope === null) assert.equal(visualBaseline.length,Object.keys(modules).length'));
+});

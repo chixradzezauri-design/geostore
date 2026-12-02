@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   browser-layout:
-    name: Chromium and WebKit mobile checkout smoke
+    name: ${{ github.event_name == 'workflow_dispatch' && inputs.scope == 'orders' && 'Focused orders development smoke (not release gate)' || 'Chromium and WebKit mobile checkout smoke' }}
     runs-on: ubuntu-24.04
     # Official version-matched image includes both browser binaries and OS libraries.
     # Avoid reinstalling hundreds of Ubuntu packages on every run.
