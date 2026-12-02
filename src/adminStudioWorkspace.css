@@ -1616,11 +1616,18 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-sales:not(:has(.admin-reference-chart-frame)) {min-height:0!important;}
 @media (max-width:767px) {
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-sales:not(:has(.admin-reference-chart-frame)) {min-height:0!important;padding-block:12px!important;}
- .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-mobile-nav > button > span {overflow-wrap:normal!important;word-break:normal!important;}
+ /* Audit 10 — allocate dock space by Georgian label intrinsic width, not equal tracks. */
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav {gap:2px!important;padding-inline:5px!important;}
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav > button {flex:1 1 auto!important;width:auto!important;min-width:44px!important;max-width:none!important;padding-inline:2px!important;box-sizing:border-box!important;letter-spacing:normal!important;text-transform:none!important;}
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav > button > span {display:block!important;flex:0 0 auto!important;width:max-content!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;font-size:12px!important;font-weight:500!important;line-height:1.35!important;letter-spacing:normal!important;text-transform:none!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;text-overflow:clip!important;}
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-dashboard {margin-block-start:0!important;}
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header {margin-block-start:5px!important;padding-block:2px!important;}
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header .admin-pro-page-identity > h2 {font-size:22px!important;}
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-emerald-toolbar {gap:3px!important;}
+}
+
+@media (max-width:359px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] > .admin-reference-mobile-nav > button > span {font-size:11px!important;}
 }
 
 /* Studio — narrow dashboard intrinsic rows: reserve the full Georgian line height. */
