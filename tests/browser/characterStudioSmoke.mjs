@@ -147,6 +147,20 @@ export async function runCharacterStudioSmoke(browser,host,widths){
       assert.equal(await flash.count(),0,'No flash mascot without active sale');
       assert.deepEqual(errors,[]);
     }finally{await context.close();}
+    const contextOnly=await browser.newContext(fixtureContextOptions(width));
+    try{
+      await installCharacterFixture(contextOnly,()=>({enabled:true,activeSale:true,extra:{floatingEnabled:false,presentation:'performer',delay:0}}));
+      const page=await contextOnly.newPage();
+      await page.goto(host,{waitUntil:'domcontentloaded'});
+      await page.locator('.gs-flash-sale-section .gs-character-context').waitFor({state:'visible',timeout:15000});
+      assert.equal(await page.locator('.gs-character-performer,.gs-character-scene').count(),0,'No floating show or greeting in context-only mode');
+      await page.locator('.gs-menu-toggle').click();
+      await page.locator('#geostore-main-menu .gs-menu-link').filter({hasText:'ფავორიტები'}).click();
+      const advice=page.locator('.gs-video-wishlist-empty .gs-character-context');
+      await advice.waitFor({state:'visible',timeout:10000});
+      assert.match(await advice.innerText(),/Wishlist scene fixture/);
+      assert.equal(await page.locator('.gs-character-performer,.gs-character-scene').count(),0);
+    }finally{await contextOnly.close();}
     await verifyDisabledPublishedConfig(browser,host,width);
     console.log('PASS character studio public greeting at '+width+'px');
   }
