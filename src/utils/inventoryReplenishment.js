@@ -74,12 +74,15 @@ export const buildInventoryReplenishmentPlan = (products, settings = [], default
 
 export const filterInventoryReplenishmentPlan = (positions, query = '') => {
   if (!Array.isArray(positions)) return [];
-  const normalized = String(query || '').trim().toLocaleLowerCase();
+  const normalize = value => String(value ?? '').normalize('NFC').toLocaleLowerCase().trim().replace(/\s+/g, ' ');
+  const normalized = normalize(query);
   if (!normalized) return positions;
-  return positions.filter(position => [
-    position.productName, position.productId, position.sku, position.category,
-    position.variantName, position.variantId
-  ].some(value => String(value || '').toLocaleLowerCase().includes(normalized)));
+  const terms = normalized.split(' ');
+  return positions.filter(position => {
+    const fields = [position.productName, position.productId, position.sku, position.category,
+      position.variantName, position.variantId].map(normalize);
+    return terms.every(term => fields.some(field => field.includes(term)));
+  });
 };
 
 /**
@@ -99,5 +102,35 @@ export const calculateReplenishmentDraftPreview = (stock, thresholdInput, target
     valid: validTarget && validStock,
     isLowStock,
     suggestedQuantity: validTarget && validStock ? (isLowStock ? Math.max(0, target - stock) : 0) : null
+  };
+};
+
+/** Sort only a copy of saved recommendations. No draft or inventory mutation. */
+export const sortInventoryReplenishmentPlan = (positions, mode = 'priority', verified = false) => {
+  if (!Array.isArray(positions)) return [];
+  const identity = (a, b) => String(a.productName).localeCompare(String(b.productName), 'ka') ||
+    String(a.variantName ?? '').localeCompare(String(b.variantName ?? ''), 'ka') ||
+    String(a.key).localeCompare(String(b.key));
+  const priority = (a, b) => Number(b.isOutOfStock) - Number(a.isOutOfStock) ||
+    (verified ? Number(b.isLowStock) - Number(a.isLowStock) : 0) || a.stock - b.stock || identity(a, b);
+  return [...positions].sort((a, b) => {
+    if (mode === 'name') return identity(a, b);
+    if (mode === 'stock') return a.stock - b.stock || identity(a, b);
+    if (mode === 'quantity' && verified) return b.suggestedQuantity - a.suggestedQuantity || priority(a, b);
+    return priority(a, b);
+  });
+};
+
+/** Read-only stock coverage against the proposed target, without changing the reorder rule. */
+export const calculateReplenishmentCoverage = (stock, thresholdInput, targetInput, verified = false) => {
+  if (!verified || !calculateReplenishmentDraftPreview(stock, thresholdInput, targetInput).valid) return null;
+  const target = Number(targetInput);
+  const threshold = Number(thresholdInput);
+  const filled = Math.min(stock, target);
+  return {
+    target, threshold, filled,
+    percent: Math.floor(filled * 100 / target),
+    fillWidth: filled * 100 / target,
+    thresholdWidth: threshold * 100 / target
   };
 };

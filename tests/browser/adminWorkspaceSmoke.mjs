@@ -443,6 +443,25 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(supplyIssues,[],engine+' '+targetWidth+'px: inventory and supply controls stay inside their regions');
+              if(tab==='replenishment'){
+                const issues=await shell.evaluate(root=>{
+                  const result=[];
+                  for(const card of root.querySelectorAll('[data-admin-inventory-view="planning"] .admin-replenishment-row')){
+                    const stock=card.querySelector('[data-admin-video03-metric="stock"]'),recommendation=card.querySelector('[data-admin-replenishment-metric="recommended"]'),fields=[...card.querySelectorAll('input[type="number"]')];
+                    if(!stock||!recommendation||fields.length!==2){result.push('missing planning controls');continue;}
+                    if(!(stock.compareDocumentPosition(recommendation)&4)||!(recommendation.compareDocumentPosition(fields[0])&4))result.push('planning reading order');
+                    const style=getComputedStyle(card);
+                    if(parseFloat(style.borderTopLeftRadius)<12||style.boxShadow==='none')result.push('planning card depth');
+                    if(innerWidth>=360&&innerWidth<=430){
+                      const a=stock.getBoundingClientRect(),b=recommendation.getBoundingClientRect(),c=fields[0].getBoundingClientRect(),d=fields[1].getBoundingClientRect();
+                      if(Math.abs(a.top-b.top)>2||Math.abs(c.bottom-d.bottom)>2)result.push('planning phone pairing');
+                    }
+                  }
+                  return result;
+                });
+                assert.deepEqual(issues,[],engine+' '+targetWidth+'px: planning stock snapshots and editable controls stay paired');
+              }
+
               if(tab==='inventory'||tab==='replenishment'){
                 const labelIssues=await shell.evaluate((root,module)=>{
                   const area=root.querySelector('[data-admin-inventory-view="'+(module==='inventory'?'history':'planning')+'"]');
@@ -817,6 +836,32 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
           assert.equal(await query.inputValue(),'','Stock planning reset restores search');
           assert.equal(await shell.locator('#admin-workspace-replenishment-filter').inputValue(),'all');
+          const sort=shell.locator('#admin-video03-sort');
+          await sort.selectOption('name');
+          assert.equal(await sort.inputValue(),'name');
+          await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
+          assert.equal(await sort.inputValue(),'priority','Planning reset restores priority sorting');
+          const invalidMeters=await shell.locator('.admin-replenishment-row [role="meter"]').evaluateAll(nodes=>nodes.filter(node=>{
+            const value=Number(node.getAttribute('aria-valuenow')),max=Number(node.getAttribute('aria-valuemax'));
+            const rect=node.getBoundingClientRect(),fill=node.querySelector('.admin-video03-coverage-fill')?.getBoundingClientRect();
+            return !Number.isFinite(value)||!Number.isFinite(max)||max<=0||value<0||value>max||!fill||fill.width>rect.width+1;
+          }).length);
+          assert.equal(invalidMeters,0,'Verified stock coverage stays within target and track');
+          const stockFilter=shell.locator('#admin-workspace-replenishment-filter');
+          const outTile=shell.getByRole('button',{name:'ამოწურული მარაგის ფილტრი'});
+          await outTile.click();
+          assert.equal(await stockFilter.inputValue(),'out','Out-of-stock metric applies existing filter');
+          assert.equal(await outTile.getAttribute('aria-pressed'),'true');
+          await outTile.click();
+          assert.equal(await stockFilter.inputValue(),'all','Metric filter toggles back to all');
+          const lowTile=shell.getByRole('button',{name:'დაბალი მარაგის ფილტრი'});
+          if(await lowTile.isEnabled()){
+            await lowTile.click();
+            assert.equal(await stockFilter.inputValue(),'low');
+            assert.equal(await lowTile.getAttribute('aria-pressed'),'true');
+            await stockFilter.selectOption('all');
+            assert.equal(await lowTile.getAttribute('aria-pressed'),'false');
+          }
         }
         if(tab==='orders'){
           const search=shell.getByRole('textbox',{name:'შეკვეთების ძებნა'});
