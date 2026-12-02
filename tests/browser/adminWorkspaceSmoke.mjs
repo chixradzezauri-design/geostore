@@ -115,6 +115,18 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       assert.ok(await page.locator('link[data-gs-admin-core]').evaluate(node=>Boolean(node.sheet)&&node.nextElementSibling?.getAttribute('name')==='gs-admin-css-slot'),'Loaded stylesheet stays in original cascade slot');
       assert.equal(moduleRequests.size,0,'Dedicated admin modules must not load on the initial command center');
       const picker = page.locator('#geostore-admin-mobile-section');
+      const phoneNav=shell.locator('.admin-reference-mobile-nav');
+      if(width<768){
+        await phoneNav.waitFor({state:'visible'});
+        assert.deepEqual(await phoneNav.locator('button').evaluateAll(nodes=>nodes.map(n=>n.dataset.mobileModule)),['command','orders','products','more']);
+        await phoneNav.locator('[data-mobile-module="products"]').click();
+        await page.waitForFunction(()=>document.querySelector('#geostore-admin-mobile-section')?.value==='products');
+        await phoneNav.locator('[data-mobile-module="command"]').click();
+        await page.waitForFunction(()=>document.querySelector('#geostore-admin-mobile-section')?.value==='command');
+        await phoneNav.getByRole('button',{name:'მეტი განყოფილება'}).click();
+        assert.ok(await picker.evaluate(node=>node===document.activeElement),'More focuses the full native module picker');
+      }else assert.equal(await phoneNav.count(),0,'Phone dock absent on desktop');
+
       const visualBaseline=[];
       const matrix=[];
       assert.equal(await shell.locator('.admin-pro-brand h3').textContent(),'GEOSTORE Admin PRO');
@@ -541,6 +553,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               assert.equal(navigation.optionGroups,5,'Compact picker retains all five authorized groups');
               if(targetWidth >= 1024) assert.equal(navigation.groups,5,'All authorized module groups have visible headings');
               assert.deepEqual(navigation.issues,[],engine+' '+targetWidth+'px: menu tracks do not collide');
+              const dock=shell.locator('.admin-reference-mobile-nav');
+              if(targetWidth<768){
+                await dock.waitFor({state:'visible'});
+                const dockGeometry=await dock.evaluate(el=>{const r=el.getBoundingClientRect();return {fits:r.left>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2&&r.bottom>=innerHeight-2,touch:[...el.querySelectorAll('button')].every(b=>{const x=b.getBoundingClientRect();return x.width>=43.5&&x.height>=43.5;})};});
+                assert.deepEqual(dockGeometry,{fits:true,touch:true},'Mobile dock stays inside viewport with touch targets');
+              }else await dock.waitFor({state:'detached'});
+
               if(targetWidth>=1024){
                 const railWidth=await shell.locator(':scope > [data-admin-sidebar="true"]').evaluate(el=>el.getBoundingClientRect().width);
                 assert.ok(Math.abs(railWidth-248)<2,'Reference desktop rail uses fixed 248px track');

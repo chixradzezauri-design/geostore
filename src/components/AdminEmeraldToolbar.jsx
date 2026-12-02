@@ -1,7 +1,7 @@
-import React, {useState} from 'react';
-import {Search, Bell, Mail, UserCog} from 'lucide-react';
+import React, {useEffect,useState} from 'react';
+import {Search, Bell, Mail, UserCog, LayoutGrid} from 'lucide-react';
 import {adminWorkspaceNavigationLabel} from '../utils/adminWorkspaceNavigation.js';
-import {findAdminEmeraldModules} from '../utils/adminEmeraldNavigation.js';
+import {findAdminEmeraldModules,getAdminEmeraldMobileShortcuts} from '../utils/adminEmeraldNavigation.js';
 
 export function AdminEmeraldBrand(){
   return <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" width="36" height="36" fill="none">
@@ -40,4 +40,30 @@ export default function AdminEmeraldToolbar({items,onNavigate,isOwner}){
       <div className="admin-emerald-profile"><span className="admin-reference-profile-icon"><UserCog aria-hidden="true" size={22}/></span><span>{isOwner?'ადმინისტრატორი':'თანამშრომელი'}</span></div>
     </div>
   </div>;
+}
+
+// Fixed phone rail is mounted only at phone widths. Existing full native picker
+// remains available on phones and tablets, including all permitted modules.
+export function AdminEmeraldMobileNav({items,activeTab,onNavigate}){
+ const [phone,setPhone]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(max-width: 767px)').matches);
+ useEffect(()=>{
+  const media=window.matchMedia('(max-width: 767px)');
+  const update=()=>setPhone(media.matches);
+  update();
+  media.addEventListener('change',update);
+  return ()=>media.removeEventListener('change',update);
+ },[]);
+ if(!phone)return null;
+ const shortcuts=getAdminEmeraldMobileShortcuts(items);
+ const moreActive=!shortcuts.some(item=>item.id===activeTab);
+ const openMore=()=>{
+  const picker=document.getElementById('geostore-admin-mobile-section');
+  if(!picker)return;
+  picker.scrollIntoView({block:'center',behavior:'auto'});
+  picker.focus({preventScroll:true});
+ };
+ return <nav className="admin-reference-mobile-nav" aria-label="მობილურის სწრაფი ნავიგაცია">
+  {shortcuts.map(item=>{const Icon=item.icon;return <button key={item.id} type="button" data-mobile-module={item.id} aria-current={activeTab===item.id?'page':undefined} onClick={()=>{if(!items.some(x=>x.id===item.id))return;onNavigate(item.id);document.querySelector('.admin-studio-page-header')?.scrollIntoView({block:'start',behavior:'auto'});}}><Icon size={19} aria-hidden="true"/><span>{item.shortLabel}</span></button>})}
+  <button type="button" data-mobile-module="more" data-current={moreActive?'true':'false'} aria-label="მეტი განყოფილება" onClick={openMore}><LayoutGrid size={19} aria-hidden="true"/><span>მეტი</span></button>
+ </nav>;
 }

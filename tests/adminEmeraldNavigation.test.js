@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {findAdminEmeraldModules} from '../src/utils/adminEmeraldNavigation.js';
+import {findAdminEmeraldModules,getAdminEmeraldMobileShortcuts} from '../src/utils/adminEmeraldNavigation.js';
 test('Emerald search returns only allowed navigation items and has no empty-query results',()=>{
  const items=[{id:'orders',label:'📦 შეკვეთები'},{id:'products',label:'🏷️ პროდუქტები'}];
  const before=structuredClone(items);
@@ -27,4 +27,15 @@ test('Emerald toolbar overrides legacy mobile full-width buttons while retaining
  assert.match(stage,/\.admin-emerald-toolbar-actions > button \{[^}]*width: auto !important[^}]*min-height: 44px !important/);
  assert.match(stage,/\.admin-emerald-search-field:focus-within \{outline: 2px solid #08765b !important/);
  assert.doesNotMatch(stage,/display:\s*none|visibility:\s*hidden|pointer-events:/);
+});
+
+test('Reference mobile dock includes only caller-authorized shortcuts in stable order',()=>{
+ const orders={id:'orders',label:'შეკვეთები'},products={id:'products',label:'პროდუქტები'};
+ const items=[products,{id:'staff'},orders];const before=structuredClone(items);
+ assert.deepEqual(getAdminEmeraldMobileShortcuts(items).map(i=>i.id),['orders','products']);
+ assert.deepEqual(items,before);assert.deepEqual(getAdminEmeraldMobileShortcuts(null),[]);
+ const app=readFileSync(new URL('../src/components/AdminDashboardPro.jsx',import.meta.url),'utf8');
+ const toolbar=readFileSync(new URL('../src/components/AdminEmeraldToolbar.jsx',import.meta.url),'utf8');
+ assert.ok(app.includes('!selectedOrderForModal && !reactivationOrder && <AdminEmeraldMobileNav items={visibleAdminNavigationItems}'));
+ assert.ok(toolbar.includes("picker.focus({preventScroll:true})"));assert.ok(toolbar.includes("if(!items.some(x=>x.id===item.id))return;"));
 });

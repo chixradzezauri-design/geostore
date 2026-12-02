@@ -47,7 +47,7 @@ import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
-import AdminEmeraldToolbar, { AdminEmeraldBrand } from './AdminEmeraldToolbar.jsx';
+import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
 import AdminFlashSchedule from './AdminFlashSchedule.jsx';
 import AdminFlashPricePreview from './AdminFlashPricePreview.jsx';
@@ -8445,6 +8445,7 @@ export default function AdminDashboardPro({
         </div>
       )}
       </div>
+      {studioAppearance && !selectedOrderForModal && !reactivationOrder && <AdminEmeraldMobileNav items={visibleAdminNavigationItems} activeTab={visibleAdminTab} onNavigate={setAdminTab} />}
     </div>
   );
 }
