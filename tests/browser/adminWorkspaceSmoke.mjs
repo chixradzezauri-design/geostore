@@ -467,6 +467,14 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(catalogIssues,[],engine+' '+targetWidth+'px: catalogue identity and actions do not overlap');
+              if(targetWidth===390 || targetWidth===1440){
+                const card=tab==='products'?shell.locator('.admin-products-list > .admin-product-row').first():shell.locator('.admin-category-tree > .admin-category-card').first();
+                await card.waitFor({state:'visible'});
+                const paint=await card.evaluate(node=>{const style=getComputedStyle(node);return {radius:parseFloat(style.borderTopLeftRadius),shadow:style.boxShadow,background:style.backgroundColor};});
+                assert.ok(paint.radius>=12,'Emerald catalogue cards retain rounded surfaces');
+                assert.notEqual(paint.shadow,'none','Emerald catalogue cards retain visible depth');
+                assert.equal(paint.background,'rgb(255, 255, 255)','Emerald catalogue surfaces remain white');
+              }
             }
             if (tab === 'products' && targetWidth === 390) {
               const pairedControls = await shell.locator('.admin-product-controls').first().evaluate(group => {
