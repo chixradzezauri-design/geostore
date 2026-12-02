@@ -463,6 +463,18 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               }
             }
             if (tab === 'products' || tab === 'categories') {
+              if(tab==='products'){
+                const order=await shell.locator('.admin-products-panel').evaluate(node=>({catalogue:node.firstElementChild?.querySelector('.admin-products-list')!==null,editor:node.lastElementChild?.classList.contains('admin-unified-product-editor')}));
+                assert.deepEqual(order,{catalogue:true,editor:true},'Reference catalogue precedes full editor in reading and focus order');
+                const categoryTabs=shell.locator('.admin-reference-category-tabs');
+                assert.ok(await categoryTabs.isVisible(),'Quick category filters visible');
+                assert.ok(await shell.locator('.admin-reference-add-product').isVisible(),'Add product shortcut retained');
+                if(targetWidth===768){
+                  const row=shell.locator('.admin-product-row').first();
+                  const layout=await row.evaluate(el=>{const a=el.querySelector('.admin-product-identity').getBoundingClientRect(),b=el.querySelector('.admin-product-controls').getBoundingClientRect();return {paired:a.right<=b.left+2,columns:getComputedStyle(el.querySelector('.admin-product-controls')).gridTemplateColumns.split(/\s+/).length};});
+                  assert.deepEqual(layout,{paired:true,columns:3},'Tablet catalogue places product identity alongside native price and stock controls');
+                }
+              }
               const catalogIssues = await shell.evaluate((root, currentTab) => {
                 const scope = root.querySelector(currentTab === 'products' ? '.admin-products-panel' : '.admin-category-manager');
                 const rows = [...scope.querySelectorAll(currentTab === 'products' ? '.admin-product-row' : '.admin-video-category-row')];

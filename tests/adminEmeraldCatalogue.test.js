@@ -17,3 +17,15 @@ test('Emerald catalogue uses scoped surfaces and preserves native operation and 
  assert.ok(smoke.includes('catalogue identity and actions do not overlap'));
  assert.ok(smoke.includes('Emerald catalogue cards retain visible depth'));
 });
+
+test('Reference catalogue places list first in Studio without changing saved order or operational handlers',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminStudioWorkspace.css');
+ assert.ok(app.includes('const orderProductWorkspace = sections => studioAppearance ? [sections[1], sections[0]] : sections;'));
+ assert.ok(app.includes('orderProductWorkspace(['));
+ assert.ok(app.includes('key="editor" className="admin-unified-product-editor'));
+ assert.ok(app.includes('key="catalogue" className='));
+ for(const term of ['setProductCategoryFilter(category.name);setProductPage(1);','handleEditProduct(p)','handleDeleteProduct(p.id)','onSubmit={handleSaveProduct}','handleToggleProductPublished(p.id)'])assert.ok(app.includes(term),term);
+ const stage=css.split('/* Reference reconstruction — pass 6:')[1].split('/* Studio — narrow dashboard')[0];
+ assert.ok(stage.includes('@container (min-width:580px)'));
+ assert.doesNotMatch(stage,/display:\s*none|visibility:\s*hidden|pointer-events:|overflow:\s*(?:hidden|clip)/);
+});

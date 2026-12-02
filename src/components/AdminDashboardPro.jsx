@@ -5450,6 +5450,8 @@ export default function AdminDashboardPro({
   const currentAdminNavigationItem = visibleAdminNavigationItems.find(tab => tab.id === visibleAdminTab);
   const CurrentAdminModuleIcon = currentAdminNavigationItem?.icon || LayoutDashboard;
   const studioAppearance = !isOwner || adminAppearanceMode !== 'saved';
+  // Preserve DOM/tab order in both themes; keyed sections keep their existing form state.
+  const orderProductWorkspace = sections => studioAppearance ? [sections[1], sections[0]] : sections;
   const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(currentAdminNavigationItem?.label || 'მართვის პანელი');
   const currentAdminNavigationGroup = adminNavigationGroups.find(group => group.items.some(tab => tab.id === visibleAdminTab));
   const showStorefrontActions = hasSettingsPermission && ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab);
@@ -7027,7 +7029,8 @@ export default function AdminDashboardPro({
 
         {(visibleAdminTab === 'products' || adminContentTab === 'products') && (
           <div className="admin-products-panel space-y-6">
-            <div className="admin-unified-product-editor min-w-0 border space-y-4">
+            {orderProductWorkspace([
+            <div key="editor" className="admin-unified-product-editor min-w-0 border space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-emerald-500/20 pb-4">
                 <div className="min-w-0"><h3 className="font-black text-white text-base flex items-center gap-2.5">
                   <Plus className="w-5 h-5 text-emerald-400" /> {editingProductId ? 'პროდუქტის სრული რედაქტირება' : 'პროდუქტის დამატება'}
@@ -7271,9 +7274,8 @@ export default function AdminDashboardPro({
                   {editingProductId ? 'ცვლილებების შენახვა' : 'პროდუქტის შენახვა'}
                 </button>
               </form>
-            </div>
-
-            <div className="bg-slate-900/80 border border-emerald-500/30 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] space-y-5 shadow-2xl backdrop-blur-2xl">
+            </div>,
+            <div key="catalogue" className="bg-slate-900/80 border border-emerald-500/30 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] space-y-5 shadow-2xl backdrop-blur-2xl">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-emerald-500/20 pb-4">
                 <div>
                   <h3 tabIndex={-1} id="admin-pro-catalogue-title" className="admin-product-inventory-title font-black text-white text-base">პროდუქტების კატალოგი ({products?.length || 0})</h3>
@@ -7282,6 +7284,7 @@ export default function AdminDashboardPro({
                     {' · '}დამალული: {(products || []).filter(product => (product.isPublished ?? product.is_published) === false).length}
                   </p>
                 </div>
+                {studioAppearance && <button type="button" className="admin-reference-add-product" onClick={() => { const form = document.getElementById('geostore-product-form'); form?.scrollIntoView({block:'start',behavior:'auto'}); form?.focus({preventScroll:true}); }}><Plus className="w-4 h-4" aria-hidden="true"/>{editingProductId ? 'რედაქტორზე გადასვლა' : 'პროდუქტის დამატება'}</button>}
                 <div aria-label="კატალოგის ფილტრები" role="group" className="admin-product-list-filters flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                   <select
                     aria-label="პროდუქტის კატეგორიის ფილტრი"
@@ -7310,6 +7313,10 @@ export default function AdminDashboardPro({
                 </div>
               </div>
 
+              {studioAppearance && <div className="admin-reference-category-tabs" role="group" aria-label="კატეგორიების სწრაფი ფილტრი">
+                <button type="button" aria-pressed={productCategoryFilter === 'ყველა'} onClick={() => {setProductCategoryFilter('ყველა');setProductPage(1);}}>ყველა ({(products || []).length})</button>
+                {safeCategories.filter(category=>!category.parentId).map(category=><button type="button" key={category.id} aria-pressed={productCategoryFilter===category.name} onClick={()=>{setProductCategoryFilter(category.name);setProductPage(1);}}>{category.name}</button>)}
+              </div>}
               <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && (productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
               <div className="admin-products-list space-y-3.5">
                 {filteredProducts.length === 0 ? (
@@ -7473,6 +7480,7 @@ export default function AdminDashboardPro({
                 </div>
               )}
             </div>
+            ])}
           </div>
         )}
 
