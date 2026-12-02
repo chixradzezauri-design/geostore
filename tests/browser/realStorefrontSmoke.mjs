@@ -35,6 +35,15 @@ async function awaitServer() {
 let browser;
 try {
   await awaitServer();
+  if (process.argv.includes('--admin-orders-only')) {
+    for (const engine of [webkit, chromium]) {
+      browser = await engine.launch({ headless: true });
+      await runAdminWorkspaceSmoke(browser, host, { widths: [390], moduleScope: ['orders'] });
+      await browser.close();
+      browser = undefined;
+    }
+    console.log('PASS focused admin orders: both engines, eight widths, isolated read-only fixtures');
+  } else {
   // Prioritize the release-blocking WebKit admin matrix.
   // Retain the full Chromium and WebKit storefront suites below.
   browser = await webkit.launch({ headless: true });
@@ -389,6 +398,7 @@ try {
   await runSignatureStorefrontSmoke(browser,host,[390]);
   await runCharacterStudioSmoke(browser,host,[390]);
   console.log('PASS Stage48 WebKit phone-sized checkout flow at 390px (mock data, no live orders)');
+  }
 } finally {
   if (browser) await browser.close();
   server.kill('SIGTERM');

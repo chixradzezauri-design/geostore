@@ -27,7 +27,10 @@ const modules = {
 };
 
 export const ADMIN_AUDIT_WIDTHS = Object.freeze([320, 360, 390, 430, 768, 1024, 1440, 1920]);
-export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 1440], auditWidths = ADMIN_AUDIT_WIDTHS, layoutOnly = false } = {}) {
+export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 1440], auditWidths = ADMIN_AUDIT_WIDTHS, layoutOnly = false, moduleScope = null } = {}) {
+  // Explicit scope is opt-in; the default release suite still covers all modules.
+  assert.ok(moduleScope === null || (Array.isArray(moduleScope) && moduleScope.length > 0 && new Set(moduleScope).size === moduleScope.length && moduleScope.every(tab => Object.hasOwn(modules, tab))), 'Invalid admin module scope');
+  const selectedModules = moduleScope === null ? Object.entries(modules) : moduleScope.map(tab => [tab, modules[tab]]);
   const engine = browser.browserType().name();
   const layoutFailures = [];
   // Only this fully intercepted synthetic workspace may produce visual evidence.
@@ -151,7 +154,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         assert.ok(Math.abs(toolbarPaint.actions[0].top-toolbarPaint.actions[1].top)<2,'Emerald phone quick actions share a compact row');
         assert.ok(Math.abs(toolbarPaint.actions[0].top-toolbarPaint.profile.top)<2,'Phone profile shares quick action row');
       }
-      for (const [tab, selector] of Object.entries(modules)) {
+      for (const [tab, selector] of selectedModules) {
         // Desktop and phone use the real exposed navigation controls.
         if (await picker.isVisible()) await picker.selectOption(tab);
         else {
@@ -1290,17 +1293,17 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.ok(supportPaint.radius>=12&&supportPaint.shadow!=='none','Emerald support card retains depth');
         }
       }
-      assert.equal(visualBaseline.length,Object.keys(modules).length,'Every permitted module has a visual baseline');
-      assert.equal(new Set(visualBaseline.map(row=>row.module)).size,Object.keys(modules).length);
+      assert.equal(visualBaseline.length,selectedModules.length,'Every selected module has a visual baseline');
+      assert.equal(new Set(visualBaseline.map(row=>row.module)).size,selectedModules.length);
       console.log('ADMIN_VISUAL_BASELINE '+JSON.stringify({engine,width,modules:visualBaseline}));
       if (width === widths[0]) {
-        assert.equal(matrix.length, Object.keys(modules).length * auditWidths.length,'All modules measured at all requested widths');
+        assert.equal(matrix.length, selectedModules.length * auditWidths.length,'All selected modules measured at all requested widths');
         assert.equal(new Set(matrix.map(row=>row.module+':'+row.width)).size,matrix.length,'No duplicate device/module measurements');
         console.log('ADMIN_DEVICE_MATRIX '+JSON.stringify({engine,widths:auditWidths,measurements:matrix,failures:layoutFailures}));
       }
       assert.deepEqual(writes, [], 'Opening and filtering modules must not mutate live or fixture data');
       assert.deepEqual(errors, [], 'No uncaught owner workspace errors');
-      console.log('PASS intercepted owner workspace: ' + width + 'px, ' + Object.keys(modules).length + ' actual modules, no writes');
+      console.log('PASS intercepted owner workspace: ' + width + 'px, ' + selectedModules.length + ' actual modules, no writes');
     } finally { await context.close(); }
   }
   assert.deepEqual(layoutFailures, [], engine + ': device matrix has page/workspace overflow or navigation regressions');

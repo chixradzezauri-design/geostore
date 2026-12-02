@@ -9,6 +9,8 @@
     "vercel-build": "npm test && npm run build",
     "preview": "vite preview",
     "test": "node --test",
+    "test:orders": "node --test tests/adminUnifiedOrders.test.js tests/adminOrdersVisual.test.js tests/completedOrderReactivation.test.js tests/orderStatusTimeline.test.js tests/adminSessionDataGuard.test.js",
+    "test:orders:browser": "node tests/browser/realStorefrontSmoke.mjs --admin-orders-only",
     "build:measure": "npm run build && node scripts/reportBuildPerformance.mjs"
   },
   "dependencies": {
