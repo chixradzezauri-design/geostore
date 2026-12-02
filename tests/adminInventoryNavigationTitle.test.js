@@ -113,7 +113,7 @@ test('replenishment saves preserve acknowledged revisions when full refresh fail
   assert.match(save, /setReplenishmentSettings\(current => \[/);
   assert.match(save, /savedSetting\s*\]\);/);
   assert.ok(save.indexOf('setReplenishmentSettings(current => [') < save.indexOf('setReplenishmentDrafts(current =>'));
-  assert.match(dashboard, /disabled=\{!replenishmentSettingsReady \|\| Boolean\(replenishmentSavingKey\) \|\| replenishmentLoading \|\| !hasProductsPermission \|\| hasConflict\}/);
+  assert.match(dashboard, /disabled=\{!replenishmentSettingsReady \|\| Boolean\(replenishmentSavingKey\) \|\| replenishmentLoading \|\| !hasProductsPermission \|\| hasConflict \|\| !draftPreview\.valid\}/);
 });
 
 test('replenishment save rejects blank values and locks inputs during save', () => {
@@ -137,7 +137,8 @@ test('replenishment settings can be refreshed from the server without a page rel
   const start = dashboard.indexOf('aria-labelledby="admin-replenishment-title"');
   const end = dashboard.indexOf('admin-replenishment-row', start);
   const panel = dashboard.slice(start, end);
-  assert.match(panel, /onClick=\{\(\) => void fetchInventoryReplenishmentSettings\(\)\}/);
+  assert.match(panel, /onClick=\{refreshInventoryReplenishmentFromToolbar\}/);
+  assert.match(dashboard, /const refreshInventoryReplenishmentFromToolbar = \(\) => \{[\s\S]*?void fetchInventoryReplenishmentSettings\(\);/);
   assert.match(panel, /disabled=\{replenishmentLoading \|\| Boolean\(replenishmentSavingKey\)\}/);
   assert.match(panel, /replenishmentLoading \? 'იტვირთება…' : 'განახლება'/);
 });

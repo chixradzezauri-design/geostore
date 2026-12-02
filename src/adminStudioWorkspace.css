@@ -2432,3 +2432,19 @@
   background: #fce5e8; border: 1px solid #e4b4bf; border-radius: 8px;
   padding: 6px; overflow-wrap: anywhere;
 }
+
+/* Video 03 — tactile save states, confirmed acknowledgement and distinct disabled controls. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-replenishment-save > button[aria-busy="true"] {
+  background: #d8e8df linear-gradient(155deg,#edf6ef,#d0e2d7) !important;
+  color: #24443a !important; opacity: 1 !important; box-shadow: inset 0 2px 5px #15222922 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-replenishment-save > button:disabled:not([aria-busy="true"]) {
+  background: #e7eeea !important; color: #52695f !important; opacity: 1 !important;
+  border: 1px solid #c2d1c8 !important; box-shadow: inset 0 1px 0 #fff !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] [data-admin-inventory-view="planning"] .admin-replenishment-save .admin-video03-saved-feedback[role="status"] {
+  margin: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid #b7d3c0;
+  background: #e6f4eb linear-gradient(145deg,#f5fbf7,#d9eee1) !important;
+  color: #14594a !important; font-size: 12px !important; line-height: 1.45; overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 #fff,0 2px 3px #15222910 !important;
+}

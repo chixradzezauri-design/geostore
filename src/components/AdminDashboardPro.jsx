@@ -1339,6 +1339,8 @@ export default function AdminDashboardPro({
   const [replenishmentDrafts, setReplenishmentDrafts] = useState({});
   const [replenishmentConflictKeys, setReplenishmentConflictKeys] = useState({});
   const [replenishmentSavingKey, setReplenishmentSavingKey] = useState('');
+  const [replenishmentSavedKey, setReplenishmentSavedKey] = useState('');
+  const replenishmentReadBusyRef = useRef(false);
   const replenishmentRequestRef = useRef(0);
   const replenishmentSavingRef = useRef(false);
   const replenishmentRecoveryRef = useRef(false);
@@ -1530,10 +1532,12 @@ export default function AdminDashboardPro({
     const requestSessionVersion = adminSessionVersion.current;
     if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion)) return false;
     const requestId = ++replenishmentRequestRef.current;
+    replenishmentReadBusyRef.current = true;
     setReplenishmentLoading(true);
     setReplenishmentError('');
     try {
       const headers = await getSupabaseHeaders();
+      if (requestId !== replenishmentRequestRef.current || !isCurrentAdminSession(requestSessionVersion)) return false;
       const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_list_inventory_replenishment_settings`, {
         method: 'POST', headers, body: JSON.stringify({ p_limit: 1000 })
       });
@@ -1555,13 +1559,22 @@ export default function AdminDashboardPro({
       setReplenishmentError(error?.message || 'შევსების პარამეტრების ჩატვირთვა ვერ მოხერხდა.');
       return false;
     } finally {
-      if (requestId === replenishmentRequestRef.current && isCurrentAdminSession(requestSessionVersion)) setReplenishmentLoading(false);
+      if (requestId === replenishmentRequestRef.current && isCurrentAdminSession(requestSessionVersion)) {
+        replenishmentReadBusyRef.current = false;
+        setReplenishmentLoading(false);
+      }
     }
+  };
+
+  const refreshInventoryReplenishmentFromToolbar = () => {
+    if (replenishmentReadBusyRef.current || replenishmentSavingRef.current || replenishmentRecoveryRef.current) return;
+    setReplenishmentSavedKey('');
+    void fetchInventoryReplenishmentSettings();
   };
 
   const recoverInventoryReplenishmentConflict = async positionKey => {
     const requestSessionVersion = adminSessionVersion.current;
-    if (!hasProductsPermission || !replenishmentSettingsReady || replenishmentLoading || replenishmentSavingRef.current || replenishmentRecoveryRef.current || !isCurrentAdminSession(requestSessionVersion)) return;
+    if (!hasProductsPermission || !replenishmentSettingsReady || replenishmentLoading || replenishmentSavingRef.current || replenishmentRecoveryRef.current || replenishmentReadBusyRef.current || !isCurrentAdminSession(requestSessionVersion)) return;
     replenishmentRecoveryRef.current = true;
     try {
       // Discard a stale local draft only after the authoritative list loaded.
@@ -1583,7 +1596,7 @@ export default function AdminDashboardPro({
 
   const saveInventoryReplenishmentSetting = async (position) => {
     const requestSessionVersion = adminSessionVersion.current;
-    if (!hasProductsPermission || replenishmentSavingRef.current || replenishmentSavingKey || replenishmentLoading || !replenishmentSettingsReady || !isCurrentAdminSession(requestSessionVersion)) return;
+    if (!hasProductsPermission || replenishmentSavingRef.current || replenishmentSavingKey || replenishmentLoading || !replenishmentSettingsReady || !isCurrentAdminSession(requestSessionVersion) || replenishmentReadBusyRef.current || replenishmentRecoveryRef.current || replenishmentConflictKeys[position.key]) return;
     const draft = replenishmentDrafts[position.key] || {};
     const expectedUpdatedAt = Object.prototype.hasOwnProperty.call(draft, 'expectedUpdatedAt') ? draft.expectedUpdatedAt : position.updatedAt;
     if (position.hasCustomSetting && !expectedUpdatedAt) {
@@ -1602,6 +1615,7 @@ export default function AdminDashboardPro({
     }
     replenishmentSavingRef.current = true;
     setReplenishmentSavingKey(position.key);
+    setReplenishmentSavedKey('');
     setReplenishmentError('');
     // Keep the saved values stable even if a new refresh starts while the request is in flight.
     const savedThreshold = threshold;
@@ -1662,6 +1676,7 @@ export default function AdminDashboardPro({
         delete next[position.key];
         return next;
       });
+      if (refreshed) setReplenishmentSavedKey(position.key);
     } catch (error) {
       if (isCurrentAdminSession(requestSessionVersion)) setReplenishmentError(error?.message || 'შევსების პარამეტრების შენახვა ვერ მოხერხდა.');
     } finally {
@@ -1742,6 +1757,9 @@ export default function AdminDashboardPro({
       replenishmentRequestRef.current += 1;
       setReplenishmentSettings([]);
       setReplenishmentSettingsReady(false);
+      replenishmentReadBusyRef.current = false;
+      setReplenishmentLoading(false);
+      setReplenishmentSavedKey('');
       setReplenishmentError('');
       setReplenishmentDrafts({});
       setReplenishmentConflictKeys({});
@@ -2632,6 +2650,8 @@ export default function AdminDashboardPro({
     setReplenishmentDrafts({});
     setReplenishmentConflictKeys({});
     setReplenishmentSavingKey('');
+    setReplenishmentSavedKey('');
+    replenishmentReadBusyRef.current = false;
     replenishmentSavingRef.current = false;
     replenishmentRecoveryRef.current = false;
     invalidateProductImageBatch();
@@ -6049,7 +6069,7 @@ export default function AdminDashboardPro({
               </div>
               <div className="admin-video03-search flex w-full min-w-0 flex-col gap-2 sm:flex-row xl:max-w-lg">
                 <input type="search" value={replenishmentQuery} onChange={event => { setReplenishmentQuery(event.target.value); setReplenishmentPage(1); }} placeholder="სახელი, SKU, ზომა, ფერი..." aria-label="მარაგის შევსების გეგმის ძიება" className="min-w-0 flex-1 min-h-11 rounded-xl border border-emerald-500/25 bg-slate-950 px-4 py-3 text-xs text-white outline-none focus:border-emerald-400" />
-                <button type="button" onClick={() => void fetchInventoryReplenishmentSettings()} disabled={replenishmentLoading || Boolean(replenishmentSavingKey)} className="admin-stock-refresh min-h-11 border px-4 py-2 text-xs font-semibold disabled:opacity-50">{replenishmentLoading ? 'იტვირთება…' : 'განახლება'}</button>
+                <button type="button" onClick={refreshInventoryReplenishmentFromToolbar} disabled={replenishmentLoading || Boolean(replenishmentSavingKey)} className="admin-stock-refresh min-h-11 border px-4 py-2 text-xs font-semibold disabled:opacity-50">{replenishmentLoading ? 'იტვირთება…' : 'განახლება'}</button>
               </div>
             </div>
             <div role="group" aria-label="მარაგის შევსების ფილტრები" className="admin-workspace-replenishment-filters">
@@ -6116,7 +6136,7 @@ export default function AdminDashboardPro({
                     </div>
                     <div className="admin-replenishment-metric min-w-0 rounded-lg border p-3"><label className="block text-[10px] text-slate-400" htmlFor={`replenishment-threshold-${position.key}`}>დაბალი მარაგის ზღვარი</label><input id={`replenishment-threshold-${position.key}`} type="number" disabled={!replenishmentSettingsReady || Boolean(replenishmentSavingKey) || replenishmentLoading} inputMode="numeric" min="0" max="100000" step="1" value={thresholdValue} onChange={event => setReplenishmentDrafts(current => ({ ...current, [position.key]: { ...current[position.key], threshold: event.target.value, expectedUpdatedAt: Object.prototype.hasOwnProperty.call(current[position.key] || {}, 'expectedUpdatedAt') ? current[position.key].expectedUpdatedAt : position.updatedAt } }))} className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 disabled:opacity-60 bg-slate-950 px-2 py-2 text-sm font-bold text-white" /></div>
                     <div className="admin-replenishment-metric min-w-0 rounded-lg border p-3"><label className="block text-[10px] text-slate-400" htmlFor={`replenishment-target-${position.key}`}>სამიზნე მარაგი</label><input id={`replenishment-target-${position.key}`} type="number" disabled={!replenishmentSettingsReady || Boolean(replenishmentSavingKey) || replenishmentLoading} inputMode="numeric" min="1" max="1000000" step="1" value={targetValue} onChange={event => setReplenishmentDrafts(current => ({ ...current, [position.key]: { ...current[position.key], target: event.target.value, expectedUpdatedAt: Object.prototype.hasOwnProperty.call(current[position.key] || {}, 'expectedUpdatedAt') ? current[position.key].expectedUpdatedAt : position.updatedAt } }))} className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 disabled:opacity-60 bg-slate-950 px-2 py-2 text-sm font-bold text-white" /></div>
-                    <div className="admin-replenishment-save col-span-2 flex flex-col gap-1 xl:col-span-1"><button type="button" onClick={() => void saveInventoryReplenishmentSetting(position)} disabled={!replenishmentSettingsReady || Boolean(replenishmentSavingKey) || replenishmentLoading || !hasProductsPermission || hasConflict} className="min-h-11 w-full rounded-xl bg-emerald-500 px-4 py-3 text-xs font-black text-slate-950 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-50">{replenishmentSavingKey === position.key ? 'ინახება…' : 'შენახვა'}</button>{!draftPreview.valid && <p className="admin-video03-validation" role="alert">შეიყვანეთ მთელი რიცხვები: ზღვარი 0–100000; სამიზნე ზღვარზე მეტი, მაქს. 1000000.</p>}{(hasUnsavedChanges || hasConflict) && <div className="flex flex-wrap items-center gap-2">{hasConflict ? <span className="text-[10px] text-rose-300" role="alert">კონფლიქტი: სერვერის ვერსიის ჩატვირთვა გააუქმებს ამ პოზიციის ძველ ადგილობრივ ცვლილებებს</span> : <span className="text-[10px] text-amber-200" role="status">შეუნახავი ცვლილება</span>}{hasConflict ? <button type="button" disabled={Boolean(replenishmentSavingKey) || replenishmentLoading} onClick={() => void recoverInventoryReplenishmentConflict(position.key)} className="text-[10px] font-bold text-emerald-200 underline underline-offset-2 disabled:opacity-50">სერვერის ვერსიით ჩანაცვლება</button> : <button type="button" disabled={Boolean(replenishmentSavingKey) || replenishmentLoading} onClick={() => setReplenishmentDrafts(current => { const next = { ...current }; delete next[position.key]; return next; })} className="text-[10px] font-bold text-slate-300 underline underline-offset-2 disabled:opacity-50">ცვლილების გაუქმება</button>}</div>}</div>
+                    <div className="admin-replenishment-save col-span-2 flex flex-col gap-1 xl:col-span-1"><button type="button" onClick={() => void saveInventoryReplenishmentSetting(position)} disabled={!replenishmentSettingsReady || Boolean(replenishmentSavingKey) || replenishmentLoading || !hasProductsPermission || hasConflict || !draftPreview.valid} aria-busy={replenishmentSavingKey === position.key} className="min-h-11 w-full rounded-xl bg-emerald-500 px-4 py-3 text-xs font-black text-slate-950 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-50">{replenishmentSavingKey === position.key ? 'ინახება…' : 'შენახვა'}</button>{replenishmentSavedKey === position.key && !hasUnsavedChanges && !hasConflict && replenishmentSummaryVerified && <p className="admin-video03-saved-feedback" role="status">პარამეტრები შენახულია</p>}{!draftPreview.valid && <p className="admin-video03-validation" role="alert">შეიყვანეთ მთელი რიცხვები: ზღვარი 0–100000; სამიზნე ზღვარზე მეტი, მაქს. 1000000.</p>}{(hasUnsavedChanges || hasConflict) && <div className="flex flex-wrap items-center gap-2">{hasConflict ? <span className="text-[10px] text-rose-300" role="alert">კონფლიქტი: სერვერის ვერსიის ჩატვირთვა გააუქმებს ამ პოზიციის ძველ ადგილობრივ ცვლილებებს</span> : <span className="text-[10px] text-amber-200" role="status">შეუნახავი ცვლილება</span>}{hasConflict ? <button type="button" disabled={Boolean(replenishmentSavingKey) || replenishmentLoading} onClick={() => void recoverInventoryReplenishmentConflict(position.key)} className="text-[10px] font-bold text-emerald-200 underline underline-offset-2 disabled:opacity-50">სერვერის ვერსიით ჩანაცვლება</button> : <button type="button" disabled={Boolean(replenishmentSavingKey) || replenishmentLoading} onClick={() => setReplenishmentDrafts(current => { const next = { ...current }; delete next[position.key]; return next; })} className="text-[10px] font-bold text-slate-300 underline underline-offset-2 disabled:opacity-50">ცვლილების გაუქმება</button>}</div>}</div>
                   </article>
                 );
               })}

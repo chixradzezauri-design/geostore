@@ -53,3 +53,14 @@ test('video 03 coverage stays read-only and hides unverified or conflicted proje
  for(const token of ['calculateReplenishmentCoverage(position.stock, thresholdValue, targetValue, replenishmentSummaryVerified && !hasConflict)','role="meter"','aria-valuemax={coverage.target}','aria-valuenow={coverage.filled}','coverage.fillWidth','coverage.thresholdWidth','replenishmentSummaryVerified && !hasConflict ? (draftPreview.valid','წინასწარი გამოთვლა'])assert.ok(app.includes(token),token);
  for(const token of ['admin-video03-coverage-track','admin-video03-coverage-fill','admin-video03-coverage-threshold'])assert.ok(css.includes(token),token);
 });
+
+test('video 03 save and manual refresh use synchronous guards and acknowledge only verified saves',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ const save=app.split('const saveInventoryReplenishmentSetting = async')[1].split('const fetchInventoryMovements = async')[0];
+ const refresh=app.split('const refreshInventoryReplenishmentFromToolbar = () => {')[1].split('const recoverInventoryReplenishmentConflict')[0];
+ assert.match(refresh,/replenishmentReadBusyRef\.current \|\| replenishmentSavingRef\.current \|\| replenishmentRecoveryRef\.current/);
+ assert.match(save,/replenishmentReadBusyRef\.current \|\| replenishmentRecoveryRef\.current \|\| replenishmentConflictKeys\[position\.key\]/);
+ assert.ok(save.indexOf('validateReplenishmentSaveResponse')<save.indexOf('if (refreshed) setReplenishmentSavedKey(position.key)'));
+ assert.ok(app.includes('hasConflict || !draftPreview.valid} aria-busy={replenishmentSavingKey === position.key}'));
+ assert.ok(app.includes('replenishmentSavedKey === position.key && !hasUnsavedChanges && !hasConflict && replenishmentSummaryVerified'));
+});
