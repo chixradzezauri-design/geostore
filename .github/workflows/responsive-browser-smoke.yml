@@ -20,7 +20,9 @@ jobs:
   browser-layout:
     name: Chromium and WebKit mobile checkout smoke
     runs-on: ubuntu-24.04 # Playwright 1.56.1 supports Ubuntu 24.04, not latest 26.04
-    timeout-minutes: 15
+    # Slow Ubuntu mirrors can consume 12+ minutes before either browser starts.
+    # Keep a finite job limit while allowing the complete two-engine suite.
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

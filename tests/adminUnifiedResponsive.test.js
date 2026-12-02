@@ -11,7 +11,7 @@ test('responsive workspace keeps native navigation and existing permission-filte
 });
 test('device audit checks visible new controls and harmless editor navigation with no writes',()=>{
  const smoke=read('tests/browser/adminWorkspaceSmoke.mjs');
- for(const term of ['newControlIssues.length','rect.height < 43.5','bounds.right + 2','newControlIssues,offenders','Shortcut opens existing palette','Opening editor sections never writes settings','Object.freeze([320, 360, 390, 430, 768, 1024, 1440, 1920])'])assert.ok(smoke.includes(term),term);
+ for(const term of ['newControlIssues.length','rect.height < 43.5','bounds.right + 2','newControlIssues,labelOverflow,offenders','newControlIssues.length || labelOverflow.length',"['users','visual_editor','admin_visual_editor','settings'].includes(tab)","['workspace:label','editor-controls:label','character-controls:label'].includes(group)",'Shortcut opens existing palette','Opening editor sections never writes settings','Object.freeze([320, 360, 390, 430, 768, 1024, 1440, 1920])'])assert.ok(smoke.includes(term),term);
 });
 
 test('measured header touch targets override the legacy compact selector without changing publication logic',()=>{

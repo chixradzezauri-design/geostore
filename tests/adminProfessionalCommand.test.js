@@ -24,3 +24,13 @@ test('PRO command status foreground and background pairs are legible',()=>{
  assert.ok(css.includes('@container (max-width:300px)'));
  assert.ok(css.includes('--admin-vd-cardTitleText-active'));
 });
+
+test('Reference operations are accessible via native disclosure without removing any old controls',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx');
+ assert.ok(app.includes("const CommandOperationsContainer = referenceCommand ? 'details' : 'div';"));
+ assert.ok(app.includes('<summary id="admin-reference-operations-label"'));
+ assert.ok(app.includes('</CommandOperationsContainer>'));
+ const smoke=read('tests/browser/adminWorkspaceSmoke.mjs');
+ assert.ok(smoke.includes('All operational KPI cards visible when expanded'));
+ assert.ok(smoke.includes('Operations close without losing access'));
+});

@@ -111,13 +111,46 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
       const shell = page.locator('.admin-dashboard-shell');
       await shell.waitFor({ state: 'visible', timeout: 20000 });
       assert.equal(await page.locator('link[data-gs-admin-core]').count(),1,'Admin CSS loads once on entry');
-      assert.equal(await shell.evaluate(node=>getComputedStyle(node.closest('.geostore-shell')).backgroundColor),'rgb(244, 243, 249)','Studio canvas continues across the outer workspace');
+      assert.equal(await shell.evaluate(node=>getComputedStyle(node.closest('.geostore-shell')).backgroundColor),'rgb(240, 241, 242)','Studio canvas continues across the outer workspace');
       assert.ok(await page.locator('link[data-gs-admin-core]').evaluate(node=>Boolean(node.sheet)&&node.nextElementSibling?.getAttribute('name')==='gs-admin-css-slot'),'Loaded stylesheet stays in original cascade slot');
       assert.equal(moduleRequests.size,0,'Dedicated admin modules must not load on the initial command center');
       const picker = page.locator('#geostore-admin-mobile-section');
+      const phoneNav=shell.locator('.admin-reference-mobile-nav');
+      if(width<768){
+        await phoneNav.waitFor({state:'visible'});
+        assert.deepEqual(await phoneNav.locator('button').evaluateAll(nodes=>nodes.map(n=>n.dataset.mobileModule)),['command','orders','products','more']);
+        await phoneNav.locator('[data-mobile-module="products"]').click();
+        await page.waitForFunction(()=>document.querySelector('#geostore-admin-mobile-section')?.value==='products');
+        await phoneNav.locator('[data-mobile-module="command"]').click();
+        await page.waitForFunction(()=>document.querySelector('#geostore-admin-mobile-section')?.value==='command');
+        await phoneNav.getByRole('button',{name:'მეტი განყოფილება'}).click();
+        assert.ok(await picker.evaluate(node=>node===document.activeElement),'More focuses the full native module picker');
+      }else assert.equal(await phoneNav.count(),0,'Phone dock absent on desktop');
+
       const visualBaseline=[];
       const matrix=[];
       assert.equal(await shell.locator('.admin-pro-brand h3').textContent(),'GEOSTORE Admin PRO');
+      assert.ok(await shell.locator('.admin-reference-brand-sub').isVisible(),'Reference two-line brand remains readable');
+      const emeraldSearch=shell.getByRole('searchbox',{name:'მოდულების ძებნა',exact:true});
+      await emeraldSearch.fill('fixture-no-match-emerald');
+      assert.equal(await shell.locator('.admin-emerald-search-results button').count(),0);
+      await emeraldSearch.fill('შეკვეთები');
+      assert.equal(await shell.locator('.admin-emerald-search-results button').count(),1);
+      await emeraldSearch.press('Escape');
+      assert.equal(await emeraldSearch.inputValue(),'');
+      const toolbarPaint=await shell.locator('.admin-emerald-toolbar').evaluate(node=>{
+        const style=getComputedStyle(node),actions=node.querySelector('.admin-emerald-toolbar-actions');
+        const buttons=[...actions.querySelectorAll(':scope > button')].map(el=>el.getBoundingClientRect());
+        const profile=actions.querySelector('.admin-emerald-profile').getBoundingClientRect(), bounds=node.getBoundingClientRect();
+        return {background:style.backgroundImage,actions:buttons.map(r=>({top:r.top,width:r.width,height:r.height,left:r.left,right:r.right})),profile:{top:profile.top,left:profile.left,right:profile.right},bounds:{left:bounds.left,right:bounds.right}};
+      });
+      assert.ok(toolbarPaint.background.includes('rgb(255, 255, 255)'),'Emerald toolbar retains light gradient');
+      assert.ok(toolbarPaint.actions.every(r=>r.height>=43.5&&r.width>=43.5&&r.left>=toolbarPaint.bounds.left-2&&r.right<=toolbarPaint.bounds.right+2),'Toolbar touch targets remain bounded');
+      if(width===390){
+        assert.equal(toolbarPaint.actions.length,2,'Both owner shortcuts remain available');
+        assert.ok(Math.abs(toolbarPaint.actions[0].top-toolbarPaint.actions[1].top)<2,'Emerald phone quick actions share a compact row');
+        assert.ok(Math.abs(toolbarPaint.actions[0].top-toolbarPaint.profile.top)<2,'Phone profile shares quick action row');
+      }
       for (const [tab, selector] of Object.entries(modules)) {
         // Desktop and phone use the real exposed navigation controls.
         if (await picker.isVisible()) await picker.selectOption(tab);
@@ -148,9 +181,9 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         if(width===390 || width===1440)await capture(page,tab,width);
         assert.equal(await shell.locator('.admin-pro-header-actions').count(), ['banners','settings','visual_editor','discounts'].includes(tab) ? 1 : 0);
         if (['command','expenses'].includes(tab)) {
-          const heading = shell.locator(tab === 'command' ? '#admin-command-title' : '#admin-expense-add-title');
+          const heading = shell.locator(tab === 'command' ? '#admin-reference-operations-label' : '#admin-expense-add-title');
           const ink = await heading.evaluate(node => getComputedStyle(node).webkitTextFillColor);
-          assert.equal(ink, 'rgb(24, 35, 56)', 'Workspace headings use the active foreground on light cards');
+          assert.equal(ink, 'rgb(21, 34, 41)', 'Workspace headings use the active foreground on light cards');
         }
         if (tab === 'visual_editor' && width === 390) {
           const narrowEditorControls=await shell.locator('.gs-visual-editor-controls').evaluate(root=>[...root.querySelectorAll('button')].filter(node=>{
@@ -435,8 +468,25 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               });
               assert.deepEqual(filterIssues,[],engine+' '+targetWidth+'px: order filters fit without duplicate controls');
+              if(targetWidth===390 || targetWidth===1440){
+                const paint=await shell.locator('.admin-orders-panel').evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+                assert.ok(paint.radius>=14,'Emerald order workspace radius');
+                assert.notEqual(paint.shadow,'none','Emerald order workspace depth');
+              }
             }
             if (tab === 'products' || tab === 'categories') {
+              if(tab==='products'){
+                const order=await shell.locator('.admin-products-panel').evaluate(node=>({catalogue:node.firstElementChild?.querySelector('.admin-products-list')!==null,editor:node.lastElementChild?.classList.contains('admin-unified-product-editor')}));
+                assert.deepEqual(order,{catalogue:true,editor:true},'Reference catalogue precedes full editor in reading and focus order');
+                const categoryTabs=shell.locator('.admin-reference-category-tabs');
+                assert.ok(await categoryTabs.isVisible(),'Quick category filters visible');
+                assert.ok(await shell.locator('.admin-reference-add-product').isVisible(),'Add product shortcut retained');
+                if(targetWidth===768){
+                  const row=shell.locator('.admin-product-row').first();
+                  const layout=await row.evaluate(el=>{const a=el.querySelector('.admin-product-identity').getBoundingClientRect(),b=el.querySelector('.admin-product-controls').getBoundingClientRect();return {paired:a.right<=b.left+2,columns:getComputedStyle(el.querySelector('.admin-product-controls')).gridTemplateColumns.split(/\s+/).length};});
+                  assert.deepEqual(layout,{paired:true,columns:3},'Tablet catalogue places product identity alongside native price and stock controls');
+                }
+              }
               const catalogIssues = await shell.evaluate((root, currentTab) => {
                 const scope = root.querySelector(currentTab === 'products' ? '.admin-products-panel' : '.admin-category-manager');
                 const rows = [...scope.querySelectorAll(currentTab === 'products' ? '.admin-product-row' : '.admin-video-category-row')];
@@ -460,6 +510,14 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(catalogIssues,[],engine+' '+targetWidth+'px: catalogue identity and actions do not overlap');
+              if(targetWidth===390 || targetWidth===1440){
+                const card=tab==='products'?shell.locator('.admin-products-list > .admin-product-row').first():shell.locator('.admin-category-tree > .admin-category-card').first();
+                await card.waitFor({state:'visible'});
+                const paint=await card.evaluate(node=>{const style=getComputedStyle(node);return {radius:parseFloat(style.borderTopLeftRadius),shadow:style.boxShadow,background:style.backgroundColor};});
+                assert.ok(paint.radius>=12,'Emerald catalogue cards retain rounded surfaces');
+                assert.notEqual(paint.shadow,'none','Emerald catalogue cards retain visible depth');
+                assert.equal(paint.background,'rgb(255, 255, 255)','Emerald catalogue surfaces remain white');
+              }
             }
             if (tab === 'products' && targetWidth === 390) {
               const pairedControls = await shell.locator('.admin-product-controls').first().evaluate(group => {
@@ -495,6 +553,67 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               assert.equal(navigation.optionGroups,5,'Compact picker retains all five authorized groups');
               if(targetWidth >= 1024) assert.equal(navigation.groups,5,'All authorized module groups have visible headings');
               assert.deepEqual(navigation.issues,[],engine+' '+targetWidth+'px: menu tracks do not collide');
+              const dock=shell.locator('.admin-reference-mobile-nav');
+              if(targetWidth<768){
+                await dock.waitFor({state:'visible'});
+                const dockGeometry=await dock.evaluate(el=>{const r=el.getBoundingClientRect();return {fits:r.left>=-2&&r.right<=innerWidth+2&&r.bottom<=innerHeight+2&&r.bottom>=innerHeight-2,touch:[...el.querySelectorAll('button')].every(b=>{const x=b.getBoundingClientRect();return x.width>=43.5&&x.height>=43.5;})};});
+                assert.deepEqual(dockGeometry,{fits:true,touch:true},'Mobile dock stays inside viewport with touch targets');
+                const splitLabels=await dock.locator('button > span').evaluateAll(nodes=>nodes.flatMap(n=>{
+                  const label=n.getBoundingClientRect(),button=n.parentElement.getBoundingClientRect();
+                  const range=document.createRange();range.selectNodeContents(n);
+                  const fragments=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+                  const inside=r=>r.left>=button.left-1&&r.right<=button.right+1&&r.top>=button.top-1&&r.bottom<=button.bottom+1;
+                  if(n.scrollWidth<=n.clientWidth+2&&inside(label)&&fragments.length===1&&fragments.every(inside))return [];
+                  return [{label:n.textContent,buttonWidth:Math.round(button.width),labelWidth:Math.round(label.width),textWidth:Math.round(range.getBoundingClientRect().width),lines:fragments.length}];
+                }));
+                assert.deepEqual(splitLabels,[],engine+' '+targetWidth+'px: Phone dock labels fit without splitting letters');
+              }else await dock.waitFor({state:'detached'});
+
+              if(targetWidth>=1024){
+                const railWidth=await shell.locator(':scope > [data-admin-sidebar="true"]').evaluate(el=>el.getBoundingClientRect().width);
+                assert.ok(Math.abs(railWidth-248)<2,'Reference desktop rail uses fixed 248px track');
+              }
+              const headerPaint=await shell.locator('.admin-studio-page-header').evaluate(el=>({shadow:getComputedStyle(el).boxShadow,background:getComputedStyle(el).backgroundColor}));
+              assert.equal(headerPaint.shadow,'none','Reference title is not a duplicate raised card');
+              assert.equal(headerPaint.background,'rgba(0, 0, 0, 0)','Reference title belongs to canvas');
+              const refDashboard=shell.locator('[data-admin-reference-dashboard="true"]');
+              assert.equal(await refDashboard.count(),1,'Independent reference dashboard is mounted');
+              assert.equal(await refDashboard.locator('.admin-reference-kpi').count(),4,'Reference dashboard has four genuine summary metrics');
+              const artwork=await refDashboard.locator('.admin-reference-kpi').evaluateAll(cards=>cards.map(card=>{
+                const svg=card.querySelector('svg[data-art-kind]'),r=svg?.getBoundingClientRect(),s=getComputedStyle(card);
+                return {kind:svg?.dataset.artKind,artWidth:r?.width,artHeight:r?.height,shadow:s.boxShadow,hidden:svg?.getAttribute('aria-hidden'),ids:svg?[...svg.querySelectorAll('defs [id]')].map(el=>el.id):[]};
+              }));
+              assert.deepEqual(artwork.map(x=>x.kind),['cart','bars','coins','box']);
+              assert.ok(artwork.every(x=>x.artWidth>30&&x.artHeight>30&&x.shadow!=='none'&&x.hidden==='true'&&x.ids.length>=8),'Four visible independent decorative material illustrations');
+              assert.equal(new Set(artwork.flatMap(x=>x.ids)).size,artwork.flatMap(x=>x.ids).length,'SVG paint definitions are unique');
+              const referenceGeometry=await refDashboard.evaluate(node=>{
+                const bounds=node.getBoundingClientRect(),cards=[...node.querySelectorAll('.admin-reference-kpi,.admin-reference-panel')];
+                return cards.every(card=>{const rect=card.getBoundingClientRect();return rect.left>=bounds.left-2&&rect.right<=bounds.right+2&&rect.height>=44;});
+              });
+              assert.ok(referenceGeometry,engine+' '+targetWidth+'px: reference dashboard cards stay within workspace');
+              assert.equal(await refDashboard.locator('[data-admin-reference-shop-art="true"]').count(),1,'Local shop scene exists');
+              assert.equal(await refDashboard.locator('.admin-reference-orders').count(),1,'Recent order ledger retained');
+              assert.equal(await refDashboard.locator('.admin-reference-stock-panel').count(),1,'Low stock panel retained');
+              const ledger=refDashboard.locator('.admin-reference-table-wrap');
+              if(await ledger.count()){
+                assert.equal(await ledger.locator('th[scope="col"]').count(),4);
+                assert.ok(await ledger.locator('tbody tr').count()<=4,'Summary includes at most four actual orders');
+                assert.equal(await ledger.getAttribute('tabindex'),'0','Table overflow remains keyboard accessible');
+              }
+              const stockRows=refDashboard.locator('.admin-reference-stock > li');
+              assert.ok(await stockRows.count()<=4,'Summary includes at most four actual low-stock groups');
+              if(await stockRows.count())assert.equal(await stockRows.locator('.admin-reference-stock-image').count(),await stockRows.count(),'Stock thumbnails retain real image or fallback');
+              const plot=refDashboard.locator('.admin-reference-chart-plot');
+              if(await plot.count()){
+                const points=await plot.locator('[data-admin-reference-sales-line]').getAttribute('points');
+                assert.equal(points.split(' ').length,10,'Sales line shares the ten actual buckets');
+                assert.equal(await plot.locator('[data-chart-index]').count(),10);
+              }
+              const operations=shell.locator('details.admin-reference-operations');
+              assert.equal(await operations.count(),1,'One native operations disclosure');
+              assert.equal(await operations.evaluate(el=>el.open),false,'Reference dashboard has no duplicated operational cards by default');
+              await operations.locator('summary').click();
+              assert.ok(await operations.evaluate(el=>el.open),'Operational controls accessible through disclosure');
               const overviewIssues = await shell.locator('.admin-command-center').evaluate(node => {
                 const cards = [...node.querySelectorAll('.admin-command-kpi')];
                 const panels = [...node.querySelectorAll('.admin-command-panel')];
@@ -524,6 +643,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               const toneBorders=await shell.locator('.admin-command-kpi[data-admin-kpi-tone]').evaluateAll(cards=>cards.map(card=>{const s=getComputedStyle(card);return {tone:card.dataset.adminKpiTone,color:s.borderTopColor,width:parseFloat(s.borderTopWidth)};}));
               assert.deepEqual(toneBorders.map(x=>x.color),['rgb(20, 89, 74)','rgb(117, 67, 0)','rgb(156, 37, 56)','rgb(37, 75, 138)'],'KPI semantic borders survive card border-color shorthand');
               assert.ok(toneBorders.every(x=>x.width>=3),'All four KPI semantic border accents remain visible');
+              await operations.locator('summary').click();
+              assert.equal(await operations.evaluate(el=>el.open),false,'Operations close without losing access');
             }
             if(targetWidth<1024){
               const chrome=await shell.evaluate(root=>{
@@ -549,16 +670,20 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               if(identity){
                 const style=getComputedStyle(identity);
                 if(style.display!=='flex'||style.flexDirection!=='column') issues.push('header identity must stack');
-                const items=[...identity.children].map(el=>el.getBoundingClientRect());
+                const allItems=[...identity.children];
+                const context=identity.querySelector(':scope > .admin-pro-section-context.sr-only');
+                if(context){const box=context.getBoundingClientRect(),style=getComputedStyle(context);if(box.width>1.5||box.height>1.5||style.position!=='absolute'||style.clipPath==='none'||!context.textContent.trim())issues.push('Screen reader context must remain clipped, contained and nonempty');}
+                const visibleItems=allItems.filter(el=>el!==context);
+                const items=visibleItems.map(el=>el.getBoundingClientRect());
                 const identityRect=identity.getBoundingClientRect();
                 const innerWidth=identity.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0);
                 for(let i=0;i<items.length;i++){
-                  if(items[i].width<innerWidth-3||!fits(items[i])) issues.push({issue:'header text must use full identity width',tag:identity.children[i].tagName,width:Math.round(items[i].width),available:Math.round(innerWidth),identityWidth:Math.round(identityRect.width)});
+                  if(items[i].width<innerWidth-3||!fits(items[i])) issues.push({issue:'header text must use full identity width',tag:visibleItems[i].tagName,width:Math.round(items[i].width),available:Math.round(innerWidth),identityWidth:Math.round(identityRect.width)});
                   if(i&&items[i].top<items[i-1].bottom-2) issues.push('header text must stack in reading order');
                 }
               }
               const hero=header.parentElement.querySelector('.admin-command-hero');
-              if(hero&&window.innerWidth<640){
+              if(hero&&hero.getBoundingClientRect().height>0&&window.innerWidth<640){
                 const inner=hero.firstElementChild,copy=inner?.firstElementChild,button=inner?.querySelector('button');
                 if(copy&&button){
                   const gap=button.getBoundingClientRect().top-copy.getBoundingClientRect().bottom;
@@ -607,7 +732,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             const moduleVisible = await shell.locator(selector).first().isVisible();
             const activeCount = await activeNav.count();
             matrix.push({module:tab,width:targetWidth,documentOverflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,shortControls:sample.shortControls,narrowControls:sample.narrowControls,textElements:sample.textElements,horizontallyOverflowingText:sample.horizontallyOverflowingText,smallTextElements:sample.smallTextElements,issueGroups:sample.issueGroups,srOnlyTextElements:sample.srOnlyTextElements,imageLoadFailures:sample.imageLoadFailures,selected,moduleVisible,activeCount});
-            if (sample.documentOverflow > 2 || sample.main.overflow > 2 || selected !== tab || !moduleVisible || activeCount !== 1 || newControlIssues.length) {
+            // Previously reported label overflow is now release-blocking in the four affected modules.
+            const labelOverflow=['users','visual_editor','admin_visual_editor','settings'].includes(tab)
+              ? sample.issueGroups.overflow.filter(([group,count])=>count>0&&['workspace:label','editor-controls:label','character-controls:label'].includes(group))
+              : [];
+            if (sample.documentOverflow > 2 || sample.main.overflow > 2 || selected !== tab || !moduleVisible || activeCount !== 1 || newControlIssues.length || labelOverflow.length) {
               // Diagnostic geometry only, from the isolated synthetic fixture.
               // Do not log text, input values, URLs or customer identifiers.
               const offenders = await shell.evaluate(root => {
@@ -629,7 +758,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 }
                 return result.sort((a,b)=>Math.max(b.excess,b.internal)-Math.max(a.excess,a.internal)).slice(0,16);
               });
-              layoutFailures.push({engine,module:tab,width:targetWidth,overflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,selected,moduleVisible,activeCount,newControlIssues,offenders});
+              layoutFailures.push({engine,module:tab,width:targetWidth,overflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,selected,moduleVisible,activeCount,newControlIssues,labelOverflow,offenders});
             }
           }
           await page.setViewportSize({ width, height: 850 });
@@ -638,6 +767,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         if (layoutOnly) continue;
         if(tab==='analytics'){
           assert.equal(await shell.locator('[data-admin-pro-finance-kpi]').count(),8,'All eight financial KPI cards retained');
+          const financePaint=await shell.locator('[data-admin-pro-finance-kpi]').evaluateAll(nodes=>nodes.map(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};}));
+          assert.ok(financePaint.every(x=>x.radius>=12&&x.shadow!=='none'),'Emerald financial KPI surfaces retain depth');
           assert.ok(await shell.locator('[data-admin-pro-finance-state]').isVisible());
           const period=shell.locator('#admin-analytics-period');
           await period.selectOption('30');
@@ -658,6 +789,9 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         }
         if(tab==='replenishment'){
           assert.equal(await shell.locator('[data-admin-pro-inventory-summary="planning"] > div').count(),3,'Three planning metrics remain');
+          const metricPaint=await shell.locator('[data-admin-pro-inventory-summary="planning"] > div').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(metricPaint.radius>=12,'Emerald stock metric radius');
+          assert.notEqual(metricPaint.shadow,'none','Emerald stock metric depth');
           const query=shell.getByRole('searchbox',{name:'მარაგის შევსების გეგმის ძიება'});
           await query.fill('fixture-no-match-31c8');
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
@@ -676,6 +810,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await cards.count(),4,'All four operational KPI cards retained');
           assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.adminKpiTone)),['primary','warning','danger','info']);
           assert.equal(await shell.locator('.admin-command-panel').count(),4,'All operational detail panels retained');
+          const details=shell.locator('details.admin-reference-operations');
+          await details.locator('summary').click();
+          assert.equal(await cards.filter({visible:true}).count(),4,'All operational KPI cards visible when expanded');
+          assert.equal(await shell.locator('.admin-command-panel').filter({visible:true}).count(),4,'All detail panels visible when expanded');
+          await details.locator('summary').click();
         }
         if(tab==='settings'){
           const studio=shell.locator('[data-character-studio]');
@@ -859,6 +998,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.ok(await palette.evaluate(node=>node.open),'Shortcut opens existing palette without modifying a setting');
           await palette.locator(':scope > summary').click();
           assert.deepEqual(writes,[],'Opening editor sections never writes settings');
+          const editorPaint=await shell.locator('.admin-visual-editor-panel > .admin-unified-editor-header').evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(editorPaint.radius>=14&&editorPaint.shadow!=='none','Emerald editor chrome retains depth');
           // Exercise the actual preview's document-capture guard against a
           // populated support ticket, without allowing any server mutation.
           const previewModule=editor.locator('[data-admin-pro-editor-preview-tools] select');
@@ -992,6 +1133,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await supplier.locator('.admin-supplier-card').count(),0);
           await supplier.getByRole('combobox',{name:'სერვერული მომწოდებლის სტატუსი'}).selectOption('all');
           assert.equal(await supplier.locator('.admin-supplier-card').count(),1);
+          const supplierPaint=await supplier.locator('.admin-supplier-card').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(supplierPaint.radius>=12&&supplierPaint.shadow!=='none','Emerald supplier card retains depth');
           assert.equal(await supplier.locator('[data-admin-pro-supplier-status="active"]').count(),1,'Active supplier status retains server identity');
         }
         if (tab === 'users') {
@@ -999,13 +1142,17 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.ok(await shell.locator('[data-admin-pro-crm-summary]').isVisible());
           await shell.locator('.admin-workspace-crm-filters').getByRole('button',{name:'გასუფთავება',exact:true}).click();
           assert.equal(await shell.locator('#admin-workspace-crm-filter').inputValue(),'all');
+          const crmPaint=await shell.locator('.admin-crm-panel').evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(crmPaint.radius>=14&&crmPaint.shadow!=='none','Emerald CRM workspace retains depth');
           const segments=shell.locator('.admin-marketing-segments');
           await segments.getByRole('combobox',{name:'სეგმენტის ფილტრი'}).selectOption('vip');
           const metric=segments.locator('[data-admin-segment-card] > p.text-white');
           await metric.waitFor({state:'visible'});
           assert.equal(await metric.count(),1,'VIP filter shows one segment');
+          const segmentPaint=await segments.locator('[data-admin-segment-card]').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(segmentPaint.radius>=12&&segmentPaint.shadow!=='none','Emerald marketing segment retains depth');
           const metricInk=await metric.evaluate(el=>getComputedStyle(el).color);
-          assert.equal(metricInk,'rgb(24, 35, 56)','Segment number uses readable workspace foreground');
+          assert.equal(metricInk,'rgb(21, 34, 41)','Segment number uses readable workspace foreground');
           const warning=segments.locator('.admin-marketing-campaigns > p.text-amber-200').first();
           const warningPalette=await warning.evaluate(el=>{const s=getComputedStyle(el);return [s.color,s.backgroundColor];});
           assert.deepEqual(warningPalette,['rgb(117, 67, 0)','rgb(255, 240, 204)'],'Sending restriction remains readable on a paired warning surface');
@@ -1025,7 +1172,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             const style=getComputedStyle(el);return [style.color,style.backgroundColor];
           });
           const appearance=await shell.getAttribute('data-admin-appearance');
-          const expectedModePalette=appearance==='studio'?['rgb(255, 255, 255)','rgb(85, 66, 181)']:['rgb(20, 89, 74)','rgb(223, 243, 235)'];
+          const expectedModePalette=appearance==='studio'?['rgb(255, 255, 255)','rgb(8, 118, 91)']:['rgb(20, 89, 74)','rgb(223, 243, 235)'];
           assert.deepEqual(modePalette,expectedModePalette,'Active promotion mode uses the readable paired palette for the current appearance');
           const luminance=rgb=>rgb.match(/\d+/g).slice(0,3).map(Number).map(value=>value/255).map(value=>value<=0.04045?value/12.92:((value+0.055)/1.055)**2.4).reduce((sum,value,index)=>sum+value*[0.2126,0.7152,0.0722][index],0);
           const [textLuminance,backgroundLuminance]=modePalette.map(luminance);
@@ -1135,6 +1282,8 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
           });
           assert.ok(messageContrast>=4.5,'Support message text meets WCAG AA normal-text contrast on its own surface');
+          const supportPaint=await shell.locator('.admin-support-ticket').first().evaluate(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};});
+          assert.ok(supportPaint.radius>=12&&supportPaint.shadow!=='none','Emerald support card retains depth');
         }
       }
       assert.equal(visualBaseline.length,Object.keys(modules).length,'Every permitted module has a visual baseline');

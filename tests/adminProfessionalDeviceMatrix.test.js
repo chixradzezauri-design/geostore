@@ -30,12 +30,16 @@ test('measured native field overflow uses only field-level boundaries and retain
  assert.ok(read('tests/browser/adminWorkspaceSmoke.mjs').includes('bounds.visible && bounds.fits'));
 });
 
-test('WebKit release gate runs before long storefront suite and PRs have separate concurrency groups',()=>{
+test('Both browser admin release gates run before the long storefront suite and PRs have separate concurrency groups',()=>{
  const runner=read('tests/browser/realStorefrontSmoke.mjs');
  const workflow=read('.github/workflows/responsive-browser-smoke.yml');
  const call='await runAdminWorkspaceSmoke(browser,host,{widths:[390],layoutOnly:true});';
- assert.equal(runner.split(call).length,2);
- assert.ok(runner.indexOf(call)<runner.indexOf('browser = await chromium.launch'));
+ const webkitLaunch=runner.indexOf('browser = await webkit.launch');
+ const chromiumLaunch=runner.indexOf('browser = await chromium.launch');
+ const firstMatrix=runner.indexOf(call),secondMatrix=runner.indexOf(call,firstMatrix+call.length);
+ const publicSuite=runner.indexOf('await runShoppingModeSmoke(browser, host);');
+ assert.equal(runner.split(call).length,3,'Exactly two early layout matrices');
+ assert.ok(webkitLaunch>=0&&webkitLaunch<firstMatrix&&firstMatrix<chromiumLaunch&&chromiumLaunch<secondMatrix&&secondMatrix<publicSuite,'Both engines measure the admin before the live public suite');
  assert.ok(runner.includes('await runStage46ProductPurchaseScenarios(browser, host, [390]);'));
  assert.ok(runner.includes('await runAdminWorkspaceSmoke(browser, host);'));
  assert.ok(runner.includes('assert.ok(allCategoryReset'));

@@ -47,6 +47,8 @@ import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
+import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
+import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
 import AdminFlashSchedule from './AdminFlashSchedule.jsx';
 import AdminFlashPricePreview from './AdminFlashPricePreview.jsx';
 import {previewFlashPrices,selectedFlashRows} from '../utils/adminFlashPricePreview.js';
@@ -5448,6 +5450,10 @@ export default function AdminDashboardPro({
   const currentAdminNavigationItem = visibleAdminNavigationItems.find(tab => tab.id === visibleAdminTab);
   const CurrentAdminModuleIcon = currentAdminNavigationItem?.icon || LayoutDashboard;
   const studioAppearance = !isOwner || adminAppearanceMode !== 'saved';
+  const referenceCommand = studioAppearance && isOwner && visibleAdminTab === 'command';
+  const CommandOperationsContainer = referenceCommand ? 'details' : 'div';
+  // Preserve DOM/tab order in both themes; keyed sections keep their existing form state.
+  const orderProductWorkspace = sections => studioAppearance ? [sections[1], sections[0]] : sections;
   const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(currentAdminNavigationItem?.label || 'მართვის პანელი');
   const currentAdminNavigationGroup = adminNavigationGroups.find(group => group.items.some(tab => tab.id === visibleAdminTab));
   const showStorefrontActions = hasSettingsPermission && ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab);
@@ -5459,11 +5465,11 @@ export default function AdminDashboardPro({
       <div data-admin-sidebar="true" className="admin-studio-sidebar w-full lg:w-72 min-w-0 border shrink-0">
         <div className="admin-pro-brand flex items-center gap-2.5 pb-3 border-b">
           <div className="admin-pro-brand-mark shrink-0">
-            <Shield className="w-5 h-5" />
+            {studioAppearance ? <AdminEmeraldBrand /> : <Shield className="w-5 h-5" />}
           </div>
           <div>
-            <h3 className="font-bold text-sm">GEOSTORE Admin PRO</h3>
-            <p className="text-xs">მართვის პანელი</p>
+            <h3 className="font-bold text-sm">{studioAppearance ? <>GEOSTORE <span className="admin-reference-brand-sub">Admin PRO</span></> : "GEOSTORE Admin PRO"}</h3>
+            {!studioAppearance && <p className="text-xs">მართვის პანელი</p>}
           </div>
         </div>
 
@@ -5528,16 +5534,17 @@ export default function AdminDashboardPro({
 
       {/* 🖥️ MAIN CONTENT AREA */}
       <div className="admin-workspace-main flex-1 w-full min-w-0 space-y-4">
+        {studioAppearance && <AdminEmeraldToolbar key={visibleAdminTab} items={visibleAdminNavigationItems} onNavigate={setAdminTab} isOwner={isOwner} />}
 
         <div data-admin-visual-header="true" className="w-full min-w-0 border rounded-xl admin-studio-page-header gap-3">
           <div className="admin-pro-page-identity">
-            {currentAdminNavigationGroup && <span className="admin-pro-section-context">{currentAdminNavigationGroup.label}</span>}
+            {currentAdminNavigationGroup && <span className={studioAppearance ? "admin-pro-section-context sr-only" : "admin-pro-section-context"}>{currentAdminNavigationGroup.label}</span>}
             <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
               {studioAppearance && <span className="admin-studio-module-title-icon" data-admin-title-module-icon={visibleAdminTab} aria-hidden="true"><CurrentAdminModuleIcon /></span>}
-              {currentAdminNavigationLabel}
+              {referenceCommand ? 'მთავარი დაფა' : currentAdminNavigationLabel}
             </h2>
             <p className="admin-pro-access-caption text-xs mt-1">
-              {isOwner ? 'მთავარი ადმინისტრატორი · სრული სისტემური წვდომა' : `თანამშრომელი · ${adminAccess?.display_name || STAFF_ROLE_LABELS[adminAccess?.role] || 'მომხმარებელი'}`}
+              {isOwner ? (studioAppearance ? 'GEOSTORE ადმინისტრაციული პანელი' : 'მთავარი ადმინისტრატორი · სრული სისტემური წვდომა') : `თანამშრომელი · ${adminAccess?.display_name || STAFF_ROLE_LABELS[adminAccess?.role] || 'მომხმარებელი'}`}
             </p>
           </div>
           {showStorefrontActions && <div aria-label="მაღაზიის დიზაინის მოქმედებები" role="group" className="admin-pro-header-actions grid w-full min-w-0 grid-cols-2 items-stretch gap-2 lg:flex lg:w-auto lg:flex-row lg:items-center">
@@ -5587,7 +5594,11 @@ export default function AdminDashboardPro({
         )}
 
         {(visibleAdminTab === 'command' || adminContentTab === 'command') && (
-          <section className="admin-command-center space-y-3 sm:space-y-5" aria-labelledby="admin-command-title">
+          <section className="admin-command-center space-y-3 sm:space-y-5" aria-labelledby={referenceCommand ? "admin-reference-operations-label" : "admin-command-title"}>
+            {referenceCommand && <AdminEmeraldOverview orders={orders} ordersVerified={ordersVerifiedForReports} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} netProfit={verifiedFinanceSnapshot ? financialOverview.netProfit : null} period={analyticsPeriod} products={hasProductsPermission ? products : null} lowStock={hasProductsPermission && replenishmentSummaryVerified ? commandCenterLowStockGroups : null} Thumbnail={AdminThumbnail} getOrderStatus={getOrderStatusFilterKey} onNavigate={setAdminTab} canNavigate={canAccessAdminTab} />}
+            <CommandOperationsContainer className={referenceCommand ? "admin-reference-operations" : "space-y-3 sm:space-y-5"}>
+              {referenceCommand && <summary id="admin-reference-operations-label" className="admin-reference-operations-summary"><span><Activity size={18} aria-hidden="true"/> დღის ამოცანები და ოპერაციული კონტროლი</span><span className="admin-reference-operations-hint">დეტალები</span></summary>}
+            <div className="admin-reference-operations-body space-y-3 sm:space-y-5">
             <div className="admin-command-hero admin-pro-overview-intro rounded-xl border p-3 sm:p-4 admin-studio-overview-intro">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
                 <div className="min-w-0">
@@ -5623,6 +5634,8 @@ export default function AdminDashboardPro({
                 <span className="mt-1 block break-words text-[10px] leading-4 text-slate-400">მომდევნო 24 საათში</span>
               </button>
             </div>
+
+            
 
             <div className="admin-command-panels grid grid-cols-1 xl:grid-cols-2 gap-2.5 sm:gap-4">
               <div className="admin-command-panel min-w-0 rounded-2xl border p-3 sm:p-5">
@@ -5712,6 +5725,8 @@ export default function AdminDashboardPro({
                 )}
               </div>
             </div>
+            </div>
+            </CommandOperationsContainer>
           </section>
         )}
 
@@ -7021,7 +7036,8 @@ export default function AdminDashboardPro({
 
         {(visibleAdminTab === 'products' || adminContentTab === 'products') && (
           <div className="admin-products-panel space-y-6">
-            <div className="admin-unified-product-editor min-w-0 border space-y-4">
+            {orderProductWorkspace([
+            <div key="editor" className="admin-unified-product-editor min-w-0 border space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-emerald-500/20 pb-4">
                 <div className="min-w-0"><h3 className="font-black text-white text-base flex items-center gap-2.5">
                   <Plus className="w-5 h-5 text-emerald-400" /> {editingProductId ? 'პროდუქტის სრული რედაქტირება' : 'პროდუქტის დამატება'}
@@ -7265,9 +7281,8 @@ export default function AdminDashboardPro({
                   {editingProductId ? 'ცვლილებების შენახვა' : 'პროდუქტის შენახვა'}
                 </button>
               </form>
-            </div>
-
-            <div className="bg-slate-900/80 border border-emerald-500/30 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] space-y-5 shadow-2xl backdrop-blur-2xl">
+            </div>,
+            <div key="catalogue" className="bg-slate-900/80 border border-emerald-500/30 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] space-y-5 shadow-2xl backdrop-blur-2xl">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-emerald-500/20 pb-4">
                 <div>
                   <h3 tabIndex={-1} id="admin-pro-catalogue-title" className="admin-product-inventory-title font-black text-white text-base">პროდუქტების კატალოგი ({products?.length || 0})</h3>
@@ -7276,6 +7291,7 @@ export default function AdminDashboardPro({
                     {' · '}დამალული: {(products || []).filter(product => (product.isPublished ?? product.is_published) === false).length}
                   </p>
                 </div>
+                {studioAppearance && <button type="button" className="admin-reference-add-product" onClick={() => { const form = document.getElementById('geostore-product-form'); form?.scrollIntoView({block:'start',behavior:'auto'}); form?.focus({preventScroll:true}); }}><Plus className="w-4 h-4" aria-hidden="true"/>{editingProductId ? 'რედაქტორზე გადასვლა' : 'პროდუქტის დამატება'}</button>}
                 <div aria-label="კატალოგის ფილტრები" role="group" className="admin-product-list-filters flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                   <select
                     aria-label="პროდუქტის კატეგორიის ფილტრი"
@@ -7304,6 +7320,10 @@ export default function AdminDashboardPro({
                 </div>
               </div>
 
+              {studioAppearance && <div className="admin-reference-category-tabs" role="group" aria-label="კატეგორიების სწრაფი ფილტრი">
+                <button type="button" aria-pressed={productCategoryFilter === 'ყველა'} onClick={() => {setProductCategoryFilter('ყველა');setProductPage(1);}}>ყველა ({(products || []).length})</button>
+                {safeCategories.filter(category=>!category.parentId).map(category=><button type="button" key={category.id} aria-pressed={productCategoryFilter===category.name} onClick={()=>{setProductCategoryFilter(category.name);setProductPage(1);}}>{category.name}</button>)}
+              </div>}
               <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && (productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
               <div className="admin-products-list space-y-3.5">
                 {filteredProducts.length === 0 ? (
@@ -7467,6 +7487,7 @@ export default function AdminDashboardPro({
                 </div>
               )}
             </div>
+            ])}
           </div>
         )}
 
@@ -8431,6 +8452,7 @@ export default function AdminDashboardPro({
         </div>
       )}
       </div>
+      {studioAppearance && !selectedOrderForModal && !reactivationOrder && <AdminEmeraldMobileNav items={visibleAdminNavigationItems} activeTab={visibleAdminTab} onNavigate={setAdminTab} />}
     </div>
   );
 }
