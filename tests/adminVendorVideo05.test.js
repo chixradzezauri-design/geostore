@@ -30,3 +30,10 @@ test('smart purchase preserves exact draft math, supplier eligibility and confir
  const app=read('src/components/AdminPurchaseWorkspace.jsx');
  for(const token of ['purchaseDraftOptions(eligible,lines,i,catalogQuery)','purchaseDraftPreview(lines,eligible)','formatPurchaseTetri(valid?draftTetri:null)','purchaseDraftHasInput(lines)&&!window.confirm','lines:clean','if(!ready||!valid)return','className="admin-pro-native-control-boundary"','setCatalogQuery(\'\')'])assert.ok(app.includes(token),token);
 });
+
+test('payment display preserves verification and only fills an amount field, not a transaction',()=>{
+ const pay=read('src/components/AdminPurchasePayments.jsx'),balance=read('src/components/AdminSupplierBalance.jsx');
+ for(const token of ['verified&&<>','!duplicateReference&&!exceedsBalance','setAmount(fullAmount)','if(valid)onRecord(payment)','if(correctionValid)onCorrect(target,reason.trim())','setSnapshot(null);setPhase(\'loading\');setRetry'])assert.ok(pay.includes(token),token);
+ assert.ok(balance.includes('verified&&<>'));
+ assert.ok(balance.includes('<SupplierPaymentProgress snapshot={snapshot}/>'));
+});

@@ -3348,7 +3348,7 @@
   font-size:17px !important; color:#14594a !important; -webkit-text-fill-color:currentColor !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-commission-track {
-  height:9px; border-radius:5px; background:#d4e3da; box-shadow:inset 0 2px 4px #193d2e24; overflow:hidden;
+  height:9px; border-radius:5px; background:#d4e3da; box-shadow:inset 0 2px 4px #193d2e24;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-commission-track > span {
   display:block; height:100%; max-width:100%; border-radius:5px; background:linear-gradient(180deg,#70c5a2,#218a67 38%,#07543e); box-shadow:inset 0 1px 0 #ffffff90;
@@ -3448,4 +3448,82 @@
 @container supply-pro (min-width:700px) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search {grid-template-columns:minmax(0,1fr) auto; align-items:end;}
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-purchase-workspace .admin-video05-catalog-search > p {grid-column:1/-1;}
+}
+
+/* Video 05 stage 4 — verified payment and balance relief; no financial mutation changes. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center {
+  padding:12px !important; border:1px solid #b9d0c0 !important; border-radius:14px !important; background:linear-gradient(150deg,#fff,#eaf3ed) !important; box-shadow:inset 0 1px 0 #fff,0 4px 8px #193d2e18 !important; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center > div:first-child {
+  align-items:center; padding-bottom:6px; border-bottom:1px solid #c7d9ce;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center > div:first-child > button {
+  border:1px solid #a9c4b3 !important; background:linear-gradient(145deg,#fff,#deeee3) !important; color:#175840 !important; -webkit-text-fill-color:currentColor !important; box-shadow:0 2px 4px #193d2e16 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center > .grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)) !important; gap:8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center [data-admin-pro-supply-metric] {
+  position:relative; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center [data-admin-pro-supply-metric] p:first-child {
+  color:#40594e !important; font-size:12px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center [data-admin-pro-supply-metric="paid_tetri"] {
+  background:linear-gradient(145deg,#fff,#cfe9db) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-progress {
+  padding:10px; border-radius:10px; border:1px solid #bad1c3; background:#f5faf6; display:grid; gap:7px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-labels {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; font-size:12px; color:#14594a; font-variant-numeric:tabular-nums;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-labels > span:last-child {
+  color:#754300;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-track {
+  height:15px; border-radius:8px; background:linear-gradient(180deg,#e7ca8e,#faefd7); box-shadow:inset 0 3px 4px #634a2026;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-track > span {
+  display:block; height:100%; max-width:100%; border-radius:8px; background:linear-gradient(180deg,#8cd3b0,#218a67 38%,#07543e); box-shadow:inset 0 1px 0 #ffffffa0,inset 0 -3px 0 #083c2b50;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-zero {
+  padding:8px; border:1px dashed #b7cdbf; border-radius:9px; color:#40594e !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form {
+  padding:10px; border:1px solid #b8d0c1; border-radius:11px; background:#fff;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form h6 {
+  font-size:13px !important; color:#203b31 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form .grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form label {
+  min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form > button {
+  width:100%; background:linear-gradient(145deg,#fff,#deeee3) !important; color:#14594a !important; -webkit-text-fill-color:currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form > button:last-child {
+  background:linear-gradient(145deg,#d9efdf,#acd3ba) !important; border-color:#9abbab !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-record {
+  min-width:0; padding:10px !important; background:linear-gradient(145deg,#fff,#edf5ef) !important; border-color:#bfd4c6 !important; box-shadow:0 3px 5px #193d2e14; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-record > strong {
+  color:#14594a !important; font-size:15px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-record[data-video05-payment-status="corrected"] {
+  background:linear-gradient(145deg,#fff,#f5e8d3) !important; border-color:#dbc59b !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-correction {
+  background:#fff6e4 !important; border-color:#d6bd8b !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center :is([role="alert"],.admin-video05-payment-correction > p) {
+  color:#754300 !important; overflow-wrap:anywhere;
+}
+@container supply-pro (max-width:380px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center {padding:8px !important;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-video05-payment-center .admin-video05-payment-form .grid {grid-template-columns:minmax(0,1fr) !important;}
 }
