@@ -58,6 +58,7 @@ import { classifyAdminFlashSales, previewFlashSaleWindow, formatFlashSaleTime, F
 import { compareBusinessPeriods, forecastBusinessSales, georgianBusinessDay } from '../utils/businessPeriodComparison.js';
 import { analyzeBusinessCustomers } from '../utils/businessCustomerAnalytics.js';
 import { analyzeBusinessCampaigns } from '../utils/businessCampaignAnalytics.js';
+import { financeVisualWidths, financeVisualShare } from '../utils/financeVisualWidths.js';
 const AdminSupplierWorkspace = React.lazy(() => import('./AdminSupplierWorkspace'));
 const AdminPurchaseWorkspace = React.lazy(() => import('./AdminPurchaseWorkspace'));
 const AdminMarketingSegments = React.lazy(() => import('./AdminMarketingSegments.jsx'));
@@ -6276,11 +6277,13 @@ export default function AdminDashboardPro({
                   {[{key:'revenue',label:'ჩაბარებული შეკვეთების ბრუნვა',money:true},{key:'orders',label:'ჩაბარებული შეკვეთები',money:false},{key:'averageOrder',label:'საშუალო შეკვეთა',money:true}].map(metric => {
                     const current=businessComparison.current[metric.key], previous=businessComparison.previous[metric.key], change=businessComparison.change[metric.key];
                     const display=value=>value===null?'—':metric.money?value.toFixed(2)+' ₾':String(value);
+                    const widths=financeVisualWidths([current,previous]);
                     return <div key={metric.key} className="min-w-0 rounded-xl border border-slate-700 p-3 space-y-1">
                       <p className="text-xs text-slate-400">{metric.label}</p>
                       <strong className="block text-lg font-black tabular-nums text-white break-words">{display(current)}</strong>
                       <p className="text-xs text-slate-300 break-words">წინა: {display(previous)}</p>
-                      <p className={'text-xs font-bold break-words '+(change===null?'text-slate-400':change>0?'text-emerald-300':change<0?'text-rose-300':'text-slate-300')}>{change===null?'ცვლილება ვერ განისაზღვრა':(change>0?'+':'')+change.toFixed(1)+'%'}</p>
+                      <p data-finance-change={change===null?"unknown":change>0?"up":change<0?"down":"flat"} className={'text-xs font-bold break-words '+(change===null?'text-slate-400':change>0?'text-emerald-300':change<0?'text-rose-300':'text-slate-300')}>{change===null?'ცვლილება ვერ განისაზღვრა':(change>0?'+':'')+change.toFixed(1)+'%'}</p>
+                      {widths && <div className="admin-finance-compare-bars" aria-hidden="true">{['ახლა','წინა'].map((label,index)=><div key={label} className="admin-finance-relief-row"><span>{label}</span><span className="admin-finance-relief-track"><span data-finance-series={index===0?'current':'previous'} style={{width:widths[index]+'%'}} /></span></div>)}</div>}
                     </div>;
                   })}
                 </div>
@@ -6305,10 +6308,12 @@ export default function AdminDashboardPro({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[{key:'revenue',label:'სავარაუდო ბრუნვა',format:v=>v.toFixed(2)+' ₾'},{key:'orders',label:'სავარაუდო ჩაბარებული შეკვეთები',format:v=>v.toFixed(1)}].map(metric=>{
                     const values=businessForecast[metric.key];
+                    const widths=financeVisualWidths([values.low,values.baseline,values.high]);
                     return <div key={metric.key} className="min-w-0 rounded-xl border border-slate-700 p-3 space-y-1">
                       <p className="text-xs text-slate-400">{metric.label}</p>
                       <strong className="block text-lg font-black text-white tabular-nums break-words">{metric.format(values.baseline)}</strong>
                       <p className="text-xs text-slate-300 break-words">ისტორიული დაბალი / მაღალი სცენარი: {metric.format(values.low)} — {metric.format(values.high)}</p>
+                      {widths && <div className="admin-finance-forecast-bars" aria-hidden="true">{['დაბალი','საშუალო','მაღალი'].map((label,index)=><div key={label} className="admin-finance-relief-row"><span>{label}</span><span className="admin-finance-relief-track"><span data-finance-series={['low','current','high'][index]} style={{width:widths[index]+'%'}} /></span></div>)}</div>}
                     </div>;
                   })}
                 </div>
@@ -6329,7 +6334,7 @@ export default function AdminDashboardPro({
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
                   {[['აქტიური ანგარიშები',businessCustomers.activeAccounts],['პირველად დაფიქსირებული ანგარიშები',businessCustomers.firstObservedAccounts],['ადრე შემძენი ანგარიშები',businessCustomers.returningAccounts],['განმეორებით შემძენი პერიოდში',businessCustomers.repeatInPeriod]].map(([label,value])=><div key={label} className="min-w-0 rounded-xl border border-slate-700 p-3"><p className="text-xs text-slate-400">{label}</p><strong className="text-lg font-black text-white tabular-nums">{value}</strong></div>)}
                 </div>
-                <p className="text-xs text-slate-300">ადრე შემძენი ანგარიშების წილი: {businessCustomers.returningRate===null?'—':businessCustomers.returningRate.toFixed(1)+'%'} · პერიოდში განმეორებითი შესყიდვა: {businessCustomers.repeatRate===null?'—':businessCustomers.repeatRate.toFixed(1)+'%'}</p>
+                <div className="admin-finance-share-grid">{[['ადრე შემძენი ანგარიშების წილი',businessCustomers.returningRate],['პერიოდში განმეორებითი შესყიდვა',businessCustomers.repeatRate]].map(([label,value])=>{const share=financeVisualShare(value);return <div key={label} className="admin-finance-share-card"><p className="text-xs text-slate-300">{label}: <strong>{share===null?'—':share.toFixed(1)+'%'}</strong></p>{share!==null&&<span className="admin-finance-relief-track" aria-hidden="true"><span data-finance-series="current" style={{width:share+'%'}} /></span>}</div>;})}</div>
                 <p className="text-xs text-slate-400">დათვლილია მხოლოდ ანგარიშის სერვერული ID-ით დაკავშირებული შეკვეთები. სტუმრები და ძველი დაუკავშირებელი ჩანაწერები არ განიხილება უნიკალურ მომხმარებლებად. პირველად დაფიქსირება ნიშნავს პირველ ჩაბარებულ შეკვეთას ხელმისაწვდომ ისტორიაში.</p>
                 {businessCustomers.legacyDates>0&&<p className="text-xs text-amber-200">{businessCustomers.legacyDates} ძველ შეკვეთაზე გამოყენებულია შექმნის თარიღი.</p>}
                 <div className="rounded-xl border border-slate-700 p-3 space-y-2">
@@ -6350,6 +6355,7 @@ export default function AdminDashboardPro({
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
                   {[['კუპონით შეკვეთები',String(businessCampaigns.withCoupon.orders)],['კუპონით ბრუნვა',businessCampaigns.withCoupon.revenue.toFixed(2)+' ₾'],['კუპონის ფასდაკლება',businessCampaigns.withCoupon.discount.toFixed(2)+' ₾'],['კუპონის წილი კლასიფიცირებულ შეკვეთებში',businessCampaigns.couponShare===null?'—':businessCampaigns.couponShare.toFixed(1)+'%']].map(([label,value])=><div key={label} className="min-w-0 rounded-xl border border-slate-700 p-3"><p className="text-xs text-slate-400">{label}</p><strong className="block text-lg font-black text-white tabular-nums break-words">{value}</strong></div>)}
                 </div>
+                {financeVisualShare(businessCampaigns.couponShare)!==null && <div className="admin-finance-share-card" aria-hidden="true"><p className="text-xs">კუპონის წილი კლასიფიცირებულ შეკვეთებში</p><span className="admin-finance-relief-track"><span data-finance-series="current" style={{width:businessCampaigns.couponShare+'%'}} /></span></div>}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="min-w-0 rounded-xl border border-slate-700 p-3"><p className="text-slate-400">კუპონის გარეშე დაფიქსირებული ბრუნვა</p><strong className="text-white break-words">{businessCampaigns.withoutRecordedCoupon.revenue.toFixed(2)} ₾</strong><p className="text-slate-400">{businessCampaigns.withoutRecordedCoupon.orders} შეკვეთა · საშუალო: {businessCampaigns.withoutRecordedCoupon.averageOrder===null?'—':businessCampaigns.withoutRecordedCoupon.averageOrder.toFixed(2)+' ₾'}</p></div>
                   <div className="min-w-0 rounded-xl border border-slate-700 p-3"><p className="text-slate-400">კუპონით საშუალო შეკვეთა</p><strong className="text-white break-words">{businessCampaigns.withCoupon.averageOrder===null?'—':businessCampaigns.withCoupon.averageOrder.toFixed(2)+' ₾'}</strong><p className="text-slate-400">ბრუნვა მოიცავს მიწოდებასა და დამატებით მომსახურებას.</p></div>

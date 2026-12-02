@@ -2754,3 +2754,83 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-trend-panel {padding:9px !important;}
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-analytics-trend-scroll {padding:5px !important;}
 }
+
+/* Video 04 stage 3 — business intelligence relief metrics; visual-only verified comparisons. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison {
+  min-width:0; padding:12px !important; border:1px solid #bcd0c3 !important; border-radius:16px !important; background:linear-gradient(148deg,#fff 20%,#f5faf6 65%,#e8f0ea) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #203b310d,0 4px 8px #203b3115,0 10px 20px #203b310b !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div:first-child {
+  gap:8px !important; min-width:0; padding-bottom:8px; border-bottom:1px solid #cfdfd4;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div:first-child > div {
+  flex:1 1 200px; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div:first-child h3 {
+  color:#203b31 !important; font-size:15px !important; font-weight:800 !important; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div:first-child select {
+  min-height:44px !important; min-width:0 !important; max-width:100% !important; box-sizing:border-box; color:#203b31 !important; -webkit-text-fill-color:currentColor !important; background:#fff !important; border:1px solid #9fb9a9 !important; box-shadow:inset 0 2px 4px #15222915,0 1px 0 #fff !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div.grid {
+  min-width:0; gap:8px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div.grid > div {
+  min-width:0; padding:10px !important; border-color:#c7d7cc !important; border-radius:12px !important; background:linear-gradient(150deg,#fff,#f0f6f1 65%,#e4eee7) !important; box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #183c2910,0 3px 6px #203b3114 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div.grid > div > strong {
+  color:#173c2e !important; -webkit-text-fill-color:currentColor !important; font-weight:800 !important; font-size:clamp(17px,2vw,22px) !important; line-height:1.35; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison :is(p,h4) {
+  line-height:1.5; overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div.grid > div > p {
+  font-size:12px !important; color:#40594e !important; -webkit-text-fill-color:currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison [data-finance-change] {
+  display:inline-block; padding:3px 6px; border-radius:7px; background:#e4ebe7; color:#40594e !important; -webkit-text-fill-color:currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison [data-finance-change="up"] {
+  color:#14594a !important; background:#dceee3;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison [data-finance-change="down"] {
+  color:#8c2035 !important; background:#fce5e8;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison [data-finance-change="unknown"] {
+  color:#754300 !important; background:#fff0cf;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison :is(.admin-finance-compare-bars,.admin-finance-forecast-bars) {
+  display:grid; gap:5px; margin-top:7px; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-relief-row {
+  display:grid; grid-template-columns:minmax(46px,auto) minmax(0,1fr); align-items:center; gap:6px; font-size:11px; color:#40594e;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-relief-track {
+  display:block; min-width:0; height:13px; border-radius:5px; background:#d9e5dd; box-shadow:inset 0 2px 3px #193d2e24,inset 0 -1px 0 #fff;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-relief-track > span {
+  display:block; max-width:100%; height:100%; border-radius:5px; background:linear-gradient(180deg,#7ed6b2 0%,#34a980 18%,#11795a 65%,#07553f 100%); box-shadow:inset 0 1px 0 #ffffff8f,inset 0 -2px 0 #083c2b50;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-relief-track > :is([data-finance-series="previous"],[data-finance-series="low"]) {
+  background:linear-gradient(180deg,#d1dfeb,#819eaf 28%,#48677b 100%);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-relief-track > [data-finance-series="high"] {
+  background:linear-gradient(180deg,#9de3c6,#4fbf93 24%,#168565 100%);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-share-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:8px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-share-card {
+  min-width:0; padding:9px; display:grid; gap:6px; border:1px solid #c7d7cc; border-radius:10px; background:linear-gradient(145deg,#fff,#edf5ef); box-shadow:inset 0 1px 0 #fff,0 2px 4px #203b3112;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-finance-share-card strong {
+  color:#174936 !important; font-variant-numeric:tabular-nums;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > [role="status"] {
+  border:1px solid #dec58d; border-radius:9px; padding:9px; color:#754300 !important; -webkit-text-fill-color:currentColor !important; background:#fff3d9 !important;
+}
+@media (max-width:639px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison > div:first-child select {width:100% !important; font-size:16px !important;}
+}
+@media (max-width:359px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics .admin-business-comparison {padding:9px !important;}
+}

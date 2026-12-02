@@ -16,3 +16,9 @@ test('video 04 finance depth is scoped to Studio analytics and retains verified 
  assert.ok(app.includes('data-finance-bar-positive={height > 0 ? "true" : "false"}'));
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events:\s*none/);
 });
+
+test('business relief comparisons remain inside the verified reports and preserve forecast caveats',()=>{
+ const app=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminStudioWorkspace.css');
+ for(const token of ['financeVisualWidths([current,previous])','financeVisualWidths([values.low,values.baseline,values.high])','financeVisualShare(businessCampaigns.couponShare)','businessForecast.status===\'ready\'','businessCustomers.status!==\'ready\'','businessCampaigns.status!==\'ready\'','verified: isOwner && ordersVerifiedForReports','არ წარმოადგენს სტატისტიკურ სანდოობის ინტერვალს'])assert.ok(app.includes(token),token);
+ for(const token of ['admin-finance-relief-track','data-finance-change="down"','admin-finance-share-grid'])assert.ok(css.includes(token),token);
+});
