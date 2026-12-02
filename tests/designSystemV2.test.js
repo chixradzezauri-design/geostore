@@ -307,8 +307,8 @@ test('stage 11 finance breakdown preserves amount calculations and uncertainty n
   assert.equal((admin.match(/className="admin-profitability-row /g) || []).length, 2);
   assert.equal((admin.match(/className="admin-profitability-metrics /g) || []).length, 2);
   assert.equal((admin.match(/className="admin-profitability-results /g) || []).length, 2);
-  assert.match(admin, /incomeSources\.map\(source =>/);
-  assert.match(admin, /expenseBreakdown\.map\(expense =>/);
+  assert.match(admin, /incomeSources\.map\(\(source,index\) =>/);
+  assert.match(admin, /expenseBreakdown\.map\(\(expense,index\) =>/);
   assert.match(admin, /financialOverview\.periodExpenses\.slice\(0,5\)\.map/);
   assert.match(admin, /financialOverview\.productProfitability\.map\(item =>/);
   assert.match(admin, /financialOverview\.vendorProfitability\.map\(item =>/);
