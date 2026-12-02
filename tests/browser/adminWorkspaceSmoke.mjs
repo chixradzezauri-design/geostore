@@ -732,7 +732,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
             const moduleVisible = await shell.locator(selector).first().isVisible();
             const activeCount = await activeNav.count();
             matrix.push({module:tab,width:targetWidth,documentOverflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,shortControls:sample.shortControls,narrowControls:sample.narrowControls,textElements:sample.textElements,horizontallyOverflowingText:sample.horizontallyOverflowingText,smallTextElements:sample.smallTextElements,issueGroups:sample.issueGroups,srOnlyTextElements:sample.srOnlyTextElements,imageLoadFailures:sample.imageLoadFailures,selected,moduleVisible,activeCount});
-            if (sample.documentOverflow > 2 || sample.main.overflow > 2 || selected !== tab || !moduleVisible || activeCount !== 1 || newControlIssues.length) {
+            // Previously reported label overflow is now release-blocking in the four affected modules.
+            const labelOverflow=['users','visual_editor','admin_visual_editor','settings'].includes(tab)
+              ? sample.issueGroups.overflow.filter(([group,count])=>count>0&&['workspace:label','editor-controls:label','character-controls:label'].includes(group))
+              : [];
+            if (sample.documentOverflow > 2 || sample.main.overflow > 2 || selected !== tab || !moduleVisible || activeCount !== 1 || newControlIssues.length || labelOverflow.length) {
               // Diagnostic geometry only, from the isolated synthetic fixture.
               // Do not log text, input values, URLs or customer identifiers.
               const offenders = await shell.evaluate(root => {
@@ -754,7 +758,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 }
                 return result.sort((a,b)=>Math.max(b.excess,b.internal)-Math.max(a.excess,a.internal)).slice(0,16);
               });
-              layoutFailures.push({engine,module:tab,width:targetWidth,overflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,selected,moduleVisible,activeCount,newControlIssues,offenders});
+              layoutFailures.push({engine,module:tab,width:targetWidth,overflow:sample.documentOverflow,workspaceOverflow:sample.main.overflow,selected,moduleVisible,activeCount,newControlIssues,labelOverflow,offenders});
             }
           }
           await page.setViewportSize({ width, height: 850 });
