@@ -1,4 +1,4 @@
-import { FLASH_CAMPAIGN_THEMES, normalizeFlashCampaignBanner, FLASH_TIMER_STYLES, FLASH_PRODUCT_APPEARANCE, FLASH_BANNER_MAX_BYTES } from '../utils/flashCampaignThemes.js';
+import { FLASH_CAMPAIGN_THEMES, normalizeFlashCampaignBanner, FLASH_TIMER_STYLES, FLASH_PRODUCT_APPEARANCE, FLASH_BANNER_MAX_BYTES, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
 import StorefrontSectionGeometry from './StorefrontSectionGeometry.jsx';
 import { FLASH_CAMPAIGN_COPY_PRESETS, applyFlashCampaignCopyPreset } from '../utils/flashCampaignCopy.js';
 import StorefrontDesignTemplates from './StorefrontDesignTemplates.jsx';
@@ -169,6 +169,107 @@ const THEME_PRESETS = {
   }
 };
 
+// Advisory WCAG contrast for solid color pairs only; never alters draft values.
+function studioContrastRatio(foreground, background) {
+  const luminance = hex => {
+    if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
+    const channels = [1, 3, 5].map(index => {
+      const channel = parseInt(hex.slice(index,index+2),16)/255;
+      return channel <= 0.04045 ? channel/12.92 : ((channel+0.055)/1.055)**2.4;
+    });
+    return 0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2];
+  };
+  const first=luminance(foreground), second=luminance(background);
+  if(first===null || second===null) return null;
+  return (Math.max(first,second)+0.05)/(Math.min(first,second)+0.05);
+}
+
+function StudioTextCount({value,limit}) {
+  return <span aria-hidden="true" className="gs-studio-text-count">{String(value ?? '').length} / {limit}</span>;
+}
+
+// Image preview is read-only and never commits or uploads a file.
+function StudioImagePreview({source,label,positionX=50,positionY=50,fit='cover',overlay=null}) {
+  const [result,setResult]=useState(null);
+  const current=result?.source===source?result:null;
+  return <div className="gs-studio-photo-card space-y-2" aria-label={label}>
+    <div className="gs-studio-photo-frame" style={{position:'relative',aspectRatio:'16 / 9',borderRadius:10,background:'#e4ebee',overflow:'hidden'}}>
+      {source && <img src={source} alt={label} referrerPolicy="no-referrer" loading="lazy"
+        style={{display:current?.failed?'none':'block',width:'100%',height:'100%',objectFit:fit,objectPosition:positionX+'% '+positionY+'%'}}
+        onLoad={event=>setResult({source,width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}
+        onError={()=>setResult({source,failed:true})}/>}
+      {source && !current?.failed && overlay!==null && <div aria-hidden="true" style={{position:'absolute',inset:0,background:'white',opacity:overlay/100,pointerEvents:'none'}}/>}
+      {(!source||current?.failed) && <div style={{position:'absolute',inset:0,display:'grid',placeContent:'center',justifyItems:'center',padding:12,color:'#394e5e',textAlign:'center'}}><ImageIcon aria-hidden="true" className="h-7 w-7"/><span className="text-xs">{source?'ფოტო ვერ ჩაიტვირთა':'საკუთარი ფოტო არ არის არჩეული'}</span></div>}
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span>{source?(source.startsWith('data:')?'მოწყობილობიდან არჩეული ფოტო':'ფოტოს ბმული'):'ნაგულისხმევი დიზაინი'}</span>
+      {current?.width>0 && <span className="tabular-nums">{current.width} × {current.height} px</span>}
+      {current?.failed && <span role="status">შეამოწმეთ ფოტო ან ბმული.</span>}
+    </div>
+  </div>;
+}
+
+function StudioHeroUrlField({source,disabled,onApply}) {
+  const external=source.startsWith('data:')?'':source;
+  const [entry,setEntry]=useState(external);
+  const [error,setError]=useState('');
+  useEffect(()=>{setEntry(external);setError('');},[source,external]);
+  const apply=()=>{
+    if(disabled)return;
+    const raw=entry.trim();
+    try{
+      const url=new URL(raw);
+      if(!['http:','https:'].includes(url.protocol)||raw.length>2048)throw new Error('invalid');
+      onApply(url.href);setError('');
+    }catch{setError('შეიყვანეთ სრული HTTP ან HTTPS ბმული. არსებული ფოტო უცვლელია.');}
+  };
+  return <div className="gs-studio-photo-url space-y-2">
+    <label className="block text-xs font-semibold text-slate-300">Hero ფოტოს HTTP/HTTPS ბმული
+      <input type="text" inputMode="url" maxLength={2048} value={entry} disabled={disabled}
+        onChange={event=>{setEntry(event.target.value);setError('');}}
+        onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();apply();}}}
+        placeholder="https://…" className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white"/>
+    </label>
+    <button type="button" disabled={disabled||!entry.trim()||entry.trim()===external} onClick={apply} className="min-h-11 w-full rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-200 disabled:opacity-40">ბმულის გამოყენება</button>
+    {error&&<p role="alert" className="text-xs text-rose-300">{error}</p>}
+    {entry.trim()!==external&&!error&&<p className="text-xs text-slate-400">ბმულის შესაცვლელად დააჭირეთ გამოყენებას.</p>}
+  </div>;
+}
+
+// Pure illustrations: no product, discount, timer or inventory data.
+function StudioFlashSample({kind,variant}) {
+  return <span aria-hidden="true" className="gs-flash-style-sample" data-sample-kind={kind} data-sample-variant={variant}>
+    {kind==='flashCardStyle' ? <span className="gs-flash-sample-product"><i/><b/><i/></span>
+      : kind==='flashDiscountStyle' ? <span className="gs-flash-sample-sticker">%</span>
+      : kind==='flashButtonStyle' ? <span className="gs-flash-sample-button">ღილაკი</span>
+      : <span className="gs-flash-sample-timer">08 : 42 : 19</span>}
+  </span>;
+}
+function StudioFlashOverview({design,viewport,onJump}) {
+  const selectedTheme=FLASH_CAMPAIGN_THEMES.find(theme=>theme.id===(design.flashCampaignTheme||'inherit'))||FLASH_CAMPAIGN_THEMES[0];
+  const theme=selectedTheme.id==='inherit'?{background:design.theme.surface,ink:design.theme.ink,accent:design.theme.accent}:selectedTheme;
+  const sticker=resolveFlashDiscountStyle(design,viewport);
+  const timer=FLASH_TIMER_STYLES.find(item=>item.id===(design.flashTimerStyle||'inherit'))||FLASH_TIMER_STYLES[0];
+  return <div className="gs-flash-overview space-y-2">
+    <div className="gs-flash-overview-art" style={{backgroundColor:theme.background,color:theme.ink,borderColor:theme.accent,'--gs-flash-sample-accent':theme.accent}}>
+      <div className="gs-flash-overview-copy">
+        <small>FLASH SALE · დიზაინის ნიმუში</small>
+        <strong>{design.copy.flashSaleTitle||'Flash Sale'}</strong>
+        <span>{design.copy.flashSaleBadge||'აქცია'}</span>
+        <StudioFlashSample kind="timer" variant={timer.id}/>
+      </div>
+      <div className="gs-flash-overview-product">
+        <StudioFlashSample kind="flashCardStyle" variant={design.flashCardStyle||'inherit'}/>
+        <StudioFlashSample kind="flashDiscountStyle" variant={sticker}/>
+        <StudioFlashSample kind="flashButtonStyle" variant={design.flashButtonStyle||'inherit'}/>
+      </div>
+    </div>
+    <p className="text-xs text-slate-400">{selectedTheme.label} · {timer.label} · {STUDIO_DEVICE_NAMES[viewport]}. სქემატური ნიმუშია; არ შეიცავს რეალურ ფასს, ვადას ან მარაგს.</p>
+    <nav className="gs-flash-jumps" aria-label="აქციის დიზაინის სწრაფი გადასვლები">
+      {[['copy','ტექსტები'],['theme','თემები'],['banner','ბანერი'],['timer','ტაიმერი'],['product','ბარათები'],['elements','ელემენტები']].map(([id,label])=><button key={id} type="button" onClick={event=>onJump(event,id)}>{label}</button>)}
+    </nav>
+  </div>;
+}
 function ColorControl({ label, value, onChange }) {
   return (
     <label className="gs-visual-color-control flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2.5">
@@ -183,12 +284,13 @@ function ColorControl({ label, value, onChange }) {
 
 function RangeControl({ label, value, min, max, step = 1, unit = '', onChange }) {
   return (
-    <label className="block space-y-2 rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+    <label className="gs-studio-range-control block space-y-2 rounded-xl border border-slate-700 bg-slate-950/60 p-3">
       <span className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-200">
         <span>{label}</span>
         <strong className="text-emerald-300 tabular-nums">{value}{unit}</strong>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={event => onChange(Number(event.target.value))} className="w-full accent-emerald-400" />
+      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={String(value)+unit} onChange={event => onChange(Number(event.target.value))} className="w-full accent-emerald-400" />
+      <span className="gs-studio-range-bounds" aria-hidden="true"><span>{min}{unit}</span><span>{max}{unit}</span></span>
     </label>
   );
 }
@@ -237,6 +339,17 @@ const STOREFRONT_EDITOR_GROUP_SEARCH = Object.freeze({
   custom: 'საკუთარი სექციების კონსტრუქტორი ელემენტები დამატება custom builder'
 });
 
+// Presentation-only filter: never changes the design, history or publication state.
+const QUICK_STUDIO_GROUPS = Object.freeze(['headings', 'campaigns', 'theme', 'image', 'sections']);
+// Preview width is a local canvas cap, not a persisted responsive setting.
+const STUDIO_PREVIEW_WIDTHS = Object.freeze({
+  desktop: ['auto', '960', '1280', '1440'],
+  tablet: ['600', '768', '820'],
+  mobile: ['320', '375', '390', '420']
+});
+const STUDIO_DEFAULT_WIDTHS = Object.freeze({ desktop: 'auto', tablet: '820', mobile: '420' });
+const STUDIO_DEVICE_NAMES = Object.freeze({ desktop: 'კომპიუტერი', tablet: 'ტაბლეტი', mobile: 'მობილური' });
+
 export default function StorefrontVisualEditor({
   siteSettings = {},
   setSiteSettings,
@@ -257,6 +370,10 @@ export default function StorefrontVisualEditor({
   const [design, setDesign] = useState(initialDesign);
   const designRef = useRef(initialDesign);
   const localDesignDirtyRef = useRef(false);
+  const [localDraftDirty,setLocalDraftDirty]=useState(false);
+  const [localDraftOperation,setLocalDraftOperation]=useState('');
+  const [lastLocalDraftSave,setLastLocalDraftSave]=useState(null);
+  const versionRestoreInFlightRef=useRef(false);
   const localEditRevisionRef = useRef(0);
   const pendingTextEditsRef = useRef({});
   const draftSaveInFlightRef = useRef(false);
@@ -271,19 +388,63 @@ export default function StorefrontVisualEditor({
   const historyIndexRef = useRef(0);
   const customIdCounter = useRef(0);
   const [previewMode, setPreviewMode] = useState('desktop');
+  const [previewWidths, setPreviewWidths] = useState(() => ({ ...STUDIO_DEFAULT_WIDTHS }));
+  const previewFrameRef = useRef(null);
+  const [renderedPreviewWidth, setRenderedPreviewWidth] = useState(null);
+  const chosenPreviewWidth = previewWidths[previewMode];
+  const previewWidthCap = campaignOnly
+    ? (previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%')
+    : chosenPreviewWidth === 'auto' ? '100%' : chosenPreviewWidth + 'px';
+  const changePreviewWidth = value => {
+    if (!STUDIO_PREVIEW_WIDTHS[previewMode].includes(value)) return;
+    setPreviewWidths(current => ({ ...current, [previewMode]: value }));
+  };
+  useEffect(() => {
+    if (campaignOnly || !previewFrameRef.current) return;
+    const frame = previewFrameRef.current;
+    const measure = () => {
+      const width = Math.round(frame.getBoundingClientRect().width);
+      setRenderedPreviewWidth(previous => previous === width ? previous : width);
+    };
+    measure();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(frame);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [campaignOnly, previewMode, chosenPreviewWidth]);
+  const [studioMode, setStudioMode] = useState('pro');
   const [controlSearch, setControlSearch] = useState('');
   const controlSearchQuery = controlSearch.trim().toLocaleLowerCase('ka-GE');
-  const isControlGroupVisible = key => campaignOnly ? key==='campaigns' : !controlSearchQuery || STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
+  // Searching intentionally includes advanced groups in either mode.
+  const isControlGroupVisible = key => campaignOnly ? key==='campaigns'
+    : controlSearchQuery ? STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery)
+    : studioMode === 'pro' || QUICK_STUDIO_GROUPS.includes(key);
+  const controlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).length;
   const visibleControlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).filter(isControlGroupVisible).length;
+  const jumpToWorkspace = (event, key) => {
+    const target = event.currentTarget.closest('.gs-storefront-visual-editor')?.querySelector('[data-admin-unified-editor-target="'+key+'"]');
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+    target?.focus({preventScroll:true});
+  };
   const [previewCategory, setPreviewCategory] = useState('ყველა');
   const [previewDealsAvailable,setPreviewDealsAvailable]=useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState(null);
+  const [elementQuery, setElementQuery] = useState('');
+  const elementQueryKey = elementQuery.trim().toLocaleLowerCase('ka-GE');
+  const matchingElementTargets = elementQueryKey ? Object.entries(VISUAL_EDITOR_TARGETS).filter(([id,metadata])=>(id+' '+metadata.label).toLocaleLowerCase('ka-GE').includes(elementQueryKey)) : [];
   const [draggedSection, setDraggedSection] = useState('');
+  const [quickSectionId, setQuickSectionId] = useState('hero');
   const [saveMessage, setSaveMessage] = useState('');
   const [versionHistory, setVersionHistory] = useState([]);
   const [versionHistoryLoading, setVersionHistoryLoading] = useState(false);
   const [versionHistoryError, setVersionHistoryError] = useState('');
+  const [versionSearch,setVersionSearch]=useState('');
+  const versionSearchKey=versionSearch.trim().toLocaleLowerCase('ka-GE');
+  const filteredVersionHistory=versionHistory.filter(version=>!versionSearchKey||String(version.version_label||'').toLocaleLowerCase('ka-GE').includes(versionSearchKey));
   const [selectedVersionId, setSelectedVersionId] = useState('');
   const [selectedVersionSnapshot, setSelectedVersionSnapshot] = useState(null);
   const [versionRestoreBusy, setVersionRestoreBusy] = useState(false);
@@ -332,16 +493,23 @@ export default function StorefrontVisualEditor({
 
   const restoreSelectedStorefrontVersion = async () => {
     if (heroImagePendingRef.current) return setSaveMessage('ფოტო ჯერ იტვირთება. დაელოდეთ ჩატვირთვის დასრულებას.');
-    if (!selectedVersionId || !selectedVersionSnapshot?.snapshot || typeof onRestoreStorefrontVersion !== 'function' || versionRestoreBusy) return;
+    if (!selectedVersionId || !selectedVersionSnapshot?.snapshot || typeof onRestoreStorefrontVersion !== 'function' || versionRestoreBusy || versionRestoreInFlightRef.current || storefrontDraftBusy || storefrontPublishBusy || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (localDesignDirtyRef.current) {
+      setSaveMessage('შეუნახავი ცვლილებებია. ჯერ შეინახეთ მონახაზი და შემდეგ აღადგინეთ ვერსია.');
+      return;
+    }
     const label = selectedVersionSnapshot.version_label || 'არჩეული ვერსია';
     if (!window.confirm('გსურთ „' + label + '“-ის მონახაზში აღდგენა? გამოქვეყნებული საიტი უცვლელი დარჩება.')) return;
+    versionRestoreInFlightRef.current=true;
     setVersionRestoreBusy(true);
+    setLocalDraftOperation('restore');
     try {
       const restored = await onRestoreStorefrontVersion(selectedVersionId, selectedVersionSnapshot.snapshot);
       if (restored === true) {
         const restoredDesign = normalizeStorefrontVisualDesign(selectedVersionSnapshot.snapshot?.siteSettings?.visualDesign);
         designRef.current = restoredDesign;
         localDesignDirtyRef.current = false;
+        setLocalDraftDirty(false);
         pendingTextEditsRef.current = {};
         localEditRevisionRef.current += 1;
         historyRef.current = [restoredDesign];
@@ -350,10 +518,17 @@ export default function StorefrontVisualEditor({
         setHistoryIndex(0);
         setDesign(restoredDesign);
         setSelectedElement(null);
+        setLastLocalDraftSave(Date.now());
         setSaveMessage('ძველი ვერსია მონახაზში აღდგა. გამოსაჩენად ცალკე გამოაქვეყნეთ.');
+      } else {
+        setSaveMessage('ვერსიის აღდგენა არ დადასტურდა. გადაამოწმეთ მონახაზის მდგომარეობა და სცადეთ ხელახლა.');
       }
+    } catch {
+      setSaveMessage('ვერსიის აღდგენა ვერ მოხერხდა. გადაამოწმეთ მონახაზის მდგომარეობა და სცადეთ ხელახლა.');
     } finally {
+      versionRestoreInFlightRef.current=false;
       setVersionRestoreBusy(false);
+      setLocalDraftOperation('');
     }
   };
 
@@ -390,9 +565,11 @@ export default function StorefrontVisualEditor({
   }, [selectedVersionSnapshot, safeCategories, safeBanners, siteSettings]);
 
   const commitDesign = nextValue => {
+    if (versionRestoreInFlightRef.current) return;
     const next = normalizeStorefrontVisualDesign(nextValue);
     designRef.current = next;
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     const nextHistory = [...historyRef.current.slice(0, historyIndexRef.current + 1), next].slice(-40);
     historyRef.current = nextHistory;
@@ -456,9 +633,11 @@ export default function StorefrontVisualEditor({
   };
 
   const updateSiteText = (key, value) => {
+    if (versionRestoreInFlightRef.current) return;
     // Text changes must obey the same save-before-publish guard as visual styles.
     // Otherwise a text-only edit could be published without saving the draft.
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     pendingTextEditsRef.current = { ...pendingTextEditsRef.current, [key]: value };
     if (typeof setSiteSettings === 'function') setSiteSettings(current => ({ ...(current || {}), [key]: value }));
@@ -534,6 +713,15 @@ export default function StorefrontVisualEditor({
         ...(activeResponsive.elementStyles?.[selectedElement.id] || {})
       }
     : {};
+
+  const selectedOwnStyle = selectedElement ? (previewMode==='desktop' ? design.elementStyles : activeResponsive.elementStyles)?.[selectedElement.id] || {} : {};
+  const selectedOwnStyleCount = Object.keys(selectedOwnStyle).length;
+  const selectedInheritedStyleCount = previewMode==='desktop' ? 0 : Object.keys(selectedElementStyle).filter(key=>!Object.hasOwn(selectedOwnStyle,key)).length;
+  const jumpToElementStyle = (event,id) => {
+    const target=event.currentTarget.closest('[data-gs-element-inspector]')?.querySelector('[data-gs-element-style-group="'+id+'"]');
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+    target?.focus({preventScroll:true});
+  };
 
   const updateSelectedElementStyle = (key, value) => {
     if (!selectedElement) return;
@@ -653,7 +841,7 @@ export default function StorefrontVisualEditor({
   const handleFlashBannerFileChange = event => {
     const file=event.target.files?.[0];
     event.target.value='';
-    if(!file||heroImagePendingRef.current||draftSaveInFlightRef.current||publishInFlightRef.current||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy)return;
+    if(!file||heroImagePendingRef.current||draftSaveInFlightRef.current||publishInFlightRef.current||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy||versionRestoreInFlightRef.current)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<=0||file.size>FLASH_BANNER_MAX_BYTES){
       setSaveMessage('ბანერისთვის აირჩიეთ JPG, PNG ან WEBP, მაქსიმუმ 1 MB.');return;
     }
@@ -676,6 +864,10 @@ export default function StorefrontVisualEditor({
   };
 
   const handleHeroFileChange = event => {
+    if (heroImagePendingRef.current || draftSaveInFlightRef.current || publishInFlightRef.current || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy || versionRestoreInFlightRef.current) {
+      event.target.value = '';
+      return;
+    }
     const requestId = ++heroImageReadRequestRef.current;
     const file = event.target.files?.[0];
     heroImagePendingRef.current = false;
@@ -723,12 +915,14 @@ export default function StorefrontVisualEditor({
   };
 
   const undo = () => {
+    if (versionRestoreInFlightRef.current) return;
     if (historyIndexRef.current <= 0) return;
     const nextIndex = historyIndexRef.current - 1;
     const next = historyRef.current[nextIndex];
     historyIndexRef.current = nextIndex;
     designRef.current = next;
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     setHistoryIndex(nextIndex);
     setDesign(next);
@@ -737,12 +931,14 @@ export default function StorefrontVisualEditor({
   };
 
   const redo = () => {
+    if (versionRestoreInFlightRef.current) return;
     if (historyIndexRef.current >= historyRef.current.length - 1) return;
     const nextIndex = historyIndexRef.current + 1;
     const next = historyRef.current[nextIndex];
     historyIndexRef.current = nextIndex;
     designRef.current = next;
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     setHistoryIndex(nextIndex);
     setDesign(next);
@@ -751,6 +947,14 @@ export default function StorefrontVisualEditor({
   };
 
   const currentSectionOrder = getStorefrontSectionOrder(design,previewMode);
+  const visibleSectionCount = currentSectionOrder.filter(id=>design.sections[id]).length;
+  const moveSectionToPosition = (id,position) => {
+    const current = getStorefrontSectionOrder(designRef.current,previewMode);
+    if (!current.includes(id) || !Number.isInteger(position) || position<0 || position>=current.length || current[position]===id) return;
+    const next=current.filter(key=>key!==id);
+    next.splice(position,0,id);
+    commitSectionOrder(next);
+  };
   const commitSectionOrder = order => {
     const next=setStorefrontSectionOrder(designRef.current,previewMode,order);
     if(next)commitDesign(next);
@@ -905,7 +1109,9 @@ export default function StorefrontVisualEditor({
   const saveDraft = async () => {
     if (heroImagePendingRef.current) return setSaveMessage('ფოტო ჯერ იტვირთება. დაელოდეთ ჩატვირთვის დასრულებას.');
     if (typeof onSaveStorefrontDraft !== 'function' || storefrontDraftBusy || storefrontPublishBusy || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (versionRestoreInFlightRef.current) return;
     draftSaveInFlightRef.current = true;
+    setLocalDraftOperation('save');
     const snapshotDesign = designRef.current;
     const snapshotRevision = localEditRevisionRef.current;
     const snapshot = { ...(siteSettings || {}), ...pendingTextEditsRef.current, visualDesign: snapshotDesign };
@@ -919,11 +1125,14 @@ export default function StorefrontVisualEditor({
       return;
     } finally {
       draftSaveInFlightRef.current = false;
+      setLocalDraftOperation('');
     }
     const hasNewerLocalChanges = localEditRevisionRef.current !== snapshotRevision;
     if (saved === true && !hasNewerLocalChanges) {
       localDesignDirtyRef.current = false;
+      setLocalDraftDirty(false);
       pendingTextEditsRef.current = {};
+      setLastLocalDraftSave(Date.now());
     }
     setSaveMessage(saved === true
       ? (hasNewerLocalChanges
@@ -935,12 +1144,14 @@ export default function StorefrontVisualEditor({
   const publish = async () => {
     if (heroImagePendingRef.current) return setSaveMessage('ფოტო ჯერ იტვირთება. დაელოდეთ ჩატვირთვის დასრულებას.');
     if (!isOwner || typeof onPublishStorefront !== 'function' || storefrontDraftBusy || storefrontPublishBusy || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (versionRestoreInFlightRef.current) return;
     if (localDesignDirtyRef.current) {
       setSaveMessage('დიზაინში შეუნახავი ცვლილებებია. ჯერ შეინახეთ მონახაზი და შემდეგ გამოაქვეყნეთ.');
       return;
     }
     if (!window.confirm('გსურთ მიმდინარე მთავარი გვერდის ცვლილებების გამოქვეყნება მომხმარებლებისთვის?')) return;
     publishInFlightRef.current = true;
+    setLocalDraftOperation('publish');
     setSaveMessage('გამოქვეყნება მიმდინარეობს…');
     let published = false;
     try {
@@ -950,6 +1161,7 @@ export default function StorefrontVisualEditor({
       return;
     } finally {
       publishInFlightRef.current = false;
+      setLocalDraftOperation('');
     }
     setSaveMessage(published === true ? 'ცვლილებები გამოქვეყნებულია.' : 'გამოქვეყნება არ დადასტურდა. მომხმარებლებისთვის ცვლილებები არ ჩაითვალოს გამოქვეყნებულად; სცადეთ ხელახლა.');
     if (published === true) {
@@ -971,6 +1183,7 @@ export default function StorefrontVisualEditor({
   };
 
   const resetDesign = () => {
+    if (versionRestoreInFlightRef.current) return;
     if (!window.confirm('გსურთ მხოლოდ ვიზუალური პარამეტრების საწყის მნიშვნელობებზე დაბრუნება? ტექსტები, კატეგორიები და პროდუქტები არ შეიცვლება.')) return;
     heroImageReadRequestRef.current += 1;
     heroImagePendingRef.current = false;
@@ -978,9 +1191,83 @@ export default function StorefrontVisualEditor({
     commitDesign({ ...DEFAULT_STOREFRONT_VISUAL_DESIGN, designTemplates: designRef.current.designTemplates });
   };
 
+  const jumpToFlashGroup=(event,id)=>{
+    const target=event.currentTarget.closest('[data-gs-campaign-controls]')?.querySelector('[data-gs-flash-group="'+id+'"]');
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+    target?.focus({preventScroll:true});
+  };
   const campaignControls=(<details data-gs-campaign-controls="true" open={campaignOnly?true:undefined} hidden={!isControlGroupVisible('campaigns')} className="rounded-2xl border border-amber-400/30 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><span aria-hidden="true">⚡</span> აქციის სახელი, ბანერი და დიზაინი</summary>
             <div className="mt-3 space-y-3">
+              <style>{`
+                [data-gs-campaign-controls] .gs-flash-overview {
+                  padding:9px; min-inline-size:0; border:1px solid var(--av-border,#cbd5e1);
+                  border-radius:12px; background:var(--av-surface,#fff);
+                  box-shadow:0 2px 0 rgba(15,23,42,.09),0 6px 14px rgba(15,23,42,.10);
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-art {
+                  display:grid; grid-template-columns: minmax(0,1fr); gap:10px;
+                  padding:10px; border:1px solid; border-radius:9px; overflow-wrap:anywhere;
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-copy {
+                  min-inline-size:0; display:grid; gap:5px;
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-copy > :is(small,strong,span) {
+                  color:inherit !important; -webkit-text-fill-color:currentColor !important;
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-copy > strong {font-size:17px; line-height:1.4;}
+                [data-gs-campaign-controls] .gs-flash-overview-copy > small {font-size:10px;}
+                [data-gs-campaign-controls] .gs-flash-overview-product {
+                  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:center;
+                }
+                [data-gs-campaign-controls] .gs-flash-jumps,
+                [data-gs-campaign-controls] .gs-flash-option-grid {
+                  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr)); gap:6px;
+                }
+                [data-gs-campaign-controls] .gs-flash-jumps > button,
+                [data-gs-campaign-controls] .gs-flash-option-grid > button {
+                  min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere;
+                  border:1px solid var(--av-border,#cbd5e1); border-radius:9px; padding:7px;
+                  background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38);
+                  font-size:12px; font-weight:700; box-shadow:0 2px 0 rgba(15,23,42,.10);
+                }
+                [data-gs-campaign-controls] .gs-flash-option-grid > button[aria-pressed="true"] {
+                  outline:2px solid var(--av-focus,#126b59); outline-offset:-2px;
+                }
+                [data-gs-campaign-controls] .gs-flash-jumps > button:focus-visible,
+                [data-gs-campaign-controls] .gs-flash-option-grid > button:focus-visible,
+                [data-gs-campaign-controls] [data-gs-flash-group]:focus-visible {
+                  outline:2px solid var(--av-focus,#126b59); outline-offset:2px;
+                }
+                [data-gs-campaign-controls] [data-gs-flash-group] {scroll-margin-top:100px; min-inline-size:0;}
+                [data-gs-campaign-controls] .gs-flash-style-sample {
+                  display:flex; align-items:center; justify-content:center; min-inline-size:0; min-height:32px;
+                  margin-block:3px; padding:4px; border-radius:7px;
+                  background:#e7ecef; color:#243a49 !important; -webkit-text-fill-color:currentColor !important;
+                  box-shadow:inset 0 1px 3px rgba(15,23,42,.12);
+                }
+                [data-gs-campaign-controls] .gs-flash-style-sample :is(span,i,b) {
+                  color:inherit !important; -webkit-text-fill-color:currentColor !important;
+                }
+                [data-gs-campaign-controls] .gs-flash-sample-product {
+                  display:grid; gap:2px; width:36px; padding:3px; border:1px solid #a4b5c0; background:#fff; border-radius:4px;
+                }
+                [data-gs-campaign-controls] .gs-flash-sample-product > i {display:block; height:3px; background:#879eac;}
+                [data-gs-campaign-controls] .gs-flash-sample-product > b {height:13px; background:var(--gs-flash-sample-accent,#9eb9ad); border-radius:2px;}
+                [data-gs-campaign-controls] [data-sample-variant="editorial"] .gs-flash-sample-product {border-color:#96764f; box-shadow:2px 2px 0 #cab69a;}
+                [data-gs-campaign-controls] [data-sample-variant="soft"] .gs-flash-sample-product {border-radius:9px; box-shadow:0 3px 6px #9cabb4;}
+                [data-gs-campaign-controls] [data-sample-variant="minimal"] .gs-flash-sample-product {border-color:transparent; border-radius:0;}
+                [data-gs-campaign-controls] :is(.gs-flash-sample-sticker,.gs-flash-sample-button,.gs-flash-sample-timer) {
+                  display:block; padding:4px 7px; border-radius:4px; background:#c6d8d4; font-size:11px; font-weight:700;
+                }
+                [data-gs-campaign-controls] :is([data-sample-variant="pill"],[data-sample-variant="pills"],[data-sample-variant="rounded"]) > span {border-radius:999px;}
+                [data-gs-campaign-controls] [data-sample-variant="ticket"] > span {border-inline:2px dashed #506b64; border-radius:0;}
+                [data-gs-campaign-controls] [data-sample-variant="gold"] > span {background:linear-gradient(135deg,#f5e6bd,#bc9551); color:#382a16 !important;}
+                [data-gs-campaign-controls] [data-sample-variant="outline"] > span {border:1px solid #506b64; background:transparent;}
+                [data-gs-campaign-controls] [data-sample-variant="digital"] > span {font-family:monospace; background:#243a49; color:#fff !important; letter-spacing:.07em;}
+              `}</style>
+              <StudioFlashOverview design={design} viewport={previewMode} onJump={jumpToFlashGroup}/>
+              <h4 data-gs-flash-group="copy" tabIndex={-1} className="text-xs font-bold text-white">აქციის ტექსტები</h4>
               {campaignOnly&&<button type="button" onClick={()=>commitDesign(moveFlashSaleAfterHero(designRef.current))} className="min-h-11 w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-100">აქცია მთავარი ბანერის შემდეგ — ყველა მოწყობილობაზე</button>}
               <p className="text-xs leading-5 text-slate-400">აირჩიეთ მზა სახელწოდება ან შექმენით საკუთარი. აქ იცვლება მხოლოდ სარეკლამო ტექსტი, არა პროდუქტის ფასი, ფასდაკლება ან ვადა.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -999,7 +1286,7 @@ export default function StorefrontVisualEditor({
                 </label>
               ))}
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">აქციის ვიზუალური თემა</h4>
+                <h4 data-gs-flash-group="theme" tabIndex={-1} className="mb-2 text-xs font-bold text-white">აქციის ვიზუალური თემა</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {FLASH_CAMPAIGN_THEMES.map(theme=>(
                     <button key={theme.id} type="button" aria-pressed={(design.flashCampaignTheme || 'inherit')===theme.id} onClick={()=>commitDesign({...designRef.current,flashCampaignTheme:theme.id})}
@@ -1013,7 +1300,7 @@ export default function StorefrontVisualEditor({
                 <p className="mt-2 text-[11px] leading-5 text-slate-400">თემა არ ცვლის ფასებს, ვადებს, სათაურსა და ინდივიდუალურად დაყენებულ ფერებს. მოქმედებს ყველა მოწყობილობაზე გამოქვეყნების შემდეგ.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">სარეკლამო ბანერი და განლაგება</h4>
+                <h4 data-gs-flash-group="banner" tabIndex={-1} className="mb-2 text-xs font-bold text-white">სარეკლამო ბანერი და განლაგება</h4>
                 <label className="block space-y-1 text-xs font-semibold text-slate-300">აქციის ფოტოს HTTPS ბმული
                   <input key={design.flashCampaignBanner || 'empty-banner'} disabled={heroImagePending} type="url" maxLength={2048} defaultValue={design.flashCampaignBanner?.startsWith('https:')?design.flashCampaignBanner:''} placeholder="https://…" onBlur={event=>{
                     const raw=event.currentTarget.value.trim();
@@ -1026,7 +1313,8 @@ export default function StorefrontVisualEditor({
                 <label className="mt-2 block text-xs font-semibold text-slate-300">ფოტოს ატვირთვა (JPG, PNG, WEBP · მაქს. 1 MB)
                   <input type="file" accept="image/jpeg,image/png,image/webp" disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onChange={handleFlashBannerFileChange} className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300"/>
                 </label>
-                {design.flashCampaignBanner&&<img key={design.flashCampaignBanner} src={design.flashCampaignBanner} alt="აქციის ბანერის წინასწარი ნახვა" referrerPolicy="no-referrer" className="mt-2 max-h-28 w-full rounded-lg object-contain" onError={event=>{event.currentTarget.hidden=true;}}/>}
+                <StudioImagePreview source={design.flashCampaignBanner||''} label="აქციის ბანერის მინიატურა" positionX={design.flashBannerAppearance?.positionX??50} positionY={design.flashBannerAppearance?.positionY??50} fit={design.flashBannerAppearance?.fit||'contain'}/>
+                <p className="text-xs text-slate-400">მინიატურა ფოტოს პოზიციას აჩვენებს; მოწყობილობის სიმაღლე Live Preview-ში შეამოწმეთ.</p>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[['desktopHeight','კომპიუტერის სიმაღლე',80,360],['tabletHeight','ტაბლეტის სიმაღლე',80,360],['mobileHeight','მობილურის სიმაღლე',80,360],['positionX','ჰორიზონტალური პოზიცია (%)',0,100],['positionY','ვერტიკალური პოზიცია (%)',0,100],['radius','კუთხეების მომრგვალება',0,32]].map(([key,label,min,max])=><label key={key} className="min-w-0 text-xs text-slate-300">{label}
                     <input type="number" min={min} max={max} step="1" value={design.flashBannerAppearance?.[key]??''} placeholder="ავტომატური" onChange={event=>{const next={...designRef.current.flashBannerAppearance};if(event.target.value==='')delete next[key];else next[key]=Number(event.target.value);commitDesign({...designRef.current,flashBannerAppearance:next});}} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-white"/>
@@ -1040,10 +1328,10 @@ export default function StorefrontVisualEditor({
                 <p className="mt-2 text-[11px] text-slate-400">ბანერი მხოლოდ აქტიური აქციის დროს გამოჩნდება. განლაგება პროდუქტებს არ ცვლის.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">უკუთვლის დიზაინი</h4>
-                <div className="grid grid-cols-2 gap-2">
+                <h4 data-gs-flash-group="timer" tabIndex={-1} className="mb-2 text-xs font-bold text-white">უკუთვლის დიზაინი</h4>
+                <div className="gs-flash-option-grid grid grid-cols-2 gap-2">
                   {FLASH_TIMER_STYLES.map(option=><button key={option.id} type="button" aria-pressed={(design.flashTimerStyle||'inherit')===option.id} onClick={()=>commitDesign({...designRef.current,flashTimerStyle:option.id})} className="min-w-0 min-h-16 rounded-xl border border-slate-600 px-2 py-2 text-xs text-slate-200 aria-pressed:border-amber-300 aria-pressed:text-amber-200">
-                    <span aria-hidden="true" className={'block mb-1 font-bold tabular-nums '+(option.id==='digital'?'font-mono tracking-widest':option.id==='pills'?'rounded-full bg-slate-700 px-1':option.id==='outline'?'border border-slate-500 rounded px-1':'')}>{option.sample}</span>
+                    <StudioFlashSample kind="timer" variant={option.id}/>
                     <span>{option.label}</span>
                   </button>)}
                 </div>
@@ -1051,11 +1339,11 @@ export default function StorefrontVisualEditor({
                 <p className="text-[11px] leading-5 text-slate-400">ანიმაცია მხოლოდ გამოჩენისას სრულდება; მოძრაობის შემცირების სისტემურ პარამეტრს პატივს სცემს. ვადა და უკუთვლის გამოთვლა უცვლელია.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">პროდუქტის პრემიუმ დიზაინი</h4>
+                <h4 data-gs-flash-group="product" tabIndex={-1} className="mb-2 text-xs font-bold text-white">პროდუქტის პრემიუმ დიზაინი</h4>
                 {FLASH_PRODUCT_APPEARANCE.map(group=><fieldset key={group.key} className="mb-3 min-w-0 space-y-2">
                   <legend className="mb-1 text-xs font-semibold text-slate-300">{group.label}</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {group.options.map(([id,label])=><button key={id} type="button" aria-pressed={(design[group.key]||'inherit')===id} onClick={()=>commitDesign({...designRef.current,[group.key]:id})} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-2 py-2 text-xs text-slate-200 break-words aria-pressed:border-amber-300 aria-pressed:text-amber-200">{label}</button>)}
+                  <div className="gs-flash-option-grid grid grid-cols-2 gap-2">
+                    {group.options.map(([id,label])=><button key={id} type="button" aria-pressed={(design[group.key]||'inherit')===id} onClick={()=>commitDesign({...designRef.current,[group.key]:id})} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-2 py-2 text-xs text-slate-200 break-words aria-pressed:border-amber-300 aria-pressed:text-amber-200"><StudioFlashSample kind={group.key} variant={id}/><span>{label}</span></button>)}
                   </div>
                 </fieldset>)}
                 <fieldset className="mt-3 min-w-0 space-y-2 border-t border-slate-700 pt-3">
@@ -1074,7 +1362,7 @@ export default function StorefrontVisualEditor({
                 <p className="text-[11px] leading-5 text-slate-400">სამივე ელემენტის სტილი დამოუკიდებელია. ინდივიდუალურად დაყენებული ფერები და ზომები უპირატესია. ფასები, მარაგი და კალათის მოქმედებები უცვლელია.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">აქციის ელემენტების დეტალური გაფორმება</h4>
+                <h4 data-gs-flash-group="elements" tabIndex={-1} className="mb-2 text-xs font-bold text-white">აქციის ელემენტების დეტალური გაფორმება</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {['flashSale','flashSale.title','flashSale.badge','flashSale.description','flashSale.card','flashSale.image','flashSale.timer','flashSale.discount','flashSale.button'].map(id=>(
                     <button key={id} type="button" aria-pressed={selectedElement?.id===id} onClick={()=>selectElementFromTree(id)} className="min-h-11 rounded-lg border border-slate-600 px-3 py-2 text-left text-xs font-semibold text-slate-200 aria-pressed:border-emerald-300 aria-pressed:text-emerald-200">{VISUAL_EDITOR_TARGETS[id].label}</button>
@@ -1088,6 +1376,25 @@ export default function StorefrontVisualEditor({
           </details>);
   return (
     <section data-gs-flash-editor={campaignOnly?'true':undefined} className="gs-storefront-visual-editor space-y-5" aria-labelledby="gs-visual-editor-title">
+      <style>{`
+        .gs-storefront-visual-editor .gs-draft-status-panel {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1); border-radius:12px;
+          background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.09),0 5px 12px rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor .gs-draft-status-panel[data-draft-state="dirty"] {border-inline-start:4px solid #b77924;}
+        .gs-storefront-visual-editor .gs-draft-status-panel[data-draft-state="clean"] {border-inline-start:4px solid #126b59;}
+        .gs-storefront-visual-editor .gs-draft-status-panel[data-draft-state="busy"] {border-inline-start:4px solid #52749a;}
+        .gs-storefront-visual-editor .gs-draft-status-metrics {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor .gs-draft-status-metrics > div {
+          min-width:0; padding:7px; border-radius:8px; background:var(--av-inset,#edf3f6);
+          box-shadow:inset 0 1px 3px rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor .gs-draft-status-metrics b {display:block; font-size:16px; font-variant-numeric:tabular-nums;}
+        .gs-storefront-visual-editor .gs-version-search input {display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:44px;}
+      `}</style>
       <header className="admin-unified-editor-header min-w-0 border">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
@@ -1105,15 +1412,27 @@ export default function StorefrontVisualEditor({
         {saveMessage && <p data-admin-pro-editor-save role={/ვერ |შეუნახავი|არ დადასტურდა|ხელახლა შეინახეთ|ჯერ შეინახეთ|აირჩიეთ JPG|ფოტოს წაკითხვა შეწყდა/.test(saveMessage) ? 'alert' : 'status'} aria-live={/ვერ |შეუნახავი|არ დადასტურდა|ხელახლა შეინახეთ|ჯერ შეინახეთ|აირჩიეთ JPG|ფოტოს წაკითხვა შეწყდა/.test(saveMessage) ? 'assertive' : 'polite'} className={`mt-3 rounded-xl border px-3 py-2 text-xs ${/ვერ |შეუნახავი|არ დადასტურდა|ხელახლა შეინახეთ|ჯერ შეინახეთ|აირჩიეთ JPG|ფოტოს წაკითხვა შეწყდა/.test(saveMessage) ? 'border-rose-400/40 bg-rose-950/40 text-rose-200' : 'border-emerald-400/20 bg-slate-950/70 text-emerald-200'}`}>{saveMessage}</p>}
       </header>
 
+      <div className="gs-draft-status-panel space-y-2" data-draft-state={localDraftOperation||heroImagePending||storefrontDraftBusy||storefrontPublishBusy?'busy':localDraftDirty?'dirty':'clean'}>
+        <h3 className="text-xs font-bold">მონახაზის მდგომარეობა</h3>
+        <p role="status" className="text-sm font-bold">{localDraftOperation==='restore'?'ვერსია აღდგება…':localDraftOperation==='publish'||storefrontPublishBusy?'გამოქვეყნება მიმდინარეობს…':localDraftOperation==='save'||storefrontDraftBusy?'მონახაზი ინახება…':heroImagePending?'ფოტო იტვირთება…':localDraftDirty?'შეუნახავი ადგილობრივი ცვლილებებია':'ამ რედაქტორში შეუნახავი ცვლილება არ არის'}</p>
+        {!campaignOnly&&<div className="gs-draft-status-metrics text-xs">
+          <div><b>{historyIndex}</b>გასაუქმებელი ნაბიჯი</div>
+          <div><b>{Math.max(0,history.length-1-historyIndex)}</b>გასამეორებელი ნაბიჯი</div>
+          <div><b>{Object.keys(pendingTextEditsRef.current).length}</b>შეცვლილი ტექსტი / პარამეტრი</div>
+        </div>}
+        {lastLocalDraftSave!==null&&<p className="text-xs text-slate-400">ბოლო დადასტურებული შენახვა ამ სესიაში: {new Date(lastLocalDraftSave).toLocaleString('ka-GE')}</p>}
+        <p className="text-xs text-slate-400">Undo/Redo მხოლოდ ვიზუალურ ცვლილებებს მოიცავს. მონახაზის შენახვა საიტზე გამოქვეყნებას არ ნიშნავს.</p>
+      </div>
+
       {/* Keep save/publish reachable above the long phone preview. Real handlers and server guards are shared. */}
       <div className="gs-visual-editor-mobile-actions sticky top-2 z-30 grid grid-cols-2 gap-2 border p-2 md:hidden" data-admin-unified-editor-actions="mobile" role="group" aria-label="მობილური მონახაზის მოქმედებები">
-        <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" />{storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
-        <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-300 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" />{storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
+        <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" />{storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
+        <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-300 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" />{storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
       </div>
 
       <div data-admin-unified-editor-actions="desktop" role="group" aria-label="მონახაზის მოქმედებები" className="hidden md:sticky md:top-2 md:z-20 md:grid grid-cols-1 sm:grid-cols-2 gap-2 border p-3">
-            <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" /> {storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
-            <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" /> {storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
+            <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" /> {storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
+            <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" /> {storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
           </div>
       {!campaignOnly && <section data-admin-shopping-modes className="min-w-0 rounded-xl border border-slate-700 bg-slate-900/80 p-4 space-y-3" aria-labelledby="gs-shopping-mode-admin-title">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1129,13 +1448,24 @@ export default function StorefrontVisualEditor({
         <p data-admin-shopping-draft role="status" className="text-xs leading-5 text-slate-300">მონახაზი: {draftShoppingEnabled?'ორი რეჟიმი':'ძველი დიზაინი'}. {draftShoppingEnabled!==publishedShoppingEnabled?'გამოქვეყნებული დიზაინი ჯერ არ შეცვლილა. ':''}{isOwner?'შეინახეთ მონახაზი და დააჭირეთ გამოქვეყნებას. ამ მოქმედებას ახალი Deployment არ სჭირდება; ღია გვერდებზე განახლება შეიძლება დაყოვნდეს.':'რეჟიმების შეცვლა და გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია.'}</p>
         <p className="text-[11px] leading-5 text-slate-400">ეს არჩევანი თიშავს მხოლოდ ახალ შოპინგის რეჟიმებს. სხვა დიზაინის ისტორიული ვერსიის აღსადგენად გამოიყენეთ ქვემოთ არსებული ვერსიების ისტორია. გამოქვეყნება მოიცავს მთელ მიმდინარე მონახაზს.</p>
       </section>}
+      {!campaignOnly && <div className="gs-studio-local-toolbar gs-studio-mode-picker" role="group" aria-label="რედაქტირების რეჟიმი">
+        <div className="gs-studio-mode-heading">
+          <h3 className="text-sm font-bold">რედაქტირების რეჟიმი</h3>
+          <p className="text-xs">აირჩიეთ თქვენთვის მოსახერხებელი სამუშაო სივრცე.</p>
+        </div>
+        <button type="button" data-gs-studio-mode="quick" aria-pressed={studioMode === 'quick'} onClick={() => setStudioMode('quick')}>
+          <Layout aria-hidden="true" className="h-4 w-4 shrink-0"/>
+          <span><strong>მარტივი</strong><small>{QUICK_STUDIO_GROUPS.length} ძირითადი ჯგუფი</small></span>
+        </button>
+        <button type="button" data-gs-studio-mode="pro" aria-pressed={studioMode === 'pro'} onClick={() => setStudioMode('pro')}>
+          <Palette aria-hidden="true" className="h-4 w-4 shrink-0"/>
+          <span><strong>PRO</strong><small>{controlGroupCount} სრული ჯგუფი</small></span>
+        </button>
+        <p className="gs-studio-selection-note" role="status">{studioMode === 'quick' ? 'მარტივი რეჟიმი: ტექსტები, აქციები, ფერები, ფოტო და სექციები. ძებნა ყველა ჯგუფში მუშაობს.' : 'PRO რეჟიმი: ყველა ჯგუფი, დეტალური ზომები და საკუთარი სექციების კონსტრუქტორი.'} რეჟიმის შეცვლა მონახაზს არ ცვლის.</p>
+      </div>}
       <nav className="admin-unified-editor-jumps" aria-label="ვიზუალური რედაქტორის სწრაფი გადასვლები">
         {[[ 'controls','პარამეტრები' ],['preview','წინასწარი ნახვა']].map(([key,label]) => (
-          <button key={key} type="button" onClick={event => {
-            const target = event.currentTarget.closest('.gs-storefront-visual-editor')?.querySelector('[data-admin-unified-editor-target="'+key+'"]');
-            target?.scrollIntoView({block:'start',behavior:'auto'});
-            target?.focus({preventScroll:true});
-          }}>{label}</button>
+          <button key={key} type="button" onClick={event => jumpToWorkspace(event,key)}>{label}</button>
         ))}
       </nav>
 
@@ -1148,12 +1478,20 @@ export default function StorefrontVisualEditor({
           <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[10px] font-bold text-slate-300">{versionHistory.length} / 20</span>
         </summary>
         <div className="mt-3 space-y-3">
+        {versionHistory.length>0&&<div className="gs-version-search space-y-1">
+          <label className="block text-xs font-semibold">ვერსიის ძებნა
+            <input type="search" value={versionSearch} onChange={event=>setVersionSearch(event.target.value)} className="mt-1 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-base text-white" placeholder="ვერსიის სახელი"/>
+          </label>
+          <p className="text-xs text-slate-400" role="status">{filteredVersionHistory.length} / {versionHistory.length} ვერსია</p>
+          {filteredVersionHistory.length===0&&<p className="text-xs text-slate-400">ვერსია ვერ მოიძებნა.</p>}
+          {versionSearch&&<button type="button" onClick={()=>setVersionSearch('')} className="min-h-11 rounded-lg border border-slate-600 px-3 text-xs text-slate-200">ძებნის გასუფთავება</button>}
+        </div>}
         {versionHistoryLoading && <p role="status" className="text-xs text-slate-400">ისტორია იტვირთება…</p>}
         {versionHistoryError && <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-950/30 p-2 text-xs text-rose-200">{versionHistoryError}</p>}
         {!versionHistoryLoading && !versionHistory.length && !versionHistoryError && <p className="rounded-xl border border-dashed border-slate-700 p-3 text-xs text-slate-400">გამოქვეყნებული ვერსიები ჯერ არ არის.</p>}
         {versionHistory.length > 0 && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-            {versionHistory.map(version => (
+            {filteredVersionHistory.map(version => (
               <div key={version.id} className={selectedVersionId === version.id ? 'rounded-xl border border-sky-300/60 bg-sky-950/30 p-3 space-y-2' : 'rounded-xl border border-slate-700 bg-slate-950/50 p-3 space-y-2'}>
                 <div className="min-w-0">
                   <p className="break-words text-xs font-bold text-slate-100">{version.version_label || 'გამოქვეყნებული ვერსია'}</p>
@@ -1186,7 +1524,8 @@ export default function StorefrontVisualEditor({
                         )}
                       </div>
                     )}
-                    <button type="button" onClick={restoreSelectedStorefrontVersion} disabled={heroImagePending || versionRestoreBusy || storefrontDraftBusy || storefrontPublishBusy || typeof onRestoreStorefrontVersion !== 'function'} className="w-full rounded-lg bg-sky-300 px-3 py-2.5 text-[10px] font-black text-slate-950 disabled:opacity-50">{versionRestoreBusy ? 'მონახაზში აღდგენა…' : 'ამ ვერსიის მონახაზში აღდგენა'}</button>
+                    {localDraftDirty&&<p className="text-xs text-amber-200">აღდგენამდე შეინახეთ მიმდინარე მონახაზი.</p>}
+                    <button type="button" onClick={restoreSelectedStorefrontVersion} disabled={localDraftDirty || heroImagePending || versionRestoreBusy || storefrontDraftBusy || storefrontPublishBusy || typeof onRestoreStorefrontVersion !== 'function'} className="w-full rounded-lg bg-sky-300 px-3 py-2.5 text-[10px] font-black text-slate-950 disabled:opacity-50">{versionRestoreBusy ? 'მონახაზში აღდგენა…' : 'ამ ვერსიის მონახაზში აღდგენა'}</button>
                   </div>
                 )}
               </div>
@@ -1196,14 +1535,335 @@ export default function StorefrontVisualEditor({
         </div>
       </details>
 
-      <div className="grid grid-cols-1 2xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)] gap-5 items-start">
+      {!campaignOnly && <style>{`
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] {
+          gap: 12px; grid-template-columns: minmax(0,1fr);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar {
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 8px; padding: 8px; margin-block-end: 10px; min-inline-size: 0;
+          color: var(--av-text,#172b38); background: var(--av-surface,#fff);
+          border: 1px solid var(--av-border,#d1dce4); border-radius: 12px;
+          box-shadow: 0 2px 0 rgba(15,23,42,.08),0 5px 12px rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button {
+          display: flex; justify-content: center; align-items: center; gap: 6px; flex: 1 1 132px;
+          min-inline-size: 0; max-inline-size: 100%; min-height: 44px; padding: 7px 10px;
+          border-radius: 9px; border: 1px solid var(--av-border,#c5d2dc);
+          background: var(--av-inset,#edf3f6); color: var(--av-text,#172b38);
+          font-size: 12px; font-weight: 700; line-height: 1.4; white-space: normal;
+          overflow-wrap: break-word; box-shadow: 0 2px 0 rgba(15,23,42,.10);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button[aria-pressed="true"] {
+          color: #fff !important; -webkit-text-fill-color: currentColor !important;
+          background: #126b59 !important; border-color: #126b59 !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button:focus-visible {
+          outline: 2px solid var(--av-focus,#126b59); outline-offset: 2px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-selection-note {
+          flex: 1 1 100%; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
+          display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
+          padding: 10px; margin-block-end: 0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-heading,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > .gs-studio-selection-note {
+          grid-column: 1 / -1; min-inline-size: 0; margin: 0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-heading p {
+          color: var(--av-muted,#526574); line-height: 1.5;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button {
+          justify-content: flex-start; text-align: start; min-height: 56px;
+          padding: 8px 10px; gap: 8px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button > span {
+          min-inline-size: 0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button :is(strong,small) {
+          display: block; color: inherit !important; -webkit-text-fill-color: currentColor !important;
+          overflow-wrap: break-word;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button small {
+          font-size: 11px; font-weight: 500; line-height: 1.4;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel {
+          display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr));
+          gap: 8px; align-items: center; padding: 10px; margin-block-end: 10px;
+          border: 1px solid var(--av-border,#d1dce4); border-radius: 12px;
+          color: var(--av-text,#172b38); background: var(--av-surface,#fff);
+          box-shadow: 0 2px 0 rgba(15,23,42,.08), 0 6px 14px rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel > label {
+          min-inline-size: 0; max-inline-size: 100%; font-size: 12px; font-weight: 700; line-height: 1.5;
+          overflow-wrap: anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel select {
+          display: block; width: 100%; min-inline-size: 0; max-inline-size: 100%; min-height: 44px;
+          box-sizing: border-box; margin-block-start: 4px; padding: 6px 8px; border-radius: 8px;
+          border: 1px solid var(--av-border,#d1dce4);
+          background: var(--av-inset,#edf3f6); color: var(--av-text,#172b38);
+          font-size: 16px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel select:focus-visible {
+          outline: 2px solid var(--av-focus,#126b59); outline-offset: 2px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-reading {
+          min-inline-size: 0; padding: 8px; border-radius: 8px; line-height: 1.5;
+          background: var(--av-inset,#edf3f6); box-shadow: inset 0 1px 3px rgba(15,23,42,.08);
+          overflow-wrap: break-word;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-reading strong {
+          display: block; font-size: 17px; font-variant-numeric: tabular-nums;
+          color: var(--av-text,#172b38) !important; -webkit-text-fill-color: currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel > p {
+          grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5;
+          color: var(--av-muted,#526574);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-text-count {
+          display:block; text-align:end; font-size:11px; line-height:1.3; font-variant-numeric:tabular-nums;
+          color:var(--av-muted,#526574) !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-edit-grid {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-edit-grid > label {
+          min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-edit-grid > label > :is(input,textarea,select) {
+          box-sizing:border-box; max-inline-size:100%; min-inline-size:0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-range-control > span:first-child {
+          flex-wrap:wrap; gap:4px; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-range-bounds {
+          display:flex; justify-content:space-between; gap:4px; font-size:10px; font-variant-numeric:tabular-nums;
+          color:var(--av-muted,#526574) !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-analysis,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-font-specimen {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1); border-radius:12px;
+          background:var(--av-surface,#fff); box-shadow:0 2px 0 rgba(15,23,42,.08),0 5px 12px rgba(15,23,42,.08);
+          overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row {
+          display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px;
+          padding:7px 0; border-block-end:1px solid var(--av-border,#cbd5e1);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row > span:last-child {
+          font-size:11px; font-weight:700; padding:4px 6px; border-radius:6px;
+          color:#14594a !important; background:#dff3eb !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row[data-contrast="low"] > span:last-child {
+          color:#754300 !important; background:#fff0cc !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row[data-contrast="unknown"] > span:last-child {
+          color:var(--av-text,#172b38) !important; background:var(--av-inset,#edf3f6) !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-font-sample {
+          padding:10px; border-radius:8px; border:1px solid var(--av-border,#cbd5e1); background:var(--av-inset,#edf3f6);
+          color:var(--av-text,#172b38); line-height:1.5; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-card,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-url {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1);
+          border-radius:12px; background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.08),0 6px 14px rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-url label,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-url input {
+          min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions button {
+          min-inline-size:0; min-height:44px; padding:6px; border-radius:8px; border:1px solid var(--av-border,#cbd5e1);
+          background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38); font-size:12px; font-weight:700;
+          box-shadow:0 2px 0 rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions button[aria-pressed="true"] {
+          background:#126b59 !important; color:#fff !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-move {
+          padding:10px; border:1px solid var(--av-border,#cbd5e1); border-radius:12px;
+          background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.08),0 5px 12px rgba(15,23,42,.08); min-inline-size:0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list {
+          display:grid; gap:5px; margin:0; padding:0; list-style:none;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li {
+          display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center;
+          gap:6px; padding:6px; border:1px solid var(--av-border,#cbd5e1); border-radius:7px;
+          background:var(--av-inset,#edf3f6); box-shadow:0 2px 0 rgba(15,23,42,.08);
+          font-size:11px; line-height:1.5; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li[data-section-visible="false"] {
+          border-style:dashed;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-number {
+          display:grid; place-items:center; width:22px; height:22px; border-radius:5px;
+          background:#126b59; color:#fff !important; -webkit-text-fill-color:currentColor !important;
+          font-weight:800; font-variant-numeric:tabular-nums;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-move label {
+          display:block; min-inline-size:0; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-move select {
+          display:block; width:100%; min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+          min-height:44px; margin-top:4px; padding:6px; border:1px solid var(--av-border,#cbd5e1); border-radius:8px;
+          background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38); font-size:16px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row {
+          display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+          gap:6px; align-items:center; min-inline-size:0;
+          box-shadow:0 2px 0 rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row > span {
+          overflow-wrap:anywhere; line-height:1.5;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row > button {
+          min-width:44px; min-height:44px; display:grid; place-items:center;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-search,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-overview {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1);
+          border-radius:12px; background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.09),0 5px 12px rgba(15,23,42,.08);
+          overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-search input {
+          display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box; min-height:44px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-results {
+          display:grid; grid-template-columns:minmax(0,1fr); gap:5px; max-height:260px; overflow-y:auto;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-jumps {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) :is(.gs-element-results,.gs-element-style-jumps) > button {
+          min-inline-size:0; min-height:44px; padding:6px; border-radius:8px; white-space:normal; overflow-wrap:anywhere;
+          background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38); border:1px solid var(--av-border,#cbd5e1);
+          font-size:12px; font-weight:700; box-shadow:0 2px 0 rgba(15,23,42,.09);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-results > button[aria-pressed="true"] {
+          background:#126b59 !important; color:#fff !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-style-group] {
+          scroll-margin-top:100px; padding-block-start:6px; border-block-start:1px solid var(--av-border,#cbd5e1);
+          font-size:12px; line-height:1.5; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-style-group]:focus-visible,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) :is(.gs-element-results,.gs-element-style-jumps) > button:focus-visible {
+          outline:2px solid var(--av-focus,#126b59); outline-offset:2px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-counts {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-counts > span {
+          display:block; padding:7px; border-radius:8px; background:var(--av-inset,#edf3f6); font-size:11px; line-height:1.4;
+          box-shadow:inset 0 1px 3px rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-counts b {
+          display:block; font-size:18px; font-variant-numeric:tabular-nums;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] > .grid {
+          grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] label {
+          min-width:0; max-width:100%; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] label > span.flex {
+          flex-wrap:wrap; gap:4px;
+        }
+        /* Measure the editor workspace, not the full browser window. */
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) {
+          container-name: gs-studio;
+          container-type: inline-size;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside {
+          container-name: gs-studio-controls;
+          container-type: inline-size;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea),
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-admin-pro-editor-history] input {
+          min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),select,textarea) {
+          font-size:16px; min-block-size:44px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(label,summary) {
+          overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li {
+          grid-template-columns:22px minmax(0,1fr) minmax(0,max-content);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-admin-pro-editor-history] button {
+          max-inline-size:100%; min-inline-size:0; min-height:44px; white-space:normal; overflow-wrap:anywhere;
+        }
+        @container gs-studio-controls (max-width: 300px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] > .grid {
+            grid-template-columns:minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row {
+            grid-template-columns: auto minmax(0,1fr) auto auto; gap:4px; padding:6px;
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li {
+            grid-template-columns:22px minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li > span:last-child {
+            grid-column:2;
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls .gs-visual-color-control {
+            gap:4px !important;
+          }
+        }
+        @container gs-studio (max-width: 360px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
+            grid-template-columns: minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-preview-tools > button {
+            flex:1 1 100%;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button,
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row,
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-jumps > button {
+            transition:none !important; animation:none !important;
+          }
+        }
+        @container gs-studio (min-width: 960px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] {
+            grid-template-columns: minmax(280px,340px) minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside { order: 1; }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 2; }
+        }
+        @container gs-studio (max-width: 959px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside { order: 2; }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 1; }
+        }
+      `}</style>}
+      <div className="grid grid-cols-1 2xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)] gap-5 items-start" data-gs-studio-workspace={campaignOnly ? undefined : 'true'}>
         <aside data-admin-unified-editor-target="controls" tabIndex={-1} className={`gs-visual-editor-controls min-w-0 space-y-4 2xl:order-1 ${campaignOnly?"order-1":"order-2"}`}>
           {campaignOnly&&campaignControls}
+          {!campaignOnly && <div className="gs-studio-local-toolbar" role="group" aria-label="პარამეტრების სამუშაო ხელსაწყოები">
+            <span className="min-w-0 text-xs font-bold">დიზაინის პარამეტრები</span>
+            <button type="button" onClick={event => jumpToWorkspace(event,'preview')}><Monitor aria-hidden="true" className="h-4 w-4 shrink-0"/> საიტის ნახვა</button>
+          </div>}
           {!campaignOnly&&isOwner && <StorefrontDesignTemplates design={design} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} onChange={commitDesign}/>}
           <div hidden={campaignOnly} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3">
             <label htmlFor="gs-visual-editor-control-search" className="block text-xs font-bold text-slate-200">პარამეტრების ჯგუფების ძებნა</label>
             <input id="gs-visual-editor-control-search" type="search" value={controlSearch} onChange={event => setControlSearch(event.target.value)} placeholder="მაგალითად: ფერები, ტექსტი, ფოტო…" className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-slate-600 bg-slate-950 px-3 py-2 text-base text-white placeholder:text-slate-500" />
-            <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / 7 ჯგუფი · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
+            <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / {controlGroupCount} ჯგუფი · {controlSearchQuery ? 'ძებნა ყველა ჯგუფში' : studioMode === 'quick' ? 'მარტივი რეჟიმი' : 'PRO რეჟიმი'} · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
             {visibleControlGroupCount === 0 && <p role="status" className="mt-2 text-xs text-amber-200">ჯგუფი ვერ მოიძებნა.</p>}
           </div>
           <section className="rounded-2xl border border-emerald-400/25 bg-slate-900/90 p-4 space-y-3" aria-label="Preview ელემენტის არჩევა">
@@ -1216,6 +1876,18 @@ export default function StorefrontVisualEditor({
                 {selectionMode ? 'არჩევა ჩართულია' : 'არჩევის ჩართვა'}
               </button>
             </div>
+            {!campaignOnly && <div className="gs-element-search space-y-2">
+              <label className="block text-xs font-bold">ელემენტის მოძებნა
+                <input type="search" value={elementQuery} onChange={event=>setElementQuery(event.target.value)} placeholder="მაგ. ღილაკი, ფოტო, Hero…" className="mt-1 rounded-lg border border-slate-600 bg-slate-950 px-2 py-2 text-base text-white"/>
+              </label>
+              {elementQueryKey && <><p className="text-xs text-slate-400" role="status">{matchingElementTargets.length} შედეგი</p>
+                <div className="gs-element-results">
+                  {matchingElementTargets.map(([id,metadata])=><button key={id} type="button" aria-pressed={selectedElement?.id===id} onClick={()=>selectElementFromTree(id)}>{metadata.label}</button>)}
+                </div>
+                {matchingElementTargets.length===0&&<p className="text-xs text-slate-400">ელემენტი ვერ მოიძებნა.</p>}
+                <button type="button" className="min-h-11 rounded-lg border border-slate-600 px-3 text-xs text-slate-200" onClick={()=>setElementQuery('')}>ძებნის გასუფთავება</button>
+              </>}
+            </div>}
             <details hidden={campaignOnly} className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-bold text-slate-200">
                 <span>კომპონენტების იერარქია</span>
@@ -1246,11 +1918,22 @@ export default function StorefrontVisualEditor({
               <p className="mt-2 text-[10px] leading-4 text-slate-500">აქედან შეგიძლიათ მონიშნოთ მენიუსა და სხვა ისეთი ელემენტებიც, რომლებიც Preview-ში ამ მომენტში დამალულია.</p>
             </details>
             {selectedElement && (
-              <div className="rounded-xl border border-emerald-400/30 bg-slate-950/80 p-3 space-y-2.5">
+              <div data-gs-element-inspector="true" className="rounded-xl border border-emerald-400/30 bg-slate-950/80 p-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-black text-emerald-200">{selectedElement.label}</p>
                   <button type="button" onClick={() => setSelectedElement(null)} className="text-[10px] font-bold text-slate-400 hover:text-white">გასუფთავება</button>
                 </div>
+                {!campaignOnly && <div className="gs-element-style-overview space-y-2">
+                  <h4 className="text-xs font-bold">{STUDIO_DEVICE_NAMES[previewMode]} — ელემენტის სტილი</h4>
+                  <div className="gs-element-style-counts">
+                    <span><b>{selectedOwnStyleCount}</b>{previewMode==='desktop'?'საერთო ცვლილება':'ამ მოწყობილობაზე'}</span>
+                    {previewMode!=='desktop'&&<span><b>{selectedInheritedStyleCount}</b>საერთო სტილიდან</span>}
+                  </div>
+                  <p className="text-xs text-slate-400">შეიცვლება მხოლოდ მონიშნული ელემენტი. ინდივიდუალური სტილები Live Preview-ში შეამოწმეთ.</p>
+                  <nav className="gs-element-style-jumps" aria-label="ელემენტის სტილის სწრაფი გადასვლები">
+                    {[['colors','ფერები'],['size','ზომები'],['effects','ეფექტები'],['text','ტექსტის სტილი'],['library','ბიბლიოთეკა'],['reset','აღდგენა']].map(([id,label])=><button type="button" key={id} onClick={event=>jumpToElementStyle(event,id)}>{label}</button>)}
+                  </nav>
+                </div>}
                 {(selectedElement.settingKey || selectedElement.group) ? (
                   selectedElement.multiline ? (
                     <textarea value={selectedElementValue} maxLength={240} rows={3} onChange={event => updateSelectedElement(event.target.value)} aria-label={selectedElement.label} className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs text-white" />
@@ -1258,6 +1941,7 @@ export default function StorefrontVisualEditor({
                     <input value={selectedElementValue} maxLength={selectedElement.settingKey === 'heroTitle' ? 120 : selectedElement.group === 'hero' ? 2048 : 180} onChange={event => updateSelectedElement(event.target.value)} aria-label={selectedElement.label} className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs text-white" />
                   )
                 ) : null}
+                {!campaignOnly&&<h4 data-gs-element-style-group="colors" tabIndex={-1} className="font-bold">ფერები და ჩარჩო</h4>}
                 <div className="grid grid-cols-2 gap-2">
                   <label className="space-y-1 text-[10px] text-slate-300">
                     <span>ტექსტის ფერი</span>
@@ -1269,6 +1953,7 @@ export default function StorefrontVisualEditor({
                   </label>
                   <label className="space-y-1 text-[10px] text-slate-300"><span>ჩარჩოს ფერი</span><input type="color" value={selectedElementStyle.borderColor || '#92785f'} onChange={event => updateSelectedElementStyle('borderColor', event.target.value)} className="gs-visual-color-control h-9 w-full rounded-lg border border-slate-700 bg-slate-900 p-1" /></label>
                 </div>
+                {!campaignOnly&&<h4 data-gs-element-style-group="size" tabIndex={-1} className="font-bold">ზომები და დაშორებები</h4>}
                 <label className="block space-y-1 text-[10px] text-slate-300">
                   <span className="flex justify-between"><span>ტექსტის ზომა</span><b>{selectedElementStyle.fontSize ?? 'ავტო'} px</b></span>
                   <input type="range" min="10" max="64" step="1" value={selectedElementStyle.fontSize ?? 18} onChange={event => updateSelectedElementStyle('fontSize', Number(event.target.value))} className="w-full accent-emerald-400" />
@@ -1301,6 +1986,7 @@ export default function StorefrontVisualEditor({
                   <span className="flex justify-between"><span>მინიმალური სიმაღლე</span><b>{selectedElementStyle.minHeight ?? 0} px</b></span>
                   <input type="range" min="0" max="600" step="10" value={selectedElementStyle.minHeight ?? 0} onChange={event => updateSelectedElementStyle('minHeight', Number(event.target.value))} className="w-full accent-emerald-400" />
                 </label>
+                {!campaignOnly&&<h4 data-gs-element-style-group="effects" tabIndex={-1} className="font-bold">გამჭვირვალობა და გამოსახულება</h4>}
                 <label className="block space-y-1 text-[10px] text-slate-300">
                   <span className="flex justify-between"><span>გამჭვირვალობა</span><b>{selectedElementStyle.opacity ?? 100}%</b></span>
                   <input type="range" min="0" max="100" step="5" value={selectedElementStyle.opacity ?? 100} onChange={event => updateSelectedElementStyle('opacity', Number(event.target.value))} className="w-full accent-emerald-400" />
@@ -1323,6 +2009,7 @@ export default function StorefrontVisualEditor({
                     </label>
                   </>
                 )}
+                {!campaignOnly&&<h4 data-gs-element-style-group="text" tabIndex={-1} className="font-bold">ტექსტი, ჩარჩო და ჩრდილი</h4>}
                 <div className="grid grid-cols-2 gap-2">
                   <label className="space-y-1 text-[10px] text-slate-300">
                     <span>ტექსტის გასწორება</span>
@@ -1348,6 +2035,7 @@ export default function StorefrontVisualEditor({
                   <label className="space-y-1 text-[10px] text-slate-300"><span>შრიფტი</span><select value={selectedElementStyle.fontFamily || 'inherit'} onChange={event => updateSelectedElementStyle('fontFamily', event.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-white"><option value="inherit">მემკვიდრეობით</option><option value="manrope">Manrope</option><option value="georgia">Georgia</option><option value="arial">Arial</option></select></label>
                 </div>
 
+                {!campaignOnly&&<h4 data-gs-element-style-group="library" tabIndex={-1} className="font-bold">შენახული სტილები</h4>}
                 <div className="space-y-2 rounded-xl border border-emerald-400/25 bg-emerald-400/5 p-3">
                   <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-black text-emerald-200">სტილების ბიბლიოთეკა</span><span className="text-[10px] text-slate-400">{(design.stylePresets || []).length}/20</span></div>
                   <button type="button" onClick={saveSelectedStylePreset} disabled={(design.stylePresets || []).length >= 20} className="w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-slate-950 disabled:opacity-40">მონიშნული ელემენტის სტილის შენახვა</button>
@@ -1364,6 +2052,7 @@ export default function StorefrontVisualEditor({
                   ) : <p className="text-[10px] leading-4 text-slate-400">შეინახეთ ღილაკის, სათაურის, ბარათის ან სხვა ელემენტის სტილი და გამოიყენეთ სხვა მონიშნულ კომპონენტზეც.</p>}
                   <p className="text-[9px] leading-4 text-slate-500">სტილები ინახება საერთო ვიზუალურ მონახაზში და ხელმისაწვდომია ყველა მოწყობილობაზე. მაქსიმუმ 20 ჩანაწერი.</p>
                 </div>
+                {!campaignOnly&&<h4 data-gs-element-style-group="reset" tabIndex={-1} className="font-bold">სტილის აღდგენა</h4>}
                 <label className="block text-[10px] font-bold text-slate-300">
                   ერთი პარამეტრის დაბრუნება {previewMode === 'desktop' ? 'საწყის მნიშვნელობაზე' : 'ძირითადი დიზაინიდან'}
                   <select aria-label="ელემენტის ცალკეული პარამეტრის განულება" defaultValue="" key={`${selectedElement.id}-${previewMode}`} onChange={event => { resetSelectedElementStyleProperty(event.target.value); event.target.value = ''; }} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 py-2 text-[11px] text-white">
@@ -1382,16 +2071,16 @@ export default function StorefrontVisualEditor({
           <details hidden={!isControlGroupVisible('headings')} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><Type className="h-4 w-4 text-emerald-300" /> ტექსტები და სათაურები</summary>
             <div className="mt-4 space-y-3">
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მაღაზიის სახელი<input value={siteSettings?.storeName || 'GEOSTORE'} maxLength={60} onChange={event => updateSiteText('storeName', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">ზედა ზოლის ტექსტი<input value={siteSettings?.topBarText || ''} maxLength={160} onChange={event => updateSiteText('topBarText', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი სათაური<input value={siteSettings?.heroTitle || ''} maxLength={120} onChange={event => updateSiteText('heroTitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი აღწერა<textarea value={siteSettings?.heroSubtitle || ''} maxLength={240} rows={3} onChange={event => updateSiteText('heroSubtitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მაღაზიის სახელი<input value={siteSettings?.storeName || 'GEOSTORE'} maxLength={60} onChange={event => updateSiteText('storeName', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.storeName || 'GEOSTORE'} limit={60}/></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">ზედა ზოლის ტექსტი<input value={siteSettings?.topBarText || ''} maxLength={160} onChange={event => updateSiteText('topBarText', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.topBarText || ''} limit={160}/></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი სათაური<input value={siteSettings?.heroTitle || ''} maxLength={120} onChange={event => updateSiteText('heroTitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.heroTitle || ''} limit={120}/></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი აღწერა<textarea value={siteSettings?.heroSubtitle || ''} maxLength={240} rows={3} onChange={event => updateSiteText('heroSubtitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.heroSubtitle || ''} limit={240}/></label>
             </div>
           </details>
 
           <details hidden={!isControlGroupVisible('labels')} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><Type className="h-4 w-4 text-emerald-300" /> სექციების წარწერები და ღილაკები</summary>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="gs-studio-edit-grid mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 ['heroEyebrow', 'Hero ზედა წარწერა', 60], ['heroKicker', 'Hero მცირე სათაური', 80],
                 ['heroButton', 'Hero ღილაკი', 50], ['heroNote', 'Hero ქვედა წარწერა', 80],
@@ -1403,6 +2092,7 @@ export default function StorefrontVisualEditor({
               ].map(([key, label, maxLength]) => (
                 <label key={key} className="block space-y-1.5 text-xs font-semibold text-slate-300">{label}
                   <input value={design.copy[key]} maxLength={maxLength} onChange={event => updateGroup('copy', key, event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" />
+                  <StudioTextCount value={design.copy[key]} limit={maxLength}/>
                 </label>
               ))}
             </div>
@@ -1418,7 +2108,21 @@ export default function StorefrontVisualEditor({
               <button type="button" onClick={() => applyPreset('clean')} className="rounded-full border border-blue-300/40 px-3 py-2 text-[11px] font-bold text-blue-100">Clean</button>
             </div>
             {previewMode !== 'desktop' && <p className="mt-3 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-[10px] leading-4 text-emerald-100">მიმდინარე რეჟიმი: {previewMode === 'tablet' ? 'Tablet' : 'Mobile'}. აქ შეცვლილი ფერები და შრიფტები მხოლოდ ამ მოწყობილობაზე იმოქმედებს; ცარიელი პარამეტრები Desktop-ის საერთო დიზაინს მემკვიდრეობით იღებს.</p>}
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {!campaignOnly && <div className="gs-studio-color-analysis mt-3 space-y-2" aria-label="ფერების კონტრასტის შეფასება">
+              <h4 className="text-xs font-bold">ფერების კონტრასტის შეფასება</h4>
+              {[
+                ['ძირითადი ტექსტი / ფონი',activeTheme.ink,activeTheme.canvas],
+                ['მეორეული ტექსტი / ფონი',activeTheme.muted,activeTheme.canvas],
+                ['ღილაკის ტექსტი / ფონი',activeTheme.buttonText,activeTheme.buttonBackground]
+              ].map(([label,foreground,background])=>{
+                const ratio=studioContrastRatio(foreground,background);
+                return <div key={label} className="gs-studio-color-row text-xs" data-contrast={ratio===null?'unknown':ratio>=4.5?'pass':'low'}>
+                  <span>{label}</span><span>{ratio===null?'უცნობია':ratio.toFixed(2)+':1 · '+(ratio>=4.5?'კარგი':'დაბალი')}</span>
+                </div>;
+              })}
+              <p className="text-[11px] leading-5 text-slate-400">ჩვეულებრივი ტექსტისთვის სასურველი მინიმუმია 4.5:1. შეფასება მხოლოდ ამ მყარი ფერების წყვილებს ეხება; ფოტოები და ინდივიდუალური სტილები ცალკე შეამოწმეთ. ფერები ავტომატურად არ იცვლება.</p>
+            </div>}
+            <div className="gs-studio-edit-grid mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               <ColorControl label="გვერდის ფონი" value={activeTheme.canvas} onChange={value => updateGroup('theme', 'canvas', value)} />
               <ColorControl label="ბლოკების ფონი" value={activeTheme.surface} onChange={value => updateGroup('theme', 'surface', value)} />
               <ColorControl label="ბარათების ფონი" value={activeTheme.surfaceSoft} onChange={value => updateGroup('theme', 'surfaceSoft', value)} />
@@ -1448,6 +2152,14 @@ export default function StorefrontVisualEditor({
                   <option value="georgia">Georgia — კლასიკური</option><option value="manrope">Manrope / ქართული</option><option value="arial">Arial — მარტივი</option>
                 </select>
               </label>
+              {!campaignOnly && <div className="gs-studio-font-specimen space-y-2" aria-label="შრიფტის ნიმუში">
+                <h4 className="text-xs font-bold">შრიფტის ცოცხალი ნიმუში</h4>
+                <div className="gs-studio-font-sample" style={{fontFamily:previewStyle['--gs-font-family'],fontSize:activeTypography.baseFontSize}}>
+                  <div style={{fontFamily:previewStyle['--gs-heading-font-family'],fontSize:Math.round(24*activeTypography.headingScale),fontWeight:700}}>GEOSTORE · ახალი კოლექცია</div>
+                  <div>ქართული ტექსტი · Aa 0123456789</div>
+                </div>
+                <p className="text-xs text-slate-400">{activeTypography.fontFamily} / {activeTypography.headingFontFamily} · {activeTypography.baseFontSize} px</p>
+              </div>}
               <RangeControl label="ძირითადი ტექსტის ზომა" value={activeTypography.baseFontSize} min={12} max={18} unit=" px" onChange={value => updateGroup('typography', 'baseFontSize', value)} />
               <RangeControl label="სათაურების მასშტაბი" value={activeTypography.headingScale} min={0.8} max={1.25} step={0.05} unit="×" onChange={value => updateGroup('typography', 'headingScale', value)} />
               <RangeControl label="გვერდის სიგანე" value={activeLayout.contentWidth} min={960} max={1600} step={20} unit=" px" onChange={value => updateGroup('layout', 'contentWidth', value)} />
@@ -1467,13 +2179,17 @@ export default function StorefrontVisualEditor({
           <details hidden={!isControlGroupVisible('image')} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><ImageIcon className="h-4 w-4 text-emerald-300" /> მთავარი ფოტოს მართვა</summary>
             <div className="mt-4 space-y-3">
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">Hero ფოტოს HTTP/HTTPS ბმული
-                <input type="text" maxLength={7 * 1024 * 1024} value={design.hero.imageUrl.startsWith('data:') ? 'მოწყობილობიდან არჩეული ფოტო' : design.hero.imageUrl} onChange={event => updateGroup('hero', 'imageUrl', event.target.value)} placeholder="https://..." className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" />
-              </label>
+              <StudioImagePreview source={design.hero.imageUrl} label="მთავარი ფოტოს მინიატურა" positionX={design.hero.imagePositionX} overlay={design.hero.overlayOpacity}/>
+              <p className="text-xs text-slate-400">მინიატურა ფოტოს პოზიციისა და ღია ფენის ნიმუშია. საბოლოო განლაგება Live Preview-ში შეამოწმეთ.</p>
+              <StudioHeroUrlField source={design.hero.imageUrl} disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onApply={value=>updateGroup('hero','imageUrl',value)}/>
+              <button type="button" disabled={!design.hero.imageUrl||heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onClick={()=>{if(window.confirm('მოვაშოროთ მხოლოდ მთავარი ფოტო მონახაზიდან? დაბრუნება შესაძლებელია Undo-თი.'))updateGroup('hero','imageUrl','');}} className="min-h-11 w-full rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200 disabled:opacity-40">მთავარი ფოტოს მოცილება</button>
               <label className="block space-y-1.5 text-xs font-semibold text-slate-300">ან ატვირთეთ ფოტო მოწყობილობიდან (მაქს. 5 MB)
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleHeroFileChange} className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-400 file:px-3 file:py-2 file:text-xs file:font-black file:text-slate-950" />
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onChange={handleHeroFileChange} className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-400 file:px-3 file:py-2 file:text-xs file:font-black file:text-slate-950" />
               </label>
               <p className="text-[10px] leading-5 text-slate-500">ფაილი ჯერ მხოლოდ მონახაზში აირჩევა; Supabase Storage-ში უსაფრთხოდ აიტვირთება მონახაზის შენახვისას. კატეგორიებისა და ბანერების ატვირთვა კვლავ შესაბამის არსებულ განყოფილებებში ხდება.</p>
+              <div className="gs-studio-photo-positions" role="group" aria-label="ფოტოს სწრაფი პოზიცია">
+                {[[0,'მარცხნივ'],[50,'ცენტრში'],[100,'მარჯვნივ']].map(([value,label])=><button key={value} type="button" aria-pressed={design.hero.imagePositionX===value} onClick={()=>updateGroup('hero','imagePositionX',value)}>{label}</button>)}
+              </div>
               <RangeControl label="ფოტოს მარცხნივ / მარჯვნივ პოზიცია" value={design.hero.imagePositionX} min={0} max={100} unit="%" onChange={value => updateGroup('hero', 'imagePositionX', value)} />
               <RangeControl label="ფოტოზე ღია ფენის ინტენსივობა" value={design.hero.overlayOpacity} min={0} max={100} unit="%" onChange={value => updateGroup('hero', 'overlayOpacity', value)} />
             </div>
@@ -1486,6 +2202,28 @@ export default function StorefrontVisualEditor({
               {previewMode!=='desktop'&&<div className="flex flex-wrap gap-2 items-center"><span className="text-xs text-slate-300">{design.responsive?.[previewMode]?.sectionOrder?'ინდივიდუალური რიგი':'საერთო რიგის მემკვიდრეობა'}</span><button type="button" disabled={!design.responsive?.[previewMode]?.sectionOrder} onClick={()=>{const next=inheritStorefrontSectionOrder(designRef.current,previewMode);if(next)commitDesign(next);}} className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-xs text-white disabled:opacity-40">საერთო რიგის აღდგენა</button></div>}
               <button type="button" onClick={()=>commitDesign(moveFlashSaleAfterHero(designRef.current))} className="min-h-11 w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-100">⚡ აქცია მთავარი ბანერის შემდეგ — ყველა მოწყობილობაზე</button>
               <p className="text-[11px] text-slate-400">მხოლოდ აქციის მდებარეობა იცვლება მონახაზში. საიტზე გამოსაჩენად შეინახეთ და გამოაქვეყნეთ დიზაინი.</p>
+              <div className="gs-studio-section-map space-y-2" aria-label="გვერდის სექციების რუკა">
+                <h4 className="text-xs font-bold">გვერდის განლაგების რუკა</h4>
+                <p className="text-xs text-slate-400">{STUDIO_DEVICE_NAMES[previewMode]} · {visibleSectionCount} / {currentSectionOrder.length} ჩართული</p>
+                <ol className="gs-studio-section-map-list">
+                  {currentSectionOrder.map((id,index)=><li key={id} data-section-visible={Boolean(design.sections[id])}>
+                    <span className="gs-studio-section-number">{index+1}</span>
+                    <span>{SECTION_LABELS[id]}</span>
+                    <span className="text-[10px]">{design.sections[id]?'ჩართული':'გამორთული'}</span>
+                  </li>)}
+                </ol>
+                <p className="text-[11px] text-slate-400">მონახაზში შენახული რიგი. თემამ, შოპინგის რეჟიმმა ან ცარიელმა კონტენტმა შეიძლება ფაქტობრივი ჩვენება შეცვალოს; გადაამოწმეთ Live Preview.</p>
+              </div>
+              <div className="gs-studio-section-move space-y-2">
+                <h4 className="text-xs font-bold">სწრაფი გადაადგილება</h4>
+                <label className="text-xs">სექცია<select aria-label="გადასაადგილებელი სექცია" value={quickSectionId} onChange={event=>setQuickSectionId(event.target.value)}>
+                  {currentSectionOrder.map(id=><option key={id} value={id}>{SECTION_LABELS[id]}</option>)}
+                </select></label>
+                <label className="text-xs">პოზიცია<select aria-label="სექციის ახალი პოზიცია" value={currentSectionOrder.indexOf(quickSectionId)} onChange={event=>moveSectionToPosition(quickSectionId,Number(event.target.value))}>
+                  {currentSectionOrder.map((id,index)=><option key={id} value={index}>{index+1} — {SECTION_LABELS[id]}</option>)}
+                </select></label>
+                <p className="text-[11px] text-slate-400">პოზიციის არჩევა მხოლოდ მიმდინარე მოწყობილობის რიგს ცვლის. საერთო რიგის ცვლილება მემკვიდრეობით გადაეცემა მოწყობილობებს, რომლებსაც საკუთარი რიგი არ აქვთ.</p>
+              </div>
               <StorefrontSectionGeometry design={design} viewport={previewMode} labels={SECTION_LABELS} onChange={commitDesign}/>
               {currentSectionOrder.map((id, index) => (
                 <div
@@ -1495,7 +2233,7 @@ export default function StorefrontVisualEditor({
                   onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
                   onDrop={event => { event.preventDefault(); const sourceId = event.dataTransfer.getData('text/plain') || draggedSection; reorderSection(sourceId, id); setDraggedSection(''); }}
                   onDragEnd={() => setDraggedSection('')}
-                  className={`flex items-center gap-2 rounded-xl border bg-slate-950/60 p-2.5 transition ${draggedSection === id ? 'border-emerald-400 opacity-50' : 'border-slate-700'}`}
+                  className={`gs-studio-section-row flex items-center gap-2 rounded-xl border bg-slate-950/60 p-2.5 transition ${draggedSection === id ? 'border-emerald-400 opacity-50' : 'border-slate-700'}`}
                 >
                   <input type="checkbox" checked={design.sections[id]} onChange={event => updateGroup('sections', id, event.target.checked)} aria-label={SECTION_LABELS[id] + ' — ჩვენება'} className="h-4 w-4 accent-emerald-400" />
                   <span className="min-w-0 flex-1 text-xs font-semibold text-slate-200"><span aria-hidden="true" className="mr-2 text-slate-500">⠿</span>{SECTION_LABELS[id]}</span>
@@ -1586,6 +2324,24 @@ export default function StorefrontVisualEditor({
               </div>
             </div>
           </div>
+          {!campaignOnly && <div className="gs-studio-viewport-panel" aria-label="Preview-ის ეკრანის ზომა">
+            <label>მაქს. სიგანე
+              <select data-gs-preview-width value={chosenPreviewWidth} onChange={event => changePreviewWidth(event.target.value)}>
+                {STUDIO_PREVIEW_WIDTHS[previewMode].map(width => <option key={width} value={width}>{width === 'auto' ? 'ავტომატური' : width+' px'}</option>)}
+              </select>
+            </label>
+            <div className="gs-studio-viewport-reading">
+              <span className="text-xs">რეალური სიგანე</span>
+              <strong data-gs-preview-measured-width>{renderedPreviewWidth === null ? '—' : renderedPreviewWidth+' px'}</strong>
+              <span className="text-xs">{STUDIO_DEVICE_NAMES[previewMode]}</span>
+            </div>
+            <p>{previewMode === 'desktop' ? 'სტილის ცვლილებები საერთო დიზაინზე აისახება.' : 'ფერების, ზომებისა და ელემენტების ინდივიდუალური სტილი ამ მოწყობილობის რეჟიმში იცვლება.'} Preview-ის სიგანის არჩევა მონახაზს არ ცვლის. ვიწრო ეკრანზე ჩვენება ხელმისაწვდომ სივრცეს ერგება.</p>
+          </div>}
+          {!campaignOnly && <div className="gs-studio-local-toolbar gs-studio-preview-tools" role="group" aria-label="Preview-ის სწრაფი მართვა">
+            <button type="button" aria-pressed={selectionMode} onClick={() => { setSelectionMode(value => !value); setSelectedElement(null); }}><MousePointer2 aria-hidden="true" className="h-4 w-4 shrink-0"/>{selectionMode ? 'არჩევის დასრულება' : 'ელემენტის არჩევა'}</button>
+            <button type="button" onClick={event => jumpToWorkspace(event,'controls')}><Layout aria-hidden="true" className="h-4 w-4 shrink-0"/> პარამეტრებზე გადასვლა</button>
+            {selectionMode && <span className="gs-studio-selection-note" role="status">{selectedElement ? 'არჩეულია: '+selectedElement.label : 'მონიშნეთ ელემენტი საიტზე'}</span>}
+          </div>}
           <style>{`
             .gs-visual-preview-frame.gs-visual-select-mode { cursor: crosshair; }
             .gs-visual-preview-frame.gs-visual-select-mode [data-visual-editor-target] { cursor: crosshair !important; }
@@ -1666,7 +2422,7 @@ export default function StorefrontVisualEditor({
               outline: 2px solid #34d399 !important; outline-offset: 3px; position: relative; z-index: 3;
             }
           `}</style>
-          <div data-gs-storefront-theme={storefrontThemeScope(previewDesign)} data-gs-storefront-viewport={storefrontThemeScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${storefrontThemeScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%' }}>
+          <div ref={previewFrameRef} data-gs-storefront-theme={storefrontThemeScope(previewDesign)} data-gs-storefront-viewport={storefrontThemeScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${storefrontThemeScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewWidthCap }}>
             {!campaignOnly&&<Header
               visualEditorViewport={previewMode}
               siteSettings={{ ...(siteSettings || {}), visualDesign: previewDesign }}

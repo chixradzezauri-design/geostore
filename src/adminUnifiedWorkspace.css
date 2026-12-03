@@ -3867,3 +3867,115 @@
     min-height: 44px !important;
   }
 }
+
+
+/* Visual Studio 3D PRO — homepage editor only. The storefront canvas is not styled here.
+   Preserve owner tokens, native disclosure semantics and all protected action handlers. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > .admin-unified-editor-header,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > [data-admin-pro-editor-history],
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > details,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > section,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-preview-column > .admin-unified-preview-toolbar {
+  background: var(--av-surface) !important;
+  border-color: var(--av-border) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb,var(--av-border) 65%,transparent), 0 5px 14px rgba(15,23,42,.08) !important;
+  border-radius: 12px !important;
+  min-inline-size: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > details:not([hidden]) {
+  padding: 8px 12px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > details > summary {
+  position: relative;
+  padding-inline-end: 22px !important;
+  font-size: 13px !important;
+  line-height: 1.45;
+  min-height: 44px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > details > summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 3px;
+  inset-block-start: 50%;
+  width: 7px; height: 7px;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: translateY(-65%) rotate(45deg);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > details[open] > summary::after {
+  transform: translateY(-25%) rotate(225deg);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls > details[open] > summary {
+  border-block-end: 1px solid var(--av-border);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls [data-gs-campaign-controls] button.text-amber-100,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls [data-gs-campaign-controls] button[aria-pressed].text-slate-200,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-preview-column > .admin-unified-preview-toolbar button.text-amber-100 {
+  background: #fff !important;
+  color: #754300 !important;
+  border-color: #c5a66d !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls [data-gs-campaign-controls] button[aria-pressed="true"].text-slate-200 {
+  background: #fff0cc !important;
+  color: #633900 !important;
+  border-color: #9b6b20 !important;
+  box-shadow: inset 0 0 0 1px #9b6b20 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls [data-gs-campaign-controls] button[aria-pressed].text-slate-200 > span {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls label:has(> input[type="range"]) {
+  padding: 8px 10px !important;
+  background: var(--av-inset) !important;
+  border-color: var(--av-border) !important;
+  box-shadow: inset 0 1px 3px rgba(15,23,42,.06) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls input[type="range"] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 28px;
+  accent-color: var(--av-accent,#126b59);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls label:has(> input[type="range"]) > span > strong {
+  color: var(--av-text) !important;
+  -webkit-text-fill-color: currentColor !important;
+  flex-shrink: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls input[type="file"] {
+  max-inline-size: 100%; min-inline-size: 0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(button,summary,input,select,textarea):focus-visible,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > [data-admin-unified-editor-actions] > button:focus-visible {
+  outline: 2px solid var(--av-focus,var(--av-accent,#126b59)) !important;
+  outline-offset: 2px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls [hidden] {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > [data-admin-unified-editor-actions="mobile"] {
+    gap: 6px !important;
+    padding: 6px !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 12px rgba(15,23,42,.12) !important;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > [data-admin-unified-editor-actions="mobile"] > button {
+    padding: 6px !important;
+    min-height: 44px !important;
+    font-size: 12px !important;
+    line-height: 1.35;
+  }
+}
+@container (min-width: 300px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > [data-admin-unified-editor-actions="mobile"] {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@container (max-width: 299px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .gs-storefront-visual-editor:not([data-gs-flash-editor]) > [data-admin-unified-editor-actions="mobile"] {
+    grid-template-columns: minmax(0,1fr) !important;
+    position: static !important;
+  }
+}

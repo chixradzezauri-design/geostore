@@ -22,12 +22,16 @@ test('Stage 34: phone save/publish actions reuse the protected handlers', () => 
   assert.match(mobile, /md:hidden/);
   assert.match(mobile, /onClick=\{saveDraft\}/);
   assert.match(mobile, /onClick=\{publish\}/);
-  assert.match(mobile, /disabled=\{heroImagePending \|\| !isOwner \|\| storefrontDraftBusy \|\| storefrontPublishBusy\}/);
+  assert.match(mobile, /disabled=\{heroImagePending \|\| !isOwner \|\| storefrontDraftBusy \|\| storefrontPublishBusy \|\| versionRestoreBusy\}/);
+  assert.match(mobile, /disabled=\{heroImagePending \|\| storefrontDraftBusy \|\| storefrontPublishBusy \|\| versionRestoreBusy\}/);
   const desktop = source.match(/<div data-admin-unified-editor-actions="desktop"[\s\S]*?<\/div>/)?.[0] || '';
   assert.match(desktop, /hidden md:sticky md:top-2 md:z-20 md:grid/);
   assert.match(desktop, /onClick=\{saveDraft\}/);
   assert.match(desktop, /onClick=\{publish\}/);
-  assert.match(desktop, /disabled=\{heroImagePending \|\| !isOwner \|\| storefrontDraftBusy \|\| storefrontPublishBusy\}/);
+  assert.match(desktop, /disabled=\{heroImagePending \|\| !isOwner \|\| storefrontDraftBusy \|\| storefrontPublishBusy \|\| versionRestoreBusy\}/);
+  assert.match(desktop, /disabled=\{heroImagePending \|\| storefrontDraftBusy \|\| storefrontPublishBusy \|\| versionRestoreBusy\}/);
   assert.match(source, /if \(!isOwner \|\| typeof onPublishStorefront !== 'function'/);
   assert.match(source, /if \(localDesignDirtyRef\.current/);
+  assert.match(source, /versionRestoreInFlightRef\.current=true/);
+  assert.match(source, /versionRestoreInFlightRef\.current=false/);
 });
