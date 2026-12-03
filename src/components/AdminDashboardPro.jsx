@@ -2175,6 +2175,16 @@ export default function AdminDashboardPro({
   const [newCatName, setNewCatName] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
   const categoryPhotoRequestRef = useRef({ create: 0, edit: 0 });
+  const categoryPhotoPendingRef = useRef({ create: false, edit: false });
+  const [categoryPhotoPending, setCategoryPhotoPending] = useState({ create: false, edit: false });
+  const setCategoryPhotoBusy = (slot, busy) => {
+    categoryPhotoPendingRef.current[slot] = busy;
+    setCategoryPhotoPending(current => ({ ...current, [slot]: busy }));
+  };
+  const cancelCategoryPhoto = slot => {
+    categoryPhotoRequestRef.current[slot]++;
+    setCategoryPhotoBusy(slot, false);
+  };
   const [newCatIcon, setNewCatIcon] = useState('Shirt');
   const [newCatImage, setNewCatImage] = useState('');
   const [selectedParentId, setSelectedParentId] = useState('');
@@ -3364,40 +3374,37 @@ export default function AdminDashboardPro({
     const slot = isEditing ? 'edit' : 'create';
     const request = ++categoryPhotoRequestRef.current[slot];
     const isCurrent = () => categoryPhotoRequestRef.current[slot] === request;
-
+    setCategoryPhotoBusy(slot, true);
     try {
       await validateImageFile(file, MAX_PRODUCT_IMAGE_BYTES);
       if (!isCurrent()) return;
       const optimized=await optimizeProductImage(file);
       if (!isCurrent()) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (!isCurrent()) return;
-        const result = typeof reader.result === 'string' ? reader.result : '';
-        if (!result || !isValidImageDataUrl(result, MAX_PRODUCT_IMAGE_BYTES)) {
-          alert('ფოტოს შიგთავსის შემოწმება ვერ მოხერხდა. აირჩიეთ სწორი JPG, PNG, WEBP ან GIF.');
-          input.value = '';
-          return;
-        }
-        if (isEditing) setEditCatImage(result);
-        else setNewCatImage(result);
-        input.value = '';
-      };
-      reader.onerror = () => {
-        if (!isCurrent()) return;
-        alert('ფოტოს წაკითხვა ვერ მოხერხდა. სცადეთ სხვა ფაილი.');
-        input.value = '';
-      };
-      reader.readAsDataURL(optimized);
-    } catch (error) {
+      const result = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('ფოტოს წაკითხვა ვერ მოხერხდა. სცადეთ სხვა ფაილი.'));
+        reader.onabort = () => reject(new Error('ფოტოს წაკითხვა შეწყდა.'));
+        reader.readAsDataURL(optimized);
+      });
       if (!isCurrent()) return;
-      alert(error.message || 'ფოტოს ატვირთვა ვერ მოხერხდა.');
-      input.value = '';
+      if (!result || !isValidImageDataUrl(result, MAX_PRODUCT_IMAGE_BYTES)) throw new Error('ფოტოს შიგთავსის შემოწმება ვერ მოხერხდა. აირჩიეთ სწორი JPG, PNG, WEBP ან GIF.');
+      if (isEditing) setEditCatImage(result);
+      else setNewCatImage(result);
+    } catch (error) {
+      if (isCurrent()) alert(error.message || 'ფოტოს ატვირთვა ვერ მოხერხდა.');
+    } finally {
+      if (isCurrent()) {
+        input.value = '';
+        setCategoryPhotoBusy(slot, false);
+      }
     }
   };
 
   const handleAddCategory = (e) => {
     e.preventDefault();
+    if (categoryPhotoPendingRef.current.create || storefrontDraftBusy || storefrontPublishBusy) return;
+    if (safeCategories.length >= 100) return alert('მაქსიმუმ 100 კატეგორია და სუბკატეგორიაა შესაძლებელი.');
     const cleanName = String(newCatName || '').trim();
     if (cleanName.length < 2 || cleanName.length > 60) {
       alert('კატეგორიის სახელი უნდა შეიცავდეს 2-დან 60 სიმბოლომდე.');
@@ -3425,7 +3432,7 @@ export default function AdminDashboardPro({
     };
 
     persistCategoryList([...safeCategories, newCatObj]);
-    categoryPhotoRequestRef.current.create++;
+    cancelCategoryPhoto('create');
     setNewCatName('');
     setNewCatImage('');
     setSelectedParentId('');
@@ -3434,6 +3441,7 @@ export default function AdminDashboardPro({
   };
 
   const handleSaveEditedCategory = (catId) => {
+    if (categoryPhotoPendingRef.current.edit || storefrontDraftBusy || storefrontPublishBusy || editingCatId !== catId) return;
     const existing = safeCategories.find(category => category.id === catId);
     const cleanName = String(editCatName || '').trim();
     if (!existing) {
@@ -3463,7 +3471,7 @@ export default function AdminDashboardPro({
       : category
     );
     persistCategoryList(updatedCategories);
-    categoryPhotoRequestRef.current.edit++;
+    cancelCategoryPhoto('edit');
     setEditingCatId(null);
     setEditCatName('');
     setEditCatImage('');
@@ -5657,7 +5665,9 @@ export default function AdminDashboardPro({
   const orderProductWorkspace = sections => studioAppearance ? [sections[1], sections[0]] : sections;
   const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(currentAdminNavigationItem?.label || 'მართვის პანელი');
   const currentAdminNavigationGroup = adminNavigationGroups.find(group => group.items.some(tab => tab.id === visibleAdminTab));
-  const showStorefrontActions = hasSettingsPermission && ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab);
+  const categoryWorkspaceActive = visibleAdminTab === 'categories' || adminContentTab === 'categories';
+  const categoryHasUnappliedEdits = categoryWorkspaceActive && (Boolean(editingCatId) || Boolean(newCatName.trim()) || Boolean(newCatImage) || categoryPhotoPending.create || categoryPhotoPending.edit);
+  const showStorefrontActions = hasSettingsPermission && (categoryWorkspaceActive || ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab));
 
   return (
     <div className="admin-dashboard-pro admin-dashboard-shell flex flex-col lg:flex-row gap-6 sm:gap-8 w-full pb-16 items-start px-2 sm:px-0" style={isOwner ? adminVisualStyle : staffWorkspaceVisualStyle} data-admin-visual-design="enabled" data-admin-video-layout="v1" data-admin-appearance={isOwner && adminAppearanceMode === 'saved' ? 'saved' : 'studio'}>
@@ -5753,7 +5763,7 @@ export default function AdminDashboardPro({
               <button
                 type="button"
                 onClick={() => { if (typeof onSaveStorefrontDraft === 'function') onSaveStorefrontDraft(); }}
-                disabled={storefrontDraftBusy || storefrontPublishBusy || typeof onSaveStorefrontDraft !== 'function'}
+                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || typeof onSaveStorefrontDraft !== 'function'}
                 className="min-w-0 rounded-xl bg-slate-700 px-2.5 py-2.5 text-[11px] font-black leading-snug text-white transition hover:bg-slate-600 disabled:cursor-wait disabled:opacity-50 sm:px-4 sm:text-xs"
               >
                 {storefrontDraftBusy ? 'მონახაზის შენახვა...' : 'მონახაზის შენახვა'}
@@ -5763,7 +5773,7 @@ export default function AdminDashboardPro({
               <button
                 type="button"
                 onClick={() => { if (typeof onPublishStorefront === 'function') onPublishStorefront(); }}
-                disabled={storefrontDraftBusy || storefrontPublishBusy || typeof onPublishStorefront !== 'function'}
+                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || typeof onPublishStorefront !== 'function'}
                 className="min-w-0 rounded-xl bg-emerald-500 px-2.5 py-2.5 text-[11px] font-black leading-snug text-slate-950 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-50 sm:px-4 sm:text-xs"
               >
                 {storefrontPublishBusy ? 'გამოქვეყნება...' : 'ცვლილებების გამოქვეყნება'}
@@ -8105,7 +8115,26 @@ export default function AdminDashboardPro({
         )}
 
         {(visibleAdminTab === 'categories' || adminContentTab === 'categories') && (
-          <div className="admin-category-manager space-y-4">
+          <div className="admin-category-manager space-y-4" data-category-studio-ultra="true">
+            <style>{`
+              [data-category-studio-ultra] .gs-category-workflow {display:grid;gap:8px;padding:12px;border:1px solid var(--av-border,#ccd8d4);border-radius:14px;background:var(--av-surface,#fff);box-shadow:0 3px 0 rgba(20,48,40,.10),0 8px 20px rgba(20,48,40,.08);min-width:0;}
+              [data-category-studio-ultra] .gs-category-steps {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px;}
+              [data-category-studio-ultra] .gs-category-steps > div {padding:9px;border:1px solid var(--av-border,#ccd8d4);border-radius:9px;background:var(--av-inset,#edf4f0);overflow-wrap:anywhere;box-shadow:inset 0 1px 3px rgba(20,48,40,.10);}
+              [data-category-studio-ultra] .gs-category-steps b {display:block;font-size:13px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-steps span {display:block;font-size:11px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-workflow p {overflow-wrap:anywhere;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-photo-pending {padding:8px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;font-size:12px;overflow-wrap:anywhere;}
+            `}</style>
+            <section className="gs-category-workflow" aria-label="კატეგორიების გამოქვეყნების ეტაპები">
+              <h3 className="text-sm font-black">Category Studio ULTRA</h3>
+              <div className="gs-category-steps">
+                <div><b>1 · რედაქტირება</b><span>დაამატეთ ან შეცვალეთ კატეგორია</span></div>
+                <div><b>2 · მონახაზი</b><span>შეინახეთ Supabase-ში</span></div>
+                <div><b>3 · გამოქვეყნება</b><span>მომხმარებლებისთვის ხილული</span></div>
+              </div>
+              <p role="status" className="text-xs">{categoryPhotoPending.create || categoryPhotoPending.edit ? 'ფოტო მუშავდება — შენახვა დროებით შეჩერებულია.' : categoryHasUnappliedEdits ? 'ჯერ დაასრულეთ ან გააუქმეთ მიმდინარე რედაქტირება.' : storefrontDraftBusy ? 'მონახაზი ინახება…' : storefrontPublishBusy ? 'გამოქვეყნება მიმდინარეობს…' : hasSettingsPermission ? 'შენახვისა და გამოქვეყნების მოქმედებები გვერდის ზედა ნაწილშია.' : 'სერვერზე შენახვისთვის საჭიროა პარამეტრების მართვის უფლება.'}</p>
+              {!isOwner&&<p className="text-xs">გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია.</p>}
+            </section>
             <div className="admin-category-entry-surface min-w-0 border space-y-4">
               <h3 className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <FolderTree className="w-5 h-5 text-emerald-400" /> {adminVisualDesign.content.categoriesCreateTitle === 'ახალი მთავარი კატეგორიის ან სუბკატეგორიის დამატება (ფოტოს ატვირთვა კომპიუტერიდან/მობილურიდან)' ? 'ახალი კატეგორიის დამატება' : adminVisualDesign.content.categoriesCreateTitle}
@@ -8138,15 +8167,16 @@ export default function AdminDashboardPro({
                   <input 
                     type="file" 
                     accept="image/jpeg,image/png,image/webp,image/gif" 
-                    id="admin-category-create-photo" onChange={e => handleCategoryFileChange(e, false)} 
+                    id="admin-category-create-photo" disabled={categoryPhotoPending.create || storefrontDraftBusy || storefrontPublishBusy} onChange={e => handleCategoryFileChange(e, false)} 
                     className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" 
                   />
+                  {categoryPhotoPending.create && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
                   {newCatImage && (
                     <div className="relative w-24 h-24 bg-slate-900 border border-emerald-500/30 rounded-2xl p-1.5 mt-3 shadow-lg">
                       <AdminThumbnail data-admin-pro-category-photo="true" src={newCatImage} alt="ახალი კატეგორიის ფოტო" className="w-full h-full object-cover rounded-xl" />
                       <button 
                         type="button" 
-                        aria-label="ახალი ფოტოს წაშლა" onClick={() => { categoryPhotoRequestRef.current.create++; setNewCatImage(''); }} 
+                        aria-label="ახალი ფოტოს წაშლა" onClick={() => { cancelCategoryPhoto('create'); setNewCatImage(''); }} 
                         className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-6 h-6 text-xs font-black flex items-center justify-center shadow cursor-pointer"
                       >
                         ×
@@ -8155,7 +8185,8 @@ export default function AdminDashboardPro({
                   )}
                 </div>
 
-                <button type="submit" className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black p-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer">{adminVisualDesign.content.categoriesSubmitLabel}</button>
+                <button type="submit" disabled={categoryPhotoPending.create || storefrontDraftBusy || storefrontPublishBusy} className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black p-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer disabled:opacity-50">{adminVisualDesign.content.categoriesSubmitLabel}</button>
+                <button type="button" onClick={()=>{cancelCategoryPhoto('create');setNewCatName('');setNewCatImage('');setSelectedParentId('');}} className="min-h-11 w-full rounded-xl border border-slate-600 text-xs font-bold text-slate-300">ფორმის გასუფთავება</button>
               </form>
             </div>
 
@@ -8201,7 +8232,7 @@ export default function AdminDashboardPro({
                             <button type="button" onClick={() => moveCategory(parentCat.id, 1)} disabled={mainCategories[mainCategories.length - 1]?.id === parentCat.id} className="p-2 bg-slate-900 text-slate-300 border border-slate-700 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed" title="კატეგორიის ქვემოთ ჩამოწევა" aria-label={`კატეგორიის ${parentCat.name} ქვემოთ ჩამოწევა`}><ChevronDown className="w-4 h-4" /></button>
                             {!isEditingParent && (
                               <button 
-                                onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(parentCat.id); setEditCatName(parentCat.name); setEditCatIcon(parentCat.icon || 'Shirt'); setEditCatImage(displayImage || ''); }} 
+                                onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(parentCat.id); setEditCatName(parentCat.name); setEditCatIcon(parentCat.icon || 'Shirt'); setEditCatImage(displayImage || ''); }} 
                                 className="p-2 bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/20 rounded-xl cursor-pointer transition"
                                 type="button" aria-label={`კატეგორიის ${parentCat.name} რედაქტირება`} title="რედაქტირება"
                               >
@@ -8230,7 +8261,7 @@ export default function AdminDashboardPro({
                                 <input 
                                   type="file" 
                                   accept="image/jpeg,image/png,image/webp,image/gif" 
-                                  aria-label="ახალი კატეგორიის ფოტო" onChange={e => handleCategoryFileChange(e, true)} 
+                                  aria-label="ახალი კატეგორიის ფოტო" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onChange={e => handleCategoryFileChange(e, true)} 
                                   className="w-full text-slate-400 text-[10px] file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-amber-400 file:text-slate-950 file:font-black cursor-pointer"
                                 />
                               </div>
@@ -8245,14 +8276,15 @@ export default function AdminDashboardPro({
                     <option value="Watch">⌚ საათი</option>
                     <option value="Sparkles">✨ სხვა</option>
                               </select>
+                              {categoryPhotoPending.edit && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
                               {editCatImage && <div className="flex items-center gap-2 flex-wrap">
                                 <AdminThumbnail data-admin-pro-category-photo="true" src={editCatImage} alt="არჩეული კატეგორიის ფოტო" className="w-16 h-16 object-cover rounded-xl border border-slate-700" />
-                                <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
+                                <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
                               </div>}
                             </div>
                             <div className="flex justify-end gap-2 pt-1">
-                              <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(null); }} className="px-3 py-1.5 bg-slate-950 text-slate-400 rounded-xl font-bold text-xs">გაუქმება</button>
-                              <button type="button" data-admin-category-action="save" onClick={() => handleSaveEditedCategory(parentCat.id)} className="px-4 py-1.5 bg-amber-400 text-slate-950 rounded-xl font-black text-xs">შენახვა</button>
+                              <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(null); }} className="px-3 py-1.5 bg-slate-950 text-slate-400 rounded-xl font-bold text-xs">გაუქმება</button>
+                              <button type="button" data-admin-category-action="save" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onClick={() => handleSaveEditedCategory(parentCat.id)} className="px-4 py-1.5 bg-amber-400 text-slate-950 rounded-xl font-black text-xs">შენახვა</button>
                             </div>
                           </div>
                         )}
@@ -8276,7 +8308,7 @@ export default function AdminDashboardPro({
                                       <button type="button" onClick={() => moveCategory(sub.id, 1)} disabled={subCats[subCats.length - 1]?.id === sub.id} className="p-1.5 bg-slate-900 text-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed" title="სუბკატეგორიის ქვემოთ ჩამოწევა" aria-label={`სუბკატეგორიის ${sub.name} ქვემოთ ჩამოწევა`}><ChevronDown className="w-3.5 h-3.5" /></button>
                                       {!isEditingSub && (
                                         <button 
-                                          onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(sub.id); setEditCatName(sub.name); setEditCatIcon(sub.icon || 'Shirt'); setEditCatImage(subImg || ''); }} 
+                                          onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(sub.id); setEditCatName(sub.name); setEditCatIcon(sub.icon || 'Shirt'); setEditCatImage(subImg || ''); }} 
                                           className="p-1.5 bg-slate-900 text-amber-400 rounded-lg cursor-pointer"
                                           type="button" aria-label={`სუბკატეგორიის ${sub.name} რედაქტირება`} title="სუბკატეგორიის რედაქტირება"
                                         >
@@ -8301,7 +8333,7 @@ export default function AdminDashboardPro({
                                         <input 
                                           type="file" 
                                           accept="image/jpeg,image/png,image/webp,image/gif" 
-                                          aria-label="ახალი კატეგორიის ფოტო" onChange={e => handleCategoryFileChange(e, true)} 
+                                          aria-label="ახალი კატეგორიის ფოტო" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onChange={e => handleCategoryFileChange(e, true)} 
                                           className="w-full text-slate-400 text-[10px] file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-amber-400 file:text-slate-950 file:font-black cursor-pointer"
                                         />
                                       </div>
@@ -8315,14 +8347,15 @@ export default function AdminDashboardPro({
                     <option value="Watch">⌚ საათი</option>
                     <option value="Sparkles">✨ სხვა</option>
                               </select>
+                              {categoryPhotoPending.edit && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
                               {editCatImage && <div className="flex items-center gap-2 flex-wrap">
                                 <AdminThumbnail data-admin-pro-category-photo="true" src={editCatImage} alt="არჩეული კატეგორიის ფოტო" className="w-16 h-16 object-cover rounded-xl border border-slate-700" />
-                                <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
+                                <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
                               </div>}
                             </div>
                                       <div className="flex justify-end gap-2">
-                                        <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(null); }} className="px-2.5 py-1 bg-slate-950 text-slate-400 rounded-lg text-[10px]">გაუქმება</button>
-                                        <button type="button" data-admin-category-action="save" onClick={() => handleSaveEditedCategory(sub.id)} className="px-3 py-1 bg-amber-400 text-slate-950 rounded-lg font-black text-[10px]">შენახვა</button>
+                                        <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(null); }} className="px-2.5 py-1 bg-slate-950 text-slate-400 rounded-lg text-[10px]">გაუქმება</button>
+                                        <button type="button" data-admin-category-action="save" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onClick={() => handleSaveEditedCategory(sub.id)} className="px-3 py-1 bg-amber-400 text-slate-950 rounded-lg font-black text-[10px]">შენახვა</button>
                                       </div>
                                     </div>
                                   )}
