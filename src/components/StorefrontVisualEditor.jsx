@@ -237,6 +237,9 @@ const STOREFRONT_EDITOR_GROUP_SEARCH = Object.freeze({
   custom: 'საკუთარი სექციების კონსტრუქტორი ელემენტები დამატება custom builder'
 });
 
+// Presentation-only filter: never changes the design, history or publication state.
+const QUICK_STUDIO_GROUPS = Object.freeze(['headings', 'campaigns', 'theme', 'image', 'sections']);
+
 export default function StorefrontVisualEditor({
   siteSettings = {},
   setSiteSettings,
@@ -271,9 +274,15 @@ export default function StorefrontVisualEditor({
   const historyIndexRef = useRef(0);
   const customIdCounter = useRef(0);
   const [previewMode, setPreviewMode] = useState('desktop');
+  const [studioMode, setStudioMode] = useState('pro');
   const [controlSearch, setControlSearch] = useState('');
   const controlSearchQuery = controlSearch.trim().toLocaleLowerCase('ka-GE');
-  const isControlGroupVisible = key => campaignOnly ? key==='campaigns' : !controlSearchQuery || STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
+  const isControlGroupVisible = key => {
+    if (campaignOnly) return key === 'campaigns';
+    // Searching intentionally includes advanced groups in either mode.
+    if (controlSearchQuery) return STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
+    return studioMode === 'pro' || QUICK_STUDIO_GROUPS.includes(key);
+  };
   const controlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).length;
   const visibleControlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).filter(isControlGroupVisible).length;
   const jumpToWorkspace = (event, key) => {
@@ -1135,6 +1144,21 @@ export default function StorefrontVisualEditor({
         <p data-admin-shopping-draft role="status" className="text-xs leading-5 text-slate-300">მონახაზი: {draftShoppingEnabled?'ორი რეჟიმი':'ძველი დიზაინი'}. {draftShoppingEnabled!==publishedShoppingEnabled?'გამოქვეყნებული დიზაინი ჯერ არ შეცვლილა. ':''}{isOwner?'შეინახეთ მონახაზი და დააჭირეთ გამოქვეყნებას. ამ მოქმედებას ახალი Deployment არ სჭირდება; ღია გვერდებზე განახლება შეიძლება დაყოვნდეს.':'რეჟიმების შეცვლა და გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია.'}</p>
         <p className="text-[11px] leading-5 text-slate-400">ეს არჩევანი თიშავს მხოლოდ ახალ შოპინგის რეჟიმებს. სხვა დიზაინის ისტორიული ვერსიის აღსადგენად გამოიყენეთ ქვემოთ არსებული ვერსიების ისტორია. გამოქვეყნება მოიცავს მთელ მიმდინარე მონახაზს.</p>
       </section>}
+      {!campaignOnly && <div className="gs-studio-local-toolbar gs-studio-mode-picker" role="group" aria-label="რედაქტირების რეჟიმი">
+        <div className="gs-studio-mode-heading">
+          <h3 className="text-sm font-bold">რედაქტირების რეჟიმი</h3>
+          <p className="text-xs">აირჩიეთ თქვენთვის მოსახერხებელი სამუშაო სივრცე.</p>
+        </div>
+        <button type="button" data-gs-studio-mode="quick" aria-pressed={studioMode === 'quick'} onClick={() => setStudioMode('quick')}>
+          <Layout aria-hidden="true" className="h-4 w-4 shrink-0"/>
+          <span><strong>მარტივი</strong><small>{QUICK_STUDIO_GROUPS.length} ძირითადი ჯგუფი</small></span>
+        </button>
+        <button type="button" data-gs-studio-mode="pro" aria-pressed={studioMode === 'pro'} onClick={() => setStudioMode('pro')}>
+          <Palette aria-hidden="true" className="h-4 w-4 shrink-0"/>
+          <span><strong>PRO</strong><small>{controlGroupCount} სრული ჯგუფი</small></span>
+        </button>
+        <p className="gs-studio-selection-note" role="status">{studioMode === 'quick' ? 'მარტივი რეჟიმი: ტექსტები, აქციები, ფერები, ფოტო და სექციები. ძებნა ყველა ჯგუფში მუშაობს.' : 'PRO რეჟიმი: ყველა ჯგუფი, დეტალური ზომები და საკუთარი სექციების კონსტრუქტორი.'} რეჟიმის შეცვლა მონახაზს არ ცვლის.</p>
+      </div>}
       <nav className="admin-unified-editor-jumps" aria-label="ვიზუალური რედაქტორის სწრაფი გადასვლები">
         {[[ 'controls','პარამეტრები' ],['preview','წინასწარი ნახვა']].map(([key,label]) => (
           <button key={key} type="button" onClick={event => jumpToWorkspace(event,key)}>{label}</button>
@@ -1227,6 +1251,36 @@ export default function StorefrontVisualEditor({
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-selection-note {
           flex: 1 1 100%; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
         }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
+          display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px;
+          padding: 10px; margin-block-end: 0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-heading,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > .gs-studio-selection-note {
+          grid-column: 1 / -1; min-inline-size: 0; margin: 0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-heading p {
+          color: var(--av-muted,#526574); line-height: 1.5;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button {
+          justify-content: flex-start; text-align: start; min-height: 56px;
+          padding: 8px 10px; gap: 8px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button > span {
+          min-inline-size: 0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button :is(strong,small) {
+          display: block; color: inherit !important; -webkit-text-fill-color: currentColor !important;
+          overflow-wrap: break-word;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button small {
+          font-size: 11px; font-weight: 500; line-height: 1.4;
+        }
+        @container (max-width: 280px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
+            grid-template-columns: minmax(0,1fr);
+          }
+        }
         @container (min-width: 960px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] {
             grid-template-columns: minmax(280px,340px) minmax(0,1fr);
@@ -1250,7 +1304,7 @@ export default function StorefrontVisualEditor({
           <div hidden={campaignOnly} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3">
             <label htmlFor="gs-visual-editor-control-search" className="block text-xs font-bold text-slate-200">პარამეტრების ჯგუფების ძებნა</label>
             <input id="gs-visual-editor-control-search" type="search" value={controlSearch} onChange={event => setControlSearch(event.target.value)} placeholder="მაგალითად: ფერები, ტექსტი, ფოტო…" className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-slate-600 bg-slate-950 px-3 py-2 text-base text-white placeholder:text-slate-500" />
-            <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / {controlGroupCount} ჯგუფი · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
+            <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / {controlGroupCount} ჯგუფი · {controlSearchQuery ? 'ძებნა ყველა ჯგუფში' : studioMode === 'quick' ? 'მარტივი რეჟიმი' : 'PRO რეჟიმი'} · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
             {visibleControlGroupCount === 0 && <p role="status" className="mt-2 text-xs text-amber-200">ჯგუფი ვერ მოიძებნა.</p>}
           </div>
           <section className="rounded-2xl border border-emerald-400/25 bg-slate-900/90 p-4 space-y-3" aria-label="Preview ელემენტის არჩევა">
