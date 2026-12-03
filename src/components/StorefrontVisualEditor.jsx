@@ -239,6 +239,14 @@ const STOREFRONT_EDITOR_GROUP_SEARCH = Object.freeze({
 
 // Presentation-only filter: never changes the design, history or publication state.
 const QUICK_STUDIO_GROUPS = Object.freeze(['headings', 'campaigns', 'theme', 'image', 'sections']);
+// Preview width is a local canvas cap, not a persisted responsive setting.
+const STUDIO_PREVIEW_WIDTHS = Object.freeze({
+  desktop: ['auto', '960', '1280', '1440'],
+  tablet: ['600', '768', '820'],
+  mobile: ['320', '375', '390', '420']
+});
+const STUDIO_DEFAULT_WIDTHS = Object.freeze({ desktop: 'auto', tablet: '820', mobile: '420' });
+const STUDIO_DEVICE_NAMES = Object.freeze({ desktop: 'კომპიუტერი', tablet: 'ტაბლეტი', mobile: 'მობილური' });
 
 export default function StorefrontVisualEditor({
   siteSettings = {},
@@ -274,15 +282,40 @@ export default function StorefrontVisualEditor({
   const historyIndexRef = useRef(0);
   const customIdCounter = useRef(0);
   const [previewMode, setPreviewMode] = useState('desktop');
+  const [previewWidths, setPreviewWidths] = useState(() => ({ ...STUDIO_DEFAULT_WIDTHS }));
+  const previewFrameRef = useRef(null);
+  const [renderedPreviewWidth, setRenderedPreviewWidth] = useState(null);
+  const chosenPreviewWidth = previewWidths[previewMode];
+  const previewWidthCap = campaignOnly
+    ? (previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%')
+    : chosenPreviewWidth === 'auto' ? '100%' : chosenPreviewWidth + 'px';
+  const changePreviewWidth = value => {
+    if (!STUDIO_PREVIEW_WIDTHS[previewMode].includes(value)) return;
+    setPreviewWidths(current => ({ ...current, [previewMode]: value }));
+  };
+  useEffect(() => {
+    if (campaignOnly || !previewFrameRef.current) return;
+    const frame = previewFrameRef.current;
+    const measure = () => {
+      const width = Math.round(frame.getBoundingClientRect().width);
+      setRenderedPreviewWidth(previous => previous === width ? previous : width);
+    };
+    measure();
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(frame);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [campaignOnly, previewMode, chosenPreviewWidth]);
   const [studioMode, setStudioMode] = useState('pro');
   const [controlSearch, setControlSearch] = useState('');
   const controlSearchQuery = controlSearch.trim().toLocaleLowerCase('ka-GE');
-  const isControlGroupVisible = key => {
-    if (campaignOnly) return key === 'campaigns';
-    // Searching intentionally includes advanced groups in either mode.
-    if (controlSearchQuery) return STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
-    return studioMode === 'pro' || QUICK_STUDIO_GROUPS.includes(key);
-  };
+  // Searching intentionally includes advanced groups in either mode.
+  const isControlGroupVisible = key => campaignOnly ? key==='campaigns'
+    : controlSearchQuery ? STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery)
+    : studioMode === 'pro' || QUICK_STUDIO_GROUPS.includes(key);
   const controlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).length;
   const visibleControlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).filter(isControlGroupVisible).length;
   const jumpToWorkspace = (event, key) => {
@@ -1276,7 +1309,41 @@ export default function StorefrontVisualEditor({
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker > button small {
           font-size: 11px; font-weight: 500; line-height: 1.4;
         }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel {
+          display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+          gap: 8px; align-items: center; padding: 10px; margin-block-end: 10px;
+          border: 1px solid var(--av-border,#d1dce4); border-radius: 12px;
+          color: var(--av-text,#172b38); background: var(--av-surface,#fff);
+          box-shadow: 0 2px 0 rgba(15,23,42,.08), 0 6px 14px rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel > label {
+          min-inline-size: 0; font-size: 12px; font-weight: 700; line-height: 1.5;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel select {
+          display: block; width: 100%; min-inline-size: 0; min-height: 44px;
+          margin-block-start: 4px; padding: 6px 8px; border-radius: 8px;
+          border: 1px solid var(--av-border,#d1dce4);
+          background: var(--av-inset,#edf3f6); color: var(--av-text,#172b38);
+          font-size: 16px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel select:focus-visible {
+          outline: 2px solid var(--av-focus,#126b59); outline-offset: 2px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-reading {
+          min-inline-size: 0; padding: 8px; border-radius: 8px; line-height: 1.5;
+          background: var(--av-inset,#edf3f6); box-shadow: inset 0 1px 3px rgba(15,23,42,.08);
+          overflow-wrap: break-word;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-reading strong {
+          display: block; font-size: 17px; font-variant-numeric: tabular-nums;
+          color: var(--av-text,#172b38) !important; -webkit-text-fill-color: currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel > p {
+          grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5;
+          color: var(--av-muted,#526574);
+        }
         @container (max-width: 280px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
             grid-template-columns: minmax(0,1fr);
           }
@@ -1687,6 +1754,19 @@ export default function StorefrontVisualEditor({
               </div>
             </div>
           </div>
+          {!campaignOnly && <div className="gs-studio-viewport-panel" aria-label="Preview-ის ეკრანის ზომა">
+            <label>Preview-ის მაქსიმალური სიგანე
+              <select data-gs-preview-width value={chosenPreviewWidth} onChange={event => changePreviewWidth(event.target.value)}>
+                {STUDIO_PREVIEW_WIDTHS[previewMode].map(width => <option key={width} value={width}>{width === 'auto' ? 'ხელმისაწვდომი სიგანე' : width+' px'}</option>)}
+              </select>
+            </label>
+            <div className="gs-studio-viewport-reading">
+              <span className="text-xs">რეალური სიგანე</span>
+              <strong data-gs-preview-measured-width>{renderedPreviewWidth === null ? '—' : renderedPreviewWidth+' px'}</strong>
+              <span className="text-xs">{STUDIO_DEVICE_NAMES[previewMode]}</span>
+            </div>
+            <p>{previewMode === 'desktop' ? 'სტილის ცვლილებები საერთო დიზაინზე აისახება.' : 'ფერების, ზომებისა და ელემენტების ინდივიდუალური სტილი ამ მოწყობილობის რეჟიმში იცვლება.'} Preview-ის სიგანის არჩევა მონახაზს არ ცვლის. ვიწრო ეკრანზე ჩვენება ხელმისაწვდომ სივრცეს ერგება.</p>
+          </div>}
           {!campaignOnly && <div className="gs-studio-local-toolbar gs-studio-preview-tools" role="group" aria-label="Preview-ის სწრაფი მართვა">
             <button type="button" aria-pressed={selectionMode} onClick={() => { setSelectionMode(value => !value); setSelectedElement(null); }}><MousePointer2 aria-hidden="true" className="h-4 w-4 shrink-0"/>{selectionMode ? 'არჩევის დასრულება' : 'ელემენტის არჩევა'}</button>
             <button type="button" onClick={event => jumpToWorkspace(event,'controls')}><Layout aria-hidden="true" className="h-4 w-4 shrink-0"/> პარამეტრებზე გადასვლა</button>
@@ -1772,7 +1852,7 @@ export default function StorefrontVisualEditor({
               outline: 2px solid #34d399 !important; outline-offset: 3px; position: relative; z-index: 3;
             }
           `}</style>
-          <div data-gs-storefront-theme={storefrontThemeScope(previewDesign)} data-gs-storefront-viewport={storefrontThemeScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${storefrontThemeScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%' }}>
+          <div ref={previewFrameRef} data-gs-storefront-theme={storefrontThemeScope(previewDesign)} data-gs-storefront-viewport={storefrontThemeScope(previewDesign) ? previewMode : undefined} onClickCapture={handlePreviewSelect} onKeyDownCapture={handlePreviewKeyDown} tabIndex={selectionMode ? 0 : undefined} aria-label={selectionMode ? 'საიტის Preview — ელემენტის არჩევა; გამოსასვლელად Escape' : undefined} data-visual-editor-selected={selectedElement?.id || ''} className={`${previewMode === 'mobile' ? 'geostore-fashion-store gs-visual-preview-frame gs-visual-preview-frame--mobile mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl' : 'geostore-fashion-store gs-visual-preview-frame mx-auto overflow-hidden rounded-2xl border border-slate-600 bg-stone-100 shadow-2xl'}${storefrontThemeScope(previewDesign) && previewMode === 'tablet' ? ' gs-visual-preview-frame--tablet' : ''}${selectionMode ? ' gs-visual-select-mode' : ''}`} style={{ ...previewStyle, maxWidth: previewWidthCap }}>
             {!campaignOnly&&<Header
               visualEditorViewport={previewMode}
               siteSettings={{ ...(siteSettings || {}), visualDesign: previewDesign }}
