@@ -370,6 +370,10 @@ export default function StorefrontVisualEditor({
   const [design, setDesign] = useState(initialDesign);
   const designRef = useRef(initialDesign);
   const localDesignDirtyRef = useRef(false);
+  const [localDraftDirty,setLocalDraftDirty]=useState(false);
+  const [localDraftOperation,setLocalDraftOperation]=useState('');
+  const [lastLocalDraftSave,setLastLocalDraftSave]=useState(null);
+  const versionRestoreInFlightRef=useRef(false);
   const localEditRevisionRef = useRef(0);
   const pendingTextEditsRef = useRef({});
   const draftSaveInFlightRef = useRef(false);
@@ -438,6 +442,9 @@ export default function StorefrontVisualEditor({
   const [versionHistory, setVersionHistory] = useState([]);
   const [versionHistoryLoading, setVersionHistoryLoading] = useState(false);
   const [versionHistoryError, setVersionHistoryError] = useState('');
+  const [versionSearch,setVersionSearch]=useState('');
+  const versionSearchKey=versionSearch.trim().toLocaleLowerCase('ka-GE');
+  const filteredVersionHistory=versionHistory.filter(version=>!versionSearchKey||String(version.version_label||'').toLocaleLowerCase('ka-GE').includes(versionSearchKey));
   const [selectedVersionId, setSelectedVersionId] = useState('');
   const [selectedVersionSnapshot, setSelectedVersionSnapshot] = useState(null);
   const [versionRestoreBusy, setVersionRestoreBusy] = useState(false);
@@ -486,16 +493,23 @@ export default function StorefrontVisualEditor({
 
   const restoreSelectedStorefrontVersion = async () => {
     if (heroImagePendingRef.current) return setSaveMessage('ფოტო ჯერ იტვირთება. დაელოდეთ ჩატვირთვის დასრულებას.');
-    if (!selectedVersionId || !selectedVersionSnapshot?.snapshot || typeof onRestoreStorefrontVersion !== 'function' || versionRestoreBusy) return;
+    if (!selectedVersionId || !selectedVersionSnapshot?.snapshot || typeof onRestoreStorefrontVersion !== 'function' || versionRestoreBusy || versionRestoreInFlightRef.current || storefrontDraftBusy || storefrontPublishBusy || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (localDesignDirtyRef.current) {
+      setSaveMessage('შეუნახავი ცვლილებებია. ჯერ შეინახეთ მონახაზი და შემდეგ აღადგინეთ ვერსია.');
+      return;
+    }
     const label = selectedVersionSnapshot.version_label || 'არჩეული ვერსია';
     if (!window.confirm('გსურთ „' + label + '“-ის მონახაზში აღდგენა? გამოქვეყნებული საიტი უცვლელი დარჩება.')) return;
+    versionRestoreInFlightRef.current=true;
     setVersionRestoreBusy(true);
+    setLocalDraftOperation('restore');
     try {
       const restored = await onRestoreStorefrontVersion(selectedVersionId, selectedVersionSnapshot.snapshot);
       if (restored === true) {
         const restoredDesign = normalizeStorefrontVisualDesign(selectedVersionSnapshot.snapshot?.siteSettings?.visualDesign);
         designRef.current = restoredDesign;
         localDesignDirtyRef.current = false;
+        setLocalDraftDirty(false);
         pendingTextEditsRef.current = {};
         localEditRevisionRef.current += 1;
         historyRef.current = [restoredDesign];
@@ -504,10 +518,17 @@ export default function StorefrontVisualEditor({
         setHistoryIndex(0);
         setDesign(restoredDesign);
         setSelectedElement(null);
+        setLastLocalDraftSave(Date.now());
         setSaveMessage('ძველი ვერსია მონახაზში აღდგა. გამოსაჩენად ცალკე გამოაქვეყნეთ.');
+      } else {
+        setSaveMessage('ვერსიის აღდგენა არ დადასტურდა. გადაამოწმეთ მონახაზის მდგომარეობა და სცადეთ ხელახლა.');
       }
+    } catch {
+      setSaveMessage('ვერსიის აღდგენა ვერ მოხერხდა. გადაამოწმეთ მონახაზის მდგომარეობა და სცადეთ ხელახლა.');
     } finally {
+      versionRestoreInFlightRef.current=false;
       setVersionRestoreBusy(false);
+      setLocalDraftOperation('');
     }
   };
 
@@ -544,9 +565,11 @@ export default function StorefrontVisualEditor({
   }, [selectedVersionSnapshot, safeCategories, safeBanners, siteSettings]);
 
   const commitDesign = nextValue => {
+    if (versionRestoreInFlightRef.current) return;
     const next = normalizeStorefrontVisualDesign(nextValue);
     designRef.current = next;
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     const nextHistory = [...historyRef.current.slice(0, historyIndexRef.current + 1), next].slice(-40);
     historyRef.current = nextHistory;
@@ -610,9 +633,11 @@ export default function StorefrontVisualEditor({
   };
 
   const updateSiteText = (key, value) => {
+    if (versionRestoreInFlightRef.current) return;
     // Text changes must obey the same save-before-publish guard as visual styles.
     // Otherwise a text-only edit could be published without saving the draft.
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     pendingTextEditsRef.current = { ...pendingTextEditsRef.current, [key]: value };
     if (typeof setSiteSettings === 'function') setSiteSettings(current => ({ ...(current || {}), [key]: value }));
@@ -816,7 +841,7 @@ export default function StorefrontVisualEditor({
   const handleFlashBannerFileChange = event => {
     const file=event.target.files?.[0];
     event.target.value='';
-    if(!file||heroImagePendingRef.current||draftSaveInFlightRef.current||publishInFlightRef.current||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy)return;
+    if(!file||heroImagePendingRef.current||draftSaveInFlightRef.current||publishInFlightRef.current||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy||versionRestoreInFlightRef.current)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<=0||file.size>FLASH_BANNER_MAX_BYTES){
       setSaveMessage('ბანერისთვის აირჩიეთ JPG, PNG ან WEBP, მაქსიმუმ 1 MB.');return;
     }
@@ -839,7 +864,7 @@ export default function StorefrontVisualEditor({
   };
 
   const handleHeroFileChange = event => {
-    if (heroImagePendingRef.current || draftSaveInFlightRef.current || publishInFlightRef.current || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy) {
+    if (heroImagePendingRef.current || draftSaveInFlightRef.current || publishInFlightRef.current || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy || versionRestoreInFlightRef.current) {
       event.target.value = '';
       return;
     }
@@ -890,12 +915,14 @@ export default function StorefrontVisualEditor({
   };
 
   const undo = () => {
+    if (versionRestoreInFlightRef.current) return;
     if (historyIndexRef.current <= 0) return;
     const nextIndex = historyIndexRef.current - 1;
     const next = historyRef.current[nextIndex];
     historyIndexRef.current = nextIndex;
     designRef.current = next;
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     setHistoryIndex(nextIndex);
     setDesign(next);
@@ -904,12 +931,14 @@ export default function StorefrontVisualEditor({
   };
 
   const redo = () => {
+    if (versionRestoreInFlightRef.current) return;
     if (historyIndexRef.current >= historyRef.current.length - 1) return;
     const nextIndex = historyIndexRef.current + 1;
     const next = historyRef.current[nextIndex];
     historyIndexRef.current = nextIndex;
     designRef.current = next;
     localDesignDirtyRef.current = true;
+    setLocalDraftDirty(true);
     localEditRevisionRef.current += 1;
     setHistoryIndex(nextIndex);
     setDesign(next);
@@ -1080,7 +1109,9 @@ export default function StorefrontVisualEditor({
   const saveDraft = async () => {
     if (heroImagePendingRef.current) return setSaveMessage('ფოტო ჯერ იტვირთება. დაელოდეთ ჩატვირთვის დასრულებას.');
     if (typeof onSaveStorefrontDraft !== 'function' || storefrontDraftBusy || storefrontPublishBusy || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (versionRestoreInFlightRef.current) return;
     draftSaveInFlightRef.current = true;
+    setLocalDraftOperation('save');
     const snapshotDesign = designRef.current;
     const snapshotRevision = localEditRevisionRef.current;
     const snapshot = { ...(siteSettings || {}), ...pendingTextEditsRef.current, visualDesign: snapshotDesign };
@@ -1094,11 +1125,14 @@ export default function StorefrontVisualEditor({
       return;
     } finally {
       draftSaveInFlightRef.current = false;
+      setLocalDraftOperation('');
     }
     const hasNewerLocalChanges = localEditRevisionRef.current !== snapshotRevision;
     if (saved === true && !hasNewerLocalChanges) {
       localDesignDirtyRef.current = false;
+      setLocalDraftDirty(false);
       pendingTextEditsRef.current = {};
+      setLastLocalDraftSave(Date.now());
     }
     setSaveMessage(saved === true
       ? (hasNewerLocalChanges
@@ -1110,12 +1144,14 @@ export default function StorefrontVisualEditor({
   const publish = async () => {
     if (heroImagePendingRef.current) return setSaveMessage('ფოტო ჯერ იტვირთება. დაელოდეთ ჩატვირთვის დასრულებას.');
     if (!isOwner || typeof onPublishStorefront !== 'function' || storefrontDraftBusy || storefrontPublishBusy || draftSaveInFlightRef.current || publishInFlightRef.current) return;
+    if (versionRestoreInFlightRef.current) return;
     if (localDesignDirtyRef.current) {
       setSaveMessage('დიზაინში შეუნახავი ცვლილებებია. ჯერ შეინახეთ მონახაზი და შემდეგ გამოაქვეყნეთ.');
       return;
     }
     if (!window.confirm('გსურთ მიმდინარე მთავარი გვერდის ცვლილებების გამოქვეყნება მომხმარებლებისთვის?')) return;
     publishInFlightRef.current = true;
+    setLocalDraftOperation('publish');
     setSaveMessage('გამოქვეყნება მიმდინარეობს…');
     let published = false;
     try {
@@ -1125,6 +1161,7 @@ export default function StorefrontVisualEditor({
       return;
     } finally {
       publishInFlightRef.current = false;
+      setLocalDraftOperation('');
     }
     setSaveMessage(published === true ? 'ცვლილებები გამოქვეყნებულია.' : 'გამოქვეყნება არ დადასტურდა. მომხმარებლებისთვის ცვლილებები არ ჩაითვალოს გამოქვეყნებულად; სცადეთ ხელახლა.');
     if (published === true) {
@@ -1146,6 +1183,7 @@ export default function StorefrontVisualEditor({
   };
 
   const resetDesign = () => {
+    if (versionRestoreInFlightRef.current) return;
     if (!window.confirm('გსურთ მხოლოდ ვიზუალური პარამეტრების საწყის მნიშვნელობებზე დაბრუნება? ტექსტები, კატეგორიები და პროდუქტები არ შეიცვლება.')) return;
     heroImageReadRequestRef.current += 1;
     heroImagePendingRef.current = false;
@@ -1338,6 +1376,25 @@ export default function StorefrontVisualEditor({
           </details>);
   return (
     <section data-gs-flash-editor={campaignOnly?'true':undefined} className="gs-storefront-visual-editor space-y-5" aria-labelledby="gs-visual-editor-title">
+      <style>{`
+        .gs-storefront-visual-editor .gs-draft-status-panel {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1); border-radius:12px;
+          background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.09),0 5px 12px rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor .gs-draft-status-panel[data-draft-state="dirty"] {border-inline-start:4px solid #b77924;}
+        .gs-storefront-visual-editor .gs-draft-status-panel[data-draft-state="clean"] {border-inline-start:4px solid #126b59;}
+        .gs-storefront-visual-editor .gs-draft-status-panel[data-draft-state="busy"] {border-inline-start:4px solid #52749a;}
+        .gs-storefront-visual-editor .gs-draft-status-metrics {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor .gs-draft-status-metrics > div {
+          min-width:0; padding:7px; border-radius:8px; background:var(--av-inset,#edf3f6);
+          box-shadow:inset 0 1px 3px rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor .gs-draft-status-metrics b {display:block; font-size:16px; font-variant-numeric:tabular-nums;}
+        .gs-storefront-visual-editor .gs-version-search input {display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:44px;}
+      `}</style>
       <header className="admin-unified-editor-header min-w-0 border">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
@@ -1355,15 +1412,27 @@ export default function StorefrontVisualEditor({
         {saveMessage && <p data-admin-pro-editor-save role={/ვერ |შეუნახავი|არ დადასტურდა|ხელახლა შეინახეთ|ჯერ შეინახეთ|აირჩიეთ JPG|ფოტოს წაკითხვა შეწყდა/.test(saveMessage) ? 'alert' : 'status'} aria-live={/ვერ |შეუნახავი|არ დადასტურდა|ხელახლა შეინახეთ|ჯერ შეინახეთ|აირჩიეთ JPG|ფოტოს წაკითხვა შეწყდა/.test(saveMessage) ? 'assertive' : 'polite'} className={`mt-3 rounded-xl border px-3 py-2 text-xs ${/ვერ |შეუნახავი|არ დადასტურდა|ხელახლა შეინახეთ|ჯერ შეინახეთ|აირჩიეთ JPG|ფოტოს წაკითხვა შეწყდა/.test(saveMessage) ? 'border-rose-400/40 bg-rose-950/40 text-rose-200' : 'border-emerald-400/20 bg-slate-950/70 text-emerald-200'}`}>{saveMessage}</p>}
       </header>
 
+      <div className="gs-draft-status-panel space-y-2" data-draft-state={localDraftOperation||heroImagePending||storefrontDraftBusy||storefrontPublishBusy?'busy':localDraftDirty?'dirty':'clean'}>
+        <h3 className="text-xs font-bold">მონახაზის მდგომარეობა</h3>
+        <p role="status" className="text-sm font-bold">{localDraftOperation==='restore'?'ვერსია აღდგება…':localDraftOperation==='publish'||storefrontPublishBusy?'გამოქვეყნება მიმდინარეობს…':localDraftOperation==='save'||storefrontDraftBusy?'მონახაზი ინახება…':heroImagePending?'ფოტო იტვირთება…':localDraftDirty?'შეუნახავი ადგილობრივი ცვლილებებია':'ამ რედაქტორში შეუნახავი ცვლილება არ არის'}</p>
+        {!campaignOnly&&<div className="gs-draft-status-metrics text-xs">
+          <div><b>{historyIndex}</b>გასაუქმებელი ნაბიჯი</div>
+          <div><b>{Math.max(0,history.length-1-historyIndex)}</b>გასამეორებელი ნაბიჯი</div>
+          <div><b>{Object.keys(pendingTextEditsRef.current).length}</b>შეცვლილი ტექსტი / პარამეტრი</div>
+        </div>}
+        {lastLocalDraftSave!==null&&<p className="text-xs text-slate-400">ბოლო დადასტურებული შენახვა ამ სესიაში: {new Date(lastLocalDraftSave).toLocaleString('ka-GE')}</p>}
+        <p className="text-xs text-slate-400">Undo/Redo მხოლოდ ვიზუალურ ცვლილებებს მოიცავს. მონახაზის შენახვა საიტზე გამოქვეყნებას არ ნიშნავს.</p>
+      </div>
+
       {/* Keep save/publish reachable above the long phone preview. Real handlers and server guards are shared. */}
       <div className="gs-visual-editor-mobile-actions sticky top-2 z-30 grid grid-cols-2 gap-2 border p-2 md:hidden" data-admin-unified-editor-actions="mobile" role="group" aria-label="მობილური მონახაზის მოქმედებები">
-        <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" />{storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
-        <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-300 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" />{storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
+        <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-emerald-400 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" />{storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
+        <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-amber-300/50 bg-amber-300 px-2 py-2.5 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" />{storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
       </div>
 
       <div data-admin-unified-editor-actions="desktop" role="group" aria-label="მონახაზის მოქმედებები" className="hidden md:sticky md:top-2 md:z-20 md:grid grid-cols-1 sm:grid-cols-2 gap-2 border p-3">
-            <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" /> {storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
-            <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" /> {storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
+            <button type="button" onClick={saveDraft} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-50"><Save className="h-4 w-4" /> {storefrontDraftBusy ? 'ინახება…' : 'მონახაზის შენახვა'}</button>
+            <button type="button" onClick={publish} disabled={heroImagePending || !isOwner || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} title={!isOwner ? 'გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია' : ''} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/50 bg-amber-300 px-4 py-3 text-xs font-black text-slate-950 disabled:opacity-40"><Upload className="h-4 w-4" /> {storefrontPublishBusy ? 'ქვეყნდება…' : 'გამოქვეყნება'}</button>
           </div>
       {!campaignOnly && <section data-admin-shopping-modes className="min-w-0 rounded-xl border border-slate-700 bg-slate-900/80 p-4 space-y-3" aria-labelledby="gs-shopping-mode-admin-title">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1409,12 +1478,20 @@ export default function StorefrontVisualEditor({
           <span className="rounded-full border border-slate-700 px-2.5 py-1 text-[10px] font-bold text-slate-300">{versionHistory.length} / 20</span>
         </summary>
         <div className="mt-3 space-y-3">
+        {versionHistory.length>0&&<div className="gs-version-search space-y-1">
+          <label className="block text-xs font-semibold">ვერსიის ძებნა
+            <input type="search" value={versionSearch} onChange={event=>setVersionSearch(event.target.value)} className="mt-1 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-base text-white" placeholder="ვერსიის სახელი"/>
+          </label>
+          <p className="text-xs text-slate-400" role="status">{filteredVersionHistory.length} / {versionHistory.length} ვერსია</p>
+          {filteredVersionHistory.length===0&&<p className="text-xs text-slate-400">ვერსია ვერ მოიძებნა.</p>}
+          {versionSearch&&<button type="button" onClick={()=>setVersionSearch('')} className="min-h-11 rounded-lg border border-slate-600 px-3 text-xs text-slate-200">ძებნის გასუფთავება</button>}
+        </div>}
         {versionHistoryLoading && <p role="status" className="text-xs text-slate-400">ისტორია იტვირთება…</p>}
         {versionHistoryError && <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-950/30 p-2 text-xs text-rose-200">{versionHistoryError}</p>}
         {!versionHistoryLoading && !versionHistory.length && !versionHistoryError && <p className="rounded-xl border border-dashed border-slate-700 p-3 text-xs text-slate-400">გამოქვეყნებული ვერსიები ჯერ არ არის.</p>}
         {versionHistory.length > 0 && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-            {versionHistory.map(version => (
+            {filteredVersionHistory.map(version => (
               <div key={version.id} className={selectedVersionId === version.id ? 'rounded-xl border border-sky-300/60 bg-sky-950/30 p-3 space-y-2' : 'rounded-xl border border-slate-700 bg-slate-950/50 p-3 space-y-2'}>
                 <div className="min-w-0">
                   <p className="break-words text-xs font-bold text-slate-100">{version.version_label || 'გამოქვეყნებული ვერსია'}</p>
@@ -1447,7 +1524,8 @@ export default function StorefrontVisualEditor({
                         )}
                       </div>
                     )}
-                    <button type="button" onClick={restoreSelectedStorefrontVersion} disabled={heroImagePending || versionRestoreBusy || storefrontDraftBusy || storefrontPublishBusy || typeof onRestoreStorefrontVersion !== 'function'} className="w-full rounded-lg bg-sky-300 px-3 py-2.5 text-[10px] font-black text-slate-950 disabled:opacity-50">{versionRestoreBusy ? 'მონახაზში აღდგენა…' : 'ამ ვერსიის მონახაზში აღდგენა'}</button>
+                    {localDraftDirty&&<p className="text-xs text-amber-200">აღდგენამდე შეინახეთ მიმდინარე მონახაზი.</p>}
+                    <button type="button" onClick={restoreSelectedStorefrontVersion} disabled={localDraftDirty || heroImagePending || versionRestoreBusy || storefrontDraftBusy || storefrontPublishBusy || typeof onRestoreStorefrontVersion !== 'function'} className="w-full rounded-lg bg-sky-300 px-3 py-2.5 text-[10px] font-black text-slate-950 disabled:opacity-50">{versionRestoreBusy ? 'მონახაზში აღდგენა…' : 'ამ ვერსიის მონახაზში აღდგენა'}</button>
                   </div>
                 )}
               </div>
