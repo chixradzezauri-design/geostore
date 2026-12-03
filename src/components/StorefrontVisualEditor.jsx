@@ -429,6 +429,9 @@ export default function StorefrontVisualEditor({
   const [previewDealsAvailable,setPreviewDealsAvailable]=useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState(null);
+  const [elementQuery, setElementQuery] = useState('');
+  const elementQueryKey = elementQuery.trim().toLocaleLowerCase('ka-GE');
+  const matchingElementTargets = elementQueryKey ? Object.entries(VISUAL_EDITOR_TARGETS).filter(([id,metadata])=>(id+' '+metadata.label).toLocaleLowerCase('ka-GE').includes(elementQueryKey)) : [];
   const [draggedSection, setDraggedSection] = useState('');
   const [quickSectionId, setQuickSectionId] = useState('hero');
   const [saveMessage, setSaveMessage] = useState('');
@@ -685,6 +688,15 @@ export default function StorefrontVisualEditor({
         ...(activeResponsive.elementStyles?.[selectedElement.id] || {})
       }
     : {};
+
+  const selectedOwnStyle = selectedElement ? (previewMode==='desktop' ? design.elementStyles : activeResponsive.elementStyles)?.[selectedElement.id] || {} : {};
+  const selectedOwnStyleCount = Object.keys(selectedOwnStyle).length;
+  const selectedInheritedStyleCount = previewMode==='desktop' ? 0 : Object.keys(selectedElementStyle).filter(key=>!Object.hasOwn(selectedOwnStyle,key)).length;
+  const jumpToElementStyle = (event,id) => {
+    const target=event.currentTarget.closest('[data-gs-element-inspector]')?.querySelector('[data-gs-element-style-group="'+id+'"]');
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+    target?.focus({preventScroll:true});
+  };
 
   const updateSelectedElementStyle = (key, value) => {
     if (!selectedElement) return;
@@ -1640,6 +1652,57 @@ export default function StorefrontVisualEditor({
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row > button {
           min-width:44px; min-height:44px; display:grid; place-items:center;
         }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-search,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-overview {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1);
+          border-radius:12px; background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.09),0 5px 12px rgba(15,23,42,.08);
+          overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-search input {
+          display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box; min-height:44px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-results {
+          display:grid; grid-template-columns:minmax(0,1fr); gap:5px; max-height:260px; overflow-y:auto;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-jumps {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) :is(.gs-element-results,.gs-element-style-jumps) > button {
+          min-inline-size:0; min-height:44px; padding:6px; border-radius:8px; white-space:normal; overflow-wrap:anywhere;
+          background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38); border:1px solid var(--av-border,#cbd5e1);
+          font-size:12px; font-weight:700; box-shadow:0 2px 0 rgba(15,23,42,.09);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-results > button[aria-pressed="true"] {
+          background:#126b59 !important; color:#fff !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-style-group] {
+          scroll-margin-top:100px; padding-block-start:6px; border-block-start:1px solid var(--av-border,#cbd5e1);
+          font-size:12px; line-height:1.5; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-style-group]:focus-visible,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) :is(.gs-element-results,.gs-element-style-jumps) > button:focus-visible {
+          outline:2px solid var(--av-focus,#126b59); outline-offset:2px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-counts {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-counts > span {
+          display:block; padding:7px; border-radius:8px; background:var(--av-inset,#edf3f6); font-size:11px; line-height:1.4;
+          box-shadow:inset 0 1px 3px rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-counts b {
+          display:block; font-size:18px; font-variant-numeric:tabular-nums;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] > .grid {
+          grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] label {
+          min-width:0; max-width:100%; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] label > span.flex {
+          flex-wrap:wrap; gap:4px;
+        }
         @container (max-width: 280px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
@@ -1682,6 +1745,18 @@ export default function StorefrontVisualEditor({
                 {selectionMode ? 'არჩევა ჩართულია' : 'არჩევის ჩართვა'}
               </button>
             </div>
+            {!campaignOnly && <div className="gs-element-search space-y-2">
+              <label className="block text-xs font-bold">ელემენტის მოძებნა
+                <input type="search" value={elementQuery} onChange={event=>setElementQuery(event.target.value)} placeholder="მაგ. ღილაკი, ფოტო, Hero…" className="mt-1 rounded-lg border border-slate-600 bg-slate-950 px-2 py-2 text-base text-white"/>
+              </label>
+              {elementQueryKey && <><p className="text-xs text-slate-400" role="status">{matchingElementTargets.length} შედეგი</p>
+                <div className="gs-element-results">
+                  {matchingElementTargets.map(([id,metadata])=><button key={id} type="button" aria-pressed={selectedElement?.id===id} onClick={()=>selectElementFromTree(id)}>{metadata.label}</button>)}
+                </div>
+                {matchingElementTargets.length===0&&<p className="text-xs text-slate-400">ელემენტი ვერ მოიძებნა.</p>}
+                <button type="button" className="min-h-11 rounded-lg border border-slate-600 px-3 text-xs text-slate-200" onClick={()=>setElementQuery('')}>ძებნის გასუფთავება</button>
+              </>}
+            </div>}
             <details hidden={campaignOnly} className="rounded-xl border border-slate-700 bg-slate-950/60 p-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-bold text-slate-200">
                 <span>კომპონენტების იერარქია</span>
@@ -1712,11 +1787,22 @@ export default function StorefrontVisualEditor({
               <p className="mt-2 text-[10px] leading-4 text-slate-500">აქედან შეგიძლიათ მონიშნოთ მენიუსა და სხვა ისეთი ელემენტებიც, რომლებიც Preview-ში ამ მომენტში დამალულია.</p>
             </details>
             {selectedElement && (
-              <div className="rounded-xl border border-emerald-400/30 bg-slate-950/80 p-3 space-y-2.5">
+              <div data-gs-element-inspector="true" className="rounded-xl border border-emerald-400/30 bg-slate-950/80 p-3 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-black text-emerald-200">{selectedElement.label}</p>
                   <button type="button" onClick={() => setSelectedElement(null)} className="text-[10px] font-bold text-slate-400 hover:text-white">გასუფთავება</button>
                 </div>
+                {!campaignOnly && <div className="gs-element-style-overview space-y-2">
+                  <h4 className="text-xs font-bold">{STUDIO_DEVICE_NAMES[previewMode]} — ელემენტის სტილი</h4>
+                  <div className="gs-element-style-counts">
+                    <span><b>{selectedOwnStyleCount}</b>{previewMode==='desktop'?'საერთო ცვლილება':'ამ მოწყობილობაზე'}</span>
+                    {previewMode!=='desktop'&&<span><b>{selectedInheritedStyleCount}</b>საერთო სტილიდან</span>}
+                  </div>
+                  <p className="text-xs text-slate-400">შეიცვლება მხოლოდ მონიშნული ელემენტი. ინდივიდუალური სტილები Live Preview-ში შეამოწმეთ.</p>
+                  <nav className="gs-element-style-jumps" aria-label="ელემენტის სტილის სწრაფი გადასვლები">
+                    {[['colors','ფერები'],['size','ზომები'],['effects','ეფექტები'],['text','ტექსტის სტილი'],['library','ბიბლიოთეკა'],['reset','აღდგენა']].map(([id,label])=><button type="button" key={id} onClick={event=>jumpToElementStyle(event,id)}>{label}</button>)}
+                  </nav>
+                </div>}
                 {(selectedElement.settingKey || selectedElement.group) ? (
                   selectedElement.multiline ? (
                     <textarea value={selectedElementValue} maxLength={240} rows={3} onChange={event => updateSelectedElement(event.target.value)} aria-label={selectedElement.label} className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs text-white" />
@@ -1724,6 +1810,7 @@ export default function StorefrontVisualEditor({
                     <input value={selectedElementValue} maxLength={selectedElement.settingKey === 'heroTitle' ? 120 : selectedElement.group === 'hero' ? 2048 : 180} onChange={event => updateSelectedElement(event.target.value)} aria-label={selectedElement.label} className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs text-white" />
                   )
                 ) : null}
+                {!campaignOnly&&<h4 data-gs-element-style-group="colors" tabIndex={-1} className="font-bold">ფერები და ჩარჩო</h4>}
                 <div className="grid grid-cols-2 gap-2">
                   <label className="space-y-1 text-[10px] text-slate-300">
                     <span>ტექსტის ფერი</span>
@@ -1735,6 +1822,7 @@ export default function StorefrontVisualEditor({
                   </label>
                   <label className="space-y-1 text-[10px] text-slate-300"><span>ჩარჩოს ფერი</span><input type="color" value={selectedElementStyle.borderColor || '#92785f'} onChange={event => updateSelectedElementStyle('borderColor', event.target.value)} className="gs-visual-color-control h-9 w-full rounded-lg border border-slate-700 bg-slate-900 p-1" /></label>
                 </div>
+                {!campaignOnly&&<h4 data-gs-element-style-group="size" tabIndex={-1} className="font-bold">ზომები და დაშორებები</h4>}
                 <label className="block space-y-1 text-[10px] text-slate-300">
                   <span className="flex justify-between"><span>ტექსტის ზომა</span><b>{selectedElementStyle.fontSize ?? 'ავტო'} px</b></span>
                   <input type="range" min="10" max="64" step="1" value={selectedElementStyle.fontSize ?? 18} onChange={event => updateSelectedElementStyle('fontSize', Number(event.target.value))} className="w-full accent-emerald-400" />
@@ -1767,6 +1855,7 @@ export default function StorefrontVisualEditor({
                   <span className="flex justify-between"><span>მინიმალური სიმაღლე</span><b>{selectedElementStyle.minHeight ?? 0} px</b></span>
                   <input type="range" min="0" max="600" step="10" value={selectedElementStyle.minHeight ?? 0} onChange={event => updateSelectedElementStyle('minHeight', Number(event.target.value))} className="w-full accent-emerald-400" />
                 </label>
+                {!campaignOnly&&<h4 data-gs-element-style-group="effects" tabIndex={-1} className="font-bold">გამჭვირვალობა და გამოსახულება</h4>}
                 <label className="block space-y-1 text-[10px] text-slate-300">
                   <span className="flex justify-between"><span>გამჭვირვალობა</span><b>{selectedElementStyle.opacity ?? 100}%</b></span>
                   <input type="range" min="0" max="100" step="5" value={selectedElementStyle.opacity ?? 100} onChange={event => updateSelectedElementStyle('opacity', Number(event.target.value))} className="w-full accent-emerald-400" />
@@ -1789,6 +1878,7 @@ export default function StorefrontVisualEditor({
                     </label>
                   </>
                 )}
+                {!campaignOnly&&<h4 data-gs-element-style-group="text" tabIndex={-1} className="font-bold">ტექსტი, ჩარჩო და ჩრდილი</h4>}
                 <div className="grid grid-cols-2 gap-2">
                   <label className="space-y-1 text-[10px] text-slate-300">
                     <span>ტექსტის გასწორება</span>
@@ -1814,6 +1904,7 @@ export default function StorefrontVisualEditor({
                   <label className="space-y-1 text-[10px] text-slate-300"><span>შრიფტი</span><select value={selectedElementStyle.fontFamily || 'inherit'} onChange={event => updateSelectedElementStyle('fontFamily', event.target.value)} className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-white"><option value="inherit">მემკვიდრეობით</option><option value="manrope">Manrope</option><option value="georgia">Georgia</option><option value="arial">Arial</option></select></label>
                 </div>
 
+                {!campaignOnly&&<h4 data-gs-element-style-group="library" tabIndex={-1} className="font-bold">შენახული სტილები</h4>}
                 <div className="space-y-2 rounded-xl border border-emerald-400/25 bg-emerald-400/5 p-3">
                   <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-black text-emerald-200">სტილების ბიბლიოთეკა</span><span className="text-[10px] text-slate-400">{(design.stylePresets || []).length}/20</span></div>
                   <button type="button" onClick={saveSelectedStylePreset} disabled={(design.stylePresets || []).length >= 20} className="w-full rounded-lg bg-emerald-400 px-3 py-2 text-[10px] font-black text-slate-950 disabled:opacity-40">მონიშნული ელემენტის სტილის შენახვა</button>
@@ -1830,6 +1921,7 @@ export default function StorefrontVisualEditor({
                   ) : <p className="text-[10px] leading-4 text-slate-400">შეინახეთ ღილაკის, სათაურის, ბარათის ან სხვა ელემენტის სტილი და გამოიყენეთ სხვა მონიშნულ კომპონენტზეც.</p>}
                   <p className="text-[9px] leading-4 text-slate-500">სტილები ინახება საერთო ვიზუალურ მონახაზში და ხელმისაწვდომია ყველა მოწყობილობაზე. მაქსიმუმ 20 ჩანაწერი.</p>
                 </div>
+                {!campaignOnly&&<h4 data-gs-element-style-group="reset" tabIndex={-1} className="font-bold">სტილის აღდგენა</h4>}
                 <label className="block text-[10px] font-bold text-slate-300">
                   ერთი პარამეტრის დაბრუნება {previewMode === 'desktop' ? 'საწყის მნიშვნელობაზე' : 'ძირითადი დიზაინიდან'}
                   <select aria-label="ელემენტის ცალკეული პარამეტრის განულება" defaultValue="" key={`${selectedElement.id}-${previewMode}`} onChange={event => { resetSelectedElementStyleProperty(event.target.value); event.target.value = ''; }} className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 py-2 text-[11px] text-white">
