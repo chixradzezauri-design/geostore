@@ -188,6 +188,54 @@ function StudioTextCount({value,limit}) {
   return <span aria-hidden="true" className="gs-studio-text-count">{String(value ?? '').length} / {limit}</span>;
 }
 
+// Image preview is read-only and never commits or uploads a file.
+function StudioImagePreview({source,label,positionX=50,positionY=50,fit='cover',overlay=null}) {
+  const [result,setResult]=useState(null);
+  const current=result?.source===source?result:null;
+  return <div className="gs-studio-photo-card space-y-2" aria-label={label}>
+    <div className="gs-studio-photo-frame" style={{position:'relative',aspectRatio:'16 / 9',borderRadius:10,background:'#e4ebee',overflow:'hidden'}}>
+      {source && <img src={source} alt={label} referrerPolicy="no-referrer" loading="lazy"
+        style={{display:current?.failed?'none':'block',width:'100%',height:'100%',objectFit:fit,objectPosition:positionX+'% '+positionY+'%'}}
+        onLoad={event=>setResult({source,width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}
+        onError={()=>setResult({source,failed:true})}/>}
+      {source && !current?.failed && overlay!==null && <div aria-hidden="true" style={{position:'absolute',inset:0,background:'white',opacity:overlay/100,pointerEvents:'none'}}/>}
+      {(!source||current?.failed) && <div style={{position:'absolute',inset:0,display:'grid',placeContent:'center',justifyItems:'center',padding:12,color:'#394e5e',textAlign:'center'}}><ImageIcon aria-hidden="true" className="h-7 w-7"/><span className="text-xs">{source?'ფოტო ვერ ჩაიტვირთა':'საკუთარი ფოტო არ არის არჩეული'}</span></div>}
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span>{source?(source.startsWith('data:')?'მოწყობილობიდან არჩეული ფოტო':'ფოტოს ბმული'):'ნაგულისხმევი დიზაინი'}</span>
+      {current?.width>0 && <span className="tabular-nums">{current.width} × {current.height} px</span>}
+      {current?.failed && <span role="status">შეამოწმეთ ფოტო ან ბმული.</span>}
+    </div>
+  </div>;
+}
+
+function StudioHeroUrlField({source,disabled,onApply}) {
+  const external=source.startsWith('data:')?'':source;
+  const [entry,setEntry]=useState(external);
+  const [error,setError]=useState('');
+  useEffect(()=>{setEntry(external);setError('');},[source,external]);
+  const apply=()=>{
+    if(disabled)return;
+    const raw=entry.trim();
+    try{
+      const url=new URL(raw);
+      if(!['http:','https:'].includes(url.protocol)||raw.length>2048)throw new Error('invalid');
+      onApply(url.href);setError('');
+    }catch{setError('შეიყვანეთ სრული HTTP ან HTTPS ბმული. არსებული ფოტო უცვლელია.');}
+  };
+  return <div className="gs-studio-photo-url space-y-2">
+    <label className="block text-xs font-semibold text-slate-300">Hero ფოტოს HTTP/HTTPS ბმული
+      <input type="text" inputMode="url" maxLength={2048} value={entry} disabled={disabled}
+        onChange={event=>{setEntry(event.target.value);setError('');}}
+        onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();apply();}}}
+        placeholder="https://…" className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white"/>
+    </label>
+    <button type="button" disabled={disabled||!entry.trim()||entry.trim()===external} onClick={apply} className="min-h-11 w-full rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-slate-200 disabled:opacity-40">ბმულის გამოყენება</button>
+    {error&&<p role="alert" className="text-xs text-rose-300">{error}</p>}
+    {entry.trim()!==external&&!error&&<p className="text-xs text-slate-400">ბმულის შესაცვლელად დააჭირეთ გამოყენებას.</p>}
+  </div>;
+}
+
 function ColorControl({ label, value, onChange }) {
   return (
     <label className="gs-visual-color-control flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2.5">
@@ -744,6 +792,10 @@ export default function StorefrontVisualEditor({
   };
 
   const handleHeroFileChange = event => {
+    if (heroImagePendingRef.current || draftSaveInFlightRef.current || publishInFlightRef.current || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy) {
+      event.target.value = '';
+      return;
+    }
     const requestId = ++heroImageReadRequestRef.current;
     const file = event.target.files?.[0];
     heroImagePendingRef.current = false;
@@ -1094,7 +1146,8 @@ export default function StorefrontVisualEditor({
                 <label className="mt-2 block text-xs font-semibold text-slate-300">ფოტოს ატვირთვა (JPG, PNG, WEBP · მაქს. 1 MB)
                   <input type="file" accept="image/jpeg,image/png,image/webp" disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onChange={handleFlashBannerFileChange} className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300"/>
                 </label>
-                {design.flashCampaignBanner&&<img key={design.flashCampaignBanner} src={design.flashCampaignBanner} alt="აქციის ბანერის წინასწარი ნახვა" referrerPolicy="no-referrer" className="mt-2 max-h-28 w-full rounded-lg object-contain" onError={event=>{event.currentTarget.hidden=true;}}/>}
+                <StudioImagePreview source={design.flashCampaignBanner||''} label="აქციის ბანერის მინიატურა" positionX={design.flashBannerAppearance?.positionX??50} positionY={design.flashBannerAppearance?.positionY??50} fit={design.flashBannerAppearance?.fit||'contain'}/>
+                <p className="text-xs text-slate-400">მინიატურა ფოტოს პოზიციას აჩვენებს; მოწყობილობის სიმაღლე Live Preview-ში შეამოწმეთ.</p>
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[['desktopHeight','კომპიუტერის სიმაღლე',80,360],['tabletHeight','ტაბლეტის სიმაღლე',80,360],['mobileHeight','მობილურის სიმაღლე',80,360],['positionX','ჰორიზონტალური პოზიცია (%)',0,100],['positionY','ვერტიკალური პოზიცია (%)',0,100],['radius','კუთხეების მომრგვალება',0,32]].map(([key,label,min,max])=><label key={key} className="min-w-0 text-xs text-slate-300">{label}
                     <input type="number" min={min} max={max} step="1" value={design.flashBannerAppearance?.[key]??''} placeholder="ავტომატური" onChange={event=>{const next={...designRef.current.flashBannerAppearance};if(event.target.value==='')delete next[key];else next[key]=Number(event.target.value);commitDesign({...designRef.current,flashBannerAppearance:next});}} className="mt-1 min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-white"/>
@@ -1406,6 +1459,27 @@ export default function StorefrontVisualEditor({
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-font-sample {
           padding:10px; border-radius:8px; border:1px solid var(--av-border,#cbd5e1); background:var(--av-inset,#edf3f6);
           color:var(--av-text,#172b38); line-height:1.5; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-card,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-url {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1);
+          border-radius:12px; background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.08),0 6px 14px rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-url label,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-url input {
+          min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,80px),1fr)); gap:6px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions button {
+          min-inline-size:0; min-height:44px; padding:6px; border-radius:8px; border:1px solid var(--av-border,#cbd5e1);
+          background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38); font-size:12px; font-weight:700;
+          box-shadow:0 2px 0 rgba(15,23,42,.08); overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions button[aria-pressed="true"] {
+          background:#126b59 !important; color:#fff !important; -webkit-text-fill-color:currentColor !important;
         }
         @container (max-width: 280px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
@@ -1723,13 +1797,17 @@ export default function StorefrontVisualEditor({
           <details hidden={!isControlGroupVisible('image')} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><ImageIcon className="h-4 w-4 text-emerald-300" /> მთავარი ფოტოს მართვა</summary>
             <div className="mt-4 space-y-3">
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">Hero ფოტოს HTTP/HTTPS ბმული
-                <input type="text" maxLength={7 * 1024 * 1024} value={design.hero.imageUrl.startsWith('data:') ? 'მოწყობილობიდან არჩეული ფოტო' : design.hero.imageUrl} onChange={event => updateGroup('hero', 'imageUrl', event.target.value)} placeholder="https://..." className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" />
-              </label>
+              <StudioImagePreview source={design.hero.imageUrl} label="მთავარი ფოტოს მინიატურა" positionX={design.hero.imagePositionX} overlay={design.hero.overlayOpacity}/>
+              <p className="text-xs text-slate-400">მინიატურა ფოტოს პოზიციისა და ღია ფენის ნიმუშია. საბოლოო განლაგება Live Preview-ში შეამოწმეთ.</p>
+              <StudioHeroUrlField source={design.hero.imageUrl} disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onApply={value=>updateGroup('hero','imageUrl',value)}/>
+              <button type="button" disabled={!design.hero.imageUrl||heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onClick={()=>{if(window.confirm('მოვაშოროთ მხოლოდ მთავარი ფოტო მონახაზიდან? დაბრუნება შესაძლებელია Undo-თი.'))updateGroup('hero','imageUrl','');}} className="min-h-11 w-full rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200 disabled:opacity-40">მთავარი ფოტოს მოცილება</button>
               <label className="block space-y-1.5 text-xs font-semibold text-slate-300">ან ატვირთეთ ფოტო მოწყობილობიდან (მაქს. 5 MB)
-                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleHeroFileChange} className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-400 file:px-3 file:py-2 file:text-xs file:font-black file:text-slate-950" />
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onChange={handleHeroFileChange} className="w-full rounded-xl border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-400 file:px-3 file:py-2 file:text-xs file:font-black file:text-slate-950" />
               </label>
               <p className="text-[10px] leading-5 text-slate-500">ფაილი ჯერ მხოლოდ მონახაზში აირჩევა; Supabase Storage-ში უსაფრთხოდ აიტვირთება მონახაზის შენახვისას. კატეგორიებისა და ბანერების ატვირთვა კვლავ შესაბამის არსებულ განყოფილებებში ხდება.</p>
+              <div className="gs-studio-photo-positions" role="group" aria-label="ფოტოს სწრაფი პოზიცია">
+                {[[0,'მარცხნივ'],[50,'ცენტრში'],[100,'მარჯვნივ']].map(([value,label])=><button key={value} type="button" aria-pressed={design.hero.imagePositionX===value} onClick={()=>updateGroup('hero','imagePositionX',value)}>{label}</button>)}
+              </div>
               <RangeControl label="ფოტოს მარცხნივ / მარჯვნივ პოზიცია" value={design.hero.imagePositionX} min={0} max={100} unit="%" onChange={value => updateGroup('hero', 'imagePositionX', value)} />
               <RangeControl label="ფოტოზე ღია ფენის ინტენსივობა" value={design.hero.overlayOpacity} min={0} max={100} unit="%" onChange={value => updateGroup('hero', 'overlayOpacity', value)} />
             </div>
