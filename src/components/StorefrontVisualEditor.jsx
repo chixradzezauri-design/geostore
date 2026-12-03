@@ -169,6 +169,25 @@ const THEME_PRESETS = {
   }
 };
 
+// Advisory WCAG contrast for solid color pairs only; never alters draft values.
+function studioContrastRatio(foreground, background) {
+  const luminance = hex => {
+    if (typeof hex !== 'string' || !/^#[0-9a-f]{6}$/i.test(hex)) return null;
+    const channels = [1, 3, 5].map(index => {
+      const channel = parseInt(hex.slice(index,index+2),16)/255;
+      return channel <= 0.04045 ? channel/12.92 : ((channel+0.055)/1.055)**2.4;
+    });
+    return 0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2];
+  };
+  const first=luminance(foreground), second=luminance(background);
+  if(first===null || second===null) return null;
+  return (Math.max(first,second)+0.05)/(Math.min(first,second)+0.05);
+}
+
+function StudioTextCount({value,limit}) {
+  return <span aria-hidden="true" className="gs-studio-text-count">{String(value ?? '').length} / {limit}</span>;
+}
+
 function ColorControl({ label, value, onChange }) {
   return (
     <label className="gs-visual-color-control flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2.5">
@@ -183,12 +202,13 @@ function ColorControl({ label, value, onChange }) {
 
 function RangeControl({ label, value, min, max, step = 1, unit = '', onChange }) {
   return (
-    <label className="block space-y-2 rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+    <label className="gs-studio-range-control block space-y-2 rounded-xl border border-slate-700 bg-slate-950/60 p-3">
       <span className="flex items-center justify-between gap-3 text-xs font-semibold text-slate-200">
         <span>{label}</span>
         <strong className="text-emerald-300 tabular-nums">{value}{unit}</strong>
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={event => onChange(Number(event.target.value))} className="w-full accent-emerald-400" />
+      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={String(value)+unit} onChange={event => onChange(Number(event.target.value))} className="w-full accent-emerald-400" />
+      <span className="gs-studio-range-bounds" aria-hidden="true"><span>{min}{unit}</span><span>{max}{unit}</span></span>
     </label>
   );
 }
@@ -1343,6 +1363,50 @@ export default function StorefrontVisualEditor({
           grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.5;
           color: var(--av-muted,#526574);
         }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-text-count {
+          display:block; text-align:end; font-size:11px; line-height:1.3; font-variant-numeric:tabular-nums;
+          color:var(--av-muted,#526574) !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-edit-grid {
+          display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-edit-grid > label {
+          min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-edit-grid > label > :is(input,textarea,select) {
+          box-sizing:border-box; max-inline-size:100%; min-inline-size:0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-range-control > span:first-child {
+          flex-wrap:wrap; gap:4px; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-range-bounds {
+          display:flex; justify-content:space-between; gap:4px; font-size:10px; font-variant-numeric:tabular-nums;
+          color:var(--av-muted,#526574) !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-analysis,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-font-specimen {
+          min-inline-size:0; padding:10px; border:1px solid var(--av-border,#cbd5e1); border-radius:12px;
+          background:var(--av-surface,#fff); box-shadow:0 2px 0 rgba(15,23,42,.08),0 5px 12px rgba(15,23,42,.08);
+          overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row {
+          display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px;
+          padding:7px 0; border-block-end:1px solid var(--av-border,#cbd5e1);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row > span:last-child {
+          font-size:11px; font-weight:700; padding:4px 6px; border-radius:6px;
+          color:#14594a !important; background:#dff3eb !important; -webkit-text-fill-color:currentColor !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row[data-contrast="low"] > span:last-child {
+          color:#754300 !important; background:#fff0cc !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-color-row[data-contrast="unknown"] > span:last-child {
+          color:var(--av-text,#172b38) !important; background:var(--av-inset,#edf3f6) !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-font-sample {
+          padding:10px; border-radius:8px; border:1px solid var(--av-border,#cbd5e1); background:var(--av-inset,#edf3f6);
+          color:var(--av-text,#172b38); line-height:1.5; overflow-wrap:anywhere;
+        }
         @container (max-width: 280px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
@@ -1551,16 +1615,16 @@ export default function StorefrontVisualEditor({
           <details hidden={!isControlGroupVisible('headings')} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><Type className="h-4 w-4 text-emerald-300" /> ტექსტები და სათაურები</summary>
             <div className="mt-4 space-y-3">
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მაღაზიის სახელი<input value={siteSettings?.storeName || 'GEOSTORE'} maxLength={60} onChange={event => updateSiteText('storeName', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">ზედა ზოლის ტექსტი<input value={siteSettings?.topBarText || ''} maxLength={160} onChange={event => updateSiteText('topBarText', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი სათაური<input value={siteSettings?.heroTitle || ''} maxLength={120} onChange={event => updateSiteText('heroTitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
-              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი აღწერა<textarea value={siteSettings?.heroSubtitle || ''} maxLength={240} rows={3} onChange={event => updateSiteText('heroSubtitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მაღაზიის სახელი<input value={siteSettings?.storeName || 'GEOSTORE'} maxLength={60} onChange={event => updateSiteText('storeName', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.storeName || 'GEOSTORE'} limit={60}/></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">ზედა ზოლის ტექსტი<input value={siteSettings?.topBarText || ''} maxLength={160} onChange={event => updateSiteText('topBarText', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.topBarText || ''} limit={160}/></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი სათაური<input value={siteSettings?.heroTitle || ''} maxLength={120} onChange={event => updateSiteText('heroTitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.heroTitle || ''} limit={120}/></label>
+              <label className="block space-y-1.5 text-xs font-semibold text-slate-300">მთავარი აღწერა<textarea value={siteSettings?.heroSubtitle || ''} maxLength={240} rows={3} onChange={event => updateSiteText('heroSubtitle', event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" /><StudioTextCount value={siteSettings?.heroSubtitle || ''} limit={240}/></label>
             </div>
           </details>
 
           <details hidden={!isControlGroupVisible('labels')} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><Type className="h-4 w-4 text-emerald-300" /> სექციების წარწერები და ღილაკები</summary>
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="gs-studio-edit-grid mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 ['heroEyebrow', 'Hero ზედა წარწერა', 60], ['heroKicker', 'Hero მცირე სათაური', 80],
                 ['heroButton', 'Hero ღილაკი', 50], ['heroNote', 'Hero ქვედა წარწერა', 80],
@@ -1572,6 +1636,7 @@ export default function StorefrontVisualEditor({
               ].map(([key, label, maxLength]) => (
                 <label key={key} className="block space-y-1.5 text-xs font-semibold text-slate-300">{label}
                   <input value={design.copy[key]} maxLength={maxLength} onChange={event => updateGroup('copy', key, event.target.value)} className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-white" />
+                  <StudioTextCount value={design.copy[key]} limit={maxLength}/>
                 </label>
               ))}
             </div>
@@ -1587,7 +1652,21 @@ export default function StorefrontVisualEditor({
               <button type="button" onClick={() => applyPreset('clean')} className="rounded-full border border-blue-300/40 px-3 py-2 text-[11px] font-bold text-blue-100">Clean</button>
             </div>
             {previewMode !== 'desktop' && <p className="mt-3 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 text-[10px] leading-4 text-emerald-100">მიმდინარე რეჟიმი: {previewMode === 'tablet' ? 'Tablet' : 'Mobile'}. აქ შეცვლილი ფერები და შრიფტები მხოლოდ ამ მოწყობილობაზე იმოქმედებს; ცარიელი პარამეტრები Desktop-ის საერთო დიზაინს მემკვიდრეობით იღებს.</p>}
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {!campaignOnly && <div className="gs-studio-color-analysis mt-3 space-y-2" aria-label="ფერების კონტრასტის შეფასება">
+              <h4 className="text-xs font-bold">ფერების კონტრასტის შეფასება</h4>
+              {[
+                ['ძირითადი ტექსტი / ფონი',activeTheme.ink,activeTheme.canvas],
+                ['მეორეული ტექსტი / ფონი',activeTheme.muted,activeTheme.canvas],
+                ['ღილაკის ტექსტი / ფონი',activeTheme.buttonText,activeTheme.buttonBackground]
+              ].map(([label,foreground,background])=>{
+                const ratio=studioContrastRatio(foreground,background);
+                return <div key={label} className="gs-studio-color-row text-xs" data-contrast={ratio===null?'unknown':ratio>=4.5?'pass':'low'}>
+                  <span>{label}</span><span>{ratio===null?'უცნობია':ratio.toFixed(2)+':1 · '+(ratio>=4.5?'კარგი':'დაბალი')}</span>
+                </div>;
+              })}
+              <p className="text-[11px] leading-5 text-slate-400">ჩვეულებრივი ტექსტისთვის სასურველი მინიმუმია 4.5:1. შეფასება მხოლოდ ამ მყარი ფერების წყვილებს ეხება; ფოტოები და ინდივიდუალური სტილები ცალკე შეამოწმეთ. ფერები ავტომატურად არ იცვლება.</p>
+            </div>}
+            <div className="gs-studio-edit-grid mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               <ColorControl label="გვერდის ფონი" value={activeTheme.canvas} onChange={value => updateGroup('theme', 'canvas', value)} />
               <ColorControl label="ბლოკების ფონი" value={activeTheme.surface} onChange={value => updateGroup('theme', 'surface', value)} />
               <ColorControl label="ბარათების ფონი" value={activeTheme.surfaceSoft} onChange={value => updateGroup('theme', 'surfaceSoft', value)} />
@@ -1617,6 +1696,14 @@ export default function StorefrontVisualEditor({
                   <option value="georgia">Georgia — კლასიკური</option><option value="manrope">Manrope / ქართული</option><option value="arial">Arial — მარტივი</option>
                 </select>
               </label>
+              {!campaignOnly && <div className="gs-studio-font-specimen space-y-2" aria-label="შრიფტის ნიმუში">
+                <h4 className="text-xs font-bold">შრიფტის ცოცხალი ნიმუში</h4>
+                <div className="gs-studio-font-sample" style={{fontFamily:previewStyle['--gs-font-family'],fontSize:activeTypography.baseFontSize}}>
+                  <div style={{fontFamily:previewStyle['--gs-heading-font-family'],fontSize:Math.round(24*activeTypography.headingScale),fontWeight:700}}>GEOSTORE · ახალი კოლექცია</div>
+                  <div>ქართული ტექსტი · Aa 0123456789</div>
+                </div>
+                <p className="text-xs text-slate-400">{activeTypography.fontFamily} / {activeTypography.headingFontFamily} · {activeTypography.baseFontSize} px</p>
+              </div>}
               <RangeControl label="ძირითადი ტექსტის ზომა" value={activeTypography.baseFontSize} min={12} max={18} unit=" px" onChange={value => updateGroup('typography', 'baseFontSize', value)} />
               <RangeControl label="სათაურების მასშტაბი" value={activeTypography.headingScale} min={0.8} max={1.25} step={0.05} unit="×" onChange={value => updateGroup('typography', 'headingScale', value)} />
               <RangeControl label="გვერდის სიგანე" value={activeLayout.contentWidth} min={960} max={1600} step={20} unit=" px" onChange={value => updateGroup('layout', 'contentWidth', value)} />
