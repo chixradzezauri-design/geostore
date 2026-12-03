@@ -1310,18 +1310,19 @@ export default function StorefrontVisualEditor({
           font-size: 11px; font-weight: 500; line-height: 1.4;
         }
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel {
-          display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+          display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr));
           gap: 8px; align-items: center; padding: 10px; margin-block-end: 10px;
           border: 1px solid var(--av-border,#d1dce4); border-radius: 12px;
           color: var(--av-text,#172b38); background: var(--av-surface,#fff);
           box-shadow: 0 2px 0 rgba(15,23,42,.08), 0 6px 14px rgba(15,23,42,.08);
         }
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel > label {
-          min-inline-size: 0; font-size: 12px; font-weight: 700; line-height: 1.5;
+          min-inline-size: 0; max-inline-size: 100%; font-size: 12px; font-weight: 700; line-height: 1.5;
+          overflow-wrap: anywhere;
         }
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel select {
-          display: block; width: 100%; min-inline-size: 0; min-height: 44px;
-          margin-block-start: 4px; padding: 6px 8px; border-radius: 8px;
+          display: block; width: 100%; min-inline-size: 0; max-inline-size: 100%; min-height: 44px;
+          box-sizing: border-box; margin-block-start: 4px; padding: 6px 8px; border-radius: 8px;
           border: 1px solid var(--av-border,#d1dce4);
           background: var(--av-inset,#edf3f6); color: var(--av-text,#172b38);
           font-size: 16px;
@@ -1755,9 +1756,9 @@ export default function StorefrontVisualEditor({
             </div>
           </div>
           {!campaignOnly && <div className="gs-studio-viewport-panel" aria-label="Preview-ის ეკრანის ზომა">
-            <label>Preview-ის მაქსიმალური სიგანე
+            <label>მაქს. სიგანე
               <select data-gs-preview-width value={chosenPreviewWidth} onChange={event => changePreviewWidth(event.target.value)}>
-                {STUDIO_PREVIEW_WIDTHS[previewMode].map(width => <option key={width} value={width}>{width === 'auto' ? 'ხელმისაწვდომი სიგანე' : width+' px'}</option>)}
+                {STUDIO_PREVIEW_WIDTHS[previewMode].map(width => <option key={width} value={width}>{width === 'auto' ? 'ავტომატური' : width+' px'}</option>)}
               </select>
             </label>
             <div className="gs-studio-viewport-reading">
