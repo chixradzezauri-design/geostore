@@ -1781,20 +1781,73 @@ export default function StorefrontVisualEditor({
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] label > span.flex {
           flex-wrap:wrap; gap:4px;
         }
-        @container (max-width: 280px) {
+        /* Measure the editor workspace, not the full browser window. */
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) {
+          container-name: gs-studio;
+          container-type: inline-size;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside {
+          container-name: gs-studio-controls;
+          container-type: inline-size;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea),
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-admin-pro-editor-history] input {
+          min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),select,textarea) {
+          font-size:16px; min-block-size:44px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls :is(label,summary) {
+          overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li {
+          grid-template-columns:22px minmax(0,1fr) minmax(0,max-content);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-admin-pro-editor-history] button {
+          max-inline-size:100%; min-inline-size:0; min-height:44px; white-space:normal; overflow-wrap:anywhere;
+        }
+        @container gs-studio-controls (max-width: 300px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-element-inspector] > .grid {
+            grid-template-columns:minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row {
+            grid-template-columns: auto minmax(0,1fr) auto auto; gap:4px; padding:6px;
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li {
+            grid-template-columns:22px minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li > span:last-child {
+            grid-column:2;
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-visual-editor-controls .gs-visual-color-control {
+            gap:4px !important;
+          }
+        }
+        @container gs-studio (max-width: 360px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
             grid-template-columns: minmax(0,1fr);
           }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-preview-tools > button {
+            flex:1 1 100%;
+          }
         }
-        @container (min-width: 960px) {
+        @media (prefers-reduced-motion: reduce) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button,
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row,
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-element-style-jumps > button {
+            transition:none !important; animation:none !important;
+          }
+        }
+        @container gs-studio (min-width: 960px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] {
             grid-template-columns: minmax(280px,340px) minmax(0,1fr);
           }
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside { order: 1; }
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 2; }
         }
-        @container (max-width: 959px) {
+        @container gs-studio (max-width: 959px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside { order: 2; }
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 1; }
         }
