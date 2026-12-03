@@ -274,7 +274,13 @@ export default function StorefrontVisualEditor({
   const [controlSearch, setControlSearch] = useState('');
   const controlSearchQuery = controlSearch.trim().toLocaleLowerCase('ka-GE');
   const isControlGroupVisible = key => campaignOnly ? key==='campaigns' : !controlSearchQuery || STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery);
+  const controlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).length;
   const visibleControlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).filter(isControlGroupVisible).length;
+  const jumpToWorkspace = (event, key) => {
+    const target = event.currentTarget.closest('.gs-storefront-visual-editor')?.querySelector('[data-admin-unified-editor-target="'+key+'"]');
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+    target?.focus({preventScroll:true});
+  };
   const [previewCategory, setPreviewCategory] = useState('ყველა');
   const [previewDealsAvailable,setPreviewDealsAvailable]=useState(false);
   const [selectionMode, setSelectionMode] = useState(false);
@@ -1131,11 +1137,7 @@ export default function StorefrontVisualEditor({
       </section>}
       <nav className="admin-unified-editor-jumps" aria-label="ვიზუალური რედაქტორის სწრაფი გადასვლები">
         {[[ 'controls','პარამეტრები' ],['preview','წინასწარი ნახვა']].map(([key,label]) => (
-          <button key={key} type="button" onClick={event => {
-            const target = event.currentTarget.closest('.gs-storefront-visual-editor')?.querySelector('[data-admin-unified-editor-target="'+key+'"]');
-            target?.scrollIntoView({block:'start',behavior:'auto'});
-            target?.focus({preventScroll:true});
-          }}>{label}</button>
+          <button key={key} type="button" onClick={event => jumpToWorkspace(event,key)}>{label}</button>
         ))}
       </nav>
 
@@ -1196,14 +1198,59 @@ export default function StorefrontVisualEditor({
         </div>
       </details>
 
-      <div className="grid grid-cols-1 2xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)] gap-5 items-start">
+      {!campaignOnly && <style>{`
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] {
+          gap: 12px; grid-template-columns: minmax(0,1fr);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar {
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 8px; padding: 8px; margin-block-end: 10px; min-inline-size: 0;
+          color: var(--av-text,#172b38); background: var(--av-surface,#fff);
+          border: 1px solid var(--av-border,#d1dce4); border-radius: 12px;
+          box-shadow: 0 2px 0 rgba(15,23,42,.08),0 5px 12px rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button {
+          display: flex; justify-content: center; align-items: center; gap: 6px; flex: 1 1 132px;
+          min-inline-size: 0; max-inline-size: 100%; min-height: 44px; padding: 7px 10px;
+          border-radius: 9px; border: 1px solid var(--av-border,#c5d2dc);
+          background: var(--av-inset,#edf3f6); color: var(--av-text,#172b38);
+          font-size: 12px; font-weight: 700; line-height: 1.4; white-space: normal;
+          overflow-wrap: break-word; box-shadow: 0 2px 0 rgba(15,23,42,.10);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button[aria-pressed="true"] {
+          color: #fff !important; -webkit-text-fill-color: currentColor !important;
+          background: #126b59 !important; border-color: #126b59 !important;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-local-toolbar > button:focus-visible {
+          outline: 2px solid var(--av-focus,#126b59); outline-offset: 2px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-selection-note {
+          flex: 1 1 100%; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere;
+        }
+        @container (min-width: 960px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] {
+            grid-template-columns: minmax(280px,340px) minmax(0,1fr);
+          }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside { order: 1; }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 2; }
+        }
+        @container (max-width: 959px) {
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > aside { order: 2; }
+          .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 1; }
+        }
+      `}</style>}
+      <div className="grid grid-cols-1 2xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)] gap-5 items-start" data-gs-studio-workspace={campaignOnly ? undefined : 'true'}>
         <aside data-admin-unified-editor-target="controls" tabIndex={-1} className={`gs-visual-editor-controls min-w-0 space-y-4 2xl:order-1 ${campaignOnly?"order-1":"order-2"}`}>
           {campaignOnly&&campaignControls}
+          {!campaignOnly && <div className="gs-studio-local-toolbar" role="group" aria-label="პარამეტრების სამუშაო ხელსაწყოები">
+            <span className="min-w-0 text-xs font-bold">დიზაინის პარამეტრები</span>
+            <button type="button" onClick={event => jumpToWorkspace(event,'preview')}><Monitor aria-hidden="true" className="h-4 w-4 shrink-0"/> საიტის ნახვა</button>
+          </div>}
           {!campaignOnly&&isOwner && <StorefrontDesignTemplates design={design} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} onChange={commitDesign}/>}
           <div hidden={campaignOnly} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3">
             <label htmlFor="gs-visual-editor-control-search" className="block text-xs font-bold text-slate-200">პარამეტრების ჯგუფების ძებნა</label>
             <input id="gs-visual-editor-control-search" type="search" value={controlSearch} onChange={event => setControlSearch(event.target.value)} placeholder="მაგალითად: ფერები, ტექსტი, ფოტო…" className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-slate-600 bg-slate-950 px-3 py-2 text-base text-white placeholder:text-slate-500" />
-            <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / 7 ჯგუფი · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
+            <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / {controlGroupCount} ჯგუფი · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
             {visibleControlGroupCount === 0 && <p role="status" className="mt-2 text-xs text-amber-200">ჯგუფი ვერ მოიძებნა.</p>}
           </div>
           <section className="rounded-2xl border border-emerald-400/25 bg-slate-900/90 p-4 space-y-3" aria-label="Preview ელემენტის არჩევა">
@@ -1586,6 +1633,11 @@ export default function StorefrontVisualEditor({
               </div>
             </div>
           </div>
+          {!campaignOnly && <div className="gs-studio-local-toolbar gs-studio-preview-tools" role="group" aria-label="Preview-ის სწრაფი მართვა">
+            <button type="button" aria-pressed={selectionMode} onClick={() => { setSelectionMode(value => !value); setSelectedElement(null); }}><MousePointer2 aria-hidden="true" className="h-4 w-4 shrink-0"/>{selectionMode ? 'არჩევის დასრულება' : 'ელემენტის არჩევა'}</button>
+            <button type="button" onClick={event => jumpToWorkspace(event,'controls')}><Layout aria-hidden="true" className="h-4 w-4 shrink-0"/> პარამეტრებზე გადასვლა</button>
+            {selectionMode && <span className="gs-studio-selection-note" role="status">{selectedElement ? 'არჩეულია: '+selectedElement.label : 'მონიშნეთ ელემენტი საიტზე'}</span>}
+          </div>}
           <style>{`
             .gs-visual-preview-frame.gs-visual-select-mode { cursor: crosshair; }
             .gs-visual-preview-frame.gs-visual-select-mode [data-visual-editor-target] { cursor: crosshair !important; }
