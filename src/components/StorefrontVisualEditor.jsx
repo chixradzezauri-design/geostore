@@ -1,4 +1,4 @@
-import { FLASH_CAMPAIGN_THEMES, normalizeFlashCampaignBanner, FLASH_TIMER_STYLES, FLASH_PRODUCT_APPEARANCE, FLASH_BANNER_MAX_BYTES } from '../utils/flashCampaignThemes.js';
+import { FLASH_CAMPAIGN_THEMES, normalizeFlashCampaignBanner, FLASH_TIMER_STYLES, FLASH_PRODUCT_APPEARANCE, FLASH_BANNER_MAX_BYTES, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
 import StorefrontSectionGeometry from './StorefrontSectionGeometry.jsx';
 import { FLASH_CAMPAIGN_COPY_PRESETS, applyFlashCampaignCopyPreset } from '../utils/flashCampaignCopy.js';
 import StorefrontDesignTemplates from './StorefrontDesignTemplates.jsx';
@@ -236,6 +236,40 @@ function StudioHeroUrlField({source,disabled,onApply}) {
   </div>;
 }
 
+// Pure illustrations: no product, discount, timer or inventory data.
+function StudioFlashSample({kind,variant}) {
+  return <span aria-hidden="true" className="gs-flash-style-sample" data-sample-kind={kind} data-sample-variant={variant}>
+    {kind==='flashCardStyle' ? <span className="gs-flash-sample-product"><i/><b/><i/></span>
+      : kind==='flashDiscountStyle' ? <span className="gs-flash-sample-sticker">%</span>
+      : kind==='flashButtonStyle' ? <span className="gs-flash-sample-button">ღილაკი</span>
+      : <span className="gs-flash-sample-timer">08 : 42 : 19</span>}
+  </span>;
+}
+function StudioFlashOverview({design,viewport,onJump}) {
+  const selectedTheme=FLASH_CAMPAIGN_THEMES.find(theme=>theme.id===(design.flashCampaignTheme||'inherit'))||FLASH_CAMPAIGN_THEMES[0];
+  const theme=selectedTheme.id==='inherit'?{background:design.theme.surface,ink:design.theme.ink,accent:design.theme.accent}:selectedTheme;
+  const sticker=resolveFlashDiscountStyle(design,viewport);
+  const timer=FLASH_TIMER_STYLES.find(item=>item.id===(design.flashTimerStyle||'inherit'))||FLASH_TIMER_STYLES[0];
+  return <div className="gs-flash-overview space-y-2">
+    <div className="gs-flash-overview-art" style={{backgroundColor:theme.background,color:theme.ink,borderColor:theme.accent,'--gs-flash-sample-accent':theme.accent}}>
+      <div className="gs-flash-overview-copy">
+        <small>FLASH SALE · დიზაინის ნიმუში</small>
+        <strong>{design.copy.flashSaleTitle||'Flash Sale'}</strong>
+        <span>{design.copy.flashSaleBadge||'აქცია'}</span>
+        <StudioFlashSample kind="timer" variant={timer.id}/>
+      </div>
+      <div className="gs-flash-overview-product">
+        <StudioFlashSample kind="flashCardStyle" variant={design.flashCardStyle||'inherit'}/>
+        <StudioFlashSample kind="flashDiscountStyle" variant={sticker}/>
+        <StudioFlashSample kind="flashButtonStyle" variant={design.flashButtonStyle||'inherit'}/>
+      </div>
+    </div>
+    <p className="text-xs text-slate-400">{selectedTheme.label} · {timer.label} · {STUDIO_DEVICE_NAMES[viewport]}. სქემატური ნიმუშია; არ შეიცავს რეალურ ფასს, ვადას ან მარაგს.</p>
+    <nav className="gs-flash-jumps" aria-label="აქციის დიზაინის სწრაფი გადასვლები">
+      {[['copy','ტექსტები'],['theme','თემები'],['banner','ბანერი'],['timer','ტაიმერი'],['product','ბარათები'],['elements','ელემენტები']].map(([id,label])=><button key={id} type="button" onClick={event=>onJump(event,id)}>{label}</button>)}
+    </nav>
+  </div>;
+}
 function ColorControl({ label, value, onChange }) {
   return (
     <label className="gs-visual-color-control flex items-center justify-between gap-3 rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2.5">
@@ -1098,9 +1132,83 @@ export default function StorefrontVisualEditor({
     commitDesign({ ...DEFAULT_STOREFRONT_VISUAL_DESIGN, designTemplates: designRef.current.designTemplates });
   };
 
+  const jumpToFlashGroup=(event,id)=>{
+    const target=event.currentTarget.closest('[data-gs-campaign-controls]')?.querySelector('[data-gs-flash-group="'+id+'"]');
+    target?.scrollIntoView({block:'start',behavior:'auto'});
+    target?.focus({preventScroll:true});
+  };
   const campaignControls=(<details data-gs-campaign-controls="true" open={campaignOnly?true:undefined} hidden={!isControlGroupVisible('campaigns')} className="rounded-2xl border border-amber-400/30 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><span aria-hidden="true">⚡</span> აქციის სახელი, ბანერი და დიზაინი</summary>
             <div className="mt-3 space-y-3">
+              <style>{`
+                [data-gs-campaign-controls] .gs-flash-overview {
+                  padding:9px; min-inline-size:0; border:1px solid var(--av-border,#cbd5e1);
+                  border-radius:12px; background:var(--av-surface,#fff);
+                  box-shadow:0 2px 0 rgba(15,23,42,.09),0 6px 14px rgba(15,23,42,.10);
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-art {
+                  display:grid; grid-template-columns: minmax(0,1fr); gap:10px;
+                  padding:10px; border:1px solid; border-radius:9px; overflow-wrap:anywhere;
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-copy {
+                  min-inline-size:0; display:grid; gap:5px;
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-copy > :is(small,strong,span) {
+                  color:inherit !important; -webkit-text-fill-color:currentColor !important;
+                }
+                [data-gs-campaign-controls] .gs-flash-overview-copy > strong {font-size:17px; line-height:1.4;}
+                [data-gs-campaign-controls] .gs-flash-overview-copy > small {font-size:10px;}
+                [data-gs-campaign-controls] .gs-flash-overview-product {
+                  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:center;
+                }
+                [data-gs-campaign-controls] .gs-flash-jumps,
+                [data-gs-campaign-controls] .gs-flash-option-grid {
+                  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr)); gap:6px;
+                }
+                [data-gs-campaign-controls] .gs-flash-jumps > button,
+                [data-gs-campaign-controls] .gs-flash-option-grid > button {
+                  min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere;
+                  border:1px solid var(--av-border,#cbd5e1); border-radius:9px; padding:7px;
+                  background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38);
+                  font-size:12px; font-weight:700; box-shadow:0 2px 0 rgba(15,23,42,.10);
+                }
+                [data-gs-campaign-controls] .gs-flash-option-grid > button[aria-pressed="true"] {
+                  outline:2px solid var(--av-focus,#126b59); outline-offset:-2px;
+                }
+                [data-gs-campaign-controls] .gs-flash-jumps > button:focus-visible,
+                [data-gs-campaign-controls] .gs-flash-option-grid > button:focus-visible,
+                [data-gs-campaign-controls] [data-gs-flash-group]:focus-visible {
+                  outline:2px solid var(--av-focus,#126b59); outline-offset:2px;
+                }
+                [data-gs-campaign-controls] [data-gs-flash-group] {scroll-margin-top:100px; min-inline-size:0;}
+                [data-gs-campaign-controls] .gs-flash-style-sample {
+                  display:flex; align-items:center; justify-content:center; min-inline-size:0; min-height:32px;
+                  margin-block:3px; padding:4px; border-radius:7px;
+                  background:#e7ecef; color:#243a49 !important; -webkit-text-fill-color:currentColor !important;
+                  box-shadow:inset 0 1px 3px rgba(15,23,42,.12);
+                }
+                [data-gs-campaign-controls] .gs-flash-style-sample :is(span,i,b) {
+                  color:inherit !important; -webkit-text-fill-color:currentColor !important;
+                }
+                [data-gs-campaign-controls] .gs-flash-sample-product {
+                  display:grid; gap:2px; width:36px; padding:3px; border:1px solid #a4b5c0; background:#fff; border-radius:4px;
+                }
+                [data-gs-campaign-controls] .gs-flash-sample-product > i {display:block; height:3px; background:#879eac;}
+                [data-gs-campaign-controls] .gs-flash-sample-product > b {height:13px; background:var(--gs-flash-sample-accent,#9eb9ad); border-radius:2px;}
+                [data-gs-campaign-controls] [data-sample-variant="editorial"] .gs-flash-sample-product {border-color:#96764f; box-shadow:2px 2px 0 #cab69a;}
+                [data-gs-campaign-controls] [data-sample-variant="soft"] .gs-flash-sample-product {border-radius:9px; box-shadow:0 3px 6px #9cabb4;}
+                [data-gs-campaign-controls] [data-sample-variant="minimal"] .gs-flash-sample-product {border-color:transparent; border-radius:0;}
+                [data-gs-campaign-controls] :is(.gs-flash-sample-sticker,.gs-flash-sample-button,.gs-flash-sample-timer) {
+                  display:block; padding:4px 7px; border-radius:4px; background:#c6d8d4; font-size:11px; font-weight:700;
+                }
+                [data-gs-campaign-controls] :is([data-sample-variant="pill"],[data-sample-variant="pills"],[data-sample-variant="rounded"]) > span {border-radius:999px;}
+                [data-gs-campaign-controls] [data-sample-variant="ticket"] > span {border-inline:2px dashed #506b64; border-radius:0;}
+                [data-gs-campaign-controls] [data-sample-variant="gold"] > span {background:linear-gradient(135deg,#f5e6bd,#bc9551); color:#382a16 !important;}
+                [data-gs-campaign-controls] [data-sample-variant="outline"] > span {border:1px solid #506b64; background:transparent;}
+                [data-gs-campaign-controls] [data-sample-variant="digital"] > span {font-family:monospace; background:#243a49; color:#fff !important; letter-spacing:.07em;}
+              `}</style>
+              <StudioFlashOverview design={design} viewport={previewMode} onJump={jumpToFlashGroup}/>
+              <h4 data-gs-flash-group="copy" tabIndex={-1} className="text-xs font-bold text-white">აქციის ტექსტები</h4>
               {campaignOnly&&<button type="button" onClick={()=>commitDesign(moveFlashSaleAfterHero(designRef.current))} className="min-h-11 w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-100">აქცია მთავარი ბანერის შემდეგ — ყველა მოწყობილობაზე</button>}
               <p className="text-xs leading-5 text-slate-400">აირჩიეთ მზა სახელწოდება ან შექმენით საკუთარი. აქ იცვლება მხოლოდ სარეკლამო ტექსტი, არა პროდუქტის ფასი, ფასდაკლება ან ვადა.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1119,7 +1227,7 @@ export default function StorefrontVisualEditor({
                 </label>
               ))}
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">აქციის ვიზუალური თემა</h4>
+                <h4 data-gs-flash-group="theme" tabIndex={-1} className="mb-2 text-xs font-bold text-white">აქციის ვიზუალური თემა</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {FLASH_CAMPAIGN_THEMES.map(theme=>(
                     <button key={theme.id} type="button" aria-pressed={(design.flashCampaignTheme || 'inherit')===theme.id} onClick={()=>commitDesign({...designRef.current,flashCampaignTheme:theme.id})}
@@ -1133,7 +1241,7 @@ export default function StorefrontVisualEditor({
                 <p className="mt-2 text-[11px] leading-5 text-slate-400">თემა არ ცვლის ფასებს, ვადებს, სათაურსა და ინდივიდუალურად დაყენებულ ფერებს. მოქმედებს ყველა მოწყობილობაზე გამოქვეყნების შემდეგ.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">სარეკლამო ბანერი და განლაგება</h4>
+                <h4 data-gs-flash-group="banner" tabIndex={-1} className="mb-2 text-xs font-bold text-white">სარეკლამო ბანერი და განლაგება</h4>
                 <label className="block space-y-1 text-xs font-semibold text-slate-300">აქციის ფოტოს HTTPS ბმული
                   <input key={design.flashCampaignBanner || 'empty-banner'} disabled={heroImagePending} type="url" maxLength={2048} defaultValue={design.flashCampaignBanner?.startsWith('https:')?design.flashCampaignBanner:''} placeholder="https://…" onBlur={event=>{
                     const raw=event.currentTarget.value.trim();
@@ -1161,10 +1269,10 @@ export default function StorefrontVisualEditor({
                 <p className="mt-2 text-[11px] text-slate-400">ბანერი მხოლოდ აქტიური აქციის დროს გამოჩნდება. განლაგება პროდუქტებს არ ცვლის.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">უკუთვლის დიზაინი</h4>
-                <div className="grid grid-cols-2 gap-2">
+                <h4 data-gs-flash-group="timer" tabIndex={-1} className="mb-2 text-xs font-bold text-white">უკუთვლის დიზაინი</h4>
+                <div className="gs-flash-option-grid grid grid-cols-2 gap-2">
                   {FLASH_TIMER_STYLES.map(option=><button key={option.id} type="button" aria-pressed={(design.flashTimerStyle||'inherit')===option.id} onClick={()=>commitDesign({...designRef.current,flashTimerStyle:option.id})} className="min-w-0 min-h-16 rounded-xl border border-slate-600 px-2 py-2 text-xs text-slate-200 aria-pressed:border-amber-300 aria-pressed:text-amber-200">
-                    <span aria-hidden="true" className={'block mb-1 font-bold tabular-nums '+(option.id==='digital'?'font-mono tracking-widest':option.id==='pills'?'rounded-full bg-slate-700 px-1':option.id==='outline'?'border border-slate-500 rounded px-1':'')}>{option.sample}</span>
+                    <StudioFlashSample kind="timer" variant={option.id}/>
                     <span>{option.label}</span>
                   </button>)}
                 </div>
@@ -1172,11 +1280,11 @@ export default function StorefrontVisualEditor({
                 <p className="text-[11px] leading-5 text-slate-400">ანიმაცია მხოლოდ გამოჩენისას სრულდება; მოძრაობის შემცირების სისტემურ პარამეტრს პატივს სცემს. ვადა და უკუთვლის გამოთვლა უცვლელია.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">პროდუქტის პრემიუმ დიზაინი</h4>
+                <h4 data-gs-flash-group="product" tabIndex={-1} className="mb-2 text-xs font-bold text-white">პროდუქტის პრემიუმ დიზაინი</h4>
                 {FLASH_PRODUCT_APPEARANCE.map(group=><fieldset key={group.key} className="mb-3 min-w-0 space-y-2">
                   <legend className="mb-1 text-xs font-semibold text-slate-300">{group.label}</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    {group.options.map(([id,label])=><button key={id} type="button" aria-pressed={(design[group.key]||'inherit')===id} onClick={()=>commitDesign({...designRef.current,[group.key]:id})} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-2 py-2 text-xs text-slate-200 break-words aria-pressed:border-amber-300 aria-pressed:text-amber-200">{label}</button>)}
+                  <div className="gs-flash-option-grid grid grid-cols-2 gap-2">
+                    {group.options.map(([id,label])=><button key={id} type="button" aria-pressed={(design[group.key]||'inherit')===id} onClick={()=>commitDesign({...designRef.current,[group.key]:id})} className="min-h-11 min-w-0 rounded-lg border border-slate-600 px-2 py-2 text-xs text-slate-200 break-words aria-pressed:border-amber-300 aria-pressed:text-amber-200"><StudioFlashSample kind={group.key} variant={id}/><span>{label}</span></button>)}
                   </div>
                 </fieldset>)}
                 <fieldset className="mt-3 min-w-0 space-y-2 border-t border-slate-700 pt-3">
@@ -1195,7 +1303,7 @@ export default function StorefrontVisualEditor({
                 <p className="text-[11px] leading-5 text-slate-400">სამივე ელემენტის სტილი დამოუკიდებელია. ინდივიდუალურად დაყენებული ფერები და ზომები უპირატესია. ფასები, მარაგი და კალათის მოქმედებები უცვლელია.</p>
               </div>
               <div className="border-t border-slate-700 pt-3">
-                <h4 className="mb-2 text-xs font-bold text-white">აქციის ელემენტების დეტალური გაფორმება</h4>
+                <h4 data-gs-flash-group="elements" tabIndex={-1} className="mb-2 text-xs font-bold text-white">აქციის ელემენტების დეტალური გაფორმება</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {['flashSale','flashSale.title','flashSale.badge','flashSale.description','flashSale.card','flashSale.image','flashSale.timer','flashSale.discount','flashSale.button'].map(id=>(
                     <button key={id} type="button" aria-pressed={selectedElement?.id===id} onClick={()=>selectElementFromTree(id)} className="min-h-11 rounded-lg border border-slate-600 px-3 py-2 text-left text-xs font-semibold text-slate-200 aria-pressed:border-emerald-300 aria-pressed:text-emerald-200">{VISUAL_EDITOR_TARGETS[id].label}</button>
