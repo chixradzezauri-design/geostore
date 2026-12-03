@@ -430,6 +430,7 @@ export default function StorefrontVisualEditor({
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedElement, setSelectedElement] = useState(null);
   const [draggedSection, setDraggedSection] = useState('');
+  const [quickSectionId, setQuickSectionId] = useState('hero');
   const [saveMessage, setSaveMessage] = useState('');
   const [versionHistory, setVersionHistory] = useState([]);
   const [versionHistoryLoading, setVersionHistoryLoading] = useState(false);
@@ -905,6 +906,14 @@ export default function StorefrontVisualEditor({
   };
 
   const currentSectionOrder = getStorefrontSectionOrder(design,previewMode);
+  const visibleSectionCount = currentSectionOrder.filter(id=>design.sections[id]).length;
+  const moveSectionToPosition = (id,position) => {
+    const current = getStorefrontSectionOrder(designRef.current,previewMode);
+    if (!current.includes(id) || !Number.isInteger(position) || position<0 || position>=current.length || current[position]===id) return;
+    const next=current.filter(key=>key!==id);
+    next.splice(position,0,id);
+    commitSectionOrder(next);
+  };
   const commitSectionOrder = order => {
     const next=setStorefrontSectionOrder(designRef.current,previewMode,order);
     if(next)commitDesign(next);
@@ -1589,6 +1598,48 @@ export default function StorefrontVisualEditor({
         .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-photo-positions button[aria-pressed="true"] {
           background:#126b59 !important; color:#fff !important; -webkit-text-fill-color:currentColor !important;
         }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map,
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-move {
+          padding:10px; border:1px solid var(--av-border,#cbd5e1); border-radius:12px;
+          background:var(--av-surface,#fff); color:var(--av-text,#172b38);
+          box-shadow:0 2px 0 rgba(15,23,42,.08),0 5px 12px rgba(15,23,42,.08); min-inline-size:0;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list {
+          display:grid; gap:5px; margin:0; padding:0; list-style:none;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li {
+          display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center;
+          gap:6px; padding:6px; border:1px solid var(--av-border,#cbd5e1); border-radius:7px;
+          background:var(--av-inset,#edf3f6); box-shadow:0 2px 0 rgba(15,23,42,.08);
+          font-size:11px; line-height:1.5; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-map-list > li[data-section-visible="false"] {
+          border-style:dashed;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-number {
+          display:grid; place-items:center; width:22px; height:22px; border-radius:5px;
+          background:#126b59; color:#fff !important; -webkit-text-fill-color:currentColor !important;
+          font-weight:800; font-variant-numeric:tabular-nums;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-move label {
+          display:block; min-inline-size:0; overflow-wrap:anywhere;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-move select {
+          display:block; width:100%; min-inline-size:0; max-inline-size:100%; box-sizing:border-box;
+          min-height:44px; margin-top:4px; padding:6px; border:1px solid var(--av-border,#cbd5e1); border-radius:8px;
+          background:var(--av-inset,#edf3f6); color:var(--av-text,#172b38); font-size:16px;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row {
+          display:grid; grid-template-columns:auto minmax(0,1fr) auto auto;
+          gap:6px; align-items:center; min-inline-size:0;
+          box-shadow:0 2px 0 rgba(15,23,42,.08);
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row > span {
+          overflow-wrap:anywhere; line-height:1.5;
+        }
+        .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-section-row > button {
+          min-width:44px; min-height:44px; display:grid; place-items:center;
+        }
         @container (max-width: 280px) {
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-viewport-panel,
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) .gs-studio-mode-picker {
@@ -1928,6 +1979,28 @@ export default function StorefrontVisualEditor({
               {previewMode!=='desktop'&&<div className="flex flex-wrap gap-2 items-center"><span className="text-xs text-slate-300">{design.responsive?.[previewMode]?.sectionOrder?'ინდივიდუალური რიგი':'საერთო რიგის მემკვიდრეობა'}</span><button type="button" disabled={!design.responsive?.[previewMode]?.sectionOrder} onClick={()=>{const next=inheritStorefrontSectionOrder(designRef.current,previewMode);if(next)commitDesign(next);}} className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-xs text-white disabled:opacity-40">საერთო რიგის აღდგენა</button></div>}
               <button type="button" onClick={()=>commitDesign(moveFlashSaleAfterHero(designRef.current))} className="min-h-11 w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-100">⚡ აქცია მთავარი ბანერის შემდეგ — ყველა მოწყობილობაზე</button>
               <p className="text-[11px] text-slate-400">მხოლოდ აქციის მდებარეობა იცვლება მონახაზში. საიტზე გამოსაჩენად შეინახეთ და გამოაქვეყნეთ დიზაინი.</p>
+              <div className="gs-studio-section-map space-y-2" aria-label="გვერდის სექციების რუკა">
+                <h4 className="text-xs font-bold">გვერდის განლაგების რუკა</h4>
+                <p className="text-xs text-slate-400">{STUDIO_DEVICE_NAMES[previewMode]} · {visibleSectionCount} / {currentSectionOrder.length} ჩართული</p>
+                <ol className="gs-studio-section-map-list">
+                  {currentSectionOrder.map((id,index)=><li key={id} data-section-visible={Boolean(design.sections[id])}>
+                    <span className="gs-studio-section-number">{index+1}</span>
+                    <span>{SECTION_LABELS[id]}</span>
+                    <span className="text-[10px]">{design.sections[id]?'ჩართული':'გამორთული'}</span>
+                  </li>)}
+                </ol>
+                <p className="text-[11px] text-slate-400">მონახაზში შენახული რიგი. თემამ, შოპინგის რეჟიმმა ან ცარიელმა კონტენტმა შეიძლება ფაქტობრივი ჩვენება შეცვალოს; გადაამოწმეთ Live Preview.</p>
+              </div>
+              <div className="gs-studio-section-move space-y-2">
+                <h4 className="text-xs font-bold">სწრაფი გადაადგილება</h4>
+                <label className="text-xs">სექცია<select aria-label="გადასაადგილებელი სექცია" value={quickSectionId} onChange={event=>setQuickSectionId(event.target.value)}>
+                  {currentSectionOrder.map(id=><option key={id} value={id}>{SECTION_LABELS[id]}</option>)}
+                </select></label>
+                <label className="text-xs">პოზიცია<select aria-label="სექციის ახალი პოზიცია" value={currentSectionOrder.indexOf(quickSectionId)} onChange={event=>moveSectionToPosition(quickSectionId,Number(event.target.value))}>
+                  {currentSectionOrder.map((id,index)=><option key={id} value={index}>{index+1} — {SECTION_LABELS[id]}</option>)}
+                </select></label>
+                <p className="text-[11px] text-slate-400">პოზიციის არჩევა მხოლოდ მიმდინარე მოწყობილობის რიგს ცვლის. საერთო რიგის ცვლილება მემკვიდრეობით გადაეცემა მოწყობილობებს, რომლებსაც საკუთარი რიგი არ აქვთ.</p>
+              </div>
               <StorefrontSectionGeometry design={design} viewport={previewMode} labels={SECTION_LABELS} onChange={commitDesign}/>
               {currentSectionOrder.map((id, index) => (
                 <div
@@ -1937,7 +2010,7 @@ export default function StorefrontVisualEditor({
                   onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
                   onDrop={event => { event.preventDefault(); const sourceId = event.dataTransfer.getData('text/plain') || draggedSection; reorderSection(sourceId, id); setDraggedSection(''); }}
                   onDragEnd={() => setDraggedSection('')}
-                  className={`flex items-center gap-2 rounded-xl border bg-slate-950/60 p-2.5 transition ${draggedSection === id ? 'border-emerald-400 opacity-50' : 'border-slate-700'}`}
+                  className={`gs-studio-section-row flex items-center gap-2 rounded-xl border bg-slate-950/60 p-2.5 transition ${draggedSection === id ? 'border-emerald-400 opacity-50' : 'border-slate-700'}`}
                 >
                   <input type="checkbox" checked={design.sections[id]} onChange={event => updateGroup('sections', id, event.target.checked)} aria-label={SECTION_LABELS[id] + ' — ჩვენება'} className="h-4 w-4 accent-emerald-400" />
                   <span className="min-w-0 flex-1 text-xs font-semibold text-slate-200"><span aria-hidden="true" className="mr-2 text-slate-500">⠿</span>{SECTION_LABELS[id]}</span>
