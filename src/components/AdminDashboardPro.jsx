@@ -81,6 +81,88 @@ function AdminThumbnail({ src, ...props }) {
   return <AdminThumbnailImage key={src} src={src} {...props} />;
 }
 
+// Preview state is isolated from the category draft and the existing upload pipeline.
+function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLabel,originalSrc='',onApply,onUndo,canUndo=false}) {
+  const [fit,setFit]=useState('contain');
+  const [compare,setCompare]=useState(false);
+  const [loaded,setLoaded]=useState(null);
+  const [ratio,setRatio]=useState('original');
+  const [positionX,setPositionX]=useState(50);
+  const [positionY,setPositionY]=useState(50);
+  const [quality,setQuality]=useState(90);
+  const [edge,setEdge]=useState(1600);
+  const [notice,setNotice]=useState('');
+  const imageRef=useRef(null);
+  const activeSource=compare&&originalSrc?originalSrc:src;
+  const info=loaded?.src===activeSource?loaded:null;
+  const dataHeader=activeSource.match(/^data:image\/(jpeg|png|webp|gif);base64,/i);
+  const bytes=dataHeader?Math.floor((activeSource.length-dataHeader[0].length)*3/4)-(activeSource.endsWith('==')?2:activeSource.endsWith('=')?1:0):null;
+  const canEdit=!compare&&Boolean(dataHeader)&&dataHeader[1].toLowerCase()!=='gif';
+  const targetRatio=ratio==='square'?1:ratio==='landscape'?4/3:ratio==='wide'?16/9:null;
+  const cropActive=canEdit&&targetRatio!==null;
+  const applyPhoto=()=>{
+    if(disabled||pending||!canEdit||!info?.width||!info?.height||info.error)return;
+    const image=imageRef.current?.querySelector('img');
+    if(!image||image.dataset.adminProImageFallback==='true'||!image.complete||image.naturalWidth!==info.width||image.naturalHeight!==info.height)return;
+    if(info.width*info.height>20_000_000){setNotice('ფოტო ზედმეტად დიდია რედაქტირებისთვის; ორიგინალი უცვლელია.');return;}
+    let canvas;
+    try {
+      let width=info.width,height=info.height;
+      if(targetRatio!==null){
+        if(width/height>targetRatio)width=height*targetRatio;
+        else height=width/targetRatio;
+      }
+      const x=(info.width-width)*positionX/100,y=(info.height-height)*positionY/100;
+      const scale=Math.min(1,edge/Math.max(width,height));
+      canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+      const ctx=canvas.getContext('2d');
+      if(!ctx)throw Error('ფოტოს რედაქტირება ამ ბრაუზერში მიუწვდომელია.');
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(image,x,y,width,height,0,0,canvas.width,canvas.height);
+      const result=canvas.toDataURL('image/webp',quality/100);
+      if(!result.startsWith('data:image/webp;base64,')||!isValidImageDataUrl(result,MAX_PRODUCT_IMAGE_BYTES))throw Error('WEBP ექსპორტი ვერ მოხერხდა ან ზომა 5 MB-ს აჭარბებს.');
+      if(!window.confirm('გამოვიყენოთ ფოტოს ახალი WEBP ვერსია მონახაზში? ანიმაციური ფოტო სტატიკური გახდება.'))return;
+      onApply(result);
+    }catch(error){setNotice(error.message||'ფოტოს შეცვლა ვერ მოხერხდა; ორიგინალი უცვლელია.');}
+    finally{if(canvas){canvas.width=0;canvas.height=0;}}
+  };
+  return <div className="gs-category-photo-preview" aria-label="კატეგორიის ფოტოს წინასწარი ნახვა">
+    <div className="gs-category-photo-top"><strong>Photo Studio ULTRA</strong><span>{compare?'თავდაპირველი ფოტო':'არჩეული ფოტო'}</span></div>
+    <div ref={imageRef} className={'gs-category-photo-stage'+(cropActive?' gs-category-photo-crop':'')} style={cropActive?{aspectRatio:String(targetRatio)}:undefined}>
+      <AdminThumbnail data-admin-pro-category-photo="true" src={activeSource} alt={alt}
+        decoding="async" style={{objectFit:cropActive?'cover':fit,objectPosition:cropActive?positionX+'% '+positionY+'%':'center'}}
+        onLoad={event=>setLoaded(event.currentTarget.dataset.adminProImageFallback==='true'?{src:activeSource,error:true}:{src:activeSource,width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}/>
+      {info?.error&&<p role="status">ფოტოს ჩვენება ვერ მოხერხდა. გადაამოწმეთ ფაილი ან ბმული.</p>}
+    </div>
+    <div className="gs-category-photo-meta">
+      <span>{info?.width&&info?.height?info.width+' × '+info.height+' px':info?.error?'ზომა მიუწვდომელია':'ზომა მოწმდება…'}</span>
+      <span>{dataHeader?dataHeader[1].toUpperCase():'შენახული ბმული'}</span>
+      {bytes!==null&&<span>{(bytes/1024).toFixed(0)} KB</span>}
+    </div>
+    <div className="gs-category-photo-tools" role="group" aria-label="ფოტოს ნახვის რეჟიმი">
+      <button type="button" aria-pressed={!cropActive&&fit==='contain'} onClick={()=>{setRatio('original');setFit('contain');}}>სრული ფოტო</button>
+      <button type="button" aria-pressed={!cropActive&&fit==='cover'} onClick={()=>{setRatio('original');setFit('cover');}}>შევსება</button>
+      {originalSrc&&originalSrc!==src&&<button type="button" aria-pressed={compare} onClick={()=>{setCompare(v=>!v);setLoaded(null);}}>{compare?'ახალი ფოტო':'ძველი ფოტო'}</button>}
+      {canUndo&&<button type="button" disabled={disabled||pending} onClick={onUndo}>წინა ფოტოს აღდგენა</button>}
+      <button type="button" aria-label={removeLabel} disabled={disabled||pending} onClick={onRemove} className="gs-category-photo-remove">ფოტოს მოცილება</button>
+    </div>
+    {canEdit?<details className="gs-category-photo-editor">
+      <summary>მოჭრა და ხარისხი</summary>
+      <p className="text-xs">შექმნის სტატიკურ WEBP ასლს. საწყისი ფაილი არ იცვლება; შედეგი მხოლოდ დადასტურების შემდეგ მოხვდება მონახაზში.</p>
+      <div className="gs-category-photo-editor-grid">
+        <label>პროპორცია<select value={ratio} onChange={e=>setRatio(e.target.value)}><option value="original">ორიგინალი</option><option value="square">1:1 კვადრატი</option><option value="landscape">4:3</option><option value="wide">16:9</option></select></label>
+        <label>მაქს. ზომა<select value={edge} onChange={e=>setEdge(Number(e.target.value))}>{[640,960,1280,1600,2048].map(n=><option key={n} value={n}>{n} px</option>)}</select></label>
+        {cropActive&&<><label>ჰორიზონტალურად · {positionX}%<input type="range" min="0" max="100" value={positionX} onChange={e=>setPositionX(Number(e.target.value))}/></label>
+        <label>ვერტიკალურად · {positionY}%<input type="range" min="0" max="100" value={positionY} onChange={e=>setPositionY(Number(e.target.value))}/></label></>}
+        <label>ხარისხი · {quality}%<input type="range" min="60" max="100" step="5" value={quality} onChange={e=>setQuality(Number(e.target.value))}/></label>
+      </div>
+      <div className="gs-category-photo-tools"><button type="button" disabled={disabled||pending||!info?.width||!info?.height||info?.error} onClick={applyPhoto}>ასლის გამოყენება</button><button type="button" onClick={()=>{setRatio('original');setPositionX(50);setPositionY(50);setEdge(1600);setQuality(90);setNotice('');}}>პარამეტრების აღდგენა</button></div>
+      {notice&&<p role="status" className="text-xs">{notice}</p>}
+    </details>:<p className="text-xs">{compare?'შედარების რეჟიმი.':'მოჭრისთვის ატვირთეთ JPG, PNG ან WEBP ფაილი. GIF და შენახული ბმულები უცვლელი რჩება.'}</p>}
+  </div>;
+}
+
 const SUPABASE_URL = 'https://xmtnszxtnfxnrojionoa.supabase.co';
 const getLocalDateInputValue = () => {
   const now = new Date();
@@ -2174,7 +2256,36 @@ export default function AdminDashboardPro({
   
   const [newCatName, setNewCatName] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
+  const [categoryPhotoFilter,setCategoryPhotoFilter]=useState('all');
+  const [categoryLevelFilter,setCategoryLevelFilter]=useState('all');
+  const [categoryOrderTarget,setCategoryOrderTarget]=useState('');
+  const [categoryOrderNotice,setCategoryOrderNotice]=useState('');
+  const [collapsedCategoryGroups,setCollapsedCategoryGroups]=useState(()=>new Set());
   const categoryPhotoRequestRef = useRef({ create: 0, edit: 0 });
+  const categoryPhotoPendingRef = useRef({ create: false, edit: false });
+  const [categoryPhotoBackup,setCategoryPhotoBackup]=useState({create:null,edit:null});
+  const applyCategoryPhotoCopy=(slot,source,result)=>{
+    if(categoryPhotoPendingRef.current[slot]||storefrontDraftBusy||storefrontPublishBusy||!isValidImageDataUrl(result,MAX_PRODUCT_IMAGE_BYTES))return;
+    setCategoryPhotoBackup(previous=>({...previous,[slot]:{before:previous[slot]?.after===source?previous[slot].before:source,after:result}}));
+    if(slot==='edit')setEditCatImage(result);else setNewCatImage(result);
+  };
+  const undoCategoryPhotoCopy=(slot,source)=>{
+    const backup=categoryPhotoBackup[slot];
+    if(!backup||backup.after!==source||categoryPhotoPendingRef.current[slot]||storefrontDraftBusy||storefrontPublishBusy)return;
+    if(slot==='edit')setEditCatImage(backup.before);else setNewCatImage(backup.before);
+    setCategoryPhotoBackup(previous=>({...previous,[slot]:null}));
+  };
+  const [categoryPhotoPending, setCategoryPhotoPending] = useState({ create: false, edit: false });
+  const setCategoryPhotoBusy = (slot, busy) => {
+    categoryPhotoPendingRef.current[slot] = busy;
+    setCategoryPhotoPending(current => ({ ...current, [slot]: busy }));
+  };
+  const cancelCategoryPhoto = slot => {
+    if (slot === 'edit') categoryPhotoRequestRef.current.edit++;
+    else categoryPhotoRequestRef.current.create++;
+    setCategoryPhotoBusy(slot, false);
+    setCategoryPhotoBackup(previous=>({...previous,[slot]:null}));
+  };
   const [newCatIcon, setNewCatIcon] = useState('Shirt');
   const [newCatImage, setNewCatImage] = useState('');
   const [selectedParentId, setSelectedParentId] = useState('');
@@ -3362,42 +3473,41 @@ export default function AdminDashboardPro({
     const file = input.files?.[0];
     if (!file) return;
     const slot = isEditing ? 'edit' : 'create';
+    if (categoryPhotoPendingRef.current[slot] || storefrontDraftBusy || storefrontPublishBusy) return;
     const request = ++categoryPhotoRequestRef.current[slot];
     const isCurrent = () => categoryPhotoRequestRef.current[slot] === request;
-
+    setCategoryPhotoBusy(slot, true);
     try {
       await validateImageFile(file, MAX_PRODUCT_IMAGE_BYTES);
       if (!isCurrent()) return;
       const optimized=await optimizeProductImage(file);
       if (!isCurrent()) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (!isCurrent()) return;
-        const result = typeof reader.result === 'string' ? reader.result : '';
-        if (!result || !isValidImageDataUrl(result, MAX_PRODUCT_IMAGE_BYTES)) {
-          alert('ფოტოს შიგთავსის შემოწმება ვერ მოხერხდა. აირჩიეთ სწორი JPG, PNG, WEBP ან GIF.');
-          input.value = '';
-          return;
-        }
-        if (isEditing) setEditCatImage(result);
-        else setNewCatImage(result);
-        input.value = '';
-      };
-      reader.onerror = () => {
-        if (!isCurrent()) return;
-        alert('ფოტოს წაკითხვა ვერ მოხერხდა. სცადეთ სხვა ფაილი.');
-        input.value = '';
-      };
-      reader.readAsDataURL(optimized);
-    } catch (error) {
+      const result = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('ფოტოს წაკითხვა ვერ მოხერხდა. სცადეთ სხვა ფაილი.'));
+        reader.onabort = () => reject(new Error('ფოტოს წაკითხვა შეწყდა.'));
+        reader.readAsDataURL(optimized);
+      });
       if (!isCurrent()) return;
-      alert(error.message || 'ფოტოს ატვირთვა ვერ მოხერხდა.');
-      input.value = '';
+      if (!result || !isValidImageDataUrl(result, MAX_PRODUCT_IMAGE_BYTES)) throw new Error('ფოტოს შიგთავსის შემოწმება ვერ მოხერხდა. აირჩიეთ სწორი JPG, PNG, WEBP ან GIF.');
+      setCategoryPhotoBackup(previous=>({...previous,[slot]:null}));
+      if (isEditing) setEditCatImage(result);
+      else setNewCatImage(result);
+    } catch (error) {
+      if (isCurrent()) alert(error.message || 'ფოტოს ატვირთვა ვერ მოხერხდა.');
+    } finally {
+      if (isCurrent()) {
+        input.value = '';
+        setCategoryPhotoBusy(slot, false);
+      }
     }
   };
 
   const handleAddCategory = (e) => {
     e.preventDefault();
+    if (categoryPhotoPendingRef.current.create || storefrontDraftBusy || storefrontPublishBusy) return;
+    if (safeCategories.length >= 100) return alert('მაქსიმუმ 100 კატეგორია და სუბკატეგორიაა შესაძლებელი.');
     const cleanName = String(newCatName || '').trim();
     if (cleanName.length < 2 || cleanName.length > 60) {
       alert('კატეგორიის სახელი უნდა შეიცავდეს 2-დან 60 სიმბოლომდე.');
@@ -3425,7 +3535,7 @@ export default function AdminDashboardPro({
     };
 
     persistCategoryList([...safeCategories, newCatObj]);
-    categoryPhotoRequestRef.current.create++;
+    cancelCategoryPhoto('create');
     setNewCatName('');
     setNewCatImage('');
     setSelectedParentId('');
@@ -3434,6 +3544,7 @@ export default function AdminDashboardPro({
   };
 
   const handleSaveEditedCategory = (catId) => {
+    if (categoryPhotoPendingRef.current.edit || storefrontDraftBusy || storefrontPublishBusy || editingCatId !== catId) return;
     const existing = safeCategories.find(category => category.id === catId);
     const cleanName = String(editCatName || '').trim();
     if (!existing) {
@@ -3463,7 +3574,7 @@ export default function AdminDashboardPro({
       : category
     );
     persistCategoryList(updatedCategories);
-    categoryPhotoRequestRef.current.edit++;
+    cancelCategoryPhoto('edit');
     setEditingCatId(null);
     setEditCatName('');
     setEditCatImage('');
@@ -3492,6 +3603,24 @@ export default function AdminDashboardPro({
 
     persistCategoryList(safeCategories.filter(category => !idsToDelete.has(category.id)));
     logActivity(`წაიშალა კატეგორია: ${targetName}`);
+  };
+
+  // Move within sibling slots only: parentId, IDs, images and other groups remain intact.
+  const moveCategoryToPosition = (categoryId, position) => {
+    if (!hasSettingsPermission || storefrontDraftBusy || storefrontPublishBusy || editingCatId || categoryPhotoPendingRef.current.create || categoryPhotoPendingRef.current.edit) return;
+    const current=safeCategories.find(category=>category.id===categoryId);
+    if(!current||!Number.isInteger(position))return;
+    const parentId=current.parentId||null;
+    const indexes=safeCategories.map((category,index)=>({category,index})).filter(item=>(item.category.parentId||null)===parentId).map(item=>item.index);
+    const siblings=indexes.map(index=>safeCategories[index]);
+    const from=siblings.findIndex(category=>category.id===categoryId);
+    if(from<0||position<0||position>=siblings.length||from===position)return;
+    const [moved]=siblings.splice(from,1);
+    siblings.splice(position,0,moved);
+    const reordered=[...safeCategories];
+    indexes.forEach((index,i)=>{reordered[index]=siblings[i];});
+    persistCategoryList(reordered);
+    setCategoryOrderNotice(moved.name+' — '+(position+1)+' პოზიცია. შეინახეთ მონახაზი.');
   };
 
   const moveCategory = (categoryId, direction) => {
@@ -5518,11 +5647,48 @@ export default function AdminDashboardPro({
   const setCurrentOrderPage = (page) => setOrderPageByStatus(prev => ({ ...prev, [orderStatusFilter]: page }));
 
   const mainCategories = safeCategories.filter(c => !c.parentId);
+  const categoryOrderSelected=safeCategories.find(category=>category.id===categoryOrderTarget);
+  const categoryOrderSiblings=categoryOrderSelected?safeCategories.filter(category=>(category.parentId||null)===(categoryOrderSelected.parentId||null)):[];
+  const categoryOrderPosition=categoryOrderSiblings.findIndex(category=>category.id===categoryOrderTarget);
+  const categoryOrderLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit;
   const categorySearchTerm = categorySearch.trim().toLocaleLowerCase();
+  const categoryHasPhoto=category=>Boolean(String(category.image||category.img||'').trim());
+  const categoryPhotoCount=safeCategories.filter(categoryHasPhoto).length;
+  const categoryMissingPhotoCount=safeCategories.length-categoryPhotoCount;
+  const categoryFilterActive=categoryPhotoFilter!=='all'||categoryLevelFilter!=='all';
+  const categoryMatchesFilters=category=>{
+    if(categoryLevelFilter==='parent'&&category.parentId)return false;
+    if(categoryLevelFilter==='child'&&!category.parentId)return false;
+    if(categoryPhotoFilter==='missing'&&categoryHasPhoto(category))return false;
+    if(categoryPhotoFilter==='present'&&!categoryHasPhoto(category))return false;
+    const parent=category.parentId?mainCategories.find(item=>item.id===category.parentId):null;
+    return !categorySearchTerm||category.name.toLocaleLowerCase().includes(categorySearchTerm)||Boolean(parent?.name.toLocaleLowerCase().includes(categorySearchTerm));
+  };
+  const categoryMatchingIds=new Set(safeCategories.filter(categoryMatchesFilters).map(category=>category.id));
+  const categoryVisibleChildren=parentId=>safeCategories.filter(child=>child.parentId===parentId&&(categoryMatchingIds.has(child.id)||child.id===editingCatId));
+  const resetCategoryFilters=()=>{setCategorySearch('');setCategoryPhotoFilter('all');setCategoryLevelFilter('all');};
+  const categoryCreateLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit||safeCategories.length>=100;
+  const openSubcategoryCreate=(event,parentId)=>{
+    if(categoryCreateLocked||!mainCategories.some(parent=>parent.id===parentId))return;
+    if(selectedParentId!==parentId&&(newCatName.trim()||newCatImage)&&!window.confirm('მიმდინარე ახალი კატეგორიის ფორმა გადავიტანოთ არჩეული მთავარი კატეგორიის ქვეშ?'))return;
+    setSelectedParentId(parentId);
+    const field=event.currentTarget.closest('[data-category-studio-ultra]')?.querySelector('input[aria-label="კატეგორიის სახელწოდება"]');
+    field?.scrollIntoView({block:'center',behavior:'auto'});
+    field?.focus({preventScroll:true});
+  };
+  const toggleCategoryGroup=(parentId)=>{
+    setCollapsedCategoryGroups(previous=>{
+      const next=new Set(previous);
+      if(next.has(parentId))next.delete(parentId);else next.add(parentId);
+      return next;
+    });
+  };
+  const collapseAllCategoryGroups=()=>{
+    if(categorySearchTerm||categoryFilterActive||editingCatId)return;
+    setCollapsedCategoryGroups(new Set(mainCategories.map(parent=>parent.id)));
+  };
   const filteredMainCategories = mainCategories.filter(parent =>
-    !categorySearchTerm || parent.name.toLocaleLowerCase().includes(categorySearchTerm) ||
-    parent.id === editingCatId || safeCategories.some(child => child.parentId === parent.id &&
-      (child.name.toLocaleLowerCase().includes(categorySearchTerm) || child.id === editingCatId))
+    categoryMatchingIds.has(parent.id)||parent.id===editingCatId||categoryVisibleChildren(parent.id).length>0
   );
 
   const catLower = productForm.category.toLowerCase();
@@ -5657,7 +5823,9 @@ export default function AdminDashboardPro({
   const orderProductWorkspace = sections => studioAppearance ? [sections[1], sections[0]] : sections;
   const currentAdminNavigationLabel = adminWorkspaceNavigationLabel(currentAdminNavigationItem?.label || 'მართვის პანელი');
   const currentAdminNavigationGroup = adminNavigationGroups.find(group => group.items.some(tab => tab.id === visibleAdminTab));
-  const showStorefrontActions = hasSettingsPermission && ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab);
+  const categoryWorkspaceActive = visibleAdminTab === 'categories' || adminContentTab === 'categories';
+  const categoryHasUnappliedEdits = categoryWorkspaceActive && (Boolean(editingCatId) || Boolean(newCatName.trim()) || Boolean(newCatImage) || categoryPhotoPending.create || categoryPhotoPending.edit);
+  const showStorefrontActions = hasSettingsPermission && (categoryWorkspaceActive || ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab));
 
   return (
     <div className="admin-dashboard-pro admin-dashboard-shell flex flex-col lg:flex-row gap-6 sm:gap-8 w-full pb-16 items-start px-2 sm:px-0" style={isOwner ? adminVisualStyle : staffWorkspaceVisualStyle} data-admin-visual-design="enabled" data-admin-video-layout="v1" data-admin-appearance={isOwner && adminAppearanceMode === 'saved' ? 'saved' : 'studio'}>
@@ -5753,7 +5921,7 @@ export default function AdminDashboardPro({
               <button
                 type="button"
                 onClick={() => { if (typeof onSaveStorefrontDraft === 'function') onSaveStorefrontDraft(); }}
-                disabled={storefrontDraftBusy || storefrontPublishBusy || typeof onSaveStorefrontDraft !== 'function'}
+                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || typeof onSaveStorefrontDraft !== 'function'}
                 className="min-w-0 rounded-xl bg-slate-700 px-2.5 py-2.5 text-[11px] font-black leading-snug text-white transition hover:bg-slate-600 disabled:cursor-wait disabled:opacity-50 sm:px-4 sm:text-xs"
               >
                 {storefrontDraftBusy ? 'მონახაზის შენახვა...' : 'მონახაზის შენახვა'}
@@ -5763,7 +5931,7 @@ export default function AdminDashboardPro({
               <button
                 type="button"
                 onClick={() => { if (typeof onPublishStorefront === 'function') onPublishStorefront(); }}
-                disabled={storefrontDraftBusy || storefrontPublishBusy || typeof onPublishStorefront !== 'function'}
+                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || typeof onPublishStorefront !== 'function'}
                 className="min-w-0 rounded-xl bg-emerald-500 px-2.5 py-2.5 text-[11px] font-black leading-snug text-slate-950 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-50 sm:px-4 sm:text-xs"
               >
                 {storefrontPublishBusy ? 'გამოქვეყნება...' : 'ცვლილებების გამოქვეყნება'}
@@ -8105,7 +8273,156 @@ export default function AdminDashboardPro({
         )}
 
         {(visibleAdminTab === 'categories' || adminContentTab === 'categories') && (
-          <div className="admin-category-manager space-y-4">
+          <div className="admin-category-manager space-y-4" data-category-studio-ultra="true">
+            <style>{`
+              [data-category-studio-ultra] .gs-category-workflow {display:grid;gap:8px;padding:12px;border:1px solid var(--av-border,#ccd8d4);border-radius:14px;background:var(--av-surface,#fff);box-shadow:0 3px 0 rgba(20,48,40,.10),0 8px 20px rgba(20,48,40,.08);min-width:0;}
+              [data-category-studio-ultra] .gs-category-steps {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px;}
+              [data-category-studio-ultra] .gs-category-steps > div {padding:9px;border:1px solid var(--av-border,#ccd8d4);border-radius:9px;background:var(--av-inset,#edf4f0);overflow-wrap:anywhere;box-shadow:inset 0 1px 3px rgba(20,48,40,.10);}
+              [data-category-studio-ultra] .gs-category-steps b {display:block;font-size:13px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-steps span {display:block;font-size:11px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-workflow p {overflow-wrap:anywhere;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-photo-pending {padding:8px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;font-size:12px;overflow-wrap:anywhere;}
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] :is(.admin-category-entry-surface,.admin-category-list-surface) {
+                border:1px solid var(--av-border,#ccd8d4) !important;
+                border-radius:15px !important;
+                box-shadow:0 2px 0 rgba(20,48,40,.09),0 8px 20px rgba(20,48,40,.08) !important;
+                padding:clamp(10px,1.5vw,18px) !important;min-inline-size:0;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-category-card {
+                border-radius:12px !important;
+                box-shadow:0 2px 0 rgba(20,48,40,.10),0 5px 12px rgba(20,48,40,.08) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-subcategory-card {
+                border-radius:9px !important;
+                box-shadow:0 1px 0 rgba(20,48,40,.08) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button:not(:disabled) {
+                box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(20,48,40,.13) !important;
+                transition:box-shadow 120ms ease,transform 120ms ease;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button:not(:disabled):active {
+                transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(20,48,40,.12) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] :is(button,input,select):focus-visible {
+                outline:2px solid var(--av-focus,#126b59) !important;outline-offset:2px;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-identity [data-admin-pro-category-photo] {
+                border:1px solid var(--av-border,#ccd8d4) !important;border-radius:10px !important;
+                box-shadow:0 2px 5px rgba(20,48,40,.16) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-unified-category-edit {
+                border-radius:12px !important;box-shadow:inset 0 1px 4px rgba(20,48,40,.10) !important;
+              }
+              [data-category-studio-ultra] .admin-unified-category-edit :is(input,select),[data-category-studio-ultra] .admin-unified-category-fields :is(input,select) {
+                min-inline-size:0;max-inline-size:100%;min-height:44px;box-sizing:border-box;
+              }
+              [data-category-studio-ultra] .admin-subcategory-list {padding-inline-start:clamp(6px,1.5vw,16px) !important;min-inline-size:0;}
+              [data-category-studio-ultra] .gs-category-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:6px;}
+              [data-category-studio-ultra] .gs-category-metrics > div {min-width:0;padding:8px;border:1px solid var(--av-border,#ccd8d4);border-radius:9px;background:var(--av-inset,#edf4f0);box-shadow:inset 0 1px 3px rgba(20,48,40,.08);overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-metrics strong {display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;}
+              [data-category-studio-ultra] .gs-category-metrics span {display:block;font-size:11px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-photo-preview {display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--av-border,#ccd8d4);border-radius:12px;background:var(--av-surface,#fff);box-shadow:0 3px 0 rgba(20,48,40,.09),0 7px 18px rgba(20,48,40,.09);overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-photo-top {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;font-size:12px;}
+              [data-category-studio-ultra] .gs-category-photo-stage {position:relative;min-width:0;aspect-ratio:16/10;max-height:280px;display:grid;place-items:center;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);box-shadow:inset 0 2px 6px rgba(20,48,40,.12);}
+              [data-category-studio-ultra] .gs-category-photo-stage > img {display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:280px;border-radius:7px;}
+              [data-category-studio-ultra] .gs-category-photo-stage > p {position:absolute;inset-inline:8px;bottom:8px;padding:8px;border-radius:6px;background:var(--av-surface,#fff);font-size:12px;}
+              [data-category-studio-ultra] .gs-category-photo-meta {display:flex;flex-wrap:wrap;gap:5px;}
+              [data-category-studio-ultra] .gs-category-photo-meta > span {padding:4px 6px;border-radius:6px;background:var(--av-inset,#edf4f0);font-size:11px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-photo-tools {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px;}
+              [data-category-studio-ultra] .gs-category-photo-tools > button {min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);font-size:12px;box-shadow:0 2px 0 rgba(20,48,40,.12);}
+              [data-category-studio-ultra] .gs-category-photo-tools > button[aria-pressed="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
+              [data-category-studio-ultra] .gs-category-photo-tools > .gs-category-photo-remove {color:#9c2538 !important;background:#fce5e8 !important;}
+              [data-category-studio-ultra] .gs-category-photo-stage.gs-category-photo-crop {width:min(100%,280px);max-height:none;justify-self:center;}
+              [data-category-studio-ultra] .gs-category-photo-stage.gs-category-photo-crop > img {max-height:none;}
+              [data-category-studio-ultra] .gs-category-photo-editor {padding:9px;border:1px solid var(--av-border,#ccd8d4);border-radius:9px;background:var(--av-inset,#edf4f0);min-width:0;}
+              [data-category-studio-ultra] .gs-category-photo-editor > summary {min-height:44px;padding:9px 0;font-size:13px;font-weight:700;cursor:pointer;}
+              [data-category-studio-ultra] .gs-category-photo-editor-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin-block:8px;}
+              [data-category-studio-ultra] .gs-category-photo-editor-grid label {display:grid;gap:4px;min-width:0;font-size:12px;overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-photo-editor-grid :is(select,input) {width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;}
+              [data-category-studio-ultra] .gs-category-photo-editor-grid select {font-size:16px;}
+              [data-category-studio-ultra] .gs-category-photo-editor-grid input[type="range"] {accent-color:var(--av-accent,#126b59);}
+              [data-category-studio-ultra] .gs-category-order {min-width:0;padding:10px;border:1px solid var(--av-border,#ccd8d4);border-radius:12px;background:var(--av-surface,#fff);box-shadow:0 3px 0 rgba(20,48,40,.09),0 7px 16px rgba(20,48,40,.08);overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-order > summary {min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer;}
+              [data-category-studio-ultra] .gs-category-order-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;}
+              [data-category-studio-ultra] .gs-category-order-fields label {display:grid;gap:4px;min-width:0;font-size:12px;}
+              [data-category-studio-ultra] .gs-category-order-fields select {width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px;box-sizing:border-box;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);padding:6px;}
+              [data-category-studio-ultra] .gs-category-order-list {display:grid;gap:4px;max-height:260px;overflow-y:auto;margin:0;padding:0;list-style:none;}
+              [data-category-studio-ultra] .gs-category-order-list li {display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:7px;min-width:0;padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:7px;background:var(--av-inset,#edf4f0);font-size:12px;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(20,48,40,.09);}
+              [data-category-studio-ultra] .gs-category-order-list li[aria-current="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
+              [data-category-studio-ultra] .gs-category-order-list li b {display:grid;place-items:center;min-height:26px;border-radius:5px;background:#126b59;color:#fff!important;-webkit-text-fill-color:currentColor!important;font-variant-numeric:tabular-nums;}
+              [data-category-studio-ultra] .gs-category-order-list li span {min-width:0;overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-group-toolbar,
+              [data-category-studio-ultra] .gs-category-group-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:6px;min-width:0;}
+              [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button {
+                min-height:44px;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
+                padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;
+                background:var(--av-inset,#edf4f0);font-size:12px;line-height:1.5;font-weight:700;
+                white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 0 rgba(20,48,40,.10);
+              }
+              [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button svg {flex-shrink:0;}
+              [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button:disabled {opacity:.55;cursor:not-allowed;}
+              [data-category-studio-ultra] .gs-category-empty-group {padding:8px;border:1px dashed var(--av-border,#ccd8d4);border-radius:8px;font-size:12px;overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .admin-subcategory-list[hidden] {display:none!important;}
+              [data-category-studio-ultra] .gs-category-filter-panel {display:grid;gap:8px;padding:10px;border:1px solid var(--av-border,#ccd8d4);border-radius:12px;background:var(--av-surface,#fff);min-width:0;box-shadow:0 2px 0 rgba(20,48,40,.09),0 6px 14px rgba(20,48,40,.08);}
+              [data-category-studio-ultra] .gs-category-filter-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;}
+              [data-category-studio-ultra] .gs-category-filter-grid label {display:grid;gap:4px;min-width:0;font-size:12px;font-weight:700;}
+              [data-category-studio-ultra] .gs-category-filter-grid select {min-height:44px;width:100%;min-width:0;max-width:100%;font-size:16px;box-sizing:border-box;padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);}
+              [data-category-studio-ultra] .gs-category-filter-panel button[aria-pressed="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
+              [data-category-studio-ultra] .gs-category-context {opacity:.8;overflow-wrap:anywhere;}
+              /* Category Studio responsive layout: adapt to workspace width, not viewport alone. */
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] {
+                container-name:gs-category-studio;container-type:inline-size;min-width:0;max-width:100%;
+              }
+              [data-category-studio-ultra] :is(.admin-category-entry-surface,.admin-category-list-surface,.admin-category-form,.admin-category-tree,.admin-category-card,.admin-subcategory-card,.admin-unified-category-edit) {min-inline-size:0;max-inline-size:100%;box-sizing:border-box;}
+              [data-category-studio-ultra] :is(.admin-category-entry-surface,.admin-category-list-surface) > h3 {line-height:1.5;overflow-wrap:anywhere;min-width:0;}
+              [data-category-studio-ultra] .admin-category-entry-surface > h3 svg {flex-shrink:0;}
+              [data-category-studio-ultra] :is(.admin-category-form,.admin-unified-category-edit) :is(input,select) {min-inline-size:0;max-inline-size:100%;min-height:44px;box-sizing:border-box;}
+              [data-category-studio-ultra] :is(input[type="text"],input[type="search"],select) {font-size:16px!important;}
+              [data-category-studio-ultra] input[type="file"] {width:100%;max-width:100%;min-width:0;min-height:44px;padding:4px;box-sizing:border-box;}
+              [data-category-studio-ultra] input[type="file"]::file-selector-button {min-height:36px;max-width:100%;margin-inline-end:6px;padding-inline:8px;}
+              [data-category-studio-ultra] .admin-unified-category-edit > div {min-width:0;max-width:100%;}
+              [data-category-studio-ultra] .admin-unified-category-edit .gs-category-photo-preview {grid-column:1/-1;width:100%;box-sizing:border-box;}
+              [data-category-studio-ultra] .gs-category-photo-stage {width:100%;height:auto;box-sizing:border-box;grid-template: minmax(0,1fr)/minmax(0,1fr);}
+              [data-category-studio-ultra] .gs-category-photo-stage > img {grid-area:1/1;width:100%;height:100%;min-width:0;min-height:0;}
+              [data-category-studio-ultra] .gs-category-photo-meta > span {max-width:100%;overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-photo-tools > button:disabled {opacity:.55;cursor:not-allowed;}
+              [data-category-studio-ultra] :is(.gs-category-photo-top,.gs-category-steps,.gs-category-metrics,.gs-category-filter-panel,.gs-category-order) {min-width:0;max-width:100%;box-sizing:border-box;}
+              [data-category-studio-ultra] :is(.gs-category-steps span,.gs-category-metrics span,.gs-category-context) {line-height:1.5;overflow-wrap:anywhere;}
+              @container gs-category-studio (max-width:420px) {
+                .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] :is(.admin-category-entry-surface,.admin-category-list-surface) {padding:10px!important;}
+                [data-category-studio-ultra] .gs-category-workflow {padding:8px;gap:6px;}
+                [data-category-studio-ultra] .gs-category-steps {grid-template-columns:minmax(0,1fr);}
+                [data-category-studio-ultra] .gs-category-steps > div {padding:6px 8px;}
+                [data-category-studio-ultra] .gs-category-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+                [data-category-studio-ultra] .gs-category-metrics > div:last-child {grid-column:1/-1;}
+                [data-category-studio-ultra] .gs-category-metrics strong {font-size:18px;}
+                [data-category-studio-ultra] .admin-unified-category-edit > .grid,
+                [data-category-studio-ultra] .gs-category-order-fields,
+                [data-category-studio-ultra] .gs-category-filter-grid {grid-template-columns:minmax(0,1fr)!important;}
+                [data-category-studio-ultra] .gs-category-photo-preview {padding:7px;}
+                [data-category-studio-ultra] .gs-category-photo-tools {grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));}
+                [data-category-studio-ultra] .admin-subcategory-list {padding-inline-start:4px!important;}
+              }
+              @container gs-category-studio (min-width:720px) {
+                [data-category-studio-ultra] .gs-category-metrics {grid-template-columns:repeat(5,minmax(0,1fr));}
+                [data-category-studio-ultra] .gs-category-photo-preview {max-width:640px;}
+                [data-category-studio-ultra] .gs-category-photo-stage:not(.gs-category-photo-crop) {max-height:320px;}
+                [data-category-studio-ultra] .gs-category-photo-stage:not(.gs-category-photo-crop) > img {max-height:320px;}
+              }
+              @media (prefers-reduced-motion:reduce) {
+                .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button {transition:none !important;transform:none !important;}
+              }
+            `}</style>
+            <section className="gs-category-workflow" aria-label="კატეგორიების გამოქვეყნების ეტაპები">
+              <h3 className="text-sm font-black">Category Studio ULTRA</h3>
+              <div className="gs-category-steps">
+                <div><b>1 · რედაქტირება</b><span>დაამატეთ ან შეცვალეთ კატეგორია</span></div>
+                <div><b>2 · მონახაზი</b><span>შეინახეთ Supabase-ში</span></div>
+                <div><b>3 · გამოქვეყნება</b><span>მომხმარებლებისთვის ხილული</span></div>
+              </div>
+              <p role="status" className="text-xs">{categoryPhotoPending.create || categoryPhotoPending.edit ? 'ფოტო მუშავდება — შენახვა დროებით შეჩერებულია.' : categoryHasUnappliedEdits ? 'ჯერ დაასრულეთ ან გააუქმეთ მიმდინარე რედაქტირება.' : storefrontDraftBusy ? 'მონახაზი ინახება…' : storefrontPublishBusy ? 'გამოქვეყნება მიმდინარეობს…' : hasSettingsPermission ? 'შენახვისა და გამოქვეყნების მოქმედებები გვერდის ზედა ნაწილშია.' : 'სერვერზე შენახვისთვის საჭიროა პარამეტრების მართვის უფლება.'}</p>
+              {!isOwner&&<p className="text-xs">გამოქვეყნება მხოლოდ მთავარ ადმინისტრატორს შეუძლია.</p>}
+            </section>
             <div className="admin-category-entry-surface min-w-0 border space-y-4">
               <h3 className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <FolderTree className="w-5 h-5 text-emerald-400" /> {adminVisualDesign.content.categoriesCreateTitle === 'ახალი მთავარი კატეგორიის ან სუბკატეგორიის დამატება (ფოტოს ატვირთვა კომპიუტერიდან/მობილურიდან)' ? 'ახალი კატეგორიის დამატება' : adminVisualDesign.content.categoriesCreateTitle}
@@ -8138,24 +8455,15 @@ export default function AdminDashboardPro({
                   <input 
                     type="file" 
                     accept="image/jpeg,image/png,image/webp,image/gif" 
-                    id="admin-category-create-photo" onChange={e => handleCategoryFileChange(e, false)} 
+                    id="admin-category-create-photo" disabled={categoryPhotoPending.create || storefrontDraftBusy || storefrontPublishBusy} onChange={e => handleCategoryFileChange(e, false)} 
                     className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" 
                   />
-                  {newCatImage && (
-                    <div className="relative w-24 h-24 bg-slate-900 border border-emerald-500/30 rounded-2xl p-1.5 mt-3 shadow-lg">
-                      <AdminThumbnail data-admin-pro-category-photo="true" src={newCatImage} alt="ახალი კატეგორიის ფოტო" className="w-full h-full object-cover rounded-xl" />
-                      <button 
-                        type="button" 
-                        aria-label="ახალი ფოტოს წაშლა" onClick={() => { categoryPhotoRequestRef.current.create++; setNewCatImage(''); }} 
-                        className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-6 h-6 text-xs font-black flex items-center justify-center shadow cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  )}
+                  {categoryPhotoPending.create && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
+                  {newCatImage && <CategoryStudioPhotoPreview key={newCatImage} src={newCatImage} canUndo={categoryPhotoBackup.create?.after===newCatImage} onUndo={()=>undoCategoryPhotoCopy('create',newCatImage)} onApply={result=>applyCategoryPhotoCopy('create',newCatImage,result)} alt="ახალი კატეგორიის ფოტო" pending={categoryPhotoPending.create} disabled={storefrontDraftBusy||storefrontPublishBusy} removeLabel="ახალი ფოტოს წაშლა" onRemove={()=>{cancelCategoryPhoto('create');setNewCatImage('');}}/>}
                 </div>
 
-                <button type="submit" className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black p-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer">{adminVisualDesign.content.categoriesSubmitLabel}</button>
+                <button type="submit" disabled={categoryPhotoPending.create || storefrontDraftBusy || storefrontPublishBusy} className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black p-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer disabled:opacity-50">{adminVisualDesign.content.categoriesSubmitLabel}</button>
+                <button type="button" onClick={()=>{cancelCategoryPhoto('create');setNewCatName('');setNewCatImage('');setSelectedParentId('');}} className="min-h-11 w-full rounded-xl border border-slate-600 text-xs font-bold text-slate-300">ფორმის გასუფთავება</button>
               </form>
             </div>
 
@@ -8169,15 +8477,69 @@ export default function AdminDashboardPro({
                 </div>
                 {categorySearch && <button type="button" onClick={() => setCategorySearch('')} className="min-h-11 px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">ძიების გასუფთავება</button>}
               </div>
-              <p data-admin-pro-category-summary="true" role="status" className="text-xs text-slate-300 break-words">მთავარი: {mainCategories.length} · სუბკატეგორიები: {safeCategories.filter(category => category.parentId).length}{categorySearchTerm ? ' · ნაჩვენები ჯგუფები: ' + filteredMainCategories.length : ''}</p>
+              <div className="gs-category-metrics" aria-label="კატეგორიების სტატისტიკა">
+                <div><strong>{safeCategories.length}</strong><span>სულ კატეგორია</span></div>
+                <div><strong>{mainCategories.length}</strong><span>მთავარი</span></div>
+                <div><strong>{safeCategories.filter(category=>Boolean(category.parentId)).length}</strong><span>სუბკატეგორია</span></div>
+                <div><strong>{categoryPhotoCount}</strong><span>ფოტოს ბმულით</span></div>
+                <div><strong>{categoryMissingPhotoCount}</strong><span>ფოტოს გარეშე</span></div>
+              </div>
+              <div className="gs-category-filter-panel" aria-label="კატეგორიების ჭკვიანი ფილტრები">
+                <div className="gs-category-filter-grid">
+                  <label>ფოტო<select aria-label="ფოტოს ფილტრი" value={categoryPhotoFilter} onChange={event=>setCategoryPhotoFilter(event.target.value)}>
+                    <option value="all">ყველა ფოტო</option><option value="present">ფოტოთი</option><option value="missing">ფოტოს გარეშე</option>
+                  </select></label>
+                  <label>იერარქია<select aria-label="კატეგორიის დონის ფილტრი" value={categoryLevelFilter} onChange={event=>setCategoryLevelFilter(event.target.value)}>
+                    <option value="all">ყველა დონე</option><option value="parent">მთავარი კატეგორიები</option><option value="child">სუბკატეგორიები</option>
+                  </select></label>
+                </div>
+                <div className="gs-category-group-toolbar">
+                  <button type="button" aria-pressed={categoryPhotoFilter==='missing'} onClick={()=>setCategoryPhotoFilter(current=>current==='missing'?'all':'missing')}><ImageIcon aria-hidden="true" className="w-4 h-4"/> ფოტოს გარეშე · {categoryMissingPhotoCount}</button>
+                  <button type="button" disabled={!categoryFilterActive&&!categorySearch} onClick={resetCategoryFilters}>ყველა ფილტრის გასუფთავება</button>
+                </div>
+                <p className="text-xs">ფოტოს სტატუსი ეფუძნება ჩანაწერში მითითებულ ბმულს და არა ქსელურ ხელმისაწვდომობას.</p>
+              </div>
+              <p data-admin-pro-category-summary="true" role="status" className="text-xs text-slate-300 break-words">მთავარი: {mainCategories.length} · სუბკატეგორიები: {safeCategories.filter(category => category.parentId).length}{categorySearchTerm||categoryFilterActive ? ' · შედეგი: '+categoryMatchingIds.size+' · ნაჩვენები ჯგუფები: '+filteredMainCategories.length : ''}</p>
+              <details className="gs-category-order">
+                <summary><Layers aria-hidden="true" className="w-4 h-4 shrink-0"/> სწრაფი გადაადგილება</summary>
+                <div className="space-y-2">
+                  <p className="text-xs">აირჩიეთ კატეგორია და ახალი პოზიცია. გადაადგილება მხოლოდ იმავე დონის რიგს ცვლის; პროდუქტები და მთავარი კატეგორია უცვლელია.</p>
+                  <div className="gs-category-order-fields">
+                    <label>კატეგორია<select aria-label="გადასაადგილებელი კატეგორია" value={categoryOrderSelected?categoryOrderTarget:''} disabled={categoryOrderLocked} onChange={event=>{setCategoryOrderTarget(event.target.value);setCategoryOrderNotice('');}}>
+                      <option value="">აირჩიეთ კატეგორია</option>
+                      {mainCategories.map(parent=><optgroup key={parent.id} label={parent.name}>
+                        <option value={parent.id}>{parent.name} · მთავარი</option>
+                        {safeCategories.filter(child=>child.parentId===parent.id).map(child=><option key={child.id} value={child.id}>{child.name}</option>)}
+                      </optgroup>)}
+                    </select></label>
+                    <label>ახალი პოზიცია<select aria-label="კატეგორიის ახალი პოზიცია" value={categoryOrderPosition>=0?String(categoryOrderPosition):''} disabled={categoryOrderLocked||categoryOrderSiblings.length<2} onChange={event=>{if(event.target.value!=='')moveCategoryToPosition(categoryOrderTarget,Number(event.target.value));}}>
+                      {!categoryOrderSelected&&<option value="">ჯერ აირჩიეთ კატეგორია</option>}
+                      {categoryOrderSiblings.map((category,index)=><option key={category.id} value={String(index)}>{index+1} · {category.name}</option>)}
+                    </select></label>
+                  </div>
+                  {categoryOrderSelected&&<><p className="text-xs font-bold">{categoryOrderSelected.parentId?'სუბკატეგორიების რიგი':'მთავარი კატეგორიების რიგი'} · {categoryOrderSiblings.length}</p>
+                    <ol className="gs-category-order-list" aria-label="კატეგორიების მიმდინარე რიგი">
+                      {categoryOrderSiblings.map((category,index)=><li key={category.id} aria-current={category.id===categoryOrderTarget?'true':undefined}><b>{index+1}</b><span>{category.name}</span></li>)}
+                    </ol></>}
+                  {categoryOrderLocked&&<p className="text-xs">გადაადგილებამდე დაასრულეთ მიმდინარე რედაქტირება ან შენახვა.</p>}
+                  {categoryOrderNotice&&<p role="status" className="text-xs">{categoryOrderNotice}</p>}
+                </div>
+              </details>
+              <div className="gs-category-group-toolbar" role="group" aria-label="სუბკატეგორიების ჯგუფების მართვა">
+                <button type="button" onClick={()=>setCollapsedCategoryGroups(new Set())}><ChevronDown aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის გაშლა</button>
+                <button type="button" disabled={Boolean(categorySearchTerm)||categoryFilterActive||Boolean(editingCatId)} onClick={collapseAllCategoryGroups}><ChevronUp aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის დაკეცვა</button>
+              </div>
               <div className="admin-category-tree space-y-3">
                 {filteredMainCategories.length === 0 ? (
-                  <p className="text-slate-500 text-xs text-center py-6">{categorySearchTerm ? "ძიების შედეგი არ მოიძებნა." : "მთავარი კატეგორიები არ არის."}</p>
+                  <p className="text-slate-500 text-xs text-center py-6">{categorySearchTerm||categoryFilterActive ? "ძიების შედეგი არ მოიძებნა." : "მთავარი კატეგორიები არ არის."}</p>
                 ) : (
                   filteredMainCategories.map(parentCat => {
                     const subCats = safeCategories.filter(c => c.parentId === parentCat.id);
                     const isEditingParent = editingCatId === parentCat.id;
                     const displayImage = parentCat.image || parentCat.img;
+                    const visibleSubCats=categoryVisibleChildren(parentCat.id);
+                    const groupMustStayOpen=Boolean(categorySearchTerm)||categoryFilterActive||subCats.some(child=>child.id===editingCatId);
+                    const groupExpanded=groupMustStayOpen||!collapsedCategoryGroups.has(parentCat.id);
 
                     return (
                       <div key={parentCat.id} data-admin-category-level="parent" className="admin-category-card min-w-0 border rounded-xl p-3 sm:p-4 space-y-3">
@@ -8192,6 +8554,7 @@ export default function AdminDashboardPro({
                               <div className="min-w-0">
                                 <h4 className="font-black text-white text-sm break-words">{parentCat.name}</h4>
                                 <p className="text-slate-300 text-xs mt-1">მთავარი · {subCats.length} სუბკატეგორია</p>
+                                {(categoryFilterActive||categorySearchTerm)&&!categoryMatchingIds.has(parentCat.id)&&<p className="text-xs gs-category-context">იერარქიის კონტექსტი</p>}
                               </div>
                             </div>
                           </div>
@@ -8201,7 +8564,7 @@ export default function AdminDashboardPro({
                             <button type="button" onClick={() => moveCategory(parentCat.id, 1)} disabled={mainCategories[mainCategories.length - 1]?.id === parentCat.id} className="p-2 bg-slate-900 text-slate-300 border border-slate-700 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed" title="კატეგორიის ქვემოთ ჩამოწევა" aria-label={`კატეგორიის ${parentCat.name} ქვემოთ ჩამოწევა`}><ChevronDown className="w-4 h-4" /></button>
                             {!isEditingParent && (
                               <button 
-                                onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(parentCat.id); setEditCatName(parentCat.name); setEditCatIcon(parentCat.icon || 'Shirt'); setEditCatImage(displayImage || ''); }} 
+                                onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(parentCat.id); setEditCatName(parentCat.name); setEditCatIcon(parentCat.icon || 'Shirt'); setEditCatImage(displayImage || ''); }} 
                                 className="p-2 bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-500/20 rounded-xl cursor-pointer transition"
                                 type="button" aria-label={`კატეგორიის ${parentCat.name} რედაქტირება`} title="რედაქტირება"
                               >
@@ -8230,7 +8593,7 @@ export default function AdminDashboardPro({
                                 <input 
                                   type="file" 
                                   accept="image/jpeg,image/png,image/webp,image/gif" 
-                                  aria-label="ახალი კატეგორიის ფოტო" onChange={e => handleCategoryFileChange(e, true)} 
+                                  aria-label="ახალი კატეგორიის ფოტო" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onChange={e => handleCategoryFileChange(e, true)} 
                                   className="w-full text-slate-400 text-[10px] file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-amber-400 file:text-slate-950 file:font-black cursor-pointer"
                                 />
                               </div>
@@ -8245,21 +8608,28 @@ export default function AdminDashboardPro({
                     <option value="Watch">⌚ საათი</option>
                     <option value="Sparkles">✨ სხვა</option>
                               </select>
-                              {editCatImage && <div className="flex items-center gap-2 flex-wrap">
-                                <AdminThumbnail data-admin-pro-category-photo="true" src={editCatImage} alt="არჩეული კატეგორიის ფოტო" className="w-16 h-16 object-cover rounded-xl border border-slate-700" />
-                                <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
-                              </div>}
+                              {categoryPhotoPending.edit && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
+                              {editCatImage && <CategoryStudioPhotoPreview key={editCatImage} src={editCatImage} originalSrc={displayImage||''} canUndo={categoryPhotoBackup.edit?.after===editCatImage} onUndo={()=>undoCategoryPhotoCopy('edit',editCatImage)} onApply={result=>applyCategoryPhotoCopy('edit',editCatImage,result)} alt="არჩეული კატეგორიის ფოტო" pending={categoryPhotoPending.edit} disabled={storefrontDraftBusy||storefrontPublishBusy} removeLabel="ფოტოს წაშლა" onRemove={()=>{cancelCategoryPhoto('edit');setEditCatImage('');}}/>}
                             </div>
                             <div className="flex justify-end gap-2 pt-1">
-                              <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(null); }} className="px-3 py-1.5 bg-slate-950 text-slate-400 rounded-xl font-bold text-xs">გაუქმება</button>
-                              <button type="button" data-admin-category-action="save" onClick={() => handleSaveEditedCategory(parentCat.id)} className="px-4 py-1.5 bg-amber-400 text-slate-950 rounded-xl font-black text-xs">შენახვა</button>
+                              <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(null); }} className="px-3 py-1.5 bg-slate-950 text-slate-400 rounded-xl font-bold text-xs">გაუქმება</button>
+                              <button type="button" data-admin-category-action="save" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onClick={() => handleSaveEditedCategory(parentCat.id)} className="px-4 py-1.5 bg-amber-400 text-slate-950 rounded-xl font-black text-xs">შენახვა</button>
                             </div>
                           </div>
                         )}
 
+                        <div className="gs-category-group-actions" role="group" aria-label={parentCat.name+' — სუბკატეგორიები'}>
+                          {subCats.length>0&&<button type="button" aria-expanded={groupExpanded} aria-controls={'gs-category-children-'+parentCat.id} disabled={groupMustStayOpen} onClick={()=>toggleCategoryGroup(parentCat.id)}>
+                            {groupExpanded?<ChevronUp aria-hidden="true" className="w-4 h-4"/>:<ChevronDown aria-hidden="true" className="w-4 h-4"/>}
+                            <span>{groupExpanded?'დაკეცვა':'გაშლა'} · {subCats.length}</span>
+                          </button>}
+                          <button type="button" disabled={categoryCreateLocked} onClick={event=>openSubcategoryCreate(event,parentCat.id)}><Plus aria-hidden="true" className="w-4 h-4"/><span>სუბკატეგორიის დამატება</span></button>
+                        </div>
+                        {subCats.length===0&&<p className="gs-category-empty-group">სუბკატეგორია ჯერ არ არის.</p>}
+                        {subCats.length>0&&visibleSubCats.length===0&&<p className="gs-category-empty-group">ფილტრის შესაბამისი სუბკატეგორია არ არის.</p>}
                         {subCats.length > 0 && (
-                          <div className="admin-subcategory-list pl-6 border-l-2 border-emerald-500/30 space-y-2 pt-2">
-                            {subCats.map(sub => {
+                          <div id={'gs-category-children-'+parentCat.id} hidden={!groupExpanded} className="admin-subcategory-list pl-6 border-l-2 border-emerald-500/30 space-y-2 pt-2">
+                            {visibleSubCats.map(sub => {
                               const isEditingSub = editingCatId === sub.id;
                               const subImg = sub.image || sub.img;
                               return (
@@ -8276,7 +8646,7 @@ export default function AdminDashboardPro({
                                       <button type="button" onClick={() => moveCategory(sub.id, 1)} disabled={subCats[subCats.length - 1]?.id === sub.id} className="p-1.5 bg-slate-900 text-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed" title="სუბკატეგორიის ქვემოთ ჩამოწევა" aria-label={`სუბკატეგორიის ${sub.name} ქვემოთ ჩამოწევა`}><ChevronDown className="w-3.5 h-3.5" /></button>
                                       {!isEditingSub && (
                                         <button 
-                                          onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(sub.id); setEditCatName(sub.name); setEditCatIcon(sub.icon || 'Shirt'); setEditCatImage(subImg || ''); }} 
+                                          onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(sub.id); setEditCatName(sub.name); setEditCatIcon(sub.icon || 'Shirt'); setEditCatImage(subImg || ''); }} 
                                           className="p-1.5 bg-slate-900 text-amber-400 rounded-lg cursor-pointer"
                                           type="button" aria-label={`სუბკატეგორიის ${sub.name} რედაქტირება`} title="სუბკატეგორიის რედაქტირება"
                                         >
@@ -8301,7 +8671,7 @@ export default function AdminDashboardPro({
                                         <input 
                                           type="file" 
                                           accept="image/jpeg,image/png,image/webp,image/gif" 
-                                          aria-label="ახალი კატეგორიის ფოტო" onChange={e => handleCategoryFileChange(e, true)} 
+                                          aria-label="ახალი კატეგორიის ფოტო" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onChange={e => handleCategoryFileChange(e, true)} 
                                           className="w-full text-slate-400 text-[10px] file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-amber-400 file:text-slate-950 file:font-black cursor-pointer"
                                         />
                                       </div>
@@ -8315,14 +8685,12 @@ export default function AdminDashboardPro({
                     <option value="Watch">⌚ საათი</option>
                     <option value="Sparkles">✨ სხვა</option>
                               </select>
-                              {editCatImage && <div className="flex items-center gap-2 flex-wrap">
-                                <AdminThumbnail data-admin-pro-category-photo="true" src={editCatImage} alt="არჩეული კატეგორიის ფოტო" className="w-16 h-16 object-cover rounded-xl border border-slate-700" />
-                                <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
-                              </div>}
+                              {categoryPhotoPending.edit && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
+                              {editCatImage && <CategoryStudioPhotoPreview key={editCatImage} src={editCatImage} originalSrc={subImg||''} canUndo={categoryPhotoBackup.edit?.after===editCatImage} onUndo={()=>undoCategoryPhotoCopy('edit',editCatImage)} onApply={result=>applyCategoryPhotoCopy('edit',editCatImage,result)} alt="არჩეული კატეგორიის ფოტო" pending={categoryPhotoPending.edit} disabled={storefrontDraftBusy||storefrontPublishBusy} removeLabel="ფოტოს წაშლა" onRemove={()=>{cancelCategoryPhoto('edit');setEditCatImage('');}}/>}
                             </div>
                                       <div className="flex justify-end gap-2">
-                                        <button type="button" onClick={() => { categoryPhotoRequestRef.current.edit++; setEditingCatId(null); }} className="px-2.5 py-1 bg-slate-950 text-slate-400 rounded-lg text-[10px]">გაუქმება</button>
-                                        <button type="button" data-admin-category-action="save" onClick={() => handleSaveEditedCategory(sub.id)} className="px-3 py-1 bg-amber-400 text-slate-950 rounded-lg font-black text-[10px]">შენახვა</button>
+                                        <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(null); }} className="px-2.5 py-1 bg-slate-950 text-slate-400 rounded-lg text-[10px]">გაუქმება</button>
+                                        <button type="button" data-admin-category-action="save" disabled={categoryPhotoPending.edit || storefrontDraftBusy || storefrontPublishBusy} onClick={() => handleSaveEditedCategory(sub.id)} className="px-3 py-1 bg-amber-400 text-slate-950 rounded-lg font-black text-[10px]">შენახვა</button>
                                       </div>
                                     </div>
                                   )}

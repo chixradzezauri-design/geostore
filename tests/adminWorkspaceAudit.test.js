@@ -44,7 +44,7 @@ test('workspace audit 05 inventory filters are read-only and recommendations dis
 
 test('workspace audit 06 category search preserves sibling order and existing product safeguards',()=>{
  const jsx=read('src/components/AdminDashboardPro.jsx'),css=read('src/adminVideoRedesign.css');
- for(const term of ['filteredMainCategories.map(parentCat => {','child.parentId === parent.id','admin-workspace-category-search','setCategorySearch(\'\')','mainCategories[0]?.id === parentCat.id','subCats[0]?.id === sub.id','assignedProducts.length > 0','assignedCount > 0','categoryPhotoRequestRef.current.edit++','value={editCatIcon}','validateImageFile(file, MAX_PRODUCT_IMAGE_BYTES)','persistCategoryList(updatedCategories)'])assert.ok(jsx.includes(term),term);
+ for(const term of ['filteredMainCategories.map(parentCat => {','child.parentId===parentId','categoryVisibleChildren(parent.id).length>0','categoryMatchingIds.has(parent.id)','admin-workspace-category-search','setCategorySearch(\'\')','mainCategories[0]?.id === parentCat.id','subCats[0]?.id === sub.id','assignedProducts.length > 0','assignedCount > 0','categoryPhotoRequestRef.current.edit++','value={editCatIcon}','validateImageFile(file, MAX_PRODUCT_IMAGE_BYTES)','persistCategoryList(updatedCategories)'])assert.ok(jsx.includes(term),term);
  assert.equal((jsx.match(/aria-label="რედაქტირებული კატეგორიის ხატულა"/g)||[]).length,2);
  assert.ok(css.includes('Workspace audit 06'));
 });
@@ -115,4 +115,32 @@ test('workspace audit 15 separates neutral and destructive actions and uses shar
 test('workspace release regression: leaving visual preview permits only sidebar navigation outside direct selection and explicit appearance controls',()=>{
  const editor=read('src/components/AdminPanelVisualEditor.jsx');
  for(const term of ['const isWorkspaceNavigation = target => !directSelectionMode','[data-admin-sidebar="true"] [data-admin-visual-nav-item="true"]','|| isWorkspaceNavigation(target) || isAppearanceSwitch(target)) return;','if (isWorkspaceNavigation(event.target) || isAppearanceSwitch(event.target) || event.key === \'Tab\') return;','document.addEventListener(\'submit\', handlePreviewSubmit, true)','event.stopImmediatePropagation?.()']) assert.ok(editor.includes(term),term);
+});
+
+test('category filters preserve hierarchy, draft order and an active editor',()=>{
+ const jsx=read('src/components/AdminDashboardPro.jsx');
+ const start=jsx.indexOf('const categoryHasPhoto=');
+ const end=jsx.indexOf('  const resetCategoryFilters=',start);
+ assert.ok(start>=0&&end>start);
+ const logic=jsx.slice(start,end);
+ // Run the same pure filtering expressions on a mixed hierarchy.
+ const evaluate=new Function('safeCategories','categorySearchTerm','categoryPhotoFilter','categoryLevelFilter','editingCatId',
+  'const mainCategories=safeCategories.filter(c=>!c.parentId);'+logic+
+  ';return {ids:[...categoryMatchingIds],children:categoryVisibleChildren("p").map(c=>c.id),missing:categoryMissingPhotoCount};');
+ const rows=[{id:'p',name:'Clothes',parentId:null,image:'https://example.test/p.jpg'},{id:'a',name:'Coat',parentId:'p',image:''},{id:'b',name:'Shirt',parentId:'p',img:'https://example.test/b.jpg'},{id:'q',name:'Shoes',parentId:null,image:''},{id:'c',name:'Boots',parentId:'q',image:'https://example.test/c.jpg'}];
+ const original=JSON.stringify(rows);
+ assert.deepEqual(evaluate(rows,'','all','all',null).ids,['p','a','b','q','c']);
+ assert.deepEqual(evaluate(rows,'','missing','all',null).ids,['a','q']);
+ assert.deepEqual(evaluate(rows,'','present','child',null).ids,['b','c']);
+ assert.deepEqual(evaluate(rows,'clothes','all','all',null).ids,['p','a','b']);
+ assert.deepEqual(evaluate(rows,'coat','missing','child',null).ids,['a']);
+ assert.deepEqual(evaluate(rows,'boots','present','child','a').children,['a']);
+ assert.equal(evaluate(rows,'','all','all',null).missing,2);
+ assert.equal(JSON.stringify(rows),original);
+});
+test('category studio scopes responsive styles to actual workspace width',()=>{
+ const jsx=read('src/components/AdminDashboardPro.jsx');
+ const area=jsx.slice(jsx.indexOf('data-category-studio-ultra="true"'),jsx.indexOf('</style>',jsx.indexOf('data-category-studio-ultra="true"')));
+ for(const token of ['container-name:gs-category-studio','@container gs-category-studio (max-width:420px)','@container gs-category-studio (min-width:720px)','grid-column:1/-1;width:100%','min-height:44px','font-size:16px!important','overflow-wrap:anywhere','prefers-reduced-motion:reduce'])assert.ok(area.includes(token),token);
+ assert.doesNotMatch(area,/overflow-x:\s*(hidden|clip)/);
 });
