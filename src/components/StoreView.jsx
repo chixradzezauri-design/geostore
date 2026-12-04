@@ -1011,6 +1011,16 @@ export default function StoreView({
           @media(max-width:359px){
             .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
           }
+          /* Editor previews use their own frame width, not the admin browser width. */
+          .gs-visual-preview-frame--mobile .geostore-storefront #gs-subcategory-panel{container:gs-subcategory-preview / inline-size;}
+          .gs-visual-preview-frame--mobile .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+          @container gs-subcategory-preview (min-width:275px){
+            .gs-visual-preview-frame--mobile .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+          }
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-heading b{color:inherit!important;min-width:0;overflow-wrap:anywhere;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-tile .gs-subcategory-name{word-break:normal!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-image .gs-home-subcategory-placeholder{max-width:75%;max-height:75%;}
+
         `}</style>
         {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
           <div id="gs-subcategory-panel" ref={categoryPanelRef} tabIndex={-1} role="region" aria-label={storeText.subcategories+' '+selectedCategory} className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
