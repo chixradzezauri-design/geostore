@@ -79,5 +79,5 @@ export async function fetchPublishedCategories(config,fetchImpl=fetch){
  const categories=rows[0]?.categories;
  if(!Array.isArray(categories)||categories.length>5000)throw Error('Invalid published categories');
  // Only category identifiers, parent relation and names are needed.
- return categories.map(c=>typeof c==='string'?c:{id:c?.id,name:c?.name,parentId:c?.parentId}).filter(c=>typeof c==='string'||typeof c.name==='string');
+ return categories.map(c=>typeof c==='string'?c:{id:c?.id,name:c?.name,parentId:c?.parentId,...(typeof c?.displayName==='string'&&c.displayName.trim().length>=2&&c.displayName.trim().length<=60?{displayName:c.displayName.trim()}: {})}).filter(c=>typeof c==='string'||typeof c.name==='string');
 }

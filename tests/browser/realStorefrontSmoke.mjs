@@ -168,7 +168,19 @@ try {
        }
        const artwork = page.locator('.gs-category-card img.gs-category-photo').first();
       assert.ok(await artwork.count() > 0, 'Category artwork is a real image at ' + width + 'px');
-      assert.equal(await artwork.getAttribute('loading'), 'lazy', 'Category artwork lazy loading at ' + width + 'px');
+      // Only the first two main category images may compete for initial loading.
+      const categoryLoading=await page.locator('.gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map((card,index)=>{
+        const image=card.querySelector('img.gs-category-photo');
+        return image?{index,loading:image.getAttribute('loading'),priority:image.getAttribute('fetchpriority'),decoding:image.getAttribute('decoding')}:null;
+      }).filter(Boolean));
+      assert.ok(categoryLoading.length>0,'Main category artwork exists at '+width+'px');
+      for(const image of categoryLoading){
+        assert.equal(image.loading,image.index<2?'eager':'lazy','Category loading policy at '+width+'px, index '+image.index);
+        assert.equal(image.priority,image.index<2?'high':'auto','Category request priority at '+width+'px, index '+image.index);
+        assert.equal(image.decoding,'async','Category async decoding at '+width+'px');
+      }
+      const categoryOverflow=await page.locator('.gs-category-grid').evaluateAll(grids=>grids.filter(grid=>grid.getClientRects().length).map(grid=>grid.scrollWidth-grid.clientWidth));
+      assert.ok(categoryOverflow.every(value=>value<=2),'Category grid does not overflow at '+width+'px: '+JSON.stringify(categoryOverflow));
       
       // Stage 39 — integrated client-side search and filter recovery.
       const search = page.locator('.gs-header-search input[type="search"]');

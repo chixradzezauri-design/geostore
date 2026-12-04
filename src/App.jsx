@@ -331,6 +331,21 @@ const validateStorefrontCategorySnapshot = (rawCategories, catalogProducts = [])
     names.add(normalizedName);
   }
 
+  // Labels are scoped to their parent; globally unique names remain product keys.
+  const siblingLabels = new Set();
+  for (const category of normalized) {
+    if (Object.hasOwn(category,'displayName')) {
+      if (!category.parentId || typeof category.displayName !== 'string' ||
+        category.displayName.trim().length < 2 || category.displayName.trim().length > 60) {
+        throw new Error('სუბკატეგორიის საჩვენებელი სახელი არასწორია.');
+      }
+      category.displayName=category.displayName.trim();
+    }
+    const labelKey=JSON.stringify([category.parentId||null,(category.displayName||category.name).toLocaleLowerCase()]);
+    if(siblingLabels.has(labelKey))throw new Error('ერთ ჯგუფში სუბკატეგორიის დასახელება უნდა იყოს უნიკალური.');
+    siblingLabels.add(labelKey);
+  }
+
   const rootIds = new Set(normalized.filter(category => !category.parentId).map(category => category.id));
   for (const category of normalized) {
     if (category.parentId && (!rootIds.has(category.parentId) || category.parentId === category.id)) {

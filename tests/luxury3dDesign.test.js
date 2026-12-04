@@ -50,7 +50,7 @@ test('Luxury category presentation retains live catalogue actions and admin imag
  const {readFileSync}=await import('node:fs');
  const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
  const css=readFileSync(new URL('../src/luxury3dFoundation.css',import.meta.url),'utf8');
- for(const token of ["cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)",'getSubCategories(catId)','selectCatalogueCategory(catName,null,isOpen ? null : catId)','selectCatalogueCategory(selectedCategory,sub.name,openParentCatId)','getCategoryProductCount(catName, false)']) assert.ok(view.includes(token),token);
+ for(const token of ["cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)",'getSubCategories(catId)','selectCatalogueCategory(catName,null,subCats.length?catId:null)','selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId)','getCategoryProductCount(catName, false)']) assert.ok(view.includes(token),token);
  const stage=css.split('/* Stage 5')[1];
  assert.ok(stage);
  assert.match(stage,/repeat\(3,minmax\(0,1fr\)\)/);

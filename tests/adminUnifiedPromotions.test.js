@@ -46,5 +46,5 @@ test('Studio categories and coupons stay scoped and retain visible management ac
  assert.doesNotMatch(css,/display:\s*none|visibility:\s*hidden|pointer-events\s*:\s*none|overflow\s*:\s*(?:hidden|clip)|word-break:\s*break-all/);
  assert.doesNotMatch(css,/aria-label\$="წაშლა"/);
  const app=read('src/components/AdminDashboardPro.jsx');
- for(const term of ['onSubmit={handleAddCategory}','moveCategory(parentCat.id, -1)','moveCategory(sub.id, 1)','handleDeleteCategory(sub.id, sub.name)','onSubmit={handleCreateCoupon}','handleDeleteCoupon(c.id)'])assert.ok(app.includes(term),term);
+ for(const term of ['onSubmit={handleAddCategory}','moveCategory(parentCat.id, -1)','moveCategory(sub.id, 1)','handleDeleteCategory(sub.id, categoryDisplayName(sub))','onSubmit={handleCreateCoupon}','handleDeleteCoupon(c.id)'])assert.ok(app.includes(term),term);
 });

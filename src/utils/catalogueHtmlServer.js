@@ -30,7 +30,7 @@ export function cataloguePageResponse(path,{product=null,products=[],categories=
   const children=categories.filter(c=>c&&typeof c==='object'&&target.parentId!=null&&String(c.parentId)===String(target.parentId)).map(c=>c.name);
   const matching=products.filter(p=>p&&p.isPublished!==false&&p.is_published!==false&&productPath(p.id)&&(p.category===route.value||(!target.subcategory&&children.includes(p.category))));
   const meta=catalogueMetadata(route,products,true,categories);
-  if(meta.indexable)return {status:200,meta,canonical:CATALOGUE_ORIGIN+path,heading:route.value,description:meta.description,links:matching.slice(0,100).map(p=>({href:productPath(p.id),text:p.name||'პროდუქტის ნახვა'}))};
+  if(meta.indexable)return {status:200,meta,canonical:CATALOGUE_ORIGIN+path,heading:meta.title.replace(/ \| GEOSTORE$/,''),description:meta.description,links:matching.slice(0,100).map(p=>({href:productPath(p.id),text:p.name||'პროდუქტის ნახვა'}))};
  }
  return {status:404,meta:{title:'GEOSTORE — გვერდი ვერ მოიძებნა',description:'პროდუქტი ან კატეგორია ხელმისაწვდომი აღარ არის.',indexable:false},heading:'გვერდი ვერ მოიძებნა',description:'დაათვალიერეთ მიმდინარე კოლექცია.',links:[]};
 }

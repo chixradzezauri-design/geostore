@@ -147,10 +147,12 @@ test('stage 4 pauses idle flash-sale renders and resumes upon visibility or prod
 
 test('stage 5 category images are native lazy images with unchanged crop and overlays', () => {
   assert.match(store, /<img className="gs-category-photo gs-editorial-category-photo"/);
-  assert.match(store, /\{catImage \? <img className="gs-category-photo" src=\{catImage\}/);
+  assert.match(store, /\{catImage \? <CategoryCardPhoto key=\{catImage\} src=\{catImage\}/);
   assert.doesNotMatch(store, /className="gs-category-photo" style=\{\{ backgroundImage:/);
   const lazyImages = store.match(/className="gs-category-photo[^"]*"[^>]*loading="lazy" decoding="async"/g) || [];
-  assert.equal(lazyImages.length, 2);
+  assert.equal(lazyImages.length, 1);
+  assert.match(store, /loading=\{priority\?'eager':'lazy'\}/);
+  assert.match(store, /categoryPhotoDeliveryUrl\(src\),src,fallback/);
   assert.match(design, /\.gs-category-card > img\.gs-category-photo\s*\{\s*display: block;/);
   assert.match(design, /object-fit: cover;/);
   assert.match(layoutBrowser, /categoryImageFit/);
