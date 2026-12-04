@@ -42,7 +42,15 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
     if(width<=640)assert.equal(geometry.columns,width<360?2:3);
     assert.ok(geometry.allOutside&&geometry.allHeight>=43&&geometry.allHeight<=70&&Math.abs(geometry.allWidth-geometry.gridWidth)<=2&&geometry.overflow<=2&&geometry.documentOverflow<=2&&geometry.contained&&geometry.images,'Opened category geometry '+width+': '+JSON.stringify(geometry));
     await tiles.first().click();
-    assert.equal(await tiles.first().getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(()=>document.querySelector('.gs-home-subcategory-tile')?.getAttribute('aria-pressed')==='true');
+    const empty=page.locator('#gs-catalog-products[data-gs-empty-kind="category"]');
+    await empty.waitFor({state:'visible',timeout:15000});
+    const recovery=await empty.evaluate(el=>{
+     const r=el.getBoundingClientRect(),title=el.querySelector('.gs-empty-products-title'),help=el.querySelector('.gs-empty-products-help'),button=el.querySelector('.gs-empty-products-reset'),t=title.getBoundingClientRect(),h=help.getBoundingClientRect(),b=button.getBoundingClientRect();
+     return {column:getComputedStyle(el).flexDirection==='column',stacked:t.bottom<=h.top+1&&h.bottom<=b.top+1,contained:[t,h,b].every(x=>x.left>=r.left-1&&x.right<=r.right+1),touch:b.height>=43,overflow:document.documentElement.scrollWidth-innerWidth,heading:title.textContent};
+    });
+    assert.ok(recovery.column&&recovery.stacked&&recovery.contained&&recovery.touch&&recovery.overflow<=2,'Empty catalogue recovery '+width+': '+JSON.stringify(recovery));
+    assert.equal(recovery.heading,'ამ კატეგორიაში პროდუქტები ჯერ არ არის');
     await panel.locator('.gs-home-subcategory-all').click();
     assert.equal(await panel.locator('.gs-home-subcategory-all').getAttribute('aria-pressed'),'true');
    }
