@@ -1,3 +1,4 @@
+import './storefrontCatalogRecovery.css';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -718,6 +719,14 @@ export default function StoreView({
   // custom blocks, filter errors and product pagination move with their section.
   const luxuryShowcase=Boolean(luxuryArtworkEnabled && !fastShopping && !campaignPreviewOnly && !hasActiveCatalogFilters && safeProductPage===1 && luxuryCollectionImage && paginatedProducts.length>=2 && siteSettings?.visualDesign?.sections?.banners!==false);
   const ProductShowcaseLayout=luxuryShowcase?'div':React.Fragment;
+  // Empty results are different from a catalogue that is not verified yet.
+  const emptyCatalogKind=hasInvalidPriceRange?'price':catalogueNavigation&&!catalogueReady?'unverified':Boolean(String(searchQuery||'').trim())?'search':minPrice!==''||maxPrice!==''||stockFilterActive?'filters':selectedCategory&&selectedCategory!=='ყველა'?'category':'catalogue';
+  const emptyCatalogCopy=({
+    ka:{price:['შეამოწმეთ ფასის დიაპაზონი','მინიმალური ფასი მაქსიმალურზე მეტი არ უნდა იყოს.'],unverified:['კატალოგის მონაცემები მოწმდება','ხელმისაწვდომი პროდუქტების სია ჯერ არ არის დადასტურებული.'],search:['პროდუქტი ვერ მოიძებნა','სცადეთ სხვა საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.'],filters:['შესაბამისი პროდუქტი ვერ მოიძებნა','შეცვალეთ ფილტრები ან დაათვალიერეთ სრული კოლექცია.'],category:['ამ კატეგორიაში პროდუქტები ჯერ არ არის','დაათვალიერეთ სხვა კატეგორიები ან სრული კოლექცია.'],catalogue:['პროდუქტები ჯერ არ არის','კოლექცია ამჟამად ცარიელია.']},
+    en:{price:['Check the price range','The minimum price must not exceed the maximum.'],unverified:['Checking the catalogue','The available product list has not been verified yet.'],search:['No products found','Try another search or clear the filters.'],filters:['No matching products','Change the filters or browse the full collection.'],category:['No products in this category yet','Browse other categories or the full collection.'],catalogue:['No products yet','The collection is currently empty.']},
+    ru:{price:['Проверьте диапазон цен','Минимальная цена не должна превышать максимальную.'],unverified:['Проверяем каталог','Список доступных товаров ещё не подтверждён.'],search:['Товары не найдены','Измените запрос или сбросьте фильтры.'],filters:['Нет подходящих товаров','Измените фильтры или откройте весь каталог.'],category:['В этой категории пока нет товаров','Посмотрите другие категории или весь каталог.'],catalogue:['Пока нет товаров','Коллекция пока пуста.']}
+  })[currentLang]||null;
+  const [emptyCatalogTitle,emptyCatalogHelp]=emptyCatalogCopy?.[emptyCatalogKind]||[storeText.noFilterResults,''];
   const sectionGroups = {
     hero: <>
       
@@ -1232,15 +1241,18 @@ export default function StoreView({
 
       {/* Products Grid */}
       {processedProducts.length === 0 ? (
-        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} {...sectionGeometryProps('products')} className="gs-empty-products text-center py-16 bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
-          <p className="gs-empty-products-title text-slate-400 text-sm font-bold">{hasInvalidPriceRange ? (currentLang === 'en' ? 'Check the price range' : currentLang === 'ru' ? 'Проверьте диапазон цен' : 'შეამოწმეთ ფასის დიაპაზონი') : storeText.noFilterResults}</p>
-          {!hasInvalidPriceRange && hasActiveCatalogFilters && <p className="gs-empty-products-help">{currentLang === 'en' ? 'Try another search or remove filters.' : currentLang === 'ru' ? 'Измените запрос или сбросьте фильтры.' : 'სცადეთ სხვა საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.'}</p>}
-          {searchEmptyCharacter&&<div className="gs-character-search-context"><React.Suspense fallback={null}><CharacterContextCard scenario={searchEmptyCharacter} lang={currentLang}/></React.Suspense></div>}
+        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} data-gs-empty-kind={emptyCatalogKind} {...sectionGeometryProps('products')} className="gs-empty-products gs-catalog-recovery text-center bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
+          <div className="gs-catalog-recovery-content" role="status" aria-live="polite">
+            <span className="gs-catalog-recovery-icon" aria-hidden="true">{emptyCatalogKind==='price'?<SlidersHorizontal size={22}/>:emptyCatalogKind==='unverified'?<Timer size={22}/>:<ShoppingBag size={22}/>}</span>
+            <p className="gs-empty-products-title font-bold">{emptyCatalogTitle}</p>
+            <p className="gs-empty-products-help">{emptyCatalogHelp}</p>
+          </div>
           {hasActiveCatalogFilters && (
-            <button type="button" className="gs-empty-products-reset mt-4 rounded-xl px-4 py-2 text-xs font-bold" onClick={resetCatalogFilters}>
-              {currentLang === 'en' ? 'Show all products' : currentLang === 'ru' ? 'Показать все товары' : 'ყველა პროდუქტის ნახვა'}
+            <button type="button" className="gs-empty-products-reset rounded-xl font-bold" onClick={resetCatalogFilters}>
+              {currentLang === 'en' ? 'Show all products' : currentLang === 'ru' ? 'Показать все товары' : 'ყველა პროდუქტის ნახვა'} <ArrowUpRight size={16} aria-hidden="true"/>
             </button>
           )}
+          {searchEmptyCharacter&&<div className="gs-character-search-context"><React.Suspense fallback={null}><CharacterContextCard scenario={searchEmptyCharacter} lang={currentLang}/></React.Suspense></div>}
         </div>
       ) : (
         <ProductShowcaseLayout {...(luxuryShowcase?{...sectionGeometryProps('products'),className:'gs-luxury-products-layout'}:{})}>
