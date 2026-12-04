@@ -555,3 +555,12 @@
 }
 @media(max-width:359px){[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-site-footer .geostore-footer-links{grid-template-columns:minmax(0,1fr)!important;}}
 @media(prefers-reduced-motion:reduce){[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-signature-service-strip>button,[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront .gs-published-banners[data-signature-banners="true"] .gs-signature-banner-card,[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-site-footer button{transition:none!important;animation:none!important;}}
+
+/* Explicit editor viewport takes precedence over the host desktop media query. */
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-signature-service-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-signature-service-strip>.gs-signature-service-link{grid-template-columns:minmax(0,1fr)!important;justify-items:start;min-height:96px!important;padding:9px!important;gap:5px!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-published-banners[data-signature-banners="true"]{grid-template-columns:minmax(0,1fr)!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-published-banners[data-signature-banners="true"] .gs-signature-banner-copy h2{font-size:var(--gs-video-banner-title-fontSize,17px)!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-site-footer .geostore-footer-links{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-site-footer .geostore-footer-links>button:last-child{grid-column:1/-1;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store[data-gs-storefront-viewport="tablet"] .geostore-storefront .gs-signature-service-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
