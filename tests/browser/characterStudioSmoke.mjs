@@ -69,6 +69,12 @@ async function verifySilentPerformance(browser,host){
   assert.equal(await performer.locator('button,[role="button"],.gs-character-bubble,.gs-character-message').count(),0);
   assert.equal(await performer.getAttribute('aria-hidden'),'true');
   assert.equal(await performer.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+  const stage=await performer.evaluate(el=>{
+    const style=getComputedStyle(el),r=el.getBoundingClientRect(),hero=document.querySelector('.gs-fashion-hero'),categories=document.querySelector('#gs-video-collections');
+    const intersects=other=>{if(!other)return false;const b=other.getBoundingClientRect();return r.left<b.right-1&&r.right>b.left+1&&r.top<b.bottom-1&&r.bottom>b.top+1;};
+    return {inFlow:el.parentElement?.classList.contains('geostore-storefront')&&style.position==='relative',clipped:style.overflow==='hidden',height:r.height,width:r.width,heroOverlap:intersects(hero),categoryOverlap:intersects(categories)};
+  });
+  assert.ok(stage.inFlow&&stage.clipped&&stage.height>=96&&stage.height<=144&&stage.width<=390&&!stage.heroOverlap&&!stage.categoryOverlap,'Silent mobile performance has a separate stage: '+JSON.stringify(stage));
   assert.equal(await page.locator('.gs-character-bubble').count(),0);
   await performer.locator('[data-performance-action="rope"]').waitFor({state:'visible'});
   await performer.locator('[data-performance-action="walk"]').waitFor({state:'visible',timeout:8000});
