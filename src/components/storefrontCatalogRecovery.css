@@ -1,0 +1,43 @@
+/* Mobile video audit — empty catalogue and category navigation. Scope to the
+   storefront; published theme colors and catalogue actions remain intact. */
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery {
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:100%;min-width:0;max-width:100%;height:auto!important;min-height:0!important;
+ box-sizing:border-box;padding:clamp(16px,3vw,30px)!important;gap:12px!important;
+ text-align:center!important;overflow:visible!important;scroll-margin-block-start:90px;
+}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-catalog-recovery-content {
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;
+ gap:7px;width:100%;max-width:460px;min-width:0;box-sizing:border-box;
+}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-catalog-recovery-icon {
+ display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;
+ background:var(--gs-surface-soft,#b69b7724);border:1px solid var(--gs-line,#b69b7750);
+ color:inherit;box-shadow:0 3px 7px #372b1c17,inset 0 1px 0 #ffffff30;
+}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery :is(.gs-empty-products-title,.gs-empty-products-help) {
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ text-align:center!important;line-height:1.55!important;color:inherit!important;
+}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-empty-products-title {font-size:clamp(14px,2.4vw,17px)!important;font-weight:700!important;}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-empty-products-help {font-size:12px!important;opacity:.86;font-weight:400!important;}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-empty-products-reset {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px;
+ width:min(100%,300px)!important;max-width:100%!important;min-height:44px!important;height:auto!important;
+ padding:8px 14px!important;margin:0!important;box-sizing:border-box;font-size:12px!important;line-height:1.4!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;transform:none!important;
+}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-empty-products-reset svg{flex:none;}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-empty-products-reset:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+.geostore-fashion-store .geostore-storefront #gs-catalog-products.gs-catalog-recovery .gs-character-search-context{width:100%;max-width:460px;min-width:0;overflow-wrap:anywhere;}
+@media(max-width:640px){
+ .geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-breadcrumb{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px 8px!important;padding:9px!important;}
+ .geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-breadcrumb>button{font-size:12px!important;line-height:1.4!important;min-height:44px!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+ .geostore-fashion-store .geostore-storefront .gs-editorial-collections .gs-category-breadcrumb>button.gs-category-view-products{display:flex!important;flex:1 1 100%!important;align-items:center!important;justify-content:center!important;gap:6px!important;}
+ .geostore-fashion-store .geostore-storefront .gs-filter-panel.gs-catalog-controls{min-width:0!important;max-width:100%!important;box-sizing:border-box;}
+ .geostore-fashion-store .geostore-storefront .gs-luxury-inline-search{min-width:0!important;max-width:100%!important;box-sizing:border-box;}
+ .geostore-fashion-store .geostore-storefront .gs-luxury-inline-search label{min-width:0!important;}
+ .geostore-fashion-store .geostore-storefront .gs-luxury-inline-search input{min-width:0!important;width:100%;font-size:16px!important;}
+ .geostore-fashion-store .geostore-storefront .gs-luxury-inline-search button{min-height:44px!important;flex-shrink:0;}
+}

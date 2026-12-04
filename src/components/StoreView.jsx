@@ -1,3 +1,4 @@
+import './storefrontCatalogRecovery.css';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -69,6 +70,7 @@ export default function StoreView({
   shoppingMode='legacy',
   publishedCharacterSettings=null,
   characterMobile=false,
+  mobilePerformer=null,
   currentLang = 'ka',
   siteSettings,
   visualEditorViewport = null,
@@ -717,6 +719,14 @@ export default function StoreView({
   // custom blocks, filter errors and product pagination move with their section.
   const luxuryShowcase=Boolean(luxuryArtworkEnabled && !fastShopping && !campaignPreviewOnly && !hasActiveCatalogFilters && safeProductPage===1 && luxuryCollectionImage && paginatedProducts.length>=2 && siteSettings?.visualDesign?.sections?.banners!==false);
   const ProductShowcaseLayout=luxuryShowcase?'div':React.Fragment;
+  // Empty results are different from a catalogue that is not verified yet.
+  const emptyCatalogKind=hasInvalidPriceRange?'price':catalogueNavigation&&!catalogueReady?'unverified':Boolean(String(searchQuery||'').trim())?'search':minPrice!==''||maxPrice!==''||stockFilterActive?'filters':selectedCategory&&selectedCategory!=='ყველა'?'category':'catalogue';
+  const emptyCatalogCopy=({
+    ka:{price:['შეამოწმეთ ფასის დიაპაზონი','მინიმალური ფასი მაქსიმალურზე მეტი არ უნდა იყოს.'],unverified:['კატალოგის მონაცემები მოწმდება','ხელმისაწვდომი პროდუქტების სია ჯერ არ არის დადასტურებული.'],search:['პროდუქტი ვერ მოიძებნა','სცადეთ სხვა საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.'],filters:['შესაბამისი პროდუქტი ვერ მოიძებნა','შეცვალეთ ფილტრები ან დაათვალიერეთ სრული კოლექცია.'],category:['ამ კატეგორიაში პროდუქტები ჯერ არ არის','დაათვალიერეთ სხვა კატეგორიები ან სრული კოლექცია.'],catalogue:['პროდუქტები ჯერ არ არის','კოლექცია ამჟამად ცარიელია.']},
+    en:{price:['Check the price range','The minimum price must not exceed the maximum.'],unverified:['Checking the catalogue','The available product list has not been verified yet.'],search:['No products found','Try another search or clear the filters.'],filters:['No matching products','Change the filters or browse the full collection.'],category:['No products in this category yet','Browse other categories or the full collection.'],catalogue:['No products yet','The collection is currently empty.']},
+    ru:{price:['Проверьте диапазон цен','Минимальная цена не должна превышать максимальную.'],unverified:['Проверяем каталог','Список доступных товаров ещё не подтверждён.'],search:['Товары не найдены','Измените запрос или сбросьте фильтры.'],filters:['Нет подходящих товаров','Измените фильтры или откройте весь каталог.'],category:['В этой категории пока нет товаров','Посмотрите другие категории или весь каталог.'],catalogue:['Пока нет товаров','Коллекция пока пуста.']}
+  })[currentLang]||null;
+  const [emptyCatalogTitle,emptyCatalogHelp]=emptyCatalogCopy?.[emptyCatalogKind]||[storeText.noFilterResults,''];
   const sectionGroups = {
     hero: <>
       
@@ -983,6 +993,34 @@ export default function StoreView({
             .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{grid-template-columns:minmax(0,1fr);}
             .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-count{justify-self:start;}
           }
+          /* Video audit: isolate the new layout from legacy flex/scroll and pill styles. */
+          .geostore-storefront #gs-subcategory-panel{display:block!important;overflow:visible!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:12px!important;}
+          .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-all{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:44px!important;max-height:none!important;padding:8px 12px!important;border-radius:10px!important;white-space:normal!important;line-height:1.4!important;flex:none!important;transform:none!important;}
+          .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-auto-rows:auto!important;align-items:start!important;justify-items:stretch!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;overflow:visible!important;gap:8px!important;scroll-snap-type:none!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-grid>.gs-home-subcategory-tile{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;position:relative!important;min-width:0!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;min-height:44px!important;padding:5px!important;gap:5px!important;border-radius:10px!important;box-sizing:border-box!important;overflow:hidden!important;white-space:normal!important;flex:none!important;scroll-snap-align:none!important;transform:none!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-image{display:block!important;position:relative!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;aspect-ratio:1/1!important;overflow:hidden!important;flex:none!important;border-radius:7px!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-image>.gs-home-subcategory-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;display:block!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-placeholder{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-name{display:block!important;width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;text-align:center!important;font-size:12px!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-count{align-self:center!important;line-height:1.2!important;max-width:100%!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-heading{font-size:13px!important;line-height:1.4!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-category-panel-close{border:1px solid currentColor!important;border-radius:8px!important;padding:4px 8px!important;min-height:44px!important;flex-shrink:0;}
+          @media(max-width:640px){
+            .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+          }
+          @media(max-width:359px){
+            .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+          }
+          /* Editor previews use their own frame width, not the admin browser width. */
+          .gs-visual-preview-frame--mobile .geostore-storefront #gs-subcategory-panel{container:gs-subcategory-preview / inline-size;}
+          .gs-visual-preview-frame--mobile .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+          @container gs-subcategory-preview (min-width:275px){
+            .gs-visual-preview-frame--mobile .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+          }
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-heading b{color:inherit!important;min-width:0;overflow-wrap:anywhere;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-tile .gs-subcategory-name{word-break:normal!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-image .gs-home-subcategory-placeholder{max-width:75%;max-height:75%;}
+
         `}</style>
         {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
           <div id="gs-subcategory-panel" ref={categoryPanelRef} tabIndex={-1} role="region" aria-label={storeText.subcategories+' '+selectedCategory} className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
@@ -993,7 +1031,6 @@ export default function StoreView({
               <button type="button" onClick={closeCategoryPanel} className="gs-category-panel-close text-slate-400 hover:text-white text-xs cursor-pointer">{storeText.close} ✕</button>
             </div>
             
-            <div className="gs-home-subcategory-grid">
               <button
                 type="button"
                 aria-pressed={!selectedSubCategory}
@@ -1002,6 +1039,7 @@ export default function StoreView({
               >
                 {storeText.allItems} ({selectedCategory})
               </button>
+            <div className="gs-home-subcategory-grid">
               {getSubCategories(visibleCategoryParentId).map(sub => {
                 const subCount = getCategoryProductCount(sub.name, true);
                 const isSubSel = selectedSubCategory === sub.name;
@@ -1094,7 +1132,7 @@ export default function StoreView({
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
                 {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={(luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName)} priority={categoryIndex<2}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
-                <div className="flex justify-between items-start z-10">
+                <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
                   <div className="gs-category-card-counts flex items-center gap-1 z-10">
                     {subCats.length > 0 && <span className="text-[9px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-lg border border-slate-700">{subCats.length} {storeText.subCount}</span>}
@@ -1213,15 +1251,18 @@ export default function StoreView({
 
       {/* Products Grid */}
       {processedProducts.length === 0 ? (
-        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} {...sectionGeometryProps('products')} className="gs-empty-products text-center py-16 bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
-          <p className="gs-empty-products-title text-slate-400 text-sm font-bold">{hasInvalidPriceRange ? (currentLang === 'en' ? 'Check the price range' : currentLang === 'ru' ? 'Проверьте диапазон цен' : 'შეამოწმეთ ფასის დიაპაზონი') : storeText.noFilterResults}</p>
-          {!hasInvalidPriceRange && hasActiveCatalogFilters && <p className="gs-empty-products-help">{currentLang === 'en' ? 'Try another search or remove filters.' : currentLang === 'ru' ? 'Измените запрос или сбросьте фильтры.' : 'სცადეთ სხვა საძიებო სიტყვა ან გაასუფთავეთ ფილტრები.'}</p>}
-          {searchEmptyCharacter&&<div className="gs-character-search-context"><React.Suspense fallback={null}><CharacterContextCard scenario={searchEmptyCharacter} lang={currentLang}/></React.Suspense></div>}
+        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} data-gs-empty-kind={emptyCatalogKind} {...sectionGeometryProps('products')} className="gs-empty-products gs-catalog-recovery text-center bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
+          <div className="gs-catalog-recovery-content" role="status" aria-live="polite">
+            <span className="gs-catalog-recovery-icon" aria-hidden="true">{emptyCatalogKind==='price'?<SlidersHorizontal size={22}/>:emptyCatalogKind==='unverified'?<Timer size={22}/>:<ShoppingBag size={22}/>}</span>
+            <p className="gs-empty-products-title font-bold">{emptyCatalogTitle}</p>
+            <p className="gs-empty-products-help">{emptyCatalogHelp}</p>
+          </div>
           {hasActiveCatalogFilters && (
-            <button type="button" className="gs-empty-products-reset mt-4 rounded-xl px-4 py-2 text-xs font-bold" onClick={resetCatalogFilters}>
-              {currentLang === 'en' ? 'Show all products' : currentLang === 'ru' ? 'Показать все товары' : 'ყველა პროდუქტის ნახვა'}
+            <button type="button" className="gs-empty-products-reset rounded-xl font-bold" onClick={resetCatalogFilters}>
+              {currentLang === 'en' ? 'Show all products' : currentLang === 'ru' ? 'Показать все товары' : 'ყველა პროდუქტის ნახვა'} <ArrowUpRight size={16} aria-hidden="true"/>
             </button>
           )}
+          {searchEmptyCharacter&&<div className="gs-character-search-context"><React.Suspense fallback={null}><CharacterContextCard scenario={searchEmptyCharacter} lang={currentLang}/></React.Suspense></div>}
         </div>
       ) : (
         <ProductShowcaseLayout {...(luxuryShowcase?{...sectionGeometryProps('products'),className:'gs-luxury-products-layout'}:{})}>
@@ -1370,7 +1411,10 @@ export default function StoreView({
 
   return (
     <div data-gs-dom-order="true" data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
-      {campaignPreviewOnly ? sectionGroups.flashSale : sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}</React.Fragment>)}
+      {campaignPreviewOnly ? sectionGroups.flashSale : <>
+        {!sectionOrder.includes('hero')&&mobilePerformer}
+        {sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}{id==='hero'&&mobilePerformer}</React.Fragment>)}
+      </>}
 
       {/* 🌟 100% SMOOTH & FIXED PRODUCT DETAIL MODAL */}
       {unavailableRoute&&<div role="alert" className="rounded-xl border border-amber-500/30 p-4 text-sm text-slate-200">
