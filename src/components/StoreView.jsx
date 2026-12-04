@@ -493,7 +493,8 @@ export default function StoreView({
   const closeCategoryPanel=()=>{
     pendingCategoryRevealRef.current=false;
     setOpenParentCatId(null);
-    if(categoryReturnFocusRef.current?.isConnected)categoryReturnFocusRef.current.focus({preventScroll:true});
+    const trigger=categoryReturnFocusRef.current?.isConnected?categoryReturnFocusRef.current:categoryPanelRef.current?.closest('.gs-editorial-collections')?.querySelector('.gs-category-card[aria-pressed="true"]');
+    trigger?.focus({preventScroll:true});
   };
 
   const getCategoryProductCount = (catName, isSub = false) => {
