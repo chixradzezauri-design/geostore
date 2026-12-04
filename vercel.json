@@ -13,7 +13,7 @@
       "destination": "/api/catalogue-page?kind=category&value=:name"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|_vercel/image).*)",
       "destination": "/index.html"
     }
   ],
@@ -110,7 +110,8 @@
       "internal-chroma-storefront-2026-12-01": false,
       "internal-character-performer-2026-12-01": false,
       "internal-admin-emerald-3d-2026-12-02": false,
-      "internal-admin-emerald-polish-2026-12-02": false
+      "internal-admin-emerald-polish-2026-12-02": false,
+      "fix/home-category-media-navigation-dec04": false
     }
   },
   "functions": {
@@ -123,5 +124,30 @@
     "api/owner-profile-avatars.js": {
       "includeFiles": "src/supabaseClient.js"
     }
+  },
+  "images": {
+    "sizes": [
+      640
+    ],
+    "qualities": [
+      80
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "localPatterns": [],
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "xmtnszxtnfxnrojionoa.supabase.co",
+        "port": "",
+        "pathname": "^/storage/v1/object/public/storefront-media/storefront/categories/[0-9]+-[0-9]+-[a-f0-9]{24}\\.png$",
+        "search": ""
+      }
+    ],
+    "dangerouslyAllowSVG": false,
+    "contentDispositionType": "inline",
+    "contentSecurityPolicy": "default-src 'none'; sandbox;"
   }
 }
