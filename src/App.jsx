@@ -1230,7 +1230,7 @@ export default function App() {
   }, [hasSettingsAccess, categories, bannersList, siteSettings]);
 
   useEffect(() => {
-    let active=true,loading=false,appliedPublicSnapshot=false;
+    let active=true,loading=false,lastAppliedPublicSnapshot=null;
     // All visitors, including authenticated staff browsing the shop, read the published config.
     // Staff editor state is never replaced by public configuration.
     const loadPublishedStorefront = async () => {
@@ -1255,11 +1255,15 @@ export default function App() {
         setPublishedShoppingModeSettings(previous => previous.enabled === nextShoppingMode.enabled ? previous : nextShoppingMode);
         const next=normalizeCharacterSettings(config.siteSettings?.characterStudio);
         setPublishedCharacterSettings(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);
-        if(!hasSettingsAccess&&!appliedPublicSnapshot){
-          appliedPublicSnapshot=true;
-          if(Array.isArray(config.categories))setCategoriesList(config.categories);
-          if(Array.isArray(config.banners))setBannersList(config.banners);
-          if(config.siteSettings&&typeof config.siteSettings==='object'&&!Array.isArray(config.siteSettings))setSiteSettings(config.siteSettings);
+        if(!hasSettingsAccess){
+          // Reapply a changed published snapshot on focus/poll, never an admin draft.
+          const nextPublicSnapshot=JSON.stringify(config);
+          if(nextPublicSnapshot!==lastAppliedPublicSnapshot){
+            lastAppliedPublicSnapshot=nextPublicSnapshot;
+            if(Array.isArray(config.categories))setCategoriesList(config.categories);
+            if(Array.isArray(config.banners))setBannersList(config.banners);
+            if(config.siteSettings&&typeof config.siteSettings==='object'&&!Array.isArray(config.siteSettings))setSiteSettings(config.siteSettings);
+          }
         }
       }catch(error){console.error('Published storefront config load error:',error);}
       finally{loading=false;}
@@ -1640,6 +1644,7 @@ export default function App() {
     setStorefrontDraftBusy(true);
     const uploadedAssets = [];
     let draftSaveCommitted = false;
+    let draftSaveRequestStarted = false;
     const saveEditorSnapshotAtStart = storefrontCurrentSnapshotRef.current;
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -1682,6 +1687,7 @@ export default function App() {
       if (storefrontCurrentSnapshotRef.current !== saveEditorSnapshotAtStart) {
         throw new Error('მონახაზის შენახვა შეჩერდა: ატვირთვის მიმდინარეობისას ახალი ცვლილებები გაკეთდა. მიმდინარე ცვლილებები შენარჩუნებულია; სცადეთ ხელახლა შენახვა.');
       }
+      draftSaveRequestStarted = true;
       const response = await fetch(
         `${SUPABASE_URL}/rest/v1/rpc/save_storefront_draft`,
         {
@@ -1697,6 +1703,10 @@ export default function App() {
         const errorText = await response.text();
         let errorCode = '';
         try { errorCode = JSON.parse(errorText)?.code || ''; } catch {}
+        // A confirmed Postgres rejection is safe to clean up. Gateway/network errors are ambiguous.
+        if (errorCode === '40001' || (response.status >= 400 && response.status < 500 && response.status !== 408 && /^[0-9A-Z]{5}$/.test(errorCode))) {
+          draftSaveRequestStarted = false;
+        }
         if (errorCode === '40001') {
           throw new Error('მონახაზის კონფლიქტი: სხვა მოწყობილობაზე ახალი ვერსია შეინახა. თქვენი ცვლილებები ამჯერად არ გადაგვიწერია. განაახლეთ გვერდი, ჩაიტვირთეთ საერთო მონახაზი და შემდეგ გააკეთეთ თქვენი ცვლილებები ხელახლა.');
         }
@@ -1736,7 +1746,12 @@ export default function App() {
       return true;
     } catch (error) {
       if (!draftSaveCommitted && uploadedAssets.length) {
-        await cleanupStorefrontUploads(uploadedAssets);
+        if (draftSaveRequestStarted) {
+          // The server may have committed even when the browser lost its response.
+          console.warn('Storefront draft save outcome is unknown; uploaded assets were retained for safety.');
+        } else {
+          await cleanupStorefrontUploads(uploadedAssets);
+        }
       } else if (draftSaveCommitted && uploadedAssets.length) {
         console.warn('Storefront draft save was committed; uploaded assets were retained for safety.');
       }
@@ -1873,11 +1888,13 @@ export default function App() {
         }
       );
       if (!publishResponse.ok) {
-        // A definitive HTTP error means Postgres rejected and rolled back the transaction.
-        publishRequestStarted = false;
         const publishErrorText = await publishResponse.text();
         let publishErrorCode = '';
         try { publishErrorCode = JSON.parse(publishErrorText)?.code || ''; } catch {}
+        // Only a confirmed rejection permits deleting newly uploaded assets.
+        if (publishErrorCode === '40001' || (publishResponse.status >= 400 && publishResponse.status < 500 && publishResponse.status !== 408 && /^[0-9A-Z]{5}$/.test(publishErrorCode))) {
+          publishRequestStarted = false;
+        }
         if (publishErrorCode === '40001') {
           throw new Error('გამოქვეყნება შეჩერდა: სხვა მოწყობილობაზე მონახაზი შეიცვალა. თქვენი ცვლილებები არ გადაგვიწერია. განაახლეთ საერთო მონახაზი და ხელახლა გადაამოწმეთ ცვლილებები.');
         }
