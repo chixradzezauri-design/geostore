@@ -23,7 +23,7 @@ test('category photo cancellation invalidates pending reads and blocks premature
  const readPhoto=app.slice(app.indexOf('const handleCategoryFileChange ='),app.indexOf('const handleAddCategory ='));
  assert.match(readPhoto,/setCategoryPhotoBusy\(slot, true\)/);
  assert.match(readPhoto,/await validateImageFile/);
- assert.match(readPhoto,/await optimizeProductImage/);
+ assert.match(readPhoto,/await optimizeCategoryImage/);
  assert.match(readPhoto,/reader\.onabort/);
  assert.match(readPhoto,/if \(!isCurrent\(\)\) return;/);
  assert.match(readPhoto,/finally \{\s*if \(isCurrent\(\)\) \{\s*input\.value = '';\s*setCategoryPhotoBusy\(slot, false\)/);
