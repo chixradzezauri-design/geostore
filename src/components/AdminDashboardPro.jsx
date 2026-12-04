@@ -2182,7 +2182,8 @@ export default function AdminDashboardPro({
     setCategoryPhotoPending(current => ({ ...current, [slot]: busy }));
   };
   const cancelCategoryPhoto = slot => {
-    categoryPhotoRequestRef.current[slot]++;
+    if (slot === 'edit') categoryPhotoRequestRef.current.edit++;
+    else categoryPhotoRequestRef.current.create++;
     setCategoryPhotoBusy(slot, false);
   };
   const [newCatIcon, setNewCatIcon] = useState('Shirt');
@@ -3372,6 +3373,7 @@ export default function AdminDashboardPro({
     const file = input.files?.[0];
     if (!file) return;
     const slot = isEditing ? 'edit' : 'create';
+    if (categoryPhotoPendingRef.current[slot] || storefrontDraftBusy || storefrontPublishBusy) return;
     const request = ++categoryPhotoRequestRef.current[slot];
     const isCurrent = () => categoryPhotoRequestRef.current[slot] === request;
     setCategoryPhotoBusy(slot, true);
@@ -8124,6 +8126,48 @@ export default function AdminDashboardPro({
               [data-category-studio-ultra] .gs-category-steps span {display:block;font-size:11px;line-height:1.5;}
               [data-category-studio-ultra] .gs-category-workflow p {overflow-wrap:anywhere;line-height:1.5;}
               [data-category-studio-ultra] .gs-category-photo-pending {padding:8px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;font-size:12px;overflow-wrap:anywhere;}
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] :is(.admin-category-entry-surface,.admin-category-list-surface) {
+                border:1px solid var(--av-border,#ccd8d4) !important;
+                border-radius:15px !important;
+                box-shadow:0 2px 0 rgba(20,48,40,.09),0 8px 20px rgba(20,48,40,.08) !important;
+                padding:clamp(10px,1.5vw,18px) !important;min-inline-size:0;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-category-card {
+                border-radius:12px !important;
+                box-shadow:0 2px 0 rgba(20,48,40,.10),0 5px 12px rgba(20,48,40,.08) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-subcategory-card {
+                border-radius:9px !important;
+                box-shadow:0 1px 0 rgba(20,48,40,.08) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button:not(:disabled) {
+                box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(20,48,40,.13) !important;
+                transition:box-shadow 120ms ease,transform 120ms ease;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button:not(:disabled):active {
+                transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(20,48,40,.12) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] :is(button,input,select):focus-visible {
+                outline:2px solid var(--av-focus,#126b59) !important;outline-offset:2px;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-identity [data-admin-pro-category-photo] {
+                border:1px solid var(--av-border,#ccd8d4) !important;border-radius:10px !important;
+                box-shadow:0 2px 5px rgba(20,48,40,.16) !important;
+              }
+              .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-unified-category-edit {
+                border-radius:12px !important;box-shadow:inset 0 1px 4px rgba(20,48,40,.10) !important;
+              }
+              [data-category-studio-ultra] .admin-unified-category-edit :is(input,select),[data-category-studio-ultra] .admin-unified-category-fields :is(input,select) {
+                min-inline-size:0;max-inline-size:100%;min-height:44px;box-sizing:border-box;
+              }
+              [data-category-studio-ultra] .admin-subcategory-list {padding-inline-start:clamp(6px,1.5vw,16px) !important;min-inline-size:0;}
+              [data-category-studio-ultra] .gs-category-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:6px;}
+              [data-category-studio-ultra] .gs-category-metrics > div {min-width:0;padding:8px;border:1px solid var(--av-border,#ccd8d4);border-radius:9px;background:var(--av-inset,#edf4f0);box-shadow:inset 0 1px 3px rgba(20,48,40,.08);overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-metrics strong {display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;}
+              [data-category-studio-ultra] .gs-category-metrics span {display:block;font-size:11px;line-height:1.5;}
+              @media (prefers-reduced-motion:reduce) {
+                .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button {transition:none !important;transform:none !important;}
+              }
             `}</style>
             <section className="gs-category-workflow" aria-label="კატეგორიების გამოქვეყნების ეტაპები">
               <h3 className="text-sm font-black">Category Studio ULTRA</h3>
@@ -8199,6 +8243,11 @@ export default function AdminDashboardPro({
                   <input id="admin-workspace-category-search" type="search" value={categorySearch} onChange={e => setCategorySearch(e.target.value)} placeholder="კატეგორია ან სუბკატეგორია" className="w-full min-h-11 min-w-0 bg-slate-950 text-white border border-slate-700 rounded-xl px-3 text-sm" />
                 </div>
                 {categorySearch && <button type="button" onClick={() => setCategorySearch('')} className="min-h-11 px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">ძიების გასუფთავება</button>}
+              </div>
+              <div className="gs-category-metrics" aria-label="კატეგორიების სტატისტიკა">
+                <div><strong>{mainCategories.length}</strong><span>მთავარი</span></div>
+                <div><strong>{safeCategories.filter(category=>Boolean(category.parentId)).length}</strong><span>სუბკატეგორია</span></div>
+                <div><strong>{safeCategories.filter(category=>Boolean(category.image||category.img)).length}</strong><span>ფოტოთი</span></div>
               </div>
               <p data-admin-pro-category-summary="true" role="status" className="text-xs text-slate-300 break-words">მთავარი: {mainCategories.length} · სუბკატეგორიები: {safeCategories.filter(category => category.parentId).length}{categorySearchTerm ? ' · ნაჩვენები ჯგუფები: ' + filteredMainCategories.length : ''}</p>
               <div className="admin-category-tree space-y-3">
