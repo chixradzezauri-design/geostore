@@ -3974,11 +3974,15 @@ export default function App() {
   const formatPrice = (p) =>
     `${Number(p || 0).toLocaleString('ka-GE')} ₾`;
 
+  // Only the silent mobile performer is placed in the storefront document flow.
+  // Interactive greeting and desktop rendering retain their original overlay contract.
+  const inlineMobilePerformer=characterMobile&&publishedCharacterSettings?.presentation==='performer';
+  const storefrontCharacter=(!authLoading && activeTab === 'store' && !searchQuery && (shoppingDecorationsAllowed || activeCharacterTest != null) && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
+        <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
+      ));
   return (
     <div data-gs-shopping-mode={activeTab === 'store' && effectiveShoppingMode !== 'legacy' ? effectiveShoppingMode : undefined} data-gs-storefront-theme={storefrontThemeScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || Boolean(storefrontThemeScope(siteSettings?.visualDesign, activeTab))) ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
-      {!authLoading && activeTab === 'store' && !searchQuery && (shoppingDecorationsAllowed || activeCharacterTest != null) && canDisplayCharacter(publishedCharacterSettings, { route: catalogueRoute?.kind, mobile: characterMobile, blocked: Boolean(supportOpen || isCheckoutOpen || orderConfirmation || isAuthOpen || isAiAssistantOpen || isComparisonOpen || isTrackerOpen || isNotificationsOpen || isTermsOpen || isWarrantyOpen || isImageSearchOpen || showInstallModal) }) && (
-        <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
-      )}
+      {!inlineMobilePerformer && storefrontCharacter}
       {activeTab === 'admin' && hasSettingsAccess && storefrontRemoteConflict && (
         <div role="alert" className="fixed top-2 left-2 right-2 z-[60] mx-auto max-h-[35vh] max-w-2xl overflow-y-auto rounded-xl border border-amber-400 bg-amber-950 px-3 py-2 text-xs leading-relaxed text-amber-50 shadow-xl sm:top-3 sm:left-3 sm:right-3 sm:px-4 sm:py-3 sm:text-sm" aria-live="assertive">
           <strong className="block font-bold">სხვა მოწყობილობაზე ახალი მონახაზია შენახული</strong>
@@ -4103,6 +4107,7 @@ export default function App() {
             catalogueNavigation
             publishedCharacterSettings={publishedCharacterSettings}
             characterMobile={characterMobile}
+            mobilePerformer={inlineMobilePerformer?storefrontCharacter:null}
             catalogueRoute={catalogueRoute}
             catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current}
             catalogueProducts={products}
