@@ -77,3 +77,20 @@ test('video 10 explicit editor style tokens preserve viewport selection and do n
  assert.equal(buildStorefrontVisualStyle({sections:{hero:false}},'desktop')['--gs-show-hero'],'none');
  const editor=read('src/components/StorefrontVisualEditor.jsx');assert.equal(editor.split('visualEditorViewport={previewMode}').length-1,3);assert.ok(css.includes('.gs-visual-preview-frame.geostore-fashion-store'));assert.ok(css.includes('[style*="--gs-video-explicit-color:"]'));
 });
+
+test('category panel reveals on explicit selection, respects motion preference and restores focus',()=>{
+ const source=read('src/components/StoreView.jsx');
+ for(const token of ["if(!hasChildren||!catalogueNavigation)return;","pendingCategoryRevealRef.current=true;","if(!pendingCategoryRevealRef.current)return;","panel.focus({preventScroll:true});","panel.scrollIntoView({block:'nearest'","window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'","requestCategoryReveal(e,subCats.length>0)","requestCategoryReveal(event,subCats.length>0)",'ref={categoryPanelRef} tabIndex={-1} role="region"','onClick={closeCategoryPanel}',"trigger?.focus({preventScroll:true});",'className="gs-category-reopen"','className="gs-category-parent-back','selectCatalogueCategory(selectedCategory,null,selectedCategoryParentId)','#gs-subcategory-panel{animation:none!important;transition:none!important;}'])assert.ok(source.includes(token),token);
+ const start=source.indexOf('const requestCategoryReveal=');
+ const end=source.indexOf('\n  };',start)+5;
+ assert.ok(start>=0&&end>start);
+ const evaluate=new Function('catalogueNavigation','hasChildren','event','categoryReturnFocusRef','pendingCategoryRevealRef','setCategoryRevealVersion',source.slice(start,end)+';requestCategoryReveal(event,hasChildren);');
+ const trigger={currentTarget:{}};
+ for(const [navigation,children,expected] of [[false,true,false],[true,false,false],[true,true,true]]){
+  const focus={current:null},pending={current:false};let version=0;
+  evaluate(navigation,children,trigger,focus,pending,update=>{version=update(version);});
+  assert.equal(pending.current,expected);
+  assert.equal(focus.current,expected?trigger.currentTarget:null);
+  assert.equal(version,expected?1:0);
+ }
+});
