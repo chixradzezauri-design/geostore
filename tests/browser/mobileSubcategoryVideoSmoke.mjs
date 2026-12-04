@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {applySignature2026Design} from '../../src/utils/signature2026Design.js';
+import {setLuxury3dDraft} from '../../src/utils/luxury3dDesign.js';
+import {stage49FixtureProductRows} from './stage46PurchaseScenarios.mjs';
+
+export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,375,430,768,1440]){
+ const image='https://example.test/category-video.png';
+ const roots=[{id:'cl',name:'ტანსაცმელი'},{id:'sh',name:'ფეხსაცმელი'},{id:'accessories',name:'აქსესუარები'}];
+ const children=roots.slice(0,2).flatMap(parent=>['ქალის','მამაკაცის','ბავშვის'].map((displayName,i)=>({id:parent.id+'-'+i,parentId:parent.id,name:parent.name+' · '+displayName,displayName,image})));
+ const published={is_published:true,published_config:{categories:[...roots,...children],banners:[],siteSettings:{storeName:'GEOSTORE',visualDesign:setLuxury3dDraft(applySignature2026Design({}),true)}}};
+ for(const width of widths){
+  const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:850},reducedMotion:'reduce'});
+  const page=await context.newPage(),errors=[],writes=[];
+  page.on('pageerror',e=>errors.push(String(e.message||e)));
+  try{
+   await context.route('https://example.test/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkN0AAAAASUVORK5CYII=','base64')}));
+   await context.route('https://xmtnszxtnfxnrojionoa.supabase.co/**',route=>{
+    const req=route.request(),path=new URL(req.url()).pathname;
+    const fulfill=body=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
+    if(req.method()==='GET'&&path==='/rest/v1/storefront_config')return fulfill([published]);
+    if(req.method()==='GET'&&path==='/rest/v1/products')return fulfill(stage49FixtureProductRows);
+    if(req.method()!=='GET'&&!/^\/rest\/v1\/rpc\/(?:get_|list_|lookup_)/.test(path)){writes.push(req.method()+' '+path);return route.fulfill({status:403,contentType:'application/json',body:'{}'});}
+    return fulfill([]);
+   });
+   await page.addInitScript(()=>localStorage.setItem('geostore_lang','ka'));
+   await page.goto(host,{waitUntil:'domcontentloaded',timeout:30000});
+   await page.locator('.geostore-shell[data-gs-storefront-theme="luxury-3d"]').waitFor({state:'visible',timeout:30000});
+   for(const parent of roots.slice(0,2)){
+    const card=page.locator('.gs-category-card:not(.gs-category-card--all)').filter({has:page.locator('h4').getByText(parent.name,{exact:true})});
+    await card.click();
+    const panel=page.locator('#gs-subcategory-panel');
+    await panel.waitFor({state:'visible'});
+    const tiles=panel.locator('.gs-home-subcategory-tile');
+    assert.equal(await tiles.count(),3);
+    assert.deepEqual(await tiles.locator('.gs-subcategory-name').allTextContents(),['ქალის','მამაკაცის','ბავშვის']);
+    const geometry=await panel.evaluate(el=>{
+     const grid=el.querySelector('.gs-home-subcategory-grid'),all=el.querySelector('.gs-home-subcategory-all'),bounds=grid.getBoundingClientRect(),ar=all.getBoundingClientRect();
+     const cards=[...grid.querySelectorAll('.gs-home-subcategory-tile')];
+     return {display:getComputedStyle(grid).display,columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,overflow:grid.scrollWidth-grid.clientWidth,documentOverflow:document.documentElement.scrollWidth-innerWidth,allHeight:ar.height,allWidth:ar.width,gridWidth:bounds.width,allOutside:all.parentElement===el,contained:cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=bounds.left-2&&r.right<=bounds.right+2&&r.height>=43&&r.height<=r.width+65;}),images:cards.every(c=>{const img=c.querySelector('img'),frame=c.querySelector('.gs-home-subcategory-image').getBoundingClientRect();return img&&getComputedStyle(img).objectFit==='contain'&&Math.abs(frame.width-frame.height)<=2;})};
+    });
+    assert.equal(geometry.display,'grid');
+    if(width<=640)assert.equal(geometry.columns,width<360?2:3);
+    assert.ok(geometry.allOutside&&geometry.allHeight>=43&&geometry.allHeight<=70&&Math.abs(geometry.allWidth-geometry.gridWidth)<=2&&geometry.overflow<=2&&geometry.documentOverflow<=2&&geometry.contained&&geometry.images,'Opened category geometry '+width+': '+JSON.stringify(geometry));
+    await tiles.first().click();
+    assert.equal(await tiles.first().getAttribute('aria-pressed'),'true');
+    await panel.locator('.gs-home-subcategory-all').click();
+    assert.equal(await panel.locator('.gs-home-subcategory-all').getAttribute('aria-pressed'),'true');
+   }
+   assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
+   console.log('PASS opened mobile subcategory geometry '+width+'px');
+  }finally{await context.close();}
+ }
+}
