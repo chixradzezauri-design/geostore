@@ -1,3 +1,4 @@
+import {categoryDisplayName,categoryLabelConflict,newCategoryStorageName,categoryChoiceLabel,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 import {localVendorDirectory} from '../utils/localVendorReview.js';
 // src/components/AdminDashboardPro.jsx - Ultimate Full Elite Edition with Advanced Order Details Modal
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
@@ -3513,21 +3514,24 @@ export default function AdminDashboardPro({
       alert('კატეგორიის სახელი უნდა შეიცავდეს 2-დან 60 სიმბოლომდე.');
       return;
     }
-    if (safeCategories.some(category => category.name.trim().toLocaleLowerCase() === cleanName.toLocaleLowerCase())) {
-      alert('ასეთი სახელის კატეგორია უკვე არსებობს. კატეგორიის სახელები უნიკალური უნდა იყოს.');
-      return;
-    }
     const parent = selectedParentId ? safeCategories.find(category => category.id === selectedParentId && !category.parentId) : null;
     if (selectedParentId && !parent) {
       alert('არჩეული მთავარი კატეგორია აღარ არსებობს. განაახლეთ არჩევანი.');
       return;
     }
+    if (categoryLabelConflict(safeCategories,cleanName,parent?.id||null)) {
+      alert('ამ ჯგუფში ასეთი სახელის კატეგორია უკვე არსებობს.');
+      return;
+    }
     const catId = createAdminId('cat');
     if (!catId) return alert(secureIdError);
+    const storageName=newCategoryStorageName(safeCategories,cleanName,parent,catId);
+    if(!storageName)return alert('კატეგორიის დამოუკიდებელი გასაღების შექმნა ვერ მოხერხდა.');
     const cleanImage = newCatImage.trim() || '';
     const newCatObj = {
       id: catId,
-      name: cleanName,
+      name: storageName,
+      ...(parent?{displayName:cleanName}:{}),
       icon: newCatIcon,
       parentId: parent?.id || null,
       image: cleanImage,
@@ -3555,12 +3559,13 @@ export default function AdminDashboardPro({
       alert('კატეგორიის სახელი უნდა შეიცავდეს 2-დან 60 სიმბოლომდე.');
       return;
     }
-    if (safeCategories.some(category => category.id !== catId && category.name.trim().toLocaleLowerCase() === cleanName.toLocaleLowerCase())) {
-      alert('ასეთი სახელის კატეგორია უკვე არსებობს.');
+    if (categoryLabelConflict(safeCategories,cleanName,existing.parentId,catId)||
+      (!existing.parentId&&safeCategories.some(category=>category.id!==catId&&category.name.trim().toLocaleLowerCase()===cleanName.toLocaleLowerCase()))) {
+      alert('ამ ჯგუფში ასეთი სახელის კატეგორია უკვე არსებობს ან შიდა გასაღები დაკავებულია.');
       return;
     }
     const oldName = String(existing.name || '').trim();
-    if (cleanName !== oldName) {
+    if (!existing.parentId && cleanName !== oldName) {
       const assignedCount = (products || []).filter(product => String(product.category || '').trim() === oldName).length;
       if (assignedCount > 0) {
         alert(`კატეგორიაზე „${oldName}“ მიბმულია ${assignedCount} პროდუქტი. ჯერ გადაიტანეთ ეს პროდუქტები სხვა კატეგორიაში, შემდეგ შეცვალეთ სახელი, რათა პროდუქტები კატალოგიდან არ გაქრეს.`);
@@ -3570,7 +3575,7 @@ export default function AdminDashboardPro({
 
     const cleanImg = editCatImage.trim();
     const updatedCategories = safeCategories.map(category => category.id === catId
-      ? { ...category, name: cleanName, icon: editCatIcon, image: cleanImg, img: cleanImg }
+      ? { ...category, ...(existing.parentId?{displayName:cleanName}:{name:cleanName}), icon: editCatIcon, image: cleanImg, img: cleanImg }
       : category
     );
     persistCategoryList(updatedCategories);
@@ -5662,7 +5667,7 @@ export default function AdminDashboardPro({
     if(categoryPhotoFilter==='missing'&&categoryHasPhoto(category))return false;
     if(categoryPhotoFilter==='present'&&!categoryHasPhoto(category))return false;
     const parent=category.parentId?mainCategories.find(item=>item.id===category.parentId):null;
-    return !categorySearchTerm||category.name.toLocaleLowerCase().includes(categorySearchTerm)||Boolean(parent?.name.toLocaleLowerCase().includes(categorySearchTerm));
+    return !categorySearchTerm||(category.name.toLocaleLowerCase().includes(categorySearchTerm)||String(category.displayName||'').toLocaleLowerCase().includes(categorySearchTerm))||Boolean(parent?.name.toLocaleLowerCase().includes(categorySearchTerm));
   };
   const categoryMatchingIds=new Set(safeCategories.filter(categoryMatchesFilters).map(category=>category.id));
   const categoryVisibleChildren=parentId=>safeCategories.filter(child=>child.parentId===parentId&&(categoryMatchingIds.has(child.id)||child.id===editingCatId));
@@ -7508,7 +7513,7 @@ export default function AdminDashboardPro({
                       className="w-full bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-emerald-400 font-bold outline-none focus:border-emerald-400 shadow-inner cursor-pointer"
                     >
                       {safeCategories.map(cat => (
-                        <option key={cat.id} value={cat.name}>{cat.name}</option>
+                        <option key={cat.id} value={cat.name}>{categoryChoiceLabel(cat,safeCategories)}</option>
                       ))}
                     </select>
                   </div>
@@ -7738,7 +7743,7 @@ export default function AdminDashboardPro({
                     <option value="ყველა">ყველა კატეგორია</option>
                     {safeCategories.map(category => (
                       <option key={category.id} value={category.name}>
-                        {category.parentId ? '↳ ' : ''}{category.name}
+                        {categoryChoiceLabel(category,safeCategories)}
                       </option>
                     ))}
                   </select>
@@ -7775,7 +7780,7 @@ export default function AdminDashboardPro({
                       {p.image ? <AdminThumbnail data-admin-pro-product-image="true" src={p.image} alt="" loading="lazy" decoding="async" className="w-14 h-14 object-cover bg-slate-950 p-1 rounded-2xl border border-emerald-500/20 shrink-0" /> : <div data-admin-pro-product-image="true" className="w-14 h-14 flex items-center justify-center bg-slate-950 rounded-2xl border border-emerald-500/20 shrink-0 text-emerald-400"><ImageIcon className="w-5 h-5" /></div>}
                       <div>
                         <h4 className="font-bold text-white text-sm">{p.name}</h4>
-                        <div className="admin-unified-product-meta"><span>{p.category}</span><span>SKU: {p.sku || '—'}</span></div>
+                        <div className="admin-unified-product-meta"><span>{categoryLabelByStorageName(safeCategories,p.category)}</span><span>SKU: {p.sku || '—'}</span></div>
                         <span data-admin-pro-publication={(p.isPublished ?? p.is_published) === false ? "hidden" : "published"} className={`inline-flex mt-1 rounded-full px-2 py-1 text-[10px] font-bold ${(p.isPublished ?? p.is_published) === false ? 'bg-amber-500/10 text-amber-300 border border-amber-400/20' : 'bg-emerald-500/10 text-emerald-300 border border-emerald-400/20'}`}>
                           {(p.isPublished ?? p.is_published) === false ? 'დამალულია მაღაზიაში' : 'გამოქვეყნებულია'}
                         </span>
@@ -8034,7 +8039,7 @@ export default function AdminDashboardPro({
                   <select id="admin-workspace-flash-category" disabled={isApplyingFlashSale} value={flashSaleForm.category} onChange={e => setFlashSaleForm({...flashSaleForm, category: e.target.value, selectedIds:Array.isArray(flashSaleForm.selectedIds)?[]:null})} className="w-full bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner cursor-pointer">
                     <option value="ყველა">ყველა კატეგორია</option>
                     {safeCategories.map(cat => (
-                      <option key={cat.id} value={cat.name}>{cat.name}</option>
+                      <option key={cat.id} value={cat.name}>{categoryChoiceLabel(cat,safeCategories)}</option>
                     ))}
                   </select>
                 </div>
@@ -8509,17 +8514,17 @@ export default function AdminDashboardPro({
                       <option value="">აირჩიეთ კატეგორია</option>
                       {mainCategories.map(parent=><optgroup key={parent.id} label={parent.name}>
                         <option value={parent.id}>{parent.name} · მთავარი</option>
-                        {safeCategories.filter(child=>child.parentId===parent.id).map(child=><option key={child.id} value={child.id}>{child.name}</option>)}
+                        {safeCategories.filter(child=>child.parentId===parent.id).map(child=><option key={child.id} value={child.id}>{categoryDisplayName(child)}</option>)}
                       </optgroup>)}
                     </select></label>
                     <label>ახალი პოზიცია<select aria-label="კატეგორიის ახალი პოზიცია" value={categoryOrderPosition>=0?String(categoryOrderPosition):''} disabled={categoryOrderLocked||categoryOrderSiblings.length<2} onChange={event=>{if(event.target.value!=='')moveCategoryToPosition(categoryOrderTarget,Number(event.target.value));}}>
                       {!categoryOrderSelected&&<option value="">ჯერ აირჩიეთ კატეგორია</option>}
-                      {categoryOrderSiblings.map((category,index)=><option key={category.id} value={String(index)}>{index+1} · {category.name}</option>)}
+                      {categoryOrderSiblings.map((category,index)=><option key={category.id} value={String(index)}>{index+1} · {categoryDisplayName(category)}</option>)}
                     </select></label>
                   </div>
                   {categoryOrderSelected&&<><p className="text-xs font-bold">{categoryOrderSelected.parentId?'სუბკატეგორიების რიგი':'მთავარი კატეგორიების რიგი'} · {categoryOrderSiblings.length}</p>
                     <ol className="gs-category-order-list" aria-label="კატეგორიების მიმდინარე რიგი">
-                      {categoryOrderSiblings.map((category,index)=><li key={category.id} aria-current={category.id===categoryOrderTarget?'true':undefined}><b>{index+1}</b><span>{category.name}</span></li>)}
+                      {categoryOrderSiblings.map((category,index)=><li key={category.id} aria-current={category.id===categoryOrderTarget?'true':undefined}><b>{index+1}</b><span>{categoryDisplayName(category)}</span></li>)}
                     </ol></>}
                   {categoryOrderLocked&&<p className="text-xs">გადაადგილებამდე დაასრულეთ მიმდინარე რედაქტირება ან შენახვა.</p>}
                   {categoryOrderNotice&&<p role="status" className="text-xs">{categoryOrderNotice}</p>}
@@ -8638,28 +8643,28 @@ export default function AdminDashboardPro({
                                     <div className="admin-video-category-identity admin-subcategory-identity flex items-center gap-2.5 flex-1">
                                       <CornerDownRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                                       {subImg && <AdminThumbnail data-admin-pro-category-photo="true" src={subImg} alt="" loading="lazy" decoding="async" className="w-10 h-10 object-cover rounded-xl border border-emerald-500/20 shrink-0 shadow" />}
-                                      <span className="font-bold text-slate-200 min-w-0 break-words">{sub.name}</span>
+                                      <span className="font-bold text-slate-200 min-w-0 break-words">{categoryDisplayName(sub)}</span>
                                     </div>
 
-                                    <div role="group" aria-label={`ქვეკატეგორიის მართვა: ${sub.name}`} className="admin-video-category-actions flex items-center gap-1.5">
-                                      <button type="button" onClick={() => moveCategory(sub.id, -1)} disabled={subCats[0]?.id === sub.id} className="p-1.5 bg-slate-900 text-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed" title="სუბკატეგორიის ზემოთ აწევა" aria-label={`სუბკატეგორიის ${sub.name} ზემოთ აწევა`}><ChevronUp className="w-3.5 h-3.5" /></button>
-                                      <button type="button" onClick={() => moveCategory(sub.id, 1)} disabled={subCats[subCats.length - 1]?.id === sub.id} className="p-1.5 bg-slate-900 text-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed" title="სუბკატეგორიის ქვემოთ ჩამოწევა" aria-label={`სუბკატეგორიის ${sub.name} ქვემოთ ჩამოწევა`}><ChevronDown className="w-3.5 h-3.5" /></button>
+                                    <div role="group" aria-label={`ქვეკატეგორიის მართვა: ${categoryDisplayName(sub)}`} className="admin-video-category-actions flex items-center gap-1.5">
+                                      <button type="button" onClick={() => moveCategory(sub.id, -1)} disabled={subCats[0]?.id === sub.id} className="p-1.5 bg-slate-900 text-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed" title="სუბკატეგორიის ზემოთ აწევა" aria-label={`სუბკატეგორიის ${categoryDisplayName(sub)} ზემოთ აწევა`}><ChevronUp className="w-3.5 h-3.5" /></button>
+                                      <button type="button" onClick={() => moveCategory(sub.id, 1)} disabled={subCats[subCats.length - 1]?.id === sub.id} className="p-1.5 bg-slate-900 text-slate-300 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed" title="სუბკატეგორიის ქვემოთ ჩამოწევა" aria-label={`სუბკატეგორიის ${categoryDisplayName(sub)} ქვემოთ ჩამოწევა`}><ChevronDown className="w-3.5 h-3.5" /></button>
                                       {!isEditingSub && (
                                         <button 
-                                          onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(sub.id); setEditCatName(sub.name); setEditCatIcon(sub.icon || 'Shirt'); setEditCatImage(subImg || ''); }} 
+                                          onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(sub.id); setEditCatName(categoryDisplayName(sub)); setEditCatIcon(sub.icon || 'Shirt'); setEditCatImage(subImg || ''); }} 
                                           className="p-1.5 bg-slate-900 text-amber-400 rounded-lg cursor-pointer"
-                                          type="button" aria-label={`სუბკატეგორიის ${sub.name} რედაქტირება`} title="სუბკატეგორიის რედაქტირება"
+                                          type="button" aria-label={`სუბკატეგორიის ${categoryDisplayName(sub)} რედაქტირება`} title="სუბკატეგორიის რედაქტირება"
                                         >
                                           <Edit3 className="w-3.5 h-3.5" />
                                         </button>
                                       )}
-                                      <button type="button" aria-label={`სუბკატეგორიის ${sub.name} წაშლა`} onClick={() => handleDeleteCategory(sub.id, sub.name)} className="text-rose-400 hover:text-rose-300 p-1.5 bg-rose-500/10 rounded-xl cursor-pointer transition"><Trash2 className="w-3.5 h-3.5" /></button>
+                                      <button type="button" aria-label={`სუბკატეგორიის ${categoryDisplayName(sub)} წაშლა`} onClick={() => handleDeleteCategory(sub.id, categoryDisplayName(sub))} className="text-rose-400 hover:text-rose-300 p-1.5 bg-rose-500/10 rounded-xl cursor-pointer transition"><Trash2 className="w-3.5 h-3.5" /></button>
                                     </div>
                                   </div>
 
                                   {isEditingSub && (
                                     <div className="admin-unified-category-edit bg-slate-900 p-3 rounded-xl border border-amber-500/30 space-y-2.5 animate-in fade-in">
-                                      <h5 className="text-sm font-bold text-white">ქვეკატეგორიის რედაქტირება: {sub.name}</h5>
+                                      <h5 className="text-sm font-bold text-white">ქვეკატეგორიის რედაქტირება: {categoryDisplayName(sub)}</h5>
                                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                         <input 
                                           aria-label="რედაქტირებული სახელწოდება" type="text" maxLength={60}
