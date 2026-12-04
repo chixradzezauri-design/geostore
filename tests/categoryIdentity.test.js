@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {categoryDisplayName,categoryLabelConflict,newCategoryStorageName,categoryChoiceLabel,categoryLabelByStorageName} from '../src/utils/categoryIdentity.js';
-import {categoryPath,resolveCatalogueCategory} from '../src/utils/catalogueSeo.js';
+import {categoryPath,resolveCatalogueCategory,catalogueMetadata} from '../src/utils/catalogueSeo.js';
 
 const roots=[{id:'cl',name:'ტანსაცმელი',parentId:null},{id:'sh',name:'ფეხსაცმელი',parentId:null}];
 const old={id:'cw',name:'ქალი',parentId:'cl',image:'cl.webp'};
@@ -48,4 +48,16 @@ test('actual storefront snapshot validator preserves labels and product links wh
  assert.throws(()=>validate([...categories,{...child,id:'new',name:child.name,displayName:'different'}],products));
  assert.throws(()=>validate(categories.filter(c=>c.id!=='sw'),products));
  assert.throws(()=>validate([...categories,{...child,id:'new',name:'invalid',displayName:'x'}],products));
+});
+
+test('published duplicate labels keep separate SEO routes and exact matching product groups',()=>{
+ const products=[...oldProducts,{id:'p2',category:child.name}];
+ const clothing=catalogueMetadata({kind:'category',value:old.name},products,true,categories);
+ const shoes=catalogueMetadata({kind:'category',value:child.name},products,true,categories);
+ assert.equal(clothing.indexable,true);
+ assert.equal(shoes.indexable,true);
+ assert.equal(shoes.title,'ფეხსაცმელი · ქალი | GEOSTORE');
+ assert.equal(catalogueMetadata({kind:'category',value:child.name},oldProducts,true,categories).indexable,false);
+ assert.equal(catalogueMetadata({kind:'category',value:'ფეხსაცმელი'},oldProducts,true,categories).indexable,false);
+ assert.equal(catalogueMetadata({kind:'category',value:'ფეხსაცმელი'},products,true,categories).indexable,true);
 });
