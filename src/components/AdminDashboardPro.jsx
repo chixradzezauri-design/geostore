@@ -81,6 +81,39 @@ function AdminThumbnail({ src, ...props }) {
   return <AdminThumbnailImage key={src} src={src} {...props} />;
 }
 
+// Preview state is isolated from the category draft and the existing upload pipeline.
+function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLabel,originalSrc=''}) {
+  const [fit,setFit]=useState('contain');
+  const [compare,setCompare]=useState(false);
+  const activeSource=compare&&originalSrc?originalSrc:src;
+  const [loaded,setLoaded]=useState(null);
+  const info=loaded?.src===activeSource?loaded:null;
+  const dataHeader=activeSource.match(/^data:image\/(jpeg|png|webp|gif);base64,/i);
+  const bytes=dataHeader?Math.floor((activeSource.length-dataHeader[0].length)*3/4)-(activeSource.endsWith('==')?2:activeSource.endsWith('=')?1:0):null;
+  return <div className="gs-category-photo-preview" aria-label="კატეგორიის ფოტოს წინასწარი ნახვა">
+    <div className="gs-category-photo-top"><strong>Photo Studio</strong><span>{compare?'თავდაპირველი ფოტო':'არჩეული ფოტო'}</span></div>
+    <div className="gs-category-photo-stage">
+      <img key={activeSource} data-admin-pro-category-photo="true" src={activeSource} alt={alt}
+        decoding="async" style={{objectFit:fit}}
+        onLoad={event=>setLoaded({src:activeSource,width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}
+        onError={()=>setLoaded({src:activeSource,error:true})}/>
+      {info?.error&&<p role="status">ფოტოს ჩვენება ვერ მოხერხდა. გადაამოწმეთ ფაილი ან ბმული.</p>}
+    </div>
+    <div className="gs-category-photo-meta">
+      <span>{info?.width&&info?.height?info.width+' × '+info.height+' px':info?.error?'ზომა მიუწვდომელია':'ზომა მოწმდება…'}</span>
+      <span>{dataHeader?dataHeader[1].toUpperCase():'შენახული ბმული'}</span>
+      {bytes!==null&&<span>{(bytes/1024).toFixed(0)} KB</span>}
+    </div>
+    <div className="gs-category-photo-tools" role="group" aria-label="ფოტოს ნახვის რეჟიმი">
+      <button type="button" aria-pressed={fit==='contain'} onClick={()=>setFit('contain')}>სრული ფოტო</button>
+      <button type="button" aria-pressed={fit==='cover'} onClick={()=>setFit('cover')}>შევსება</button>
+      {originalSrc&&originalSrc!==src&&<button type="button" aria-pressed={compare} onClick={()=>{setCompare(v=>!v);setLoaded(null);}}>{compare?'ახალი ფოტო':'ძველი ფოტო'}</button>}
+      <button type="button" aria-label={removeLabel} disabled={disabled||pending} onClick={onRemove} className="gs-category-photo-remove">ფოტოს მოცილება</button>
+    </div>
+    <p className="text-xs">ნახვის რეჟიმი მხოლოდ წინასწარ ხედს ცვლის. ფოტო არ იჭრება და არ იცვლება.</p>
+  </div>;
+}
+
 const SUPABASE_URL = 'https://xmtnszxtnfxnrojionoa.supabase.co';
 const getLocalDateInputValue = () => {
   const now = new Date();
@@ -8165,6 +8198,17 @@ export default function AdminDashboardPro({
               [data-category-studio-ultra] .gs-category-metrics > div {min-width:0;padding:8px;border:1px solid var(--av-border,#ccd8d4);border-radius:9px;background:var(--av-inset,#edf4f0);box-shadow:inset 0 1px 3px rgba(20,48,40,.08);overflow-wrap:anywhere;}
               [data-category-studio-ultra] .gs-category-metrics strong {display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;}
               [data-category-studio-ultra] .gs-category-metrics span {display:block;font-size:11px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-photo-preview {display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--av-border,#ccd8d4);border-radius:12px;background:var(--av-surface,#fff);box-shadow:0 3px 0 rgba(20,48,40,.09),0 7px 18px rgba(20,48,40,.09);overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-photo-top {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;font-size:12px;}
+              [data-category-studio-ultra] .gs-category-photo-stage {position:relative;min-width:0;aspect-ratio:16/10;max-height:280px;display:grid;place-items:center;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);box-shadow:inset 0 2px 6px rgba(20,48,40,.12);}
+              [data-category-studio-ultra] .gs-category-photo-stage > img {display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:280px;border-radius:7px;}
+              [data-category-studio-ultra] .gs-category-photo-stage > p {position:absolute;inset-inline:8px;bottom:8px;padding:8px;border-radius:6px;background:var(--av-surface,#fff);font-size:12px;}
+              [data-category-studio-ultra] .gs-category-photo-meta {display:flex;flex-wrap:wrap;gap:5px;}
+              [data-category-studio-ultra] .gs-category-photo-meta > span {padding:4px 6px;border-radius:6px;background:var(--av-inset,#edf4f0);font-size:11px;line-height:1.5;}
+              [data-category-studio-ultra] .gs-category-photo-tools {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px;}
+              [data-category-studio-ultra] .gs-category-photo-tools > button {min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);font-size:12px;box-shadow:0 2px 0 rgba(20,48,40,.12);}
+              [data-category-studio-ultra] .gs-category-photo-tools > button[aria-pressed="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
+              [data-category-studio-ultra] .gs-category-photo-tools > .gs-category-photo-remove {color:#9c2538 !important;background:#fce5e8 !important;}
               @media (prefers-reduced-motion:reduce) {
                 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button {transition:none !important;transform:none !important;}
               }
@@ -8215,18 +8259,7 @@ export default function AdminDashboardPro({
                     className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" 
                   />
                   {categoryPhotoPending.create && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
-                  {newCatImage && (
-                    <div className="relative w-24 h-24 bg-slate-900 border border-emerald-500/30 rounded-2xl p-1.5 mt-3 shadow-lg">
-                      <AdminThumbnail data-admin-pro-category-photo="true" src={newCatImage} alt="ახალი კატეგორიის ფოტო" className="w-full h-full object-cover rounded-xl" />
-                      <button 
-                        type="button" 
-                        aria-label="ახალი ფოტოს წაშლა" onClick={() => { cancelCategoryPhoto('create'); setNewCatImage(''); }} 
-                        className="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full w-6 h-6 text-xs font-black flex items-center justify-center shadow cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  )}
+                  {newCatImage && <CategoryStudioPhotoPreview key={newCatImage} src={newCatImage} alt="ახალი კატეგორიის ფოტო" pending={categoryPhotoPending.create} disabled={storefrontDraftBusy||storefrontPublishBusy} removeLabel="ახალი ფოტოს წაშლა" onRemove={()=>{cancelCategoryPhoto('create');setNewCatImage('');}}/>}
                 </div>
 
                 <button type="submit" disabled={categoryPhotoPending.create || storefrontDraftBusy || storefrontPublishBusy} className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black p-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer disabled:opacity-50">{adminVisualDesign.content.categoriesSubmitLabel}</button>
@@ -8326,10 +8359,7 @@ export default function AdminDashboardPro({
                     <option value="Sparkles">✨ სხვა</option>
                               </select>
                               {categoryPhotoPending.edit && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
-                              {editCatImage && <div className="flex items-center gap-2 flex-wrap">
-                                <AdminThumbnail data-admin-pro-category-photo="true" src={editCatImage} alt="არჩეული კატეგორიის ფოტო" className="w-16 h-16 object-cover rounded-xl border border-slate-700" />
-                                <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
-                              </div>}
+                              {editCatImage && <CategoryStudioPhotoPreview key={editCatImage} src={editCatImage} originalSrc={displayImage||''} alt="არჩეული კატეგორიის ფოტო" pending={categoryPhotoPending.edit} disabled={storefrontDraftBusy||storefrontPublishBusy} removeLabel="ფოტოს წაშლა" onRemove={()=>{cancelCategoryPhoto('edit');setEditCatImage('');}}/>}
                             </div>
                             <div className="flex justify-end gap-2 pt-1">
                               <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(null); }} className="px-3 py-1.5 bg-slate-950 text-slate-400 rounded-xl font-bold text-xs">გაუქმება</button>
@@ -8397,10 +8427,7 @@ export default function AdminDashboardPro({
                     <option value="Sparkles">✨ სხვა</option>
                               </select>
                               {categoryPhotoPending.edit && <p className="gs-category-photo-pending" role="status">ფოტო მუშავდება…</p>}
-                              {editCatImage && <div className="flex items-center gap-2 flex-wrap">
-                                <AdminThumbnail data-admin-pro-category-photo="true" src={editCatImage} alt="არჩეული კატეგორიის ფოტო" className="w-16 h-16 object-cover rounded-xl border border-slate-700" />
-                                <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditCatImage(''); }} className="min-h-11 px-3 text-xs font-bold text-rose-300 bg-rose-500/10 rounded-xl">ფოტოს წაშლა</button>
-                              </div>}
+                              {editCatImage && <CategoryStudioPhotoPreview key={editCatImage} src={editCatImage} originalSrc={subImg||''} alt="არჩეული კატეგორიის ფოტო" pending={categoryPhotoPending.edit} disabled={storefrontDraftBusy||storefrontPublishBusy} removeLabel="ფოტოს წაშლა" onRemove={()=>{cancelCategoryPhoto('edit');setEditCatImage('');}}/>}
                             </div>
                                       <div className="flex justify-end gap-2">
                                         <button type="button" onClick={() => { cancelCategoryPhoto('edit'); setEditingCatId(null); }} className="px-2.5 py-1 bg-slate-950 text-slate-400 rounded-lg text-[10px]">გაუქმება</button>
