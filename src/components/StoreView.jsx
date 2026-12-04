@@ -954,7 +954,34 @@ export default function StoreView({
           .geostore-storefront #gs-subcategory-panel{scroll-margin-block:88px;min-width:0;outline-offset:3px;}
           .geostore-storefront #gs-subcategory-panel:focus-visible{outline:2px solid currentColor;}
           @media(prefers-reduced-motion:reduce){.geostore-storefront #gs-subcategory-panel{animation:none!important;transition:none!important;}}
-          @media(max-width:480px){.geostore-storefront .gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{padding:7px!important;}}
+          .geostore-storefront .gs-home-subcategory-image{max-width:100%;box-sizing:border-box;}
+          .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-count{max-width:100%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+          .geostore-storefront .gs-subcategory-panel .gs-subcategory-heading{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere;}
+          .geostore-storefront .gs-subcategory-heading svg,.geostore-storefront .gs-category-panel-close svg{flex-shrink:0;}
+          @media(max-width:640px){
+            .geostore-storefront .gs-editorial-collections .gs-category-grid{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+            .geostore-storefront .gs-editorial-collections .gs-category-grid>.gs-category-card{min-width:0;max-width:100%;box-sizing:border-box;}
+            .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-category-grid>.gs-category-card{transform:none!important;}
+            .geostore-storefront .gs-category-card-counts{min-width:0;flex-wrap:wrap;justify-content:flex-end;}
+            .geostore-storefront .gs-category-card-counts>span{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+            .geostore-storefront .gs-category-card .gs-signature-category-copy{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+            .geostore-storefront .gs-category-card .gs-signature-category-copy h4{white-space:normal;overflow-wrap:anywhere;line-height:1.45;}
+            .geostore-storefront .gs-category-breadcrumb .gs-category-view-products{flex:1 1 100%;justify-content:center;}
+            .geostore-storefront .gs-subcategory-panel{min-width:0;max-width:100%;box-sizing:border-box;}
+            .geostore-storefront .gs-subcategory-panel>div:first-child{flex-wrap:wrap;gap:6px;}
+            .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{min-width:0;max-width:100%;box-sizing:border-box;}
+          }
+          @media(max-width:480px){
+            .geostore-storefront .gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+            .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{padding:7px!important;}
+            .geostore-storefront [data-gs-category-premium="true"] .gs-home-subcategory-image{aspect-ratio:1/1;}
+            .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-name{font-size:12px;line-height:1.45;}
+            .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-count{padding-inline:4px;}
+          }
+          @media(max-width:340px){
+            .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{grid-template-columns:minmax(0,1fr);}
+            .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-count{justify-self:start;}
+          }
         `}</style>
         {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
           <div id="gs-subcategory-panel" ref={categoryPanelRef} tabIndex={-1} role="region" aria-label={storeText.subcategories+' '+selectedCategory} className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
