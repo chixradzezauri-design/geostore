@@ -80,3 +80,22 @@
 .gs-character-preview[data-device="mobile"] .gs-character-performer-preview{--gs-performance-size:min(var(--gs-performance-mobile-size,124px),48cqw,160px)}
 .gs-character-performer-idle{width:min(128px,55%);margin-inline:auto}
 @media(min-width:768px) and (min-height:481px){.gs-character-performer:not(.gs-character-performer-preview)[data-performance-placement="middle"]{--gs-performance-floor:clamp(100px,32vh,320px)}}
+
+/* A phone performance has a real, clipped stage in document flow, never an
+   overlay over the hero CTA, category cards, or fixed bottom navigation. */
+@media(max-width:767px){
+ .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview){
+  position:relative!important;inset:auto!important;z-index:auto!important;
+  display:block;width:100%;max-width:100%;height:clamp(96px,30vw,144px);
+  margin-block:8px!important;overflow:hidden!important;overflow-anchor:none;
+  container-type:inline-size;
+  --gs-performance-size:min(var(--gs-performance-mobile-size,124px),34cqw,104px);
+  --gs-performance-floor:5px;
+  --gs-performance-edge:6px;
+  --gs-performance-travel:max(0px,min(65cqw,calc(100cqw - var(--gs-performance-size) - 2 * var(--gs-performance-edge))));
+ }
+ .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-rope{height:180px}
+ @media(max-height:480px){
+  .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview){height:96px;--gs-performance-size:min(78px,28cqw)}
+ }
+}
