@@ -2258,6 +2258,7 @@ export default function AdminDashboardPro({
   const [categorySearch, setCategorySearch] = useState('');
   const [categoryOrderTarget,setCategoryOrderTarget]=useState('');
   const [categoryOrderNotice,setCategoryOrderNotice]=useState('');
+  const [collapsedCategoryGroups,setCollapsedCategoryGroups]=useState(()=>new Set());
   const categoryPhotoRequestRef = useRef({ create: 0, edit: 0 });
   const categoryPhotoPendingRef = useRef({ create: false, edit: false });
   const [categoryPhotoBackup,setCategoryPhotoBackup]=useState({create:null,edit:null});
@@ -5649,6 +5650,26 @@ export default function AdminDashboardPro({
   const categoryOrderPosition=categoryOrderSiblings.findIndex(category=>category.id===categoryOrderTarget);
   const categoryOrderLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit;
   const categorySearchTerm = categorySearch.trim().toLocaleLowerCase();
+  const categoryCreateLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit||safeCategories.length>=100;
+  const openSubcategoryCreate=(event,parentId)=>{
+    if(categoryCreateLocked||!mainCategories.some(parent=>parent.id===parentId))return;
+    if(selectedParentId!==parentId&&(newCatName.trim()||newCatImage)&&!window.confirm('მიმდინარე ახალი კატეგორიის ფორმა გადავიტანოთ არჩეული მთავარი კატეგორიის ქვეშ?'))return;
+    setSelectedParentId(parentId);
+    const field=event.currentTarget.closest('[data-category-studio-ultra]')?.querySelector('input[aria-label="კატეგორიის სახელწოდება"]');
+    field?.scrollIntoView({block:'center',behavior:'auto'});
+    field?.focus({preventScroll:true});
+  };
+  const toggleCategoryGroup=(parentId)=>{
+    setCollapsedCategoryGroups(previous=>{
+      const next=new Set(previous);
+      if(next.has(parentId))next.delete(parentId);else next.add(parentId);
+      return next;
+    });
+  };
+  const collapseAllCategoryGroups=()=>{
+    if(categorySearchTerm||editingCatId)return;
+    setCollapsedCategoryGroups(new Set(mainCategories.map(parent=>parent.id)));
+  };
   const filteredMainCategories = mainCategories.filter(parent =>
     !categorySearchTerm || parent.name.toLocaleLowerCase().includes(categorySearchTerm) ||
     parent.id === editingCatId || safeCategories.some(child => child.parentId === parent.id &&
@@ -8315,6 +8336,18 @@ export default function AdminDashboardPro({
               [data-category-studio-ultra] .gs-category-order-list li[aria-current="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
               [data-category-studio-ultra] .gs-category-order-list li b {display:grid;place-items:center;min-height:26px;border-radius:5px;background:#126b59;color:#fff!important;-webkit-text-fill-color:currentColor!important;font-variant-numeric:tabular-nums;}
               [data-category-studio-ultra] .gs-category-order-list li span {min-width:0;overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-group-toolbar,
+              [data-category-studio-ultra] .gs-category-group-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:6px;min-width:0;}
+              [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button {
+                min-height:44px;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
+                padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;
+                background:var(--av-inset,#edf4f0);font-size:12px;line-height:1.5;font-weight:700;
+                white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 0 rgba(20,48,40,.10);
+              }
+              [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button svg {flex-shrink:0;}
+              [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button:disabled {opacity:.55;cursor:not-allowed;}
+              [data-category-studio-ultra] .gs-category-empty-group {padding:8px;border:1px dashed var(--av-border,#ccd8d4);border-radius:8px;font-size:12px;overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .admin-subcategory-list[hidden] {display:none!important;}
               @media (prefers-reduced-motion:reduce) {
                 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button {transition:none !important;transform:none !important;}
               }
@@ -8414,6 +8447,10 @@ export default function AdminDashboardPro({
                   {categoryOrderNotice&&<p role="status" className="text-xs">{categoryOrderNotice}</p>}
                 </div>
               </details>
+              <div className="gs-category-group-toolbar" role="group" aria-label="სუბკატეგორიების ჯგუფების მართვა">
+                <button type="button" onClick={()=>setCollapsedCategoryGroups(new Set())}><ChevronDown aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის გაშლა</button>
+                <button type="button" disabled={Boolean(categorySearchTerm)||Boolean(editingCatId)} onClick={collapseAllCategoryGroups}><ChevronUp aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის დაკეცვა</button>
+              </div>
               <div className="admin-category-tree space-y-3">
                 {filteredMainCategories.length === 0 ? (
                   <p className="text-slate-500 text-xs text-center py-6">{categorySearchTerm ? "ძიების შედეგი არ მოიძებნა." : "მთავარი კატეგორიები არ არის."}</p>
@@ -8422,6 +8459,8 @@ export default function AdminDashboardPro({
                     const subCats = safeCategories.filter(c => c.parentId === parentCat.id);
                     const isEditingParent = editingCatId === parentCat.id;
                     const displayImage = parentCat.image || parentCat.img;
+                    const groupMustStayOpen=Boolean(categorySearchTerm)||subCats.some(child=>child.id===editingCatId);
+                    const groupExpanded=groupMustStayOpen||!collapsedCategoryGroups.has(parentCat.id);
 
                     return (
                       <div key={parentCat.id} data-admin-category-level="parent" className="admin-category-card min-w-0 border rounded-xl p-3 sm:p-4 space-y-3">
@@ -8499,8 +8538,16 @@ export default function AdminDashboardPro({
                           </div>
                         )}
 
+                        <div className="gs-category-group-actions" role="group" aria-label={parentCat.name+' — სუბკატეგორიები'}>
+                          {subCats.length>0&&<button type="button" aria-expanded={groupExpanded} aria-controls={'gs-category-children-'+parentCat.id} disabled={groupMustStayOpen} onClick={()=>toggleCategoryGroup(parentCat.id)}>
+                            {groupExpanded?<ChevronUp aria-hidden="true" className="w-4 h-4"/>:<ChevronDown aria-hidden="true" className="w-4 h-4"/>}
+                            <span>{groupExpanded?'დაკეცვა':'გაშლა'} · {subCats.length}</span>
+                          </button>}
+                          <button type="button" disabled={categoryCreateLocked} onClick={event=>openSubcategoryCreate(event,parentCat.id)}><Plus aria-hidden="true" className="w-4 h-4"/><span>სუბკატეგორიის დამატება</span></button>
+                        </div>
+                        {subCats.length===0&&<p className="gs-category-empty-group">სუბკატეგორია ჯერ არ არის.</p>}
                         {subCats.length > 0 && (
-                          <div className="admin-subcategory-list pl-6 border-l-2 border-emerald-500/30 space-y-2 pt-2">
+                          <div id={'gs-category-children-'+parentCat.id} hidden={!groupExpanded} className="admin-subcategory-list pl-6 border-l-2 border-emerald-500/30 space-y-2 pt-2">
                             {subCats.map(sub => {
                               const isEditingSub = editingCatId === sub.id;
                               const subImg = sub.image || sub.img;
