@@ -17,7 +17,7 @@ const SystemMonitoringPanel = React.lazy(() => import('./SystemMonitoringPanel.j
 import { listReactivationTotpFactors, verifyReactivationTotp } from '../utils/adminOrderReactivationMfa.js';
 import { normalizeMfaCode } from '../utils/adminMfaView.js';
 import { validateImageFile, isValidImageDataUrl } from '../utils/imageSafety';
-import { optimizeProductImage, readImageDataUrl } from '../utils/optimizeProductImage.js';
+import { optimizeProductImage, optimizeCategoryImage, readImageDataUrl } from '../utils/optimizeProductImage.js';
 import { validateProductVariants, validateSizeColorInventoryVariants } from '../utils/productValidation';
 import { getLowStockInventory, groupLowStockInventory, resolveProductCreatedAt } from '../utils/productOrdering';
 import { collectReferencedProductImageUrls, collectReferencedOrderImageUrls, collectOrderProductIdsWithoutImageSnapshot } from '../utils/productImageCleanup';
@@ -3480,7 +3480,7 @@ export default function AdminDashboardPro({
     try {
       await validateImageFile(file, MAX_PRODUCT_IMAGE_BYTES);
       if (!isCurrent()) return;
-      const optimized=await optimizeProductImage(file);
+      const optimized=await optimizeCategoryImage(file);
       if (!isCurrent()) return;
       const result = await new Promise((resolve, reject) => {
         const reader = new FileReader();
