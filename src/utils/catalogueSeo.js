@@ -1,3 +1,4 @@
+import {categoryDisplayName} from './categoryIdentity.js';
 // Public catalogue URL contract. No user data, storage or network access.
 const MAX_SEGMENT=200;
 function segment(value){
@@ -83,7 +84,9 @@ export function catalogueMetadata(route,products,ready,categories=[]){
   const target=resolveCatalogueCategory(categories,route.value);
   const childNames=categories.filter(c=>c&&typeof c==='object'&&target.parentId!=null&&String(c.parentId)===String(target.parentId)).map(c=>c.name);
   const exists=ready&&products.some(p=>p&&p.isPublished!==false&&p.is_published!==false&&(p.category===route.value||(!target.subcategory&&childNames.includes(p.category))));
-  const name=cleanMeta(route.value,100);
+  const item=categories.find(c=>c&&typeof c==='object'&&c.name===route.value);
+  const visibleName=item?.parentId&&item?.displayName&&target.subcategory?target.category+' · '+categoryDisplayName(item):route.value;
+  const name=cleanMeta(visibleName,100);
   return exists?{title:name+' | GEOSTORE',description:name+' — აღმოაჩინე კოლექცია GEOSTORE-ზე.',indexable:true}:{...home,indexable:false};
  }
  return {...home,indexable:false};
