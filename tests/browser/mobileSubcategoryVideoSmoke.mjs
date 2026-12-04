@@ -70,7 +70,8 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
    await services.waitFor({state:'visible'});
    const serviceGeometry=await services.evaluate(el=>{
     const r=el.getBoundingClientRect(),buttons=[...el.querySelectorAll('button')];
-    return {columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,count:buttons.length,contained:buttons.every(b=>{const x=b.getBoundingClientRect();return x.left>=r.left-2&&x.right<=r.right+2&&x.height>=44&&b.scrollWidth<=b.clientWidth+2;})};
+    const measurements=buttons.map(b=>{const x=b.getBoundingClientRect();return {label:b.textContent,left:x.left,right:x.right,height:x.height,scrollWidth:b.scrollWidth,clientWidth:b.clientWidth,inside:x.left>=r.left-2&&x.right<=r.right+2&&x.height>=44&&b.scrollWidth<=b.clientWidth+2};});
+    return {columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,count:buttons.length,contained:measurements.every(b=>b.inside),bounds:{left:r.left,right:r.right},measurements};
    });
    assert.ok(serviceGeometry.count===4&&serviceGeometry.contained&&serviceGeometry.columns===(width<=1023?2:4),'Service grid '+width+': '+JSON.stringify(serviceGeometry));
    const banner=page.locator('.gs-published-banners .gs-signature-banner-card').first();
