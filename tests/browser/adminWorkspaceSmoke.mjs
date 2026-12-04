@@ -179,7 +179,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         // Capture the untouched module before any fixture edits or interactions.
         visualBaseline.push(await collectAdminVisualBaseline(shell,tab));
         if(width===390 || width===1440)await capture(page,tab,width);
-        assert.equal(await shell.locator('.admin-pro-header-actions').count(), ['banners','settings','visual_editor','discounts'].includes(tab) ? 1 : 0);
+        assert.equal(await shell.locator('.admin-pro-header-actions').count(), ['categories','banners','settings','visual_editor','discounts'].includes(tab) ? 1 : 0);
         if (['command','expenses'].includes(tab)) {
           const heading = shell.locator(tab === 'command' ? '#admin-reference-operations-label' : '#admin-expense-add-title');
           const ink = await heading.evaluate(node => getComputedStyle(node).webkitTextFillColor);
@@ -1247,6 +1247,16 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await fee.inputValue(), before, 'Delivery draft cancellation restores the original value');
         }
         if(tab==='categories'){
+          const actions=shell.locator('.admin-pro-header-actions');
+          const save=actions.getByRole('button',{name:'მონახაზის შენახვა',exact:true});
+          const publish=actions.getByRole('button',{name:'ცვლილებების გამოქვეყნება',exact:true});
+          assert.ok(await save.isVisible() && await publish.isVisible(),'Owner can save and publish category changes directly');
+          const name=shell.getByRole('textbox',{name:'კატეგორიის სახელწოდება',exact:true});
+          await name.fill('Fixture unsaved category');
+          assert.ok(await save.isDisabled() && await publish.isDisabled(),'Unapplied category edits block remote save and publish');
+          await shell.getByRole('button',{name:'ფორმის გასუფთავება',exact:true}).click();
+          assert.equal(await name.inputValue(),'','Clearing the category form preserves committed category data');
+          assert.ok(await save.isEnabled() && await publish.isEnabled(),'Remote actions are available after clearing the unfinished form');
           const search=shell.locator('#admin-workspace-category-search');
           await search.fill('fixture-no-match-b31');
           await shell.getByRole('button',{name:'ძიების გასუფთავება',exact:true}).click();
