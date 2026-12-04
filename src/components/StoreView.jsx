@@ -1,3 +1,4 @@
+import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
@@ -579,7 +580,7 @@ export default function StoreView({
     }
 
     return result;
-  }, [activeProducts, selectedCategory, selectedSubCategory, minPrice, maxPrice, sortBy, mainCategories, hasInvalidPriceRange, currentLang, siteSettings?.visualDesign?.productOrder, stockFilterActive]);
+  }, [activeProducts, selectedCategory, selectedSubCategory, minPrice, maxPrice, sortBy, mainCategories, categories, hasInvalidPriceRange, currentLang, siteSettings?.visualDesign?.productOrder, stockFilterActive]);
 
   const totalProductPages = Math.max(1, Math.ceil(processedProducts.length / PRODUCTS_PER_PAGE));
   const safeProductPage = Math.min(Math.max(1, productPage), totalProductPages);
@@ -898,7 +899,7 @@ export default function StoreView({
             {selectedSubCategory && (
               <>
                 <span className="text-slate-600">/</span>
-                <span className="text-amber-300 font-bold">{selectedSubCategory}</span>
+                <span className="text-amber-300 font-bold">{categoryLabelByStorageName(categories,selectedSubCategory)}</span>
               </>
             )}
             <button 
@@ -1017,7 +1018,7 @@ export default function StoreView({
                     className={`gs-subcategory-chip gs-home-subcategory-tile px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
                   >
                     <span className="gs-home-subcategory-image"><FolderTree className="gs-home-subcategory-placeholder" size={24} aria-hidden="true"/>{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} className="gs-home-subcategory-photo"/>:null}</span>
-                    <span className="gs-subcategory-name">{sub.name}</span>
+                    <span className="gs-subcategory-name">{categoryDisplayName(sub)}</span>
                     <span className={`gs-subcategory-count text-[10px] px-2 py-0.5 rounded-lg ${isSubSel ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-amber-400'}`}>{subCount}</span>
                   </SubcategoryControl>
                 );
