@@ -983,6 +983,24 @@ export default function StoreView({
             .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{grid-template-columns:minmax(0,1fr);}
             .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-count{justify-self:start;}
           }
+          /* Video audit: isolate the new layout from legacy flex/scroll and pill styles. */
+          .geostore-storefront #gs-subcategory-panel{display:block!important;overflow:visible!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:12px!important;}
+          .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-all{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:44px!important;max-height:none!important;padding:8px 12px!important;border-radius:10px!important;white-space:normal!important;line-height:1.4!important;flex:none!important;transform:none!important;}
+          .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-auto-rows:auto!important;align-items:start!important;justify-items:stretch!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;overflow:visible!important;gap:8px!important;scroll-snap-type:none!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-grid>.gs-home-subcategory-tile{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;position:relative!important;min-width:0!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;min-height:44px!important;padding:5px!important;gap:5px!important;border-radius:10px!important;box-sizing:border-box!important;overflow:hidden!important;white-space:normal!important;flex:none!important;scroll-snap-align:none!important;transform:none!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-image{display:block!important;position:relative!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;aspect-ratio:1/1!important;overflow:hidden!important;flex:none!important;border-radius:7px!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-image>.gs-home-subcategory-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;display:block!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-home-subcategory-placeholder{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-name{display:block!important;width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important;text-align:center!important;font-size:12px!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-count{align-self:center!important;line-height:1.2!important;max-width:100%!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-subcategory-heading{font-size:13px!important;line-height:1.4!important;}
+          .geostore-storefront #gs-subcategory-panel .gs-category-panel-close{border:1px solid currentColor!important;border-radius:8px!important;padding:4px 8px!important;min-height:44px!important;flex-shrink:0;}
+          @media(max-width:640px){
+            .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+          }
+          @media(max-width:359px){
+            .geostore-storefront #gs-subcategory-panel>.gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+          }
         `}</style>
         {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
           <div id="gs-subcategory-panel" ref={categoryPanelRef} tabIndex={-1} role="region" aria-label={storeText.subcategories+' '+selectedCategory} className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
@@ -993,7 +1011,6 @@ export default function StoreView({
               <button type="button" onClick={closeCategoryPanel} className="gs-category-panel-close text-slate-400 hover:text-white text-xs cursor-pointer">{storeText.close} ✕</button>
             </div>
             
-            <div className="gs-home-subcategory-grid">
               <button
                 type="button"
                 aria-pressed={!selectedSubCategory}
@@ -1002,6 +1019,7 @@ export default function StoreView({
               >
                 {storeText.allItems} ({selectedCategory})
               </button>
+            <div className="gs-home-subcategory-grid">
               {getSubCategories(visibleCategoryParentId).map(sub => {
                 const subCount = getCategoryProductCount(sub.name, true);
                 const isSubSel = selectedSubCategory === sub.name;
