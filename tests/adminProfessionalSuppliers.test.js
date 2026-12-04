@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('PRO category hierarchy preserves original draft actions and server purchase operations',()=>{
  const app=read('src/components/AdminDashboardPro.jsx');
- for(const term of ['data-admin-pro-category-photo','data-admin-pro-category-summary','handleAddCategory','moveCategory(parentCat.id, -1)','moveCategory(sub.id, 1)','handleSaveEditedCategory(parentCat.id)','handleDeleteCategory(sub.id, sub.name)','isOwner && visibleAdminTab === \'vendors\''])assert.ok(app.includes(term),term);
+ for(const term of ['data-admin-pro-category-photo','data-admin-pro-category-summary','handleAddCategory','moveCategory(parentCat.id, -1)','moveCategory(sub.id, 1)','handleSaveEditedCategory(parentCat.id)','handleDeleteCategory(sub.id, categoryDisplayName(sub))','isOwner && visibleAdminTab === \'vendors\''])assert.ok(app.includes(term),term);
  const supplier=read('src/components/AdminSupplierWorkspace.jsx');
  for(const term of ['data-admin-pro-supplier-status','onSubmit={submit}','toggle(row)','importOne(item)','row.revision===editing.revision'])assert.ok(supplier.includes(term),term);
  const purchase=read('src/components/AdminPurchaseWorkspace.jsx');
