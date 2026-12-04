@@ -7,7 +7,7 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
  const image='https://example.test/category-video.png';
  const roots=[{id:'cl',name:'ტანსაცმელი'},{id:'sh',name:'ფეხსაცმელი'},{id:'accessories',name:'აქსესუარები'}];
  const children=roots.slice(0,2).flatMap(parent=>['ქალის','მამაკაცის','ბავშვის'].map((displayName,i)=>({id:parent.id+'-'+i,parentId:parent.id,name:parent.name+' · '+displayName,displayName,image})));
- const published={is_published:true,published_config:{categories:[...roots,...children],banners:[],siteSettings:{storeName:'GEOSTORE',visualDesign:setLuxury3dDraft(applySignature2026Design({}),true)}}};
+ const published={is_published:true,published_config:{categories:[...roots,...children],banners:[{id:'audit-banner',title:'ახალი კოლექცია',subtitle:'აღმოაჩინე ახალი სეზონის შერჩეული მოდელები',image,link:'https://example.test/collection'}],siteSettings:{storeName:'GEOSTORE',visualDesign:setLuxury3dDraft(applySignature2026Design({}),true)}}};
  for(const width of widths){
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:850},reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[],writes=[];
@@ -61,6 +61,20 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
     await panel.locator('.gs-home-subcategory-all').click();
     assert.equal(await panel.locator('.gs-home-subcategory-all').getAttribute('aria-pressed'),'true');
    }
+   const services=page.locator('.gs-signature-service-strip');
+   await services.waitFor({state:'visible'});
+   const serviceGeometry=await services.evaluate(el=>{
+    const r=el.getBoundingClientRect(),buttons=[...el.querySelectorAll('button')];
+    return {columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,count:buttons.length,contained:buttons.every(b=>{const x=b.getBoundingClientRect();return x.left>=r.left-2&&x.right<=r.right+2&&x.height>=44&&b.scrollWidth<=b.clientWidth+2;})};
+   });
+   assert.ok(serviceGeometry.count===4&&serviceGeometry.contained&&serviceGeometry.columns===(width<=1023?2:4),'Service grid '+width+': '+JSON.stringify(serviceGeometry));
+   const banner=page.locator('.gs-published-banners .gs-signature-banner-card').first();
+   await banner.waitFor({state:'visible'});
+   assert.ok(await banner.evaluate(el=>{const r=el.getBoundingClientRect(),copy=el.querySelector('.gs-signature-banner-copy'),c=copy.getBoundingClientRect();return c.left>=r.left-2&&c.right<=r.right+2&&c.top>=r.top-2&&c.bottom<=r.bottom+2&&copy.scrollWidth<=copy.clientWidth+2;}),'Banner copy fits '+width);
+   const footer=page.locator('.geostore-site-footer');
+   assert.equal(await footer.locator('.geostore-footer-links > button').count(),3);
+   assert.ok(await footer.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.geostore-footer-links > button,.gs-video-footer-support')].every(b=>{const x=b.getBoundingClientRect();return x.left>=r.left-2&&x.right<=r.right+2&&x.height>=43&&b.scrollWidth<=b.clientWidth+2;});}),'Footer actions fit '+width);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Lower content has no document overflow '+width);
    assert.deepEqual(errors,[]);assert.deepEqual(writes,[]);
    console.log('PASS opened mobile subcategory geometry '+width+'px');
   }finally{await context.close();}
