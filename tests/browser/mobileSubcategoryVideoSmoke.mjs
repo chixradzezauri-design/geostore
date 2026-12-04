@@ -3,10 +3,11 @@ import {applySignature2026Design} from '../../src/utils/signature2026Design.js';
 import {setLuxury3dDraft} from '../../src/utils/luxury3dDesign.js';
 import {stage49FixtureProductRows} from './stage46PurchaseScenarios.mjs';
 
-export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,375,430,768,1440]){
+export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,375,430,640,641,768,1024,1440,1920]){
  const image='https://example.test/category-video.png';
  const roots=[{id:'cl',name:'ტანსაცმელი'},{id:'sh',name:'ფეხსაცმელი'},{id:'accessories',name:'აქსესუარები'}];
- const children=roots.slice(0,2).flatMap(parent=>['ქალის','მამაკაცის','ბავშვის'].map((displayName,i)=>({id:parent.id+'-'+i,parentId:parent.id,name:parent.name+' · '+displayName,displayName,image})));
+ const labels=['ქალის','მამაკაცის','ბავშვის ყოველდღიური და სადღესასწაულო კოლექცია'];
+ const children=roots.slice(0,2).flatMap(parent=>labels.map((displayName,i)=>({id:parent.id+'-'+i,parentId:parent.id,name:parent.name+' · '+displayName,displayName,image:i===2?'https://example.test/broken-category.png':image})));
  const published={is_published:true,published_config:{categories:[...roots,...children],banners:[{id:'audit-banner',title:'ახალი კოლექცია',subtitle:'აღმოაჩინე ახალი სეზონის შერჩეული მოდელები',image,link:'https://example.test/collection'}],siteSettings:{storeName:'GEOSTORE',visualDesign:setLuxury3dDraft(applySignature2026Design({}),true)}}};
  for(const width of widths){
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:850},reducedMotion:'reduce'});
@@ -14,6 +15,7 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
   page.on('pageerror',e=>errors.push(String(e.message||e)));
   try{
    await context.route('https://example.test/**',route=>route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkN0AAAAASUVORK5CYII=','base64')}));
+   await context.route('https://example.test/broken-category.png',route=>route.fulfill({status:404,contentType:'text/plain',body:'missing fixture image'}));
    await context.route('https://xmtnszxtnfxnrojionoa.supabase.co/**',route=>{
     const req=route.request(),path=new URL(req.url()).pathname;
     const fulfill=body=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
@@ -39,11 +41,14 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
     await panel.waitFor({state:'visible'});
     const tiles=panel.locator('.gs-home-subcategory-tile');
     assert.equal(await tiles.count(),3);
-    assert.deepEqual(await tiles.locator('.gs-subcategory-name').allTextContents(),['ქალის','მამაკაცის','ბავშვის']);
+    assert.deepEqual(await tiles.locator('.gs-subcategory-name').allTextContents(),labels);
+    await tiles.last().scrollIntoViewIfNeeded();
+    await tiles.last().locator('img').waitFor({state:'detached',timeout:10000});
+    assert.equal(await tiles.last().locator('.gs-home-subcategory-placeholder').isVisible(),true,'Missing photo retains visible fallback');
     const geometry=await panel.evaluate(el=>{
      const grid=el.querySelector('.gs-home-subcategory-grid'),all=el.querySelector('.gs-home-subcategory-all'),bounds=grid.getBoundingClientRect(),ar=all.getBoundingClientRect();
      const cards=[...grid.querySelectorAll('.gs-home-subcategory-tile')];
-     return {display:getComputedStyle(grid).display,columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,overflow:grid.scrollWidth-grid.clientWidth,documentOverflow:document.documentElement.scrollWidth-innerWidth,allHeight:ar.height,allWidth:ar.width,gridWidth:bounds.width,allOutside:all.parentElement===el,contained:cards.every(c=>{const r=c.getBoundingClientRect();return r.left>=bounds.left-2&&r.right<=bounds.right+2&&r.height>=43&&r.height<=r.width+65;}),images:cards.every(c=>{const img=c.querySelector('img'),frame=c.querySelector('.gs-home-subcategory-image').getBoundingClientRect();return img&&getComputedStyle(img).objectFit==='contain'&&Math.abs(frame.width-frame.height)<=2;})};
+     return {display:getComputedStyle(grid).display,columns:getComputedStyle(grid).gridTemplateColumns.trim().split(/\s+/).length,overflow:grid.scrollWidth-grid.clientWidth,documentOverflow:document.documentElement.scrollWidth-innerWidth,allHeight:ar.height,allWidth:ar.width,gridWidth:bounds.width,allOutside:all.parentElement===el,contained:cards.every((c,index)=>{const r=c.getBoundingClientRect(),label=c.querySelector('.gs-subcategory-name'),lr=label.getBoundingClientRect();return r.left>=bounds.left-2&&r.right<=bounds.right+2&&r.height>=43&&(index===2||r.height<=r.width+65)&&lr.left>=r.left-1&&lr.right<=r.right+1&&lr.bottom<=r.bottom+1&&label.scrollWidth<=label.clientWidth+2;}),images:cards.every((c,index)=>{const img=c.querySelector('img'),frame=c.querySelector('.gs-home-subcategory-image').getBoundingClientRect();return (index===2?!img&&Boolean(c.querySelector('.gs-home-subcategory-placeholder')):img&&getComputedStyle(img).objectFit==='contain')&&Math.abs(frame.width-frame.height)<=2;})};
     });
     assert.equal(geometry.display,'grid');
     if(width<=640)assert.equal(geometry.columns,width<360?2:3);
