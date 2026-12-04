@@ -22,11 +22,17 @@ import {
 import {getCharacterScenario} from '../utils/characterStudio.js';
 import { shoppingSectionOrder, allowsShoppingDecorations } from '../utils/shoppingMode.js';
 import { filterAvailableShoppingProducts, canFastAddProduct } from '../utils/fastShoppingProducts.js';
+// Optimize only generated public category PNG paths; arbitrary URLs are never forwarded.
+function categoryPhotoDeliveryUrl(source) {
+  if(typeof source!=='string'||!/^https:\/\/xmtnszxtnfxnrojionoa\.supabase\.co\/storage\/v1\/object\/public\/storefront-media\/storefront\/categories\/\d+-\d+-[a-f0-9]{24}\.png$/i.test(source))return '';
+  return '/_vercel/image?url='+encodeURIComponent(source)+'&w=640&q=80';
+}
 // Keep the category usable when an image is slow, missing or cannot decode.
 function CategoryCardPhoto({src,fallback='',priority=false,className='gs-category-photo'}) {
   const [failed,setFailed]=useState(0);
   const [ready,setReady]=useState(false);
-  const active=failed===0?src:failed===1&&fallback!==src?fallback:'';
+  const candidates=[...new Set([categoryPhotoDeliveryUrl(src),src,fallback].filter(Boolean))];
+  const active=candidates[failed];
   if(!active)return null;
   return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{opacity:ready?undefined:0}}/>;
 }
