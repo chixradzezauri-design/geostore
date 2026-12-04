@@ -111,7 +111,8 @@
       "internal-character-performer-2026-12-01": false,
       "internal-admin-emerald-3d-2026-12-02": false,
       "internal-admin-emerald-polish-2026-12-02": false,
-      "fix/home-category-media-navigation-dec04": false
+      "fix/home-category-media-navigation-dec04": false,
+      "fix/storefront-mobile-video-dec04": false
     }
   },
   "functions": {
