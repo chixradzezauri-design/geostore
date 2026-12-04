@@ -2256,6 +2256,8 @@ export default function AdminDashboardPro({
   
   const [newCatName, setNewCatName] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
+  const [categoryOrderTarget,setCategoryOrderTarget]=useState('');
+  const [categoryOrderNotice,setCategoryOrderNotice]=useState('');
   const categoryPhotoRequestRef = useRef({ create: 0, edit: 0 });
   const categoryPhotoPendingRef = useRef({ create: false, edit: false });
   const [categoryPhotoBackup,setCategoryPhotoBackup]=useState({create:null,edit:null});
@@ -3598,6 +3600,24 @@ export default function AdminDashboardPro({
 
     persistCategoryList(safeCategories.filter(category => !idsToDelete.has(category.id)));
     logActivity(`წაიშალა კატეგორია: ${targetName}`);
+  };
+
+  // Move within sibling slots only: parentId, IDs, images and other groups remain intact.
+  const moveCategoryToPosition = (categoryId, position) => {
+    if (!hasSettingsPermission || storefrontDraftBusy || storefrontPublishBusy || editingCatId || categoryPhotoPendingRef.current.create || categoryPhotoPendingRef.current.edit) return;
+    const current=safeCategories.find(category=>category.id===categoryId);
+    if(!current||!Number.isInteger(position))return;
+    const parentId=current.parentId||null;
+    const indexes=safeCategories.map((category,index)=>({category,index})).filter(item=>(item.category.parentId||null)===parentId).map(item=>item.index);
+    const siblings=indexes.map(index=>safeCategories[index]);
+    const from=siblings.findIndex(category=>category.id===categoryId);
+    if(from<0||position<0||position>=siblings.length||from===position)return;
+    const [moved]=siblings.splice(from,1);
+    siblings.splice(position,0,moved);
+    const reordered=[...safeCategories];
+    indexes.forEach((index,i)=>{reordered[index]=siblings[i];});
+    persistCategoryList(reordered);
+    setCategoryOrderNotice(moved.name+' — '+(position+1)+' პოზიცია. შეინახეთ მონახაზი.');
   };
 
   const moveCategory = (categoryId, direction) => {
@@ -5624,6 +5644,10 @@ export default function AdminDashboardPro({
   const setCurrentOrderPage = (page) => setOrderPageByStatus(prev => ({ ...prev, [orderStatusFilter]: page }));
 
   const mainCategories = safeCategories.filter(c => !c.parentId);
+  const categoryOrderSelected=safeCategories.find(category=>category.id===categoryOrderTarget);
+  const categoryOrderSiblings=categoryOrderSelected?safeCategories.filter(category=>(category.parentId||null)===(categoryOrderSelected.parentId||null)):[];
+  const categoryOrderPosition=categoryOrderSiblings.findIndex(category=>category.id===categoryOrderTarget);
+  const categoryOrderLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit;
   const categorySearchTerm = categorySearch.trim().toLocaleLowerCase();
   const filteredMainCategories = mainCategories.filter(parent =>
     !categorySearchTerm || parent.name.toLocaleLowerCase().includes(categorySearchTerm) ||
@@ -8281,6 +8305,16 @@ export default function AdminDashboardPro({
               [data-category-studio-ultra] .gs-category-photo-editor-grid :is(select,input) {width:100%;min-width:0;max-width:100%;min-height:44px;box-sizing:border-box;}
               [data-category-studio-ultra] .gs-category-photo-editor-grid select {font-size:16px;}
               [data-category-studio-ultra] .gs-category-photo-editor-grid input[type="range"] {accent-color:var(--av-accent,#126b59);}
+              [data-category-studio-ultra] .gs-category-order {min-width:0;padding:10px;border:1px solid var(--av-border,#ccd8d4);border-radius:12px;background:var(--av-surface,#fff);box-shadow:0 3px 0 rgba(20,48,40,.09),0 7px 16px rgba(20,48,40,.08);overflow-wrap:anywhere;}
+              [data-category-studio-ultra] .gs-category-order > summary {min-height:44px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;cursor:pointer;}
+              [data-category-studio-ultra] .gs-category-order-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;}
+              [data-category-studio-ultra] .gs-category-order-fields label {display:grid;gap:4px;min-width:0;font-size:12px;}
+              [data-category-studio-ultra] .gs-category-order-fields select {width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px;box-sizing:border-box;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);padding:6px;}
+              [data-category-studio-ultra] .gs-category-order-list {display:grid;gap:4px;max-height:260px;overflow-y:auto;margin:0;padding:0;list-style:none;}
+              [data-category-studio-ultra] .gs-category-order-list li {display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:7px;min-width:0;padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:7px;background:var(--av-inset,#edf4f0);font-size:12px;overflow-wrap:anywhere;box-shadow:0 1px 0 rgba(20,48,40,.09);}
+              [data-category-studio-ultra] .gs-category-order-list li[aria-current="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
+              [data-category-studio-ultra] .gs-category-order-list li b {display:grid;place-items:center;min-height:26px;border-radius:5px;background:#126b59;color:#fff!important;-webkit-text-fill-color:currentColor!important;font-variant-numeric:tabular-nums;}
+              [data-category-studio-ultra] .gs-category-order-list li span {min-width:0;overflow-wrap:anywhere;}
               @media (prefers-reduced-motion:reduce) {
                 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button {transition:none !important;transform:none !important;}
               }
@@ -8355,6 +8389,31 @@ export default function AdminDashboardPro({
                 <div><strong>{safeCategories.filter(category=>Boolean(category.image||category.img)).length}</strong><span>ფოტოთი</span></div>
               </div>
               <p data-admin-pro-category-summary="true" role="status" className="text-xs text-slate-300 break-words">მთავარი: {mainCategories.length} · სუბკატეგორიები: {safeCategories.filter(category => category.parentId).length}{categorySearchTerm ? ' · ნაჩვენები ჯგუფები: ' + filteredMainCategories.length : ''}</p>
+              <details className="gs-category-order">
+                <summary><Layers aria-hidden="true" className="w-4 h-4 shrink-0"/> სწრაფი გადაადგილება</summary>
+                <div className="space-y-2">
+                  <p className="text-xs">აირჩიეთ კატეგორია და ახალი პოზიცია. გადაადგილება მხოლოდ იმავე დონის რიგს ცვლის; პროდუქტები და მთავარი კატეგორია უცვლელია.</p>
+                  <div className="gs-category-order-fields">
+                    <label>კატეგორია<select aria-label="გადასაადგილებელი კატეგორია" value={categoryOrderSelected?categoryOrderTarget:''} disabled={categoryOrderLocked} onChange={event=>{setCategoryOrderTarget(event.target.value);setCategoryOrderNotice('');}}>
+                      <option value="">აირჩიეთ კატეგორია</option>
+                      {mainCategories.map(parent=><optgroup key={parent.id} label={parent.name}>
+                        <option value={parent.id}>{parent.name} · მთავარი</option>
+                        {safeCategories.filter(child=>child.parentId===parent.id).map(child=><option key={child.id} value={child.id}>{child.name}</option>)}
+                      </optgroup>)}
+                    </select></label>
+                    <label>ახალი პოზიცია<select aria-label="კატეგორიის ახალი პოზიცია" value={categoryOrderPosition>=0?String(categoryOrderPosition):''} disabled={categoryOrderLocked||categoryOrderSiblings.length<2} onChange={event=>{if(event.target.value!=='')moveCategoryToPosition(categoryOrderTarget,Number(event.target.value));}}>
+                      {!categoryOrderSelected&&<option value="">ჯერ აირჩიეთ კატეგორია</option>}
+                      {categoryOrderSiblings.map((category,index)=><option key={category.id} value={String(index)}>{index+1} · {category.name}</option>)}
+                    </select></label>
+                  </div>
+                  {categoryOrderSelected&&<><p className="text-xs font-bold">{categoryOrderSelected.parentId?'სუბკატეგორიების რიგი':'მთავარი კატეგორიების რიგი'} · {categoryOrderSiblings.length}</p>
+                    <ol className="gs-category-order-list" aria-label="კატეგორიების მიმდინარე რიგი">
+                      {categoryOrderSiblings.map((category,index)=><li key={category.id} aria-current={category.id===categoryOrderTarget?'true':undefined}><b>{index+1}</b><span>{category.name}</span></li>)}
+                    </ol></>}
+                  {categoryOrderLocked&&<p className="text-xs">გადაადგილებამდე დაასრულეთ მიმდინარე რედაქტირება ან შენახვა.</p>}
+                  {categoryOrderNotice&&<p role="status" className="text-xs">{categoryOrderNotice}</p>}
+                </div>
+              </details>
               <div className="admin-category-tree space-y-3">
                 {filteredMainCategories.length === 0 ? (
                   <p className="text-slate-500 text-xs text-center py-6">{categorySearchTerm ? "ძიების შედეგი არ მოიძებნა." : "მთავარი კატეგორიები არ არის."}</p>
