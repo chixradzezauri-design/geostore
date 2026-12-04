@@ -22,6 +22,15 @@ import {
 import {getCharacterScenario} from '../utils/characterStudio.js';
 import { shoppingSectionOrder, allowsShoppingDecorations } from '../utils/shoppingMode.js';
 import { filterAvailableShoppingProducts, canFastAddProduct } from '../utils/fastShoppingProducts.js';
+// Keep the category usable when an image is slow, missing or cannot decode.
+function CategoryCardPhoto({src,fallback='',priority=false,className='gs-category-photo'}) {
+  const [failed,setFailed]=useState(0);
+  const [ready,setReady]=useState(false);
+  const active=failed===0?src:failed===1&&fallback!==src?fallback:'';
+  if(!active)return null;
+  return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{opacity:ready?undefined:0}}/>;
+}
+
 const CharacterContextCard = React.lazy(()=>import('./CharacterMascot.jsx').then(module=>({default:module.CharacterContextCard})));
 
 const buildCustomSectionResponsiveCss = section => {
@@ -450,8 +459,11 @@ export default function StoreView({
   }, [categories]);
 
   const getSubCategories = (parentId) => {
-    return (categories || []).filter(c => c.parentId === parentId);
+    return (categories || []).filter(c => c && typeof c==='object' && c.parentId!=null && String(c.parentId) === String(parentId));
   };
+  const selectedCategoryParent=mainCategories.find(cat=>cat.name===selectedCategory);
+  const selectedCategoryParentId=selectedCategoryParent?.id||selectedCategoryParent?.name;
+  const visibleCategoryParentId=openParentCatId!=null&&String(openParentCatId)===String(selectedCategoryParentId)?selectedCategoryParentId:null;
 
   const getCategoryProductCount = (catName, isSub = false) => {
     if (!activeProducts || activeProducts.length === 0) return 0;
@@ -870,6 +882,57 @@ export default function StoreView({
           </div>
         )}
 
+        <style>{`
+          .geostore-storefront .gs-home-subcategory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;min-width:0;}
+          .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-all{grid-column:1/-1;min-height:44px;white-space:normal;}
+          .geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px!important;min-width:0;min-height:44px;white-space:normal!important;overflow-wrap:anywhere;text-align:start;}
+          .geostore-storefront .gs-home-subcategory-image{grid-column:1/-1;display:grid;place-items:center;aspect-ratio:16/9;min-width:0;overflow:hidden;border-radius:9px;background:rgba(140,120,90,.15);}
+          .geostore-storefront .gs-home-subcategory-photo{width:100%;height:100%;object-fit:cover;display:block;min-width:0;}
+          .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-name{min-width:0;white-space:normal!important;overflow-wrap:anywhere;}
+          @media(max-width:480px){.geostore-storefront .gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{padding:7px!important;}}
+        `}</style>
+        {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
+          <div id="gs-subcategory-panel" className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="gs-subcategory-heading text-xs text-amber-400 font-bold flex items-center gap-2">
+                <CornerDownRight className="w-4 h-4" /> {storeText.subcategories} <b className="text-white underline">{selectedCategory}</b>
+              </span>
+              <button type="button" onClick={() => setOpenParentCatId(null)} className="text-slate-400 hover:text-white text-xs cursor-pointer">{storeText.close} ✕</button>
+            </div>
+            
+            <div className="gs-home-subcategory-grid">
+              <button
+                type="button"
+                aria-pressed={!selectedSubCategory}
+                onClick={() => selectCatalogueCategory(selectedCategory,null,visibleCategoryParentId)}
+                className={`gs-subcategory-chip gs-home-subcategory-all px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border ${!selectedSubCategory ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
+              >
+                {storeText.allItems} ({selectedCategory})
+              </button>
+              {getSubCategories(visibleCategoryParentId).map(sub => {
+                const subCount = getCategoryProductCount(sub.name, true);
+                const isSubSel = selectedSubCategory === sub.name;
+                const SubcategoryControl=catalogueNavigation&&categoryPath(sub.name)?'a':'button';
+                return (
+                  <SubcategoryControl
+                    key={sub.id || sub.name}
+                    href={SubcategoryControl==='a'?categoryPath(sub.name):undefined}
+                    type={SubcategoryControl==='button'?'button':undefined}
+                    role={SubcategoryControl==='a'?'button':undefined}
+                    aria-pressed={isSubSel}
+                    onKeyDown={event=>{if(SubcategoryControl==='a'&&event.key===' '){event.preventDefault();selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId);}}}
+                    onClick={event=>{if(SubcategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId);}}
+                    className={`gs-subcategory-chip px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
+                  >
+                    <span className="gs-home-subcategory-image">{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} className="gs-home-subcategory-photo"/>:<FolderTree size={21} aria-hidden="true"/>}</span>
+                    <span className="gs-subcategory-name">{sub.name}</span>
+                    <span className={`gs-subcategory-count text-[10px] px-2 py-0.5 rounded-lg ${isSubSel ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-amber-400'}`}>{subCount}</span>
+                  </SubcategoryControl>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {/* 🌟 Premium Category Cards Grid with Uploaded Photos */}
         <div className="gs-category-grid gs-catalog-category-grid gs-editorial-category-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {(!editorialHero || !(mainCategories.length || categories?.length)) && <div
@@ -900,13 +963,13 @@ export default function StoreView({
             </div>
           </div>}
 
-          {(mainCategories.length > 0 ? mainCategories : (categories || []).map(c => typeof c === 'object' ? c : { id: c, name: c })).map(cat => {
+          {(mainCategories.length > 0 ? mainCategories : (categories || []).map(c => typeof c === 'object' ? c : { id: c, name: c })).map((cat,categoryIndex) => {
             const catName = cat.name;
             const catId = cat.id || catName;
             const catImage = cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName); // Admin-uploaded image takes priority
             const subCats = getSubCategories(catId);
             const isSelected = selectedCategory === catName;
-            const isOpen = openParentCatId === catId;
+            const isOpen = visibleCategoryParentId!=null && String(visibleCategoryParentId) === String(catId);
             const pCount = getCategoryProductCount(catName, false);
             const CategoryControl=catalogueNavigation&&categoryPath(catName)?'a':'div';
 
@@ -922,10 +985,10 @@ export default function StoreView({
                 aria-pressed={isSelected}
                 aria-expanded={subCats.length > 0 ? isOpen : undefined}
                 aria-controls={subCats.length > 0 && isOpen ? 'gs-subcategory-panel' : undefined}
-                onKeyDown={(e) => { if (e.key === ' ' || (e.key === 'Enter'&&CategoryControl==='div')) { e.preventDefault(); selectCatalogueCategory(catName,null,isOpen ? null : catId); } }}
+                onKeyDown={(e) => { if (e.key === ' ' || (e.key === 'Enter'&&CategoryControl==='div')) { e.preventDefault(); selectCatalogueCategory(catName,null,subCats.length?catId:null); } }}
                 onClick={(event) => {
                   if(CategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}
-                  selectCatalogueCategory(catName,null,isOpen ? null : catId);
+                  selectCatalogueCategory(catName,null,subCats.length?catId:null);
                 }}
                 className={`gs-category-card gs-editorial-category-card group relative overflow-hidden bg-gradient-to-br from-[#121216] to-[#08080a] border rounded-3xl p-5 flex flex-col justify-between h-36 sm:h-40 cursor-pointer transition-all duration-300 shadow-xl ${
                   isSelected 
@@ -934,7 +997,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <img className="gs-category-photo" src={catImage} alt="" aria-hidden="true" loading="lazy" decoding="async" /> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={(luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName)} priority={categoryIndex<2}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
@@ -953,47 +1016,7 @@ export default function StoreView({
           })}
         </div>
 
-        {openParentCatId && mainCategories.some(cat => String(cat.id || cat.name) === String(openParentCatId) && cat.name === selectedCategory) && getSubCategories(openParentCatId).length > 0 && (
-          <div id="gs-subcategory-panel" className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <span className="gs-subcategory-heading text-xs text-amber-400 font-bold flex items-center gap-2">
-                <CornerDownRight className="w-4 h-4" /> {storeText.subcategories} <b className="text-white underline">{selectedCategory}</b>
-              </span>
-              <button type="button" onClick={() => setOpenParentCatId(null)} className="text-slate-400 hover:text-white text-xs cursor-pointer">{storeText.close} ✕</button>
-            </div>
-            
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <button
-                type="button"
-                aria-pressed={!selectedSubCategory}
-                onClick={() => selectCatalogueCategory(selectedCategory,null,openParentCatId)}
-                className={`gs-subcategory-chip px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border ${!selectedSubCategory ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
-              >
-                {storeText.allItems} ({selectedCategory})
-              </button>
-              {getSubCategories(openParentCatId).map(sub => {
-                const subCount = getCategoryProductCount(sub.name, true);
-                const isSubSel = selectedSubCategory === sub.name;
-                const SubcategoryControl=catalogueNavigation&&categoryPath(sub.name)?'a':'button';
-                return (
-                  <SubcategoryControl
-                    key={sub.id || sub.name}
-                    href={SubcategoryControl==='a'?categoryPath(sub.name):undefined}
-                    type={SubcategoryControl==='button'?'button':undefined}
-                    role={SubcategoryControl==='a'?'button':undefined}
-                    aria-pressed={isSubSel}
-                    onKeyDown={event=>{if(SubcategoryControl==='a'&&event.key===' '){event.preventDefault();selectCatalogueCategory(selectedCategory,sub.name,openParentCatId);}}}
-                    onClick={event=>{if(SubcategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}selectCatalogueCategory(selectedCategory,sub.name,openParentCatId);}}
-                    className={`gs-subcategory-chip px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
-                  >
-                    <span className="gs-subcategory-name">{sub.name}</span>
-                    <span className={`gs-subcategory-count text-[10px] px-2 py-0.5 rounded-lg ${isSubSel ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-amber-400'}`}>{subCount}</span>
-                  </SubcategoryControl>
-                );
-              })}
-            </div>
-          </div>
-        )}
+
       </div>
 
       {renderCustomSections('after-categories')}
