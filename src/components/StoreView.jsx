@@ -198,6 +198,16 @@ export default function StoreView({
 
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [openParentCatId, setOpenParentCatId] = useState(null);
+  const categoryPanelRef=useRef(null);
+  const categoryReturnFocusRef=useRef(null);
+  const pendingCategoryRevealRef=useRef(false);
+  const [categoryRevealVersion,setCategoryRevealVersion]=useState(0);
+  const requestCategoryReveal=(event,hasChildren)=>{
+    if(!hasChildren||!catalogueNavigation)return;
+    categoryReturnFocusRef.current=event.currentTarget;
+    pendingCategoryRevealRef.current=true;
+    setCategoryRevealVersion(value=>value+1);
+  };
 
   const hasActiveCatalogFilters = Boolean(String(searchQuery || '').trim()) ||
     (Boolean(selectedCategory) && selectedCategory !== 'ყველა') ||
@@ -470,6 +480,21 @@ export default function StoreView({
   const selectedCategoryParent=mainCategories.find(cat=>cat.name===selectedCategory);
   const selectedCategoryParentId=selectedCategoryParent?.id||selectedCategoryParent?.name;
   const visibleCategoryParentId=openParentCatId!=null&&String(openParentCatId)===String(selectedCategoryParentId)?selectedCategoryParentId:null;
+  const selectedParentChildren=selectedCategoryParentId!=null?getSubCategories(selectedCategoryParentId):[];
+  useEffect(()=>{
+    if(!pendingCategoryRevealRef.current)return;
+    pendingCategoryRevealRef.current=false;
+    if(visibleCategoryParentId==null)return;
+    const panel=categoryPanelRef.current;
+    if(!panel||!panel.getClientRects().length)return;
+    panel.focus({preventScroll:true});
+    panel.scrollIntoView({block:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  },[categoryRevealVersion,visibleCategoryParentId]);
+  const closeCategoryPanel=()=>{
+    pendingCategoryRevealRef.current=false;
+    setOpenParentCatId(null);
+    if(categoryReturnFocusRef.current?.isConnected)categoryReturnFocusRef.current.focus({preventScroll:true});
+  };
 
   const getCategoryProductCount = (catName, isSub = false) => {
     if (!activeProducts || activeProducts.length === 0) return 0;
@@ -868,7 +893,7 @@ export default function StoreView({
               {storeText.allCategories}
             </button>
             <span className="text-slate-600">/</span>
-            <span className="text-white font-bold">{selectedCategory}</span>
+            {selectedSubCategory ? <button type="button" className="gs-category-parent-back text-amber-400 font-bold" onClick={()=>selectCatalogueCategory(selectedCategory,null,selectedCategoryParentId)}>{selectedCategory}</button> : <span className="text-white font-bold">{selectedCategory}</span>}
             {selectedSubCategory && (
               <>
                 <span className="text-slate-600">/</span>
@@ -881,6 +906,7 @@ export default function StoreView({
             >
               {storeText.clear} ✕
             </button>
+            {selectedParentChildren.length>0&&visibleCategoryParentId==null&&<button type="button" className="gs-category-reopen" onClick={event=>{setOpenParentCatId(selectedCategoryParentId);requestCategoryReveal(event,true);}}>{storeText.subcategories.replace(/:$/,'')} <ChevronDown size={16} aria-hidden="true"/></button>}
             <button type="button" className="gs-category-view-products" onClick={() => {
               const target = ['gs-catalog-products','gs-video-catalog-anchor'].map(id => document.getElementById(id)).find(node => node && node.getClientRects().length > 0);
               target?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -919,15 +945,23 @@ export default function StoreView({
           .geostore-storefront .gs-home-subcategory-tile:focus-visible{outline:2px solid currentColor!important;outline-offset:2px;}
           @media(hover:hover) and (pointer:fine){.geostore-storefront [data-gs-category-premium="true"] .gs-home-subcategory-tile:hover{transform:translateY(-2px);}}
           @media(prefers-reduced-motion:reduce){.geostore-storefront [data-gs-category-premium="true"] .gs-home-subcategory-tile{transition:none!important;transform:none!important;}}
+          .geostore-storefront .gs-category-breadcrumb{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere;}
+          .geostore-storefront .gs-category-breadcrumb > *{min-width:0;max-width:100%;white-space:normal;}
+          .geostore-storefront .gs-category-breadcrumb button,.geostore-storefront .gs-category-panel-close{min-height:44px;display:inline-flex;align-items:center;gap:5px;overflow-wrap:anywhere;}
+          .geostore-storefront .gs-category-reopen{border:1px solid currentColor;border-radius:9px;padding:5px 9px;}
+          .geostore-storefront .gs-category-panel-close{padding-inline:8px;}
+          .geostore-storefront #gs-subcategory-panel{scroll-margin-block:88px;min-width:0;outline-offset:3px;}
+          .geostore-storefront #gs-subcategory-panel:focus-visible{outline:2px solid currentColor;}
+          @media(prefers-reduced-motion:reduce){.geostore-storefront #gs-subcategory-panel{animation:none!important;transition:none!important;}}
           @media(max-width:480px){.geostore-storefront .gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{padding:7px!important;}}
         `}</style>
         {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
-          <div id="gs-subcategory-panel" className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
+          <div id="gs-subcategory-panel" ref={categoryPanelRef} tabIndex={-1} role="region" aria-label={storeText.subcategories+' '+selectedCategory} className="gs-subcategory-panel bg-[#0e0e12] border border-amber-500/40 p-5 rounded-3xl space-y-3 animate-in fade-in duration-300 shadow-2xl">
             <div className="flex items-center justify-between">
               <span className="gs-subcategory-heading text-xs text-amber-400 font-bold flex items-center gap-2">
                 <CornerDownRight className="w-4 h-4" /> {storeText.subcategories} <b className="text-white underline">{selectedCategory}</b>
               </span>
-              <button type="button" onClick={() => setOpenParentCatId(null)} className="text-slate-400 hover:text-white text-xs cursor-pointer">{storeText.close} ✕</button>
+              <button type="button" onClick={closeCategoryPanel} className="gs-category-panel-close text-slate-400 hover:text-white text-xs cursor-pointer">{storeText.close} ✕</button>
             </div>
             
             <div className="gs-home-subcategory-grid">
@@ -1016,10 +1050,11 @@ export default function StoreView({
                 aria-pressed={isSelected}
                 aria-expanded={subCats.length > 0 ? isOpen : undefined}
                 aria-controls={subCats.length > 0 && isOpen ? 'gs-subcategory-panel' : undefined}
-                onKeyDown={(e) => { if (e.key === ' ' || (e.key === 'Enter'&&CategoryControl==='div')) { e.preventDefault(); selectCatalogueCategory(catName,null,subCats.length?catId:null); } }}
+                onKeyDown={(e) => { if (e.key === ' ' || (e.key === 'Enter'&&CategoryControl==='div')) { e.preventDefault(); selectCatalogueCategory(catName,null,subCats.length?catId:null); requestCategoryReveal(e,subCats.length>0); } }}
                 onClick={(event) => {
                   if(CategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}
                   selectCatalogueCategory(catName,null,subCats.length?catId:null);
+                  requestCategoryReveal(event,subCats.length>0);
                 }}
                 className={`gs-category-card gs-editorial-category-card group relative overflow-hidden bg-gradient-to-br from-[#121216] to-[#08080a] border rounded-3xl p-5 flex flex-col justify-between h-36 sm:h-40 cursor-pointer transition-all duration-300 shadow-xl ${
                   isSelected 
