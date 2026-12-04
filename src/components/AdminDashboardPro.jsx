@@ -2256,6 +2256,8 @@ export default function AdminDashboardPro({
   
   const [newCatName, setNewCatName] = useState('');
   const [categorySearch, setCategorySearch] = useState('');
+  const [categoryPhotoFilter,setCategoryPhotoFilter]=useState('all');
+  const [categoryLevelFilter,setCategoryLevelFilter]=useState('all');
   const [categoryOrderTarget,setCategoryOrderTarget]=useState('');
   const [categoryOrderNotice,setCategoryOrderNotice]=useState('');
   const [collapsedCategoryGroups,setCollapsedCategoryGroups]=useState(()=>new Set());
@@ -5650,6 +5652,21 @@ export default function AdminDashboardPro({
   const categoryOrderPosition=categoryOrderSiblings.findIndex(category=>category.id===categoryOrderTarget);
   const categoryOrderLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit;
   const categorySearchTerm = categorySearch.trim().toLocaleLowerCase();
+  const categoryHasPhoto=category=>Boolean(String(category.image||category.img||'').trim());
+  const categoryPhotoCount=safeCategories.filter(categoryHasPhoto).length;
+  const categoryMissingPhotoCount=safeCategories.length-categoryPhotoCount;
+  const categoryFilterActive=categoryPhotoFilter!=='all'||categoryLevelFilter!=='all';
+  const categoryMatchesFilters=category=>{
+    if(categoryLevelFilter==='parent'&&category.parentId)return false;
+    if(categoryLevelFilter==='child'&&!category.parentId)return false;
+    if(categoryPhotoFilter==='missing'&&categoryHasPhoto(category))return false;
+    if(categoryPhotoFilter==='present'&&!categoryHasPhoto(category))return false;
+    const parent=category.parentId?mainCategories.find(item=>item.id===category.parentId):null;
+    return !categorySearchTerm||category.name.toLocaleLowerCase().includes(categorySearchTerm)||Boolean(parent?.name.toLocaleLowerCase().includes(categorySearchTerm));
+  };
+  const categoryMatchingIds=new Set(safeCategories.filter(categoryMatchesFilters).map(category=>category.id));
+  const categoryVisibleChildren=parentId=>safeCategories.filter(child=>child.parentId===parentId&&(categoryMatchingIds.has(child.id)||child.id===editingCatId));
+  const resetCategoryFilters=()=>{setCategorySearch('');setCategoryPhotoFilter('all');setCategoryLevelFilter('all');};
   const categoryCreateLocked=!hasSettingsPermission||storefrontDraftBusy||storefrontPublishBusy||Boolean(editingCatId)||categoryPhotoPending.create||categoryPhotoPending.edit||safeCategories.length>=100;
   const openSubcategoryCreate=(event,parentId)=>{
     if(categoryCreateLocked||!mainCategories.some(parent=>parent.id===parentId))return;
@@ -5667,13 +5684,11 @@ export default function AdminDashboardPro({
     });
   };
   const collapseAllCategoryGroups=()=>{
-    if(categorySearchTerm||editingCatId)return;
+    if(categorySearchTerm||categoryFilterActive||editingCatId)return;
     setCollapsedCategoryGroups(new Set(mainCategories.map(parent=>parent.id)));
   };
   const filteredMainCategories = mainCategories.filter(parent =>
-    !categorySearchTerm || parent.name.toLocaleLowerCase().includes(categorySearchTerm) ||
-    parent.id === editingCatId || safeCategories.some(child => child.parentId === parent.id &&
-      (child.name.toLocaleLowerCase().includes(categorySearchTerm) || child.id === editingCatId))
+    categoryMatchingIds.has(parent.id)||parent.id===editingCatId||categoryVisibleChildren(parent.id).length>0
   );
 
   const catLower = productForm.category.toLowerCase();
@@ -8348,6 +8363,12 @@ export default function AdminDashboardPro({
               [data-category-studio-ultra] :is(.gs-category-group-toolbar,.gs-category-group-actions) > button:disabled {opacity:.55;cursor:not-allowed;}
               [data-category-studio-ultra] .gs-category-empty-group {padding:8px;border:1px dashed var(--av-border,#ccd8d4);border-radius:8px;font-size:12px;overflow-wrap:anywhere;}
               [data-category-studio-ultra] .admin-subcategory-list[hidden] {display:none!important;}
+              [data-category-studio-ultra] .gs-category-filter-panel {display:grid;gap:8px;padding:10px;border:1px solid var(--av-border,#ccd8d4);border-radius:12px;background:var(--av-surface,#fff);min-width:0;box-shadow:0 2px 0 rgba(20,48,40,.09),0 6px 14px rgba(20,48,40,.08);}
+              [data-category-studio-ultra] .gs-category-filter-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;}
+              [data-category-studio-ultra] .gs-category-filter-grid label {display:grid;gap:4px;min-width:0;font-size:12px;font-weight:700;}
+              [data-category-studio-ultra] .gs-category-filter-grid select {min-height:44px;width:100%;min-width:0;max-width:100%;font-size:16px;box-sizing:border-box;padding:6px;border:1px solid var(--av-border,#ccd8d4);border-radius:8px;background:var(--av-inset,#edf4f0);}
+              [data-category-studio-ultra] .gs-category-filter-panel button[aria-pressed="true"] {outline:2px solid var(--av-focus,#126b59);outline-offset:-2px;}
+              [data-category-studio-ultra] .gs-category-context {opacity:.8;overflow-wrap:anywhere;}
               @media (prefers-reduced-motion:reduce) {
                 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] [data-category-studio-ultra] .admin-video-category-actions > button {transition:none !important;transform:none !important;}
               }
@@ -8417,11 +8438,28 @@ export default function AdminDashboardPro({
                 {categorySearch && <button type="button" onClick={() => setCategorySearch('')} className="min-h-11 px-3 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">ძიების გასუფთავება</button>}
               </div>
               <div className="gs-category-metrics" aria-label="კატეგორიების სტატისტიკა">
+                <div><strong>{safeCategories.length}</strong><span>სულ კატეგორია</span></div>
                 <div><strong>{mainCategories.length}</strong><span>მთავარი</span></div>
                 <div><strong>{safeCategories.filter(category=>Boolean(category.parentId)).length}</strong><span>სუბკატეგორია</span></div>
-                <div><strong>{safeCategories.filter(category=>Boolean(category.image||category.img)).length}</strong><span>ფოტოთი</span></div>
+                <div><strong>{categoryPhotoCount}</strong><span>ფოტოს ბმულით</span></div>
+                <div><strong>{categoryMissingPhotoCount}</strong><span>ფოტოს გარეშე</span></div>
               </div>
-              <p data-admin-pro-category-summary="true" role="status" className="text-xs text-slate-300 break-words">მთავარი: {mainCategories.length} · სუბკატეგორიები: {safeCategories.filter(category => category.parentId).length}{categorySearchTerm ? ' · ნაჩვენები ჯგუფები: ' + filteredMainCategories.length : ''}</p>
+              <div className="gs-category-filter-panel" aria-label="კატეგორიების ჭკვიანი ფილტრები">
+                <div className="gs-category-filter-grid">
+                  <label>ფოტო<select aria-label="ფოტოს ფილტრი" value={categoryPhotoFilter} onChange={event=>setCategoryPhotoFilter(event.target.value)}>
+                    <option value="all">ყველა ფოტო</option><option value="present">ფოტოთი</option><option value="missing">ფოტოს გარეშე</option>
+                  </select></label>
+                  <label>იერარქია<select aria-label="კატეგორიის დონის ფილტრი" value={categoryLevelFilter} onChange={event=>setCategoryLevelFilter(event.target.value)}>
+                    <option value="all">ყველა დონე</option><option value="parent">მთავარი კატეგორიები</option><option value="child">სუბკატეგორიები</option>
+                  </select></label>
+                </div>
+                <div className="gs-category-group-toolbar">
+                  <button type="button" aria-pressed={categoryPhotoFilter==='missing'} onClick={()=>setCategoryPhotoFilter(current=>current==='missing'?'all':'missing')}><ImageIcon aria-hidden="true" className="w-4 h-4"/> ფოტოს გარეშე · {categoryMissingPhotoCount}</button>
+                  <button type="button" disabled={!categoryFilterActive&&!categorySearch} onClick={resetCategoryFilters}>ყველა ფილტრის გასუფთავება</button>
+                </div>
+                <p className="text-xs">ფოტოს სტატუსი ეფუძნება ჩანაწერში მითითებულ ბმულს და არა ქსელურ ხელმისაწვდომობას.</p>
+              </div>
+              <p data-admin-pro-category-summary="true" role="status" className="text-xs text-slate-300 break-words">მთავარი: {mainCategories.length} · სუბკატეგორიები: {safeCategories.filter(category => category.parentId).length}{categorySearchTerm||categoryFilterActive ? ' · შედეგი: '+categoryMatchingIds.size+' · ნაჩვენები ჯგუფები: '+filteredMainCategories.length : ''}</p>
               <details className="gs-category-order">
                 <summary><Layers aria-hidden="true" className="w-4 h-4 shrink-0"/> სწრაფი გადაადგილება</summary>
                 <div className="space-y-2">
@@ -8449,17 +8487,18 @@ export default function AdminDashboardPro({
               </details>
               <div className="gs-category-group-toolbar" role="group" aria-label="სუბკატეგორიების ჯგუფების მართვა">
                 <button type="button" onClick={()=>setCollapsedCategoryGroups(new Set())}><ChevronDown aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის გაშლა</button>
-                <button type="button" disabled={Boolean(categorySearchTerm)||Boolean(editingCatId)} onClick={collapseAllCategoryGroups}><ChevronUp aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის დაკეცვა</button>
+                <button type="button" disabled={Boolean(categorySearchTerm)||categoryFilterActive||Boolean(editingCatId)} onClick={collapseAllCategoryGroups}><ChevronUp aria-hidden="true" className="w-4 h-4"/> ყველა ჯგუფის დაკეცვა</button>
               </div>
               <div className="admin-category-tree space-y-3">
                 {filteredMainCategories.length === 0 ? (
-                  <p className="text-slate-500 text-xs text-center py-6">{categorySearchTerm ? "ძიების შედეგი არ მოიძებნა." : "მთავარი კატეგორიები არ არის."}</p>
+                  <p className="text-slate-500 text-xs text-center py-6">{categorySearchTerm||categoryFilterActive ? "ძიების შედეგი არ მოიძებნა." : "მთავარი კატეგორიები არ არის."}</p>
                 ) : (
                   filteredMainCategories.map(parentCat => {
                     const subCats = safeCategories.filter(c => c.parentId === parentCat.id);
                     const isEditingParent = editingCatId === parentCat.id;
                     const displayImage = parentCat.image || parentCat.img;
-                    const groupMustStayOpen=Boolean(categorySearchTerm)||subCats.some(child=>child.id===editingCatId);
+                    const visibleSubCats=categoryVisibleChildren(parentCat.id);
+                    const groupMustStayOpen=Boolean(categorySearchTerm)||categoryFilterActive||subCats.some(child=>child.id===editingCatId);
                     const groupExpanded=groupMustStayOpen||!collapsedCategoryGroups.has(parentCat.id);
 
                     return (
@@ -8475,6 +8514,7 @@ export default function AdminDashboardPro({
                               <div className="min-w-0">
                                 <h4 className="font-black text-white text-sm break-words">{parentCat.name}</h4>
                                 <p className="text-slate-300 text-xs mt-1">მთავარი · {subCats.length} სუბკატეგორია</p>
+                                {(categoryFilterActive||categorySearchTerm)&&!categoryMatchingIds.has(parentCat.id)&&<p className="text-xs gs-category-context">იერარქიის კონტექსტი</p>}
                               </div>
                             </div>
                           </div>
@@ -8546,9 +8586,10 @@ export default function AdminDashboardPro({
                           <button type="button" disabled={categoryCreateLocked} onClick={event=>openSubcategoryCreate(event,parentCat.id)}><Plus aria-hidden="true" className="w-4 h-4"/><span>სუბკატეგორიის დამატება</span></button>
                         </div>
                         {subCats.length===0&&<p className="gs-category-empty-group">სუბკატეგორია ჯერ არ არის.</p>}
+                        {subCats.length>0&&visibleSubCats.length===0&&<p className="gs-category-empty-group">ფილტრის შესაბამისი სუბკატეგორია არ არის.</p>}
                         {subCats.length > 0 && (
                           <div id={'gs-category-children-'+parentCat.id} hidden={!groupExpanded} className="admin-subcategory-list pl-6 border-l-2 border-emerald-500/30 space-y-2 pt-2">
-                            {subCats.map(sub => {
+                            {visibleSubCats.map(sub => {
                               const isEditingSub = editingCatId === sub.id;
                               const subImg = sub.image || sub.img;
                               return (
