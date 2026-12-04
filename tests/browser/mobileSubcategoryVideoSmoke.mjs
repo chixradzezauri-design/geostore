@@ -27,6 +27,13 @@ export async function runMobileSubcategoryVideoSmoke(browser,host,widths=[320,37
    await page.locator('.geostore-shell[data-gs-storefront-theme="luxury-3d"]').waitFor({state:'visible',timeout:30000});
    for(const parent of roots.slice(0,2)){
     const card=page.locator('.gs-category-card:not(.gs-category-card--all)').filter({has:page.locator('h4').getByText(parent.name,{exact:true})});
+    await card.scrollIntoViewIfNeeded();
+    const mainGeometry=await card.evaluate(el=>{
+     const image=el.querySelector('img.gs-category-photo'),copy=el.querySelector('.gs-signature-category-copy'),meta=el.querySelector('.gs-category-artwork-meta');
+     const r=el.getBoundingClientRect(),i=image.getBoundingClientRect(),c=copy.getBoundingClientRect(),m=meta.getBoundingClientRect();
+     return {layout:getComputedStyle(el).display,fit:getComputedStyle(image).objectFit,ratio:i.width/i.height,copyBelow:c.top>=i.bottom-2,contained:[i,c,m].every(x=>x.left>=r.left-2&&x.right<=r.right+2),titleFits:copy.querySelector('h4').scrollWidth<=copy.querySelector('h4').clientWidth+2,overflow:document.documentElement.scrollWidth-innerWidth};
+    });
+    assert.ok(mainGeometry.layout==='grid'&&mainGeometry.fit==='contain'&&Math.abs(mainGeometry.ratio-4/3)<.08&&mainGeometry.copyBelow&&mainGeometry.contained&&mainGeometry.titleFits&&mainGeometry.overflow<=2,'Main category artwork and caption geometry '+width+': '+JSON.stringify(mainGeometry));
     await card.click();
     const panel=page.locator('#gs-subcategory-panel');
     await panel.waitFor({state:'visible'});
