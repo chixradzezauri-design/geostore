@@ -34,7 +34,7 @@ function CategoryCardPhoto({src,fallback='',priority=false,className='gs-categor
   const candidates=[...new Set([categoryPhotoDeliveryUrl(src),src,fallback].filter(Boolean))];
   const active=candidates[failed];
   if(!active)return null;
-  return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{opacity:ready?undefined:0}}/>;
+  return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{visibility:ready?undefined:'hidden'}}/>;
 }
 
 const CharacterContextCard = React.lazy(()=>import('./CharacterMascot.jsx').then(module=>({default:module.CharacterContextCard})));
@@ -844,7 +844,7 @@ export default function StoreView({
     categories: <>
 
       {/* 🌟 PREMIUM REDESIGNED CATEGORIES & SUBCATEGORIES DISCOVERY SECTION (WITH UPLOADED PHOTO SUPPORT) */}
-      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined}>
+      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined} data-gs-category-premium={fastShopping?undefined:"true"}>
         <div className="gs-editorial-collections-heading flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-2 border-b border-amber-500/20 pb-4">
           <div>
             <h3 data-visual-editor-target="categories.title" style={videoElementStyle('categories.title')} className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">
@@ -895,6 +895,30 @@ export default function StoreView({
           .geostore-storefront .gs-home-subcategory-image{grid-column:1/-1;display:grid;place-items:center;aspect-ratio:16/9;min-width:0;overflow:hidden;border-radius:9px;background:rgba(140,120,90,.15);}
           .geostore-storefront .gs-home-subcategory-photo{width:100%;height:100%;object-fit:cover;display:block;min-width:0;}
           .geostore-storefront .gs-home-subcategory-tile .gs-subcategory-name{min-width:0;white-space:normal!important;overflow-wrap:anywhere;}
+          .geostore-storefront .gs-home-subcategory-image{position:relative;grid-template: minmax(0,1fr)/minmax(0,1fr);}
+          .geostore-storefront .gs-home-subcategory-placeholder,.geostore-storefront .gs-home-subcategory-photo{grid-area:1/1;}
+          .geostore-storefront .gs-home-subcategory-photo{position:relative;z-index:1;}
+          .geostore-storefront img[data-category-photo-ready="false"]{visibility:hidden!important;}
+          .geostore-fashion-store .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-category-grid .gs-category-card[data-gs-premium-photo="true"]{
+            isolation:isolate;box-shadow:0 2px 0 rgba(78,56,35,.22),0 8px 18px rgba(39,31,22,.17),inset 0 1px 0 rgba(255,255,255,.25)!important;
+          }
+          .geostore-fashion-store .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-category-grid .gs-category-card[data-gs-premium-photo="true"]::after{
+            background:linear-gradient(0deg,rgba(15,18,17,.92) 0%,rgba(15,18,17,.76) 23%,rgba(15,18,17,.18) 47%,transparent 70%)!important;
+          }
+          .geostore-fashion-store .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-category-grid .gs-category-card[data-gs-premium-photo="true"] > img.gs-category-photo{
+            object-fit:cover!important;object-position:center!important;filter:none!important;opacity:1!important;
+          }
+          .geostore-fashion-store .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-category-grid .gs-category-card[data-gs-premium-photo="true"] .gs-signature-category-copy{
+            min-width:0;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.65);
+          }
+          .geostore-fashion-store .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-subcategory-panel .gs-home-subcategory-tile{
+            border-radius:12px!important;box-shadow:0 2px 0 rgba(70,54,37,.15),0 5px 12px rgba(30,26,20,.10)!important;
+            padding:7px!important;align-items:center;transition:box-shadow .18s ease,transform .18s ease;
+          }
+          .geostore-fashion-store .geostore-storefront .gs-editorial-collections[data-gs-category-premium="true"] .gs-subcategory-panel .gs-home-subcategory-tile[aria-pressed="true"]{outline:2px solid #b48b4d;outline-offset:-2px;}
+          .geostore-storefront .gs-home-subcategory-tile:focus-visible{outline:2px solid currentColor!important;outline-offset:2px;}
+          @media(hover:hover) and (pointer:fine){.geostore-storefront [data-gs-category-premium="true"] .gs-home-subcategory-tile:hover{transform:translateY(-2px);}}
+          @media(prefers-reduced-motion:reduce){.geostore-storefront [data-gs-category-premium="true"] .gs-home-subcategory-tile{transition:none!important;transform:none!important;}}
           @media(max-width:480px){.geostore-storefront .gs-home-subcategory-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.geostore-storefront .gs-home-subcategory-grid>.gs-home-subcategory-tile{padding:7px!important;}}
         `}</style>
         {visibleCategoryParentId && getSubCategories(visibleCategoryParentId).length > 0 && (
@@ -928,9 +952,9 @@ export default function StoreView({
                     aria-pressed={isSubSel}
                     onKeyDown={event=>{if(SubcategoryControl==='a'&&event.key===' '){event.preventDefault();selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId);}}}
                     onClick={event=>{if(SubcategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId);}}
-                    className={`gs-subcategory-chip px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
+                    className={`gs-subcategory-chip gs-home-subcategory-tile px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
                   >
-                    <span className="gs-home-subcategory-image">{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} className="gs-home-subcategory-photo"/>:<FolderTree size={21} aria-hidden="true"/>}</span>
+                    <span className="gs-home-subcategory-image"><FolderTree className="gs-home-subcategory-placeholder" size={24} aria-hidden="true"/>{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} className="gs-home-subcategory-photo"/>:null}</span>
                     <span className="gs-subcategory-name">{sub.name}</span>
                     <span className={`gs-subcategory-count text-[10px] px-2 py-0.5 rounded-lg ${isSubSel ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-amber-400'}`}>{subCount}</span>
                   </SubcategoryControl>
@@ -987,6 +1011,7 @@ export default function StoreView({
                 style={videoElementStyle('category.card')}
                 role="button"
                 tabIndex={0}
+                data-gs-premium-photo={catImage?"true":undefined}
                 aria-label={`${catName} — ${pCount} ${storeText.productsOnDisplay}`}
                 aria-pressed={isSelected}
                 aria-expanded={subCats.length > 0 ? isOpen : undefined}
