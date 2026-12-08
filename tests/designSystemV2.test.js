@@ -152,7 +152,7 @@ test('stage 5 category images are native lazy images with unchanged crop and ove
   const lazyImages = store.match(/className="gs-category-photo[^"]*"[^>]*loading="lazy" decoding="async"/g) || [];
   assert.equal(lazyImages.length, 1);
   assert.match(store, /loading=\{priority\?'eager':'lazy'\}/);
-  assert.match(store, /categoryPhotoDeliveryUrl\(src\),src,fallback/);
+  assert.match(store, /categoryPhotoDeliveryUrl\(src,width\),src,fallback/);
   assert.match(design, /\.gs-category-card > img\.gs-category-photo\s*\{\s*display: block;/);
   assert.match(design, /object-fit: cover;/);
   assert.match(layoutBrowser, /categoryImageFit/);

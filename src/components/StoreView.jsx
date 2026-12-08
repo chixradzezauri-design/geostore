@@ -180,7 +180,8 @@ export default function StoreView({
   const [maxPrice, setMaxPrice] = useState('');
   const [stockOnly, setStockOnly] = useState(false);
   const fastShopping = shoppingMode === 'fast' && !visualEditorViewport && !campaignPreviewOnly;
-  const stockFilterActive = fastShopping && catalogueReady && stockOnly;
+  const stockFilterAvailable = fastShopping || (luxuryArtworkEnabled && catalogueNavigation && !visualEditorViewport && !campaignPreviewOnly);
+  const stockFilterActive = stockFilterAvailable && catalogueReady && stockOnly;
   const shoppingDecorationsAllowed = allowsShoppingDecorations(fastShopping ? 'fast' : 'legacy');
   const fastLabels = ({ka:{stock:'მხოლოდ მარაგში',add:'კალათაში დამატება'},en:{stock:'In stock only',add:'Add to cart'},ru:{stock:'Только в наличии',add:'В корзину'}})[currentLang] || {stock:'მხოლოდ მარაგში',add:'კალათაში დამატება'};
 
@@ -1166,7 +1167,7 @@ export default function StoreView({
       {/* Filters & Sorting */}
       <div id="gs-video-catalog-anchor" tabIndex={-1} data-luxury-compact-filters={luxuryCompactFilters ? "true" : undefined} data-chroma-filters={chromaHero ? "true" : undefined} data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
         {mobileFilterSheet && <button ref={filterTriggerRef} type="button" className="gs-chroma-filter-trigger" aria-haspopup="dialog" aria-controls="gs-chroma-filter-sheet" aria-expanded={filterSheetOpen} onClick={()=>{const dialog=filterDialogRef.current;if(dialog&&!dialog.open){dialog.showModal();setFilterSheetOpen(true);}}}><SlidersHorizontal size={18} aria-hidden="true"/>{filterLabels[0]}{hasActiveCatalogFilters&&<span aria-hidden="true" className="gs-chroma-filter-active"/>}</button>}
-        {luxuryArtworkEnabled && !fastShopping && <form className="gs-luxury-inline-search" role="search" onSubmit={event=>{event.preventDefault();event.currentTarget.closest('.geostore-storefront')?.querySelector('#gs-catalog-products')?.scrollIntoView({block:'start',behavior:'auto'});}}><label><SlidersHorizontal size={17} aria-hidden="true"/><input type="search" value={searchQuery||''} onChange={event=>setSearchQuery?.(event.target.value)} aria-label={currentLang==='en'?'Search products':currentLang==='ru'?'Поиск товаров':'პროდუქტის ძებნა'} placeholder={currentLang==='en'?'Search products, brands or styles…':currentLang==='ru'?'Поиск товаров…':'მოძებნე პროდუქტი…'}/></label><button type="submit">{currentLang==='en'?'Search':currentLang==='ru'?'Поиск':'ძებნა'}</button></form>}
+        {luxuryArtworkEnabled && !fastShopping && <form className="gs-luxury-inline-search" role="search" onSubmit={event=>{event.preventDefault();revealCategoryProducts(event);}}><label><SlidersHorizontal size={17} aria-hidden="true"/><input type="search" value={searchQuery||''} onChange={event=>setSearchQuery?.(event.target.value)} aria-label={currentLang==='en'?'Search products':currentLang==='ru'?'Поиск товаров':'პროდუქტის ძებნა'} placeholder={currentLang==='en'?'Search products, brands or styles…':currentLang==='ru'?'Поиск товаров…':'მოძებნე პროდუქტი…'}/></label><button type="submit">{currentLang==='en'?'Search':currentLang==='ru'?'Поиск':'ძებნა'}</button></form>}
         <FilterContainer {...(mobileFilterSheet?{ref:filterDialogRef,id:'gs-chroma-filter-sheet',className:'gs-chroma-filter-sheet','aria-labelledby':'gs-chroma-filter-title',onClose:()=>{setFilterSheetOpen(false);filterTriggerRef.current?.focus({preventScroll:true});}}:luxuryCompactFilters?{className:'gs-luxury-filter-disclosure'}:{})}>
         {luxuryCompactFilters && <summary className="gs-luxury-filter-summary" aria-label={filterLabels[0]}><SlidersHorizontal size={18} aria-hidden="true"/><span>{filterLabels[0]}</span>{hasActiveCatalogFilters&&<span className="gs-luxury-filter-indicator" aria-hidden="true"/>}<ChevronDown size={14} aria-hidden="true"/></summary>}
         {mobileFilterSheet && <div className="gs-chroma-filter-heading"><h2 id="gs-chroma-filter-title">{filterLabels[0]}</h2><button type="button" aria-label={filterLabels[2]} onClick={()=>filterDialogRef.current?.close()}><X size={20} aria-hidden="true"/></button></div>}
@@ -1234,9 +1235,10 @@ export default function StoreView({
         )}
         {mobileFilterSheet && <button type="button" className="gs-chroma-filter-done" onClick={()=>filterDialogRef.current?.close()}>{filterLabels[1]}</button>}
         </FilterContainer>
-        {fastShopping && <label className="gs-fast-stock-filter"><input type="checkbox" checked={stockFilterActive} disabled={!catalogueReady} onChange={event => setStockOnly(event.target.checked)} /><span>{fastLabels.stock}</span></label>}
+        {stockFilterAvailable && <label className={fastShopping?'gs-fast-stock-filter':'gs-luxury-stock-filter'}><input type="checkbox" checked={stockFilterActive} disabled={!catalogueReady} onChange={event => setStockOnly(event.target.checked)} /><span>{fastLabels.stock}</span></label>}
         <div className="gs-catalog-filter-summary">
           <p role="status" aria-live="polite" className="gs-catalog-result-count">{processedProducts.length} {storeText.productsOnDisplay}</p>
+          {stockFilterActive && !fastShopping && <button type="button" className="gs-catalog-search-chip" onClick={()=>setStockOnly(false)} aria-label={currentLang==='en'?'Clear stock filter':currentLang==='ru'?'Сбросить фильтр наличия':'მარაგის ფილტრის გასუფთავება'}><span>{fastLabels.stock}</span><X size={14} aria-hidden="true"/></button>}
           {String(searchQuery || '').trim() && <button type="button" className="gs-catalog-search-chip" onClick={() => setSearchQuery?.('')} aria-label={currentLang === 'en' ? 'Clear search query' : currentLang === 'ru' ? 'Очистить запрос' : 'ძებნის ტექსტის გასუფთავება'}><span>{String(searchQuery).trim()}</span><X size={14} aria-hidden="true"/></button>}
         </div>
       </div>
