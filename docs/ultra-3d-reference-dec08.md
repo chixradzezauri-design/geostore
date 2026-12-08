@@ -46,3 +46,6 @@ ULTRA-only four-slot mobile bottom nav substitutes genuine active deals for wish
 
 ## Stage 12 audit — first corrections
 Stage 11 build had two exact source-string failures after extending the single filter container to ULTRA. Updated both assertions without removing single-form guards. ULTRA no longer inherits legacy section geometry; stored settings are retained. Removed obsolete CSS halo to avoid duplication of the generated artwork's ring. New CI and actual ULTRA browser captures remain pending. No production merge or DB change.
+
+## Stage 13 — first real ULTRA browser run
+Build 1826/1826; Chromium 320, 390, 768 passed complete isolated customer journeys. Chromium 1440 failed at the real cart click: the registration crown intercepted pointer events. Legacy signature fixed each action to 44px even for text labels. ULTRA now reserves max-content width for profile/registration and fixed 44px for icon-only actions; added bounding-box and actual hit-target browser assertions, preserving real click. The prior run retained screenshot artifact 16157038136. WebKit 390 was not reached on that run. New commit requires fresh CI and review. No Production or database changes. Full-resolution art still not transferred.

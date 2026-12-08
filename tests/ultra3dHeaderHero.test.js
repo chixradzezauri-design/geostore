@@ -29,3 +29,10 @@ test('ULTRA reference stylesheet is exclusively scoped and imported after founda
  assert.match(css.toString(),/data-gs-storefront-viewport="mobile"/);
  assert.match(css.toString(),/grid-template-areas:var\(--u-header-areas\)/);
 });
+
+
+test('ULTRA header reserves actual width for labelled actions rather than legacy 44px',()=>{
+ const css=readFileSync(new URL('../src/ultra3dHeaderHero.css',import.meta.url),'utf8');
+ assert.ok(css.includes('flex:0 0 auto!important;inline-size:max-content!important;width:max-content!important'));
+ assert.ok(css.includes('>button:not(.gs-ultra-profile-action):not(.gs-ultra-register){flex:0 0 44px!important'));
+});

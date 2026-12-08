@@ -59,6 +59,11 @@ async function review(browser,engine,width){
   await hero.waitFor({state:'visible'});
   await page.waitForFunction(()=>{const img=document.querySelector('.gs-ultra-hero-art');return img?.complete&&img.naturalWidth>0;});
   await capture('top');await capture('storefront',true);
+  // Require real pointer hit targets; a visually visible button can still be covered.
+  const actions=await root.locator('.gs-signature-actions button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>{const r=n.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {label:n.getAttribute('aria-label')||n.textContent.trim(),left:r.left,right:r.right,width:r.width,hit:Boolean(hit&&n.contains(hit))};}));
+  await writeFile(join(dir,prefix+'-header-actions.json'),JSON.stringify(actions,null,2));
+  assert.ok(actions.every(a=>a.hit&&a.width>=44),'Header actions must have unobstructed click targets: '+JSON.stringify(actions));
+  for(let i=1;i<actions.length;i++)assert.ok(actions[i-1].right<=actions[i].left+1,'Header buttons overlap: '+JSON.stringify(actions));
   assert.equal(await root.locator('[data-chroma-header="true"],[data-luxury-header="true"]').count(),0);
   assert.equal(await hero.getAttribute('data-ultra-generated'),'true');
   assert.match(await hero.locator('.gs-ultra-hero-art').getAttribute('src'),/hero-fashion|data:image\/avif/);

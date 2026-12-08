@@ -84,6 +84,7 @@
 }
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions button{
   position:relative;min-width:44px!important;min-height:44px!important;background:transparent!important;
+  flex:0 0 auto!important;inline-size:auto!important;width:auto!important;box-sizing:border-box!important;
   color:#f7f4ff!important;border:0!important;box-shadow:none!important;padding:6px!important;
 }
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions button span{
@@ -211,3 +212,10 @@
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-generated="true"] .gs-fashion-hero__content{min-height:var(--gs-hero-height,420px);box-sizing:border-box;display:flex!important;flex-direction:column;justify-content:center;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .geostore-storefront .gs-fashion-hero[data-ultra-generated="true"] .gs-fashion-hero__content{justify-content:flex-end;padding-bottom:24px!important;width:80%!important;max-width:80%!important;}
 @media(max-width:640px){[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-ultra-generated="true"] .gs-fashion-hero__content{justify-content:flex-end;padding-bottom:24px!important;width:80%!important;max-width:80%!important;}}
+
+/* Stage 13: legacy signature locks every action to 44px. Text-bearing actions
+   must reserve their real width so registration cannot intercept cart clicks. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions{flex-shrink:0;flex-wrap:nowrap;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions>button:not(.gs-ultra-profile-action):not(.gs-ultra-register){flex:0 0 44px!important;inline-size:44px!important;width:44px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions>:is(.gs-ultra-profile-action,.gs-ultra-register){flex:0 0 auto!important;inline-size:max-content!important;width:max-content!important;max-width:none!important;white-space:nowrap!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions>:is(.gs-ultra-profile-action,.gs-ultra-register)>b{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;}
