@@ -58,6 +58,11 @@ async function review(browser,engine,width){
   const hero=root.locator('[data-ultra-hero="true"]');
   await hero.waitFor({state:'visible'});
   await page.waitForFunction(()=>{const img=document.querySelector('.gs-ultra-hero-art');return img?.complete&&img.naturalWidth>0;});
+  // The shopping mode switch must not revert to the white legacy surface.
+  const modeSurface=root.locator('.gs-shopping-mode-switch');
+  const modeColors=await modeSurface.evaluate(el=>({surface:getComputedStyle(el).backgroundColor,active:getComputedStyle(el.querySelector('[aria-pressed="true"]')).color}));
+  assert.equal(modeColors.surface,'rgb(29, 26, 41)','Mode switch theme surface '+prefix);
+  assert.equal(modeColors.active,'rgb(255, 255, 255)','Active mode text contrast '+prefix);
   await capture('top');await capture('storefront',true);
   const brand=await root.locator('.gs-brand-name').evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);return {lines:new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size,whiteSpace:getComputedStyle(el).whiteSpace};});
   assert.equal(brand.whiteSpace,'nowrap','Store name must not wrap');
@@ -141,11 +146,6 @@ async function review(browser,engine,width){
    await ai.locator('.gs-ai-close').click();
    await ai.waitFor({state:'detached'});
   }
-  // The shopping mode switch must not revert to the white legacy surface.
-  const modeSurface=root.locator('.gs-shopping-mode-switch');
-  const modeColors=await modeSurface.evaluate(el=>({surface:getComputedStyle(el).backgroundColor,active:getComputedStyle(el.querySelector('[aria-pressed="true"]')).color}));
-  assert.equal(modeColors.surface,'rgb(29, 26, 41)','Mode switch theme surface '+prefix);
-  assert.equal(modeColors.active,'rgb(255, 255, 255)','Active mode text contrast '+prefix);
   const filters=root.locator('[data-ultra-filters]');await filters.scrollIntoViewIfNeeded();
   if(width<=640){const d=filters.locator('.gs-ultra-filter-disclosure');assert.equal(await d.evaluate(el=>el.open),false);await d.locator('summary').click();}
   const min=filters.locator('.gs-price-input').first(),max=filters.locator('.gs-price-input').last(),sort=filters.locator('.gs-sort-select');
