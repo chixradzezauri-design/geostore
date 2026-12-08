@@ -4239,7 +4239,7 @@ export default function App() {
 
             {WISHLIST_SYNC_ENABLED && !authLoading && currentUser?.id && activeCartOwnerRef.current.userId===currentUser.id && <Suspense fallback={null}><WishlistSyncPanel key={currentUser.id+':'+wishlistSyncScopeRef.current.epoch} client={supabase} getScope={()=>wishlistSyncScopeRef.current} getLocalIds={()=>projectWishlistIds(wishlistRef.current)} importFavorite={importSyncedFavorite} lang={currentLang}/></Suspense>}
             {wishlist.length === 0 ? (
-              <div className="gs-video-wishlist-empty">{emptyWishlistCharacter&&<Suspense fallback={null}><CharacterContextCard scenario={emptyWishlistCharacter} lang={currentLang}/></Suspense>}<p className="gs-wishlist-empty text-slate-500 text-xs py-8">{t.emptyWishlist}</p><button type="button" className="gs-video-continue-shopping" onClick={() => setActiveTab('store')}>{currentLang === 'en' ? 'Continue shopping' : currentLang === 'ru' ? 'Продолжить покупки' : 'შეძენის გაგრძელება'}</button></div>
+              <div className="gs-video-wishlist-empty">{emptyWishlistCharacter&&<Suspense fallback={null}><CharacterContextCard scenario={emptyWishlistCharacter} lang={currentLang}/></Suspense>}<span className="gs-wishlist-empty-icon" aria-hidden="true"><Heart size={26}/></span><p className="gs-wishlist-empty text-slate-500 text-xs py-8">{t.emptyWishlist}</p><p className="gs-commerce-empty-help">{currentLang === 'en' ? 'Save products with the heart button to find them here later.' : currentLang === 'ru' ? 'Нажмите на сердечко, чтобы сохранить товары здесь.' : 'დააჭირე გულის ღილაკს, რომ სასურველი პროდუქტები აქ შეინახო.'}</p><button type="button" className="gs-video-continue-shopping" onClick={() => setActiveTab('store')}>{currentLang === 'en' ? 'Continue shopping' : currentLang === 'ru' ? 'Продолжить покупки' : 'შეძენის გაგრძელება'}</button></div>
             ) : (
               <div className="gs-wishlist-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {wishlist.map((savedProd) => {
@@ -4275,6 +4275,7 @@ export default function App() {
                         <p className="gs-wishlist-product-price font-black text-xs mt-1">
                           {savedPrice === null ? '—' : formatPrice(savedPrice)}
                         </p>
+                        {(!liveProduct || getProductAvailableStock(prod) <= 0) && <p className="gs-wishlist-stock-note">{savedAction}</p>}
                       </div>
                     </div>
 
@@ -4314,6 +4315,7 @@ export default function App() {
                 </span>
                 {emptyCartCharacter&&<Suspense fallback={null}><CharacterContextCard scenario={emptyCartCharacter} lang={currentLang}/></Suspense>}
                 <p className="text-slate-500 text-sm font-medium">{t.emptyCart}</p>
+                <p className="gs-commerce-empty-help">{currentLang === 'en' ? 'Explore the catalogue and add products you like.' : currentLang === 'ru' ? 'Откройте каталог и добавьте понравившиеся товары.' : 'დაათვალიერე კატალოგი და დაამატე სასურველი პროდუქტები.'}</p>
                 <button type="button" className="gs-video-continue-shopping" onClick={() => setActiveTab('store')}>{currentLang === 'en' ? 'Continue shopping' : currentLang === 'ru' ? 'Продолжить покупки' : 'შეძენის გაგრძელება'}</button>
               </div>
             ) : (
@@ -4476,7 +4478,7 @@ export default function App() {
                     )}
                   </div>
 
-                  <div className="gs-cart-totals space-y-1.5 text-xs text-slate-300">
+                  <div className="gs-cart-totals space-y-1.5 text-xs text-slate-300" aria-live="polite" aria-atomic="true">
                     <div className="flex justify-between">
                       <span>{t.subtotal}</span>
                       <span>{formatPrice(cartSubtotalGEL)}</span>

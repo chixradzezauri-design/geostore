@@ -1236,9 +1236,10 @@ export default function StoreView({
         {mobileFilterSheet && filterSheetOpen && hasInvalidPriceRange && (
           <p id="gs-price-range-error" className="gs-price-range-error" role="alert">{currentLang==='en'?'Minimum price cannot be greater than maximum price.':currentLang==='ru'?'Минимальная цена не может быть выше максимальной.':'მინიმალური ფასი მაქსიმალურ ფასზე მეტი ვერ იქნება.'}</p>
         )}
+        {stockFilterAvailable && !fastShopping && <label className="gs-luxury-stock-filter"><input type="checkbox" checked={stockFilterActive} disabled={!catalogueReady} onChange={event => setStockOnly(event.target.checked)} /><span>{fastLabels.stock}</span></label>}
         {mobileFilterSheet && <button type="button" className="gs-chroma-filter-done" onClick={()=>filterDialogRef.current?.close()}>{filterLabels[1]}</button>}
         </FilterContainer>
-        {stockFilterAvailable && <label className={fastShopping?'gs-fast-stock-filter':'gs-luxury-stock-filter'}><input type="checkbox" checked={stockFilterActive} disabled={!catalogueReady} onChange={event => setStockOnly(event.target.checked)} /><span>{fastLabels.stock}</span></label>}
+        {fastShopping && <label className="gs-fast-stock-filter"><input type="checkbox" checked={stockFilterActive} disabled={!catalogueReady} onChange={event => setStockOnly(event.target.checked)} /><span>{fastLabels.stock}</span></label>}
         <div className="gs-catalog-filter-summary">
           <p role="status" aria-live="polite" className="gs-catalog-result-count">{processedProducts.length} {storeText.productsOnDisplay}</p>
           {stockFilterActive && !fastShopping && <button type="button" className="gs-catalog-search-chip" onClick={()=>setStockOnly(false)} aria-label={currentLang==='en'?'Clear stock filter':currentLang==='ru'?'Сбросить фильтр наличия':'მარაგის ფილტრის გასუფთავება'}><span>{fastLabels.stock}</span><X size={14} aria-hidden="true"/></button>}
