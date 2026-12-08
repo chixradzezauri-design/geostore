@@ -1,5 +1,6 @@
 import './storefrontCatalogRecovery.css';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
+import {indexCategoryChildren,indexCategoryCounts,indexedCategoryCount,sortCatalogueByPrice} from '../utils/cataloguePerformance.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, normalizeFlashProductAppearance, normalizeFlashBannerAppearance, flashBannerStyle, resolveFlashDiscountStyle } from '../utils/flashCampaignThemes.js';
@@ -480,9 +481,9 @@ export default function StoreView({
     return (categories || []).filter(c => !c?.parentId).map(c => typeof c === 'string' ? { id: c, name: c } : c);
   }, [categories]);
 
-  const getSubCategories = (parentId) => {
-    return (categories || []).filter(c => c && typeof c==='object' && c.parentId!=null && String(c.parentId) === String(parentId));
-  };
+  const categoryChildrenIndex=useMemo(()=>indexCategoryChildren(categories),[categories]);
+  const categoryCountsIndex=useMemo(()=>indexCategoryCounts(activeProducts),[activeProducts]);
+  const getSubCategories = (parentId) => categoryChildrenIndex.get(String(parentId)) || [];
   const selectedCategoryParent=mainCategories.find(cat=>cat.name===selectedCategory);
   const selectedCategoryParentId=selectedCategoryParent?.id||selectedCategoryParent?.name;
   const visibleCategoryParentId=openParentCatId!=null&&String(openParentCatId)===String(selectedCategoryParentId)?selectedCategoryParentId:null;
@@ -511,18 +512,8 @@ export default function StoreView({
     target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
   const getCategoryProductCount = (catName, isSub = false) => {
-    if (!activeProducts || activeProducts.length === 0) return 0;
-    if (!isSub) {
-      const matchedParent = mainCategories.find(c => (typeof c === 'object' ? c.name : c) === catName);
-      if (matchedParent) {
-        const pId = matchedParent.id || matchedParent.name;
-        const subNames = getSubCategories(pId).map(s => s.name);
-        return activeProducts.filter(p => p.category === catName || subNames.includes(p.category)).length;
-      }
-      return activeProducts.filter(p => p.category === catName).length;
-    } else {
-      return activeProducts.filter(p => p.category === catName).length;
-    }
+    const matchedParent=!isSub?mainCategories.find(c=>c.name===catName):null;
+    return indexedCategoryCount(categoryCountsIndex,catName,matchedParent?getSubCategories(matchedParent.id||matchedParent.name):[]);
   };
 
   const hasInvalidPriceRange = minPrice !== '' && maxPrice !== '' &&
@@ -578,15 +569,7 @@ export default function StoreView({
 
     if (sortBy === 'price-asc' || sortBy === 'price-desc') {
       const direction = sortBy === 'price-asc' ? 1 : -1;
-      result.sort((a, b) => {
-        const priceA = getProductStartingPrice(a);
-        const priceB = getProductStartingPrice(b);
-        const validA = priceA !== null;
-        const validB = priceB !== null;
-        if (validA !== validB) return validA ? -1 : 1;
-        if (!validA) return 0;
-        return (priceA - priceB) * direction;
-      });
+      result=sortCatalogueByPrice(result,getProductStartingPrice,direction);
     } else if (sortBy === 'name-asc') {
       result.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), currentLang || 'ka'));
     }
