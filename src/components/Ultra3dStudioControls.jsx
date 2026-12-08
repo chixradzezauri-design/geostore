@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {ULTRA_PALETTES,ULTRA_RANGES,ultraStudioDevice,patchUltraStudio,resetUltraStudioDevice} from '../utils/ultra3dStudio.js';
 const labels={heroHeight:'ბანერის სიმაღლე',heroTitleSize:'ბანერის სათაურის ზომა',imagePosition:'ფოტოს ჰორიზონტალური პოზიცია',categoryColumns:'კატეგორიები ერთ რიგში',productColumns:'პროდუქტები ერთ რიგში',cardRadius:'ბარათების კუთხეები',shadow:'ჩრდილის ინტენსივობა'};
-const defaults={desktop:{heroHeight:420,heroTitleSize:48,imagePosition:50,categoryColumns:8,productColumns:5,cardRadius:16,shadow:40},tablet:{heroHeight:380,heroTitleSize:34,imagePosition:50,categoryColumns:4,productColumns:3,cardRadius:16,shadow:40},mobile:{heroHeight:350,heroTitleSize:29,imagePosition:25,categoryColumns:3,productColumns:2,cardRadius:16,shadow:40}};
+const defaults={desktop:{heroHeight:420,heroTitleSize:48,imagePosition:50,categoryColumns:8,productColumns:5,cardRadius:16,shadow:40},tablet:{heroHeight:380,heroTitleSize:34,imagePosition:58,categoryColumns:4,productColumns:3,cardRadius:16,shadow:40},mobile:{heroHeight:350,heroTitleSize:29,imagePosition:63,categoryColumns:3,productColumns:2,cardRadius:16,shadow:40}};
 const field='w-full min-h-11 min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white';
 export default function Ultra3dStudioControls({design,viewport,disabled,onChange}){
  const v=ultraStudioDevice(design,viewport),[notice,setNotice]=useState('');

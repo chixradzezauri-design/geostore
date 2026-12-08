@@ -9,7 +9,7 @@ test('ULTRA fashion detail preserves actual variants, gallery, stock and purchas
 });
 test('ULTRA prioritizes fashion and does not infer shoe size from height',()=>{
  const v=read('src/components/StoreView.jsx');
- for(const token of ['ტანსაცმელი · ფეხსაცმელი · აქსესუარები','if (isShoe && ultraHero) return','!ultraShoeDetail&&<button','if (ultraHero) { setSmartRecommendedSize(\'\'); return; }','gs-ultra-shoe-guide','fitNote','hero-models.webp?url'])assert.ok(v.includes(token),token);
+ for(const token of ['ტანსაცმელი · ფეხსაცმელი · აქსესუარები','if (isShoe && ultraHero) return','!ultraShoeDetail&&<button','if (ultraHero) { setSmartRecommendedSize(\'\'); return; }','gs-ultra-shoe-guide','fitNote','hero-fashion.avif?url'])assert.ok(v.includes(token),token);
 });
 test('ULTRA detail CSS is scoped and maintains scrollable body and accessible actions',()=>{
  const css=postcss.parse(read('src/ultra3dDetail.css'));
