@@ -23,3 +23,9 @@ test('subcategory view products uses local storefront targets and preserves the 
 test('batch branch disables automatic preview deployment',()=>{
  assert.equal(config.git.deploymentEnabled['fix/storefront-video-audit-2026-12-08'],false);
 });
+
+test('first two main category photos retain eager priority regardless of section order',()=>{
+ assert.ok(view.includes('priority={categoryIndex<2}'));
+ assert.ok(view.includes("loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding=\"async\""));
+ assert.ok(!view.includes('priority={categoryIndex<2 &&'));
+});
