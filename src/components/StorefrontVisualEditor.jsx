@@ -2,6 +2,8 @@ import { FLASH_CAMPAIGN_THEMES, normalizeFlashCampaignBanner, FLASH_TIMER_STYLES
 import StorefrontSectionGeometry from './StorefrontSectionGeometry.jsx';
 import { FLASH_CAMPAIGN_COPY_PRESETS, applyFlashCampaignCopyPreset } from '../utils/flashCampaignCopy.js';
 import StorefrontDesignTemplates from './StorefrontDesignTemplates.jsx';
+import Ultra3dStudioControls from './Ultra3dStudioControls.jsx';
+import {resetUltraStudioDevice} from '../utils/ultra3dStudio.js';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import { storefrontThemeScope } from '../utils/luxury3dDesign.js';
 import { normalizeShoppingModeSettings } from '../utils/shoppingMode.js';
@@ -420,6 +422,7 @@ export default function StorefrontVisualEditor({
   const controlSearchQuery = controlSearch.trim().toLocaleLowerCase('ka-GE');
   // Searching intentionally includes advanced groups in either mode.
   const isControlGroupVisible = key => campaignOnly ? key==='campaigns'
+    : design.ultra3d2026===true&&['theme','layout','image','headings','labels'].includes(key)?false
     : controlSearchQuery ? STOREFRONT_EDITOR_GROUP_SEARCH[key].includes(controlSearchQuery)
     : studioMode === 'pro' || QUICK_STUDIO_GROUPS.includes(key);
   const controlGroupCount = Object.keys(STOREFRONT_EDITOR_GROUP_SEARCH).length;
@@ -566,7 +569,10 @@ export default function StorefrontVisualEditor({
 
   const commitDesign = nextValue => {
     if (versionRestoreInFlightRef.current) return;
-    const next = normalizeStorefrontVisualDesign(nextValue);
+    const previous=designRef.current;
+    // Keep legacy styling intact while editing ULTRA; shared catalogue/visibility controls remain shared.
+    const isolated=previous.ultra3d2026===true&&nextValue?.ultra3d2026===true?{...nextValue,theme:previous.theme,typography:previous.typography,layout:previous.layout,hero:previous.hero,elementStyles:previous.elementStyles,copy:previous.copy,stylePresets:previous.stylePresets,responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{...nextValue.responsive?.[v],theme:previous.responsive[v].theme,typography:previous.responsive[v].typography,layout:previous.responsive[v].layout,elementStyles:previous.responsive[v].elementStyles}]))}:nextValue;
+    const next = normalizeStorefrontVisualDesign(isolated);
     designRef.current = next;
     localDesignDirtyRef.current = true;
     setLocalDraftDirty(true);
@@ -1184,6 +1190,7 @@ export default function StorefrontVisualEditor({
 
   const resetDesign = () => {
     if (versionRestoreInFlightRef.current) return;
+    if(designRef.current.ultra3d2026===true){if(window.confirm('მხოლოდ მიმდინარე მოწყობილობის ULTRA პარამეტრები დაბრუნდეს საწყისზე?'))commitDesign(resetUltraStudioDevice(designRef.current,previewMode));return;}
     if (!window.confirm('გსურთ მხოლოდ ვიზუალური პარამეტრების საწყის მნიშვნელობებზე დაბრუნება? ტექსტები, კატეგორიები და პროდუქტები არ შეიცვლება.')) return;
     heroImageReadRequestRef.current += 1;
     heroImagePendingRef.current = false;
@@ -1860,13 +1867,14 @@ export default function StorefrontVisualEditor({
             <button type="button" onClick={event => jumpToWorkspace(event,'preview')}><Monitor aria-hidden="true" className="h-4 w-4 shrink-0"/> საიტის ნახვა</button>
           </div>}
           {!campaignOnly&&isOwner && <StorefrontDesignTemplates design={design} disabled={heroImagePending || storefrontDraftBusy || storefrontPublishBusy || versionRestoreBusy} onChange={commitDesign}/>}
+          {!campaignOnly&&design.ultra3d2026===true&&<Ultra3dStudioControls design={design} viewport={previewMode} disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onChange={commitDesign}/>}
           <div hidden={campaignOnly} className="rounded-2xl border border-slate-700 bg-slate-900/90 p-3">
             <label htmlFor="gs-visual-editor-control-search" className="block text-xs font-bold text-slate-200">პარამეტრების ჯგუფების ძებნა</label>
             <input id="gs-visual-editor-control-search" type="search" value={controlSearch} onChange={event => setControlSearch(event.target.value)} placeholder="მაგალითად: ფერები, ტექსტი, ფოტო…" className="mt-2 min-h-11 w-full min-w-0 rounded-xl border border-slate-600 bg-slate-950 px-3 py-2 text-base text-white placeholder:text-slate-500" />
             <div className="mt-2 flex flex-wrap justify-between items-center gap-2"><p role="status" aria-live="polite" className="text-[11px] text-slate-400">{visibleControlGroupCount} / {controlGroupCount} ჯგუფი · {controlSearchQuery ? 'ძებნა ყველა ჯგუფში' : studioMode === 'quick' ? 'მარტივი რეჟიმი' : 'PRO რეჟიმი'} · გასაშლელად შეეხეთ სათაურს</p>{controlSearch && <button type="button" onClick={() => setControlSearch('')} className="rounded-lg border border-slate-600 px-3 py-2 text-xs text-slate-200">გასუფთავება</button>}</div>
             {visibleControlGroupCount === 0 && <p role="status" className="mt-2 text-xs text-amber-200">ჯგუფი ვერ მოიძებნა.</p>}
           </div>
-          <section className="rounded-2xl border border-emerald-400/25 bg-slate-900/90 p-4 space-y-3" aria-label="Preview ელემენტის არჩევა">
+          <section hidden={design.ultra3d2026===true} className="rounded-2xl border border-emerald-400/25 bg-slate-900/90 p-4 space-y-3" aria-label="Preview ელემენტის არჩევა">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="flex items-center gap-2 text-sm font-black text-white"><MousePointer2 className="h-4 w-4 text-emerald-300" /> პირდაპირი არჩევა</h3>

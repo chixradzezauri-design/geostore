@@ -1,4 +1,5 @@
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, FLASH_PRODUCT_APPEARANCE, normalizeFlashProductAppearance, normalizeFlashBannerAppearance } from './flashCampaignThemes.js';
+import {normalizeUltraStudio,ultraStudioVariables} from './ultra3dStudio.js';
 const SECTION_IDS = ['hero', 'banners', 'flashSale', 'categories', 'filters', 'products'];
 const validSectionOrder = value => Array.isArray(value)&&value.length===SECTION_IDS.length&&new Set(value).size===SECTION_IDS.length&&value.every(id=>SECTION_IDS.includes(id));
 export function getStorefrontSectionOrder(raw,viewport='desktop'){
@@ -279,6 +280,7 @@ export function normalizeStorefrontVisualDesign(rawDesign) {
     ...(raw.chroma2026 === true ? { chroma2026: true } : {}),
     ...(raw.luxury3d2026 === true ? { luxury3d2026: true } : {}),
     ...(raw.ultra3d2026 === true ? { ultra3d2026: true } : {}),
+    ...(Object.keys(normalizeUltraStudio(raw.ultraStudio)).length?{ultraStudio:normalizeUltraStudio(raw.ultraStudio)}:{}),
     ...(normalizeFlashCampaignTheme(raw.flashCampaignTheme) !== 'inherit' ? { flashCampaignTheme: normalizeFlashCampaignTheme(raw.flashCampaignTheme) } : {}),
     ...(normalizeFlashCampaignLayout(raw.flashCampaignLayout) !== 'inherit' ? { flashCampaignLayout: normalizeFlashCampaignLayout(raw.flashCampaignLayout) } : {}),
     ...(normalizeFlashCampaignBanner(raw.flashCampaignBanner) ? { flashCampaignBanner: normalizeFlashCampaignBanner(raw.flashCampaignBanner) } : {}),
@@ -503,7 +505,7 @@ export function buildStorefrontVisualStyle(rawDesign, requestedViewport) {
   getStorefrontSectionOrder(design,viewport).forEach((id, index) => {
     style['--gs-order-' + id] = String(index + 1);
   });
-  return style;
+  return {...style,...ultraStudioVariables(design,viewport)};
 }
 
 
@@ -595,7 +597,7 @@ const legacyTemplateRenderers=[...baseTemplateRenderers,...baseTemplateRenderers
 const templateRenderers=[...legacyTemplateRenderers,...legacyTemplateRenderers.map(mode=>'ultra-3d:'+mode)];
 const templateRenderer=d=>{const base=d.chroma2026===true?(d.signature2026===true?'chroma-signature':'chroma'):d.signature2026===true?'signature':'classic';const legacy=d.luxury3d2026===true?'luxury-3d:'+base:base;return d.ultra3d2026===true?'ultra-3d:'+legacy:legacy;};
 function storefrontTemplateSnapshot(d,renderer=templateRenderer(d)){
- return {...(templateRenderers.includes(renderer)?{renderer}:{}),theme:{...d.theme},typography:{...d.typography},layout:{...d.layout},responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:{...d.responsive[v].theme},typography:{...d.responsive[v].typography},layout:{...d.responsive[v].layout}}]))};
+ return {...(templateRenderers.includes(renderer)?{renderer}:{}),...(renderer?.startsWith('ultra-3d:')?{ultraStudio:normalizeUltraStudio(d.ultraStudio,{presentationOnly:true})}:{}),theme:{...d.theme},typography:{...d.typography},layout:{...d.layout},responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:{...d.responsive[v].theme},typography:{...d.responsive[v].typography},layout:{...d.responsive[v].layout}}]))};
 }
 function normalizeStorefrontDesignTemplates(raw){
  if(!Array.isArray(raw))return [];
@@ -605,7 +607,7 @@ function normalizeStorefrontDesignTemplates(raw){
   if(!templateIdValid(entry?.id)||ids.has(entry.id)||!templateNameValid(entry.name)||!isPlainObject(s?.theme)||!isPlainObject(s?.typography)||!isPlainObject(s?.layout)||!isPlainObject(s?.responsive))continue;
   // Project only presentation tokens before normalization; no nested libraries,
   // content, images, private business data, product ordering or visibility.
-  const safe=normalizeStorefrontVisualDesign({theme:s.theme,typography:s.typography,layout:s.layout,responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:s.responsive[v]?.theme,typography:s.responsive[v]?.typography,layout:s.responsive[v]?.layout}]))});
+  const safe=normalizeStorefrontVisualDesign({ultraStudio:normalizeUltraStudio(s.ultraStudio,{presentationOnly:true}),theme:s.theme,typography:s.typography,layout:s.layout,responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:s.responsive[v]?.theme,typography:s.responsive[v]?.typography,layout:s.responsive[v]?.layout}]))});
   ids.add(entry.id);out.push({id:entry.id,name:entry.name,snapshot:storefrontTemplateSnapshot(safe,templateRenderers.includes(s.renderer)?s.renderer:null)});
  }
  return out;
@@ -624,6 +626,13 @@ export function applyStorefrontDesignTemplate(raw,id,scope='all'){
  const legacyRenderer=typeof s.renderer==='string'?s.renderer.replace(/^ultra-3d:/,''):'';
  const baseRenderer=legacyRenderer.replace(/^luxury-3d:/,'');
  const mode=scope==='all'&&templateRenderers.includes(s.renderer)?{ultra3d2026:s.renderer.startsWith('ultra-3d:'),luxury3d2026:legacyRenderer.startsWith('luxury-3d:'),chroma2026:['chroma','chroma-signature'].includes(baseRenderer),signature2026:['signature','chroma-signature'].includes(baseRenderer)}:{};
+ if(s.renderer?.startsWith('ultra-3d:')&&(scope==='all'||d.ultra3d2026===true)){
+  const next=normalizeUltraStudio(d.ultraStudio),saved=normalizeUltraStudio(s.ultraStudio,{presentationOnly:true});
+  const groupKeys=scope==='theme'?['palette']:scope==='typography'?['fontFamily','heroTitleSize']:scope==='layout'?['heroHeight','imagePosition','categoryColumns','productColumns','cardRadius','shadow']:['palette','fontFamily','heroTitleSize','heroHeight','imagePosition','categoryColumns','productColumns','cardRadius','shadow'];
+  for(const v of ['desktop','tablet','mobile']){const slot={...next[v]};for(const k of groupKeys){delete slot[k];if(Object.hasOwn(saved[v]||{},k))slot[k]=saved[v][k];}next[v]=slot;}
+  return normalizeStorefrontVisualDesign({...d,...mode,ultraStudio:next});
+ }
+ if(d.ultra3d2026===true&&scope!=='all')return d;
  return normalizeStorefrontVisualDesign({...d,...mode,...Object.fromEntries(keys.map(k=>[k,s[k]])),responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{...d.responsive[v],...Object.fromEntries(keys.map(k=>[k,s.responsive[v][k]]))}]))});
 }
 export function renameStorefrontDesignTemplate(raw,id,name){

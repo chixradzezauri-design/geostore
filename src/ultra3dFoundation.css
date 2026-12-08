@@ -13,7 +13,7 @@
   --ultra-heading:'Manrope','Noto Sans Georgian',system-ui,sans-serif;
 }
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store {
-  background:radial-gradient(ellipse at 80% 0%,#34283f 0%,transparent 45%),linear-gradient(145deg,#10101c,#1b1929 58%,#11111e) !important;
+  background:radial-gradient(ellipse at 80% 0%,#34283f 0%,transparent 45%),linear-gradient(145deg,var(--ultra-bg),#1b1929 58%,var(--ultra-bg)) !important;
   color:var(--ultra-ink) !important;
   font-family:var(--ultra-heading);
 }
