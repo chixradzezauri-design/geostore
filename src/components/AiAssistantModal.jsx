@@ -33,6 +33,7 @@ export default function AiAssistantModal({
   currentLang = 'ka',
   wardrobeOwnerId = null
 }) {
+  const ultraFashion=siteSettings?.visualDesign?.ultra3d2026===true;
   const uiText = ({
     ka: {
       title: 'AI სტილისტი', context: 'კატალოგის ჭკვიანი ასისტენტი', ready: 'მზადაა',
@@ -83,6 +84,11 @@ export default function AiAssistantModal({
     quickPrompts: 'სწრაფი კითხვები', productImage: 'პროდუქტის ფოტო'
   });
 
+  const fashionPrompts=({
+    ka:[{label:'ტანსაცმელი',query:'ტანსაცმელი'},{label:'ფეხსაცმელი',query:'ფეხსაცმელი'},{label:'აქსესუარები',query:'აქსესუარები'},{label:'ჩანთები',query:'ჩანთები'},{label:'ფასდაკლებები',query:'ფასდაკლებები'},{label:'მიწოდება',query:'მიწოდება'}],
+    en:[{label:'Clothing',query:'Clothing'},{label:'Shoes',query:'Shoes'},{label:'Accessories',query:'Accessories'},{label:'Bags',query:'Bags'},{label:'Discounts',query:'Discounts'},{label:'Delivery',query:'Delivery'}],
+    ru:[{label:'Одежда',query:'Одежда'},{label:'Обувь',query:'Обувь'},{label:'Аксессуары',query:'Аксессуары'},{label:'Сумки',query:'Сумки'},{label:'Скидки',query:'Скидки'},{label:'Доставка',query:'Доставка'}]
+  })[currentLang];
   const getInitialGreeting = () => {
     const wardrobeCount=readCurrentWardrobe(wardrobeOwnerId).length;
 
@@ -300,7 +306,7 @@ export default function AiAssistantModal({
 
     if (query.includes('გარანტია')) {
       return {
-        text: `🛡️ ყველა პროდუქტზე მოქმედებს ოფიციალური ქარხნული გარანტია და დაბრუნების პოლიტიკა.`,
+        text: ultraFashion?'გარანტიისა და დაბრუნების პირობები პროდუქტის მიხედვით განსხვავდება. იხილეთ მაღაზიის გამოქვეყნებული პირობები ან დაუკავშირდით მხარდაჭერას.':`🛡️ ყველა პროდუქტზე მოქმედებს ოფიციალური ქარხნული გარანტია და დაბრუნების პოლიტიკა.`,
         products: []
       };
     }
@@ -717,7 +723,7 @@ export default function AiAssistantModal({
 
         <footer className="gs-ai-composer-area">
           <div className="gs-ai-suggestions" aria-label={uiText.quickPrompts}>
-            {uiText.prompts.map((prompt, index) => (
+            {(ultraFashion&&fashionPrompts?fashionPrompts:uiText.prompts||[]).map((prompt, index) => (
               <button
                 type="button"
                 key={index}

@@ -93,6 +93,24 @@ async function review(browser,engine,width){
    await root.locator('.gs-signature-wishlist-action').waitFor({state:'visible'});
    await nav.getByRole('button',{name:'აქციები',exact:true}).click();await capture('deals');
   }
+  if(width>=1024){
+   const launcher=root.locator('.gs-floating-action--support');
+   await launcher.waitFor({state:'visible'});
+   const size=await launcher.boundingBox();assert.ok(size.width>=44&&size.width<=54,'Compact support launcher');
+   await launcher.click();
+   const support=root.locator('.gs-support-panel');await support.waitFor({state:'visible'});
+   assert.equal(await root.locator('.gs-floating-ai').isVisible(),false,'AI hidden while support is open');
+   await capture('support');
+   await support.locator('.gs-support-close').click();
+   await support.waitFor({state:'detached'});
+   await root.locator('.gs-floating-action--ai').click();
+   const ai=root.locator('.gs-ai-dialog');await ai.waitFor({state:'visible'});
+   assert.ok(await ai.getByRole('button',{name:'აქსესუარები',exact:true}).isVisible(),'Fashion prompts');
+   assert.equal(await ai.getByRole('button',{name:/სმარტფონები|ლეპტოპები/}).count(),0);
+   await capture('assistant');
+   await ai.locator('.gs-ai-close').click();
+   await ai.waitFor({state:'detached'});
+  }
   const filters=root.locator('[data-ultra-filters]');await filters.scrollIntoViewIfNeeded();
   if(width<=640){const d=filters.locator('.gs-ultra-filter-disclosure');assert.equal(await d.evaluate(el=>el.open),false);await d.locator('summary').click();}
   const min=filters.locator('.gs-price-input').first(),max=filters.locator('.gs-price-input').last(),sort=filters.locator('.gs-sort-select');

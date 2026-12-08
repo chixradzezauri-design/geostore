@@ -61,3 +61,7 @@
 /* Keep numeric discounts legible; the original label remains available. */
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-ultra-products] .gs-catalog-sale-badge,[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-ultra-flash][data-flash-discount-style="inherit"] .gs-flash-sale-discount{width:max-content!important;min-width:fit-content!important;max-width:100%!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-ultra-products] .gs-catalog-product-badges{width:max-content!important;align-items:flex-start!important;}
+
+/* Product photography must retain the real fabric and footwear colors on a dark surface. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-ultra-products] .gs-catalog-product-image,
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-ultra-flash] .gs-video-flash-image{mix-blend-mode:normal!important;}
