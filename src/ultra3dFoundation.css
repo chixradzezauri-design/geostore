@@ -108,3 +108,26 @@
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store{font-synthesis:weight;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-site-header,.geostore-storefront,.geostore-site-footer,.gs-signature-mobile-nav){font-synthesis:weight;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront :is(h1,h2,h3,h4,.gs-signature-products-heading){font-family:var(--ultra-heading)!important;font-synthesis:weight!important;}
+
+
+/* Shared visual language for the Dec 08 refinement. Device-specific Studio
+   variables still take precedence; use no universal layout or visibility rule. */
+[data-gs-storefront-theme="ultra-3d"]{
+ --u-polish-surface:linear-gradient(150deg,#40374c,#2c273a 42%,#1e1b2a);
+ --u-polish-media:radial-gradient(ellipse at 50% 15%,#6b5b80,#40364f 48%,#272235 85%);
+ --u-polish-button:linear-gradient(155deg,#925dce,#7342b6 48%,#502b91);
+ --u-polish-edge:#82718f;
+ --u-polish-depth:inset 0 1px 0 #ffffff38,0 3px 0 #100e1b,0 8px 16px #09071360;
+ --u-polish-text:#f8efff;
+ --u-polish-muted:#d9cce9;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-site-header,.geostore-storefront,.gs-profile-pro,.gs-wishlist-page,.gs-cart-layout,.gs-digital-wardrobe,.geostore-site-footer,.gs-signature-mobile-nav){
+ font-family:var(--ultra-heading)!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-site-header,.geostore-storefront,.gs-profile-pro,.gs-wishlist-page,.gs-cart-layout,.gs-digital-wardrobe,.geostore-site-footer,.gs-signature-mobile-nav) :is(button,input,select,textarea){
+ font-family:inherit!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-menu-brand,.gs-menu-link,.gs-subcategory-name,.gs-catalog-product-title,.gs-wishlist-product-title,.gs-cart-item-title,.gs-profile-pro-shortcuts){
+ letter-spacing:normal!important;word-break:normal!important;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-cart-count,.gs-menu-count,.gs-catalog-current-price,.gs-wishlist-product-price,.gs-cart-line-total,.gs-subcategory-count){font-variant-numeric:tabular-nums;}
