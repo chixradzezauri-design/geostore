@@ -169,6 +169,7 @@ export default function StoreView({
 
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(null);
+  const [failedDetailImage, setFailedDetailImage] = useState('');
   const productCloseButtonRef = useRef(null);
   const productReturnFocusRef = useRef(null);
   const productDialogRef = useRef(null);
@@ -284,6 +285,7 @@ export default function StoreView({
     // Keep a stable keyboard return target without changing any product data.
     productReturnFocusRef.current = triggerNode || (typeof document !== 'undefined' ? document.activeElement : null);
     setSelectedProduct(prod);
+    setFailedDetailImage('');
     setActiveImage(prod.image || prod.gallery?.[0] || null);
     
     const availableSizes = getAvailableProductSizes(prod);
@@ -697,6 +699,7 @@ export default function StoreView({
   const searchEmptyCharacter=shoppingDecorationsAllowed&&getCharacterScenario(publishedCharacterSettings,'searchEmpty',{mobile:characterMobile,eligible:catalogueNavigation&&catalogueReady&&!campaignPreviewOnly&&Boolean(String(searchQuery||'').trim())&&processedProducts.length===0});
   const productGallery = selectedProduct ? [...new Set([selectedProduct.image, ...(Array.isArray(selectedProduct.gallery) ? selectedProduct.gallery : [])].filter(image => typeof image === 'string' && image.trim()))] : [];
   const activeGalleryIndex = productGallery.indexOf(activeImage || selectedProduct?.image);
+  const detailImageUrl = activeImage || selectedProduct?.image || '';
   const galleryPhotoLabel = currentLang === 'en' ? 'Photo' : currentLang === 'ru' ? 'Фото' : 'ფოტო';
   const galleryPhotosLabel = currentLang === 'en' ? 'Photos' : currentLang === 'ru' ? 'Фотографии' : 'ფოტოები';
 
@@ -1457,7 +1460,7 @@ export default function StoreView({
                 
                 <div className="gs-product-gallery space-y-4" aria-label={selectedProduct.name || storeText.productDetails}>
                   <div data-visual-editor-target="product.detail.image" style={videoElementStyle('product.detail.image')} className="gs-product-detail-image gs-product-detail-image-stage flex items-center justify-center h-60 sm:h-80">
-                    {(activeImage || selectedProduct.image) ? <img data-visual-editor-target="product.detail.image" style={videoElementStyle('product.detail.image')} src={activeImage || selectedProduct.image} alt={selectedProduct.name || storeText.productDetails} loading="eager" fetchPriority={catalogueNavigation && !visualEditorViewport ? "high" : "auto"} decoding="async" draggable={false} className="gs-product-detail-image__media max-h-full max-w-full object-contain drop-shadow-2xl" /> : <div className="flex flex-col items-center justify-center gap-3 text-amber-400/70"><ImageIcon className="w-14 h-14" /><span className="text-sm font-black tracking-[0.2em]">GEOSTORE</span></div>}
+                    {detailImageUrl && detailImageUrl !== failedDetailImage ? <img data-visual-editor-target="product.detail.image" style={videoElementStyle('product.detail.image')} src={activeImage || selectedProduct.image} alt={selectedProduct.name || storeText.productDetails} loading="eager" fetchPriority={catalogueNavigation && !visualEditorViewport ? "high" : "auto"} decoding="async" draggable={false} className="gs-product-detail-image__media max-h-full max-w-full object-contain drop-shadow-2xl" onError={()=>setFailedDetailImage(detailImageUrl)} /> : <div role="img" aria-label={selectedProduct.name || storeText.productDetails} className="gs-product-detail-image-fallback flex flex-col items-center justify-center gap-3 text-amber-400/70"><ImageIcon className="w-14 h-14" /><span className="text-sm font-black tracking-[0.2em]">GEOSTORE</span></div>}
                   </div>
                   
                   {productGallery.length > 1 && (
@@ -1492,7 +1495,7 @@ export default function StoreView({
                 <div className="gs-product-detail-info min-w-0 text-xs w-full">
                   <div className="gs-product-detail-heading space-y-2">
                     <div className="gs-product-detail-meta flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] sm:text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/30 font-black px-3 py-1.5 rounded-xl uppercase tracking-wider">{selectedProduct.category}</span>
+                      <span className="text-[10px] sm:text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/30 font-black px-3 py-1.5 rounded-xl uppercase tracking-wider">{categoryLabelByStorageName(categories,selectedProduct.category)}</span>
                       {selectedProduct.sku && <span className="text-[10px] sm:text-[11px] text-slate-400 font-bold bg-[#141418] px-3 py-1.5 rounded-xl border border-amber-500/20">SKU: {selectedProduct.sku}</span>}
                     </div>
                     <h2 data-visual-editor-target="product.detail.title" style={videoElementStyle('product.detail.title')} id="gs-product-name" className="gs-product-detail-title text-lg sm:text-2xl font-black text-white leading-tight pt-1">{selectedProduct.name}</h2>
@@ -1508,7 +1511,7 @@ export default function StoreView({
 
                   <div data-stock-state={purchaseUnavailableReason ? 'unavailable' : 'available'} className="gs-product-detail-availability flex items-center gap-2.5 text-slate-200 text-xs bg-amber-500/5 p-3.5 rounded-2xl border border-amber-500/20">
                     {purchaseUnavailableReason ? <ShieldAlert aria-hidden="true" className="w-5 h-5 shrink-0"/> : <CheckCircle2 aria-hidden="true" className="w-5 h-5 shrink-0"/>}
-                    <span>{purchaseUnavailableReason || <>{storeText.inStock} <b>{currentAvailableStock}</b> {storeText.deliveryFit}</>}</span>
+                    <span role="status" aria-live="polite">{purchaseUnavailableReason || <>{storeText.inStock} <b>{currentAvailableStock}</b> {storeText.deliveryFit}</>}</span>
                   </div>
 
                   {(selectedProduct.material || selectedProduct.durability) && (
