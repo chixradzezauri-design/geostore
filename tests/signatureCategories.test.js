@@ -11,7 +11,7 @@ test('Signature category cards retain the real catalogue and every existing sele
 });
 
 test('category artwork polish retains the fast mode and accessible controls',()=>{
- for(const token of ['data-gs-category-premium={fastShopping?undefined:"true"}','gs-subcategory-chip gs-home-subcategory-tile','gs-home-subcategory-placeholder','img[data-category-photo-ready="false"]{visibility:hidden!important;}','@media(prefers-reduced-motion:reduce)','@media(hover:hover) and (pointer:fine)','gs-home-subcategory-tile:focus-visible','categoryPhotoDeliveryUrl(src),src,fallback'])assert.ok(view.includes(token),token);
+ for(const token of ['data-gs-category-premium={fastShopping?undefined:"true"}','gs-subcategory-chip gs-home-subcategory-tile','gs-home-subcategory-placeholder','img[data-category-photo-ready="false"]{visibility:hidden!important;}','@media(prefers-reduced-motion:reduce)','@media(hover:hover) and (pointer:fine)','gs-home-subcategory-tile:focus-visible','categoryPhotoDeliveryUrl(src,width),src,fallback'])assert.ok(view.includes(token),token);
  assert.ok(view.indexOf('id="gs-subcategory-panel"')<view.indexOf('gs-category-grid gs-catalog-category-grid'));
  assert.ok(view.includes('aria-pressed={isSubSel}'));
 });

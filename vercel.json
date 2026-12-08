@@ -112,7 +112,8 @@
       "internal-admin-emerald-3d-2026-12-02": false,
       "internal-admin-emerald-polish-2026-12-02": false,
       "fix/home-category-media-navigation-dec04": false,
-      "fix/storefront-mobile-video-dec04": false
+      "fix/storefront-mobile-video-dec04": false,
+      "fix/storefront-video-audit-2026-12-08": false
     }
   },
   "functions": {
@@ -128,6 +129,7 @@
   },
   "images": {
     "sizes": [
+      320,
       640
     ],
     "qualities": [

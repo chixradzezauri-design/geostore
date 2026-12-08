@@ -25,15 +25,15 @@ import {getCharacterScenario} from '../utils/characterStudio.js';
 import { shoppingSectionOrder, allowsShoppingDecorations } from '../utils/shoppingMode.js';
 import { filterAvailableShoppingProducts, canFastAddProduct } from '../utils/fastShoppingProducts.js';
 // Optimize only generated public category PNG paths; arbitrary URLs are never forwarded.
-function categoryPhotoDeliveryUrl(source) {
+function categoryPhotoDeliveryUrl(source, width=640) {
   if(typeof source!=='string'||!/^https:\/\/xmtnszxtnfxnrojionoa\.supabase\.co\/storage\/v1\/object\/public\/storefront-media\/storefront\/categories\/\d+-\d+-[a-f0-9]{24}\.png$/i.test(source))return '';
-  return '/_vercel/image?url='+encodeURIComponent(source)+'&w=640&q=80';
+  return '/_vercel/image?url='+encodeURIComponent(source)+'&w='+(width===320?320:640)+'&q=80';
 }
 // Keep the category usable when an image is slow, missing or cannot decode.
-function CategoryCardPhoto({src,fallback='',priority=false,className='gs-category-photo'}) {
+function CategoryCardPhoto({src,fallback='',priority=false,width=640,className='gs-category-photo'}) {
   const [failed,setFailed]=useState(0);
   const [ready,setReady]=useState(false);
-  const candidates=[...new Set([categoryPhotoDeliveryUrl(src),src,fallback].filter(Boolean))];
+  const candidates=[...new Set([categoryPhotoDeliveryUrl(src,width),src,fallback].filter(Boolean))];
   const active=candidates[failed];
   if(!active)return null;
   return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{visibility:ready?undefined:'hidden'}}/>;
@@ -500,6 +500,13 @@ export default function StoreView({
     trigger?.focus({preventScroll:true});
   };
 
+  const revealCategoryProducts=event=>{
+    const root=event.currentTarget.closest('.geostore-storefront');
+    const target=['#gs-catalog-products','#gs-video-catalog-anchor'].map(selector=>root?.querySelector(selector)).find(node=>node?.getClientRects().length);
+    if(!target)return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
   const getCategoryProductCount = (catName, isSub = false) => {
     if (!activeProducts || activeProducts.length === 0) return 0;
     if (!isSub) {
@@ -919,10 +926,7 @@ export default function StoreView({
               {storeText.clear} ✕
             </button>
             {selectedParentChildren.length>0&&visibleCategoryParentId==null&&<button type="button" className="gs-category-reopen" onClick={event=>{setOpenParentCatId(selectedCategoryParentId);requestCategoryReveal(event,true);}}>{storeText.subcategories.replace(/:$/,'')} <ChevronDown size={16} aria-hidden="true"/></button>}
-            <button type="button" className="gs-category-view-products" onClick={() => {
-              const target = ['gs-catalog-products','gs-video-catalog-anchor'].map(id => document.getElementById(id)).find(node => node && node.getClientRects().length > 0);
-              target?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-            }}>{currentLang === 'en' ? 'View products' : currentLang === 'ru' ? 'Смотреть товары' : 'პროდუქტების ნახვა'} <ArrowUpRight size={16} aria-hidden="true"/></button>
+            <button type="button" className="gs-category-view-products" onClick={revealCategoryProducts}>{currentLang === 'en' ? 'View products' : currentLang === 'ru' ? 'Смотреть товары' : 'პროდუქტების ნახვა'} <ArrowUpRight size={16} aria-hidden="true"/></button>
           </div>
         )}
 
@@ -1055,13 +1059,16 @@ export default function StoreView({
                     onClick={event=>{if(SubcategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId);}}
                     className={`gs-subcategory-chip gs-home-subcategory-tile px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
                   >
-                    <span className="gs-home-subcategory-image"><FolderTree className="gs-home-subcategory-placeholder" size={24} aria-hidden="true"/>{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} className="gs-home-subcategory-photo"/>:null}</span>
+                    <span className="gs-home-subcategory-image"><FolderTree className="gs-home-subcategory-placeholder" size={24} aria-hidden="true"/>{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} width={320} className="gs-home-subcategory-photo"/>:null}</span>
                     <span className="gs-subcategory-name">{categoryDisplayName(sub)}</span>
                     <span className={`gs-subcategory-count text-[10px] px-2 py-0.5 rounded-lg ${isSubSel ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-amber-400'}`}>{subCount}</span>
                   </SubcategoryControl>
                 );
               })}
             </div>
+            <button type="button" className="gs-category-view-products gs-subcategory-view-products" onClick={revealCategoryProducts}>
+              {currentLang === 'en' ? 'View products' : currentLang === 'ru' ? 'Смотреть товары' : 'პროდუქტების ნახვა'} <ArrowUpRight size={16} aria-hidden="true"/>
+            </button>
           </div>
         )}
         {/* 🌟 Premium Category Cards Grid with Uploaded Photos */}
@@ -1130,7 +1137,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={(luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName)} priority={categoryIndex<2}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={(luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName)} priority={categoryIndex<2 && sectionOrder[0]==='categories'}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
@@ -1157,7 +1164,7 @@ export default function StoreView({
     filters: <>
 
       {/* Filters & Sorting */}
-      <div id="gs-video-catalog-anchor" data-luxury-compact-filters={luxuryCompactFilters ? "true" : undefined} data-chroma-filters={chromaHero ? "true" : undefined} data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+      <div id="gs-video-catalog-anchor" tabIndex={-1} data-luxury-compact-filters={luxuryCompactFilters ? "true" : undefined} data-chroma-filters={chromaHero ? "true" : undefined} data-visual-editor-target="filters" {...sectionGeometryProps('filters',videoElementStyle('filters'))} className="gs-filter-panel gs-catalog-controls bg-[#0e0e12] border border-amber-500/20 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
         {mobileFilterSheet && <button ref={filterTriggerRef} type="button" className="gs-chroma-filter-trigger" aria-haspopup="dialog" aria-controls="gs-chroma-filter-sheet" aria-expanded={filterSheetOpen} onClick={()=>{const dialog=filterDialogRef.current;if(dialog&&!dialog.open){dialog.showModal();setFilterSheetOpen(true);}}}><SlidersHorizontal size={18} aria-hidden="true"/>{filterLabels[0]}{hasActiveCatalogFilters&&<span aria-hidden="true" className="gs-chroma-filter-active"/>}</button>}
         {luxuryArtworkEnabled && !fastShopping && <form className="gs-luxury-inline-search" role="search" onSubmit={event=>{event.preventDefault();event.currentTarget.closest('.geostore-storefront')?.querySelector('#gs-catalog-products')?.scrollIntoView({block:'start',behavior:'auto'});}}><label><SlidersHorizontal size={17} aria-hidden="true"/><input type="search" value={searchQuery||''} onChange={event=>setSearchQuery?.(event.target.value)} aria-label={currentLang==='en'?'Search products':currentLang==='ru'?'Поиск товаров':'პროდუქტის ძებნა'} placeholder={currentLang==='en'?'Search products, brands or styles…':currentLang==='ru'?'Поиск товаров…':'მოძებნე პროდუქტი…'}/></label><button type="submit">{currentLang==='en'?'Search':currentLang==='ru'?'Поиск':'ძებნა'}</button></form>}
         <FilterContainer {...(mobileFilterSheet?{ref:filterDialogRef,id:'gs-chroma-filter-sheet',className:'gs-chroma-filter-sheet','aria-labelledby':'gs-chroma-filter-title',onClose:()=>{setFilterSheetOpen(false);filterTriggerRef.current?.focus({preventScroll:true});}}:luxuryCompactFilters?{className:'gs-luxury-filter-disclosure'}:{})}>
@@ -1251,7 +1258,7 @@ export default function StoreView({
 
       {/* Products Grid */}
       {processedProducts.length === 0 ? (
-        <div id="gs-catalog-products" data-chroma-empty={chromaHero ? "true" : undefined} data-gs-empty-kind={emptyCatalogKind} {...sectionGeometryProps('products')} className="gs-empty-products gs-catalog-recovery text-center bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
+        <div id="gs-catalog-products" tabIndex={-1} data-chroma-empty={chromaHero ? "true" : undefined} data-gs-empty-kind={emptyCatalogKind} {...sectionGeometryProps('products')} className="gs-empty-products gs-catalog-recovery text-center bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
           <div className="gs-catalog-recovery-content" role="status" aria-live="polite">
             <span className="gs-catalog-recovery-icon" aria-hidden="true">{emptyCatalogKind==='price'?<SlidersHorizontal size={22}/>:emptyCatalogKind==='unverified'?<Timer size={22}/>:<ShoppingBag size={22}/>}</span>
             <p className="gs-empty-products-title font-bold">{emptyCatalogTitle}</p>
@@ -1266,7 +1273,7 @@ export default function StoreView({
         </div>
       ) : (
         <ProductShowcaseLayout {...(luxuryShowcase?{...sectionGeometryProps('products'),className:'gs-luxury-products-layout'}:{})}>
-        <div id="gs-catalog-products" {...sectionGeometryProps('products')} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
+        <div id="gs-catalog-products" tabIndex={-1} {...sectionGeometryProps('products')} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
           {editorialHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
           {paginatedProducts.map(prod => {
             const isWish = wishlist.some(w => w.id === prod.id);
