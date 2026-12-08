@@ -1143,7 +1143,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2} width={ultraHero&&!fastShopping?320:640}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
