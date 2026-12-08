@@ -11,9 +11,9 @@ test('ULTRA reference crop is a bounded local WebP and the committed binary is i
  assert.equal(b.length,5576);
  assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'127fff6d512ae8087b89be78c7f9049b571815bc');
 });
-test('ULTRA reference art appears only on default ULTRA hero and retains published campaigns',()=>{
+test('ULTRA fashion art appears only on default ULTRA hero and retains published campaigns',()=>{
  const v=read('src/components/StoreView.jsx');
- assert.ok(v.includes("import ultraHeroArtwork from '../assets/ultra3d/hero-reference.webp?url'"));
+ assert.ok(v.includes("import ultraHeroArtwork from '../assets/luxury3d/hero-models.webp?url'"));
  assert.ok(v.includes('ultraHero&&!heroCampaign&&<img'));
  assert.ok(v.includes('heroCampaign && <img'));
  assert.ok(v.includes('onError={event=>{event.currentTarget.hidden=true;}}'));

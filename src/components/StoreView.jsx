@@ -9,7 +9,7 @@ import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import {luxuryReferenceSectionOrder} from '../utils/luxury3dDesign.js';
 import {ultraReferenceSectionOrder, ultraCategoryPhoto, ultraDiscountPercent} from '../utils/ultra3dDesign.js';
 import { luxuryHeroImage, luxuryCategoryImage, luxuryCollectionImage } from '../utils/luxury3dAssets.js';
-import ultraHeroArtwork from '../assets/ultra3d/hero-reference.webp?url';
+import ultraHeroArtwork from '../assets/luxury3d/hero-models.webp?url';
 import { validateImageFile } from '../utils/imageSafety';
 import { getPaginationItems } from '../utils/pagination.js';
 import {productPath,categoryPath,findPublishedRouteProduct,resolveCatalogueCategory,shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
@@ -412,6 +412,7 @@ export default function StoreView({
     const isShoe = isShoesProductCategory(selectedProduct?.category) ||
       isShoesProductCategory(selectedProduct?.name);
 
+    if (isShoe && ultraHero) return; // Height does not establish shoe size.
     if (isShoe) {
       if (h < 165) rec = '39';
       else if (h < 172) rec = '40';
@@ -431,6 +432,7 @@ export default function StoreView({
       : getAvailableProductSizes(selectedProduct);
     if (!available.length) return;
     if (!available.includes(rec)) {
+      if (ultraHero) { setSmartRecommendedSize(''); return; }
       rec = available[0];
     }
 
@@ -668,6 +670,8 @@ export default function StoreView({
         ? getAvailableSizeColorSizes(selectedProduct, selectedColor)
         : getAvailableProductSizes(selectedProduct))
     : [];
+  const ultraShoeDetail=ultraHero&&Boolean(selectedProduct)&&(isShoesProductCategory(selectedProduct.category)||isShoesProductCategory(selectedProduct.name));
+  const fitNote=({ka:'ზომები ბრენდის მიხედვით განსხვავდება. შეამოწმე კონკრეტული პროდუქტის ზომები; ზოგადი ცხრილი ზუსტ მორგებას არ უზრუნველყოფს.',en:'Sizes vary by brand. Check the product-specific measurements; a general guide does not guarantee fit.',ru:'Размеры зависят от бренда. Проверьте мерки конкретного товара; общая таблица не гарантирует посадку.'})[currentLang];
   const currentBasePrice = selectedSizeColorVariant?.priceGEL ?? selectedCustomVariant?.priceGEL ?? selectedProduct?.priceGEL ?? 0;
   const currentAvailableStock = !selectedProduct
     ? 0
@@ -732,13 +736,13 @@ export default function StoreView({
     </section>
   );
   const ultraServicesAtHero=ultraHero&&sectionOrder.includes('hero')&&sectionOrder.includes('banners')&&siteSettings?.visualDesign?.sections?.hero!==false&&siteSettings?.visualDesign?.sections?.banners!==false;
-  const ultraCopy=({ka:['შეიძინე საუკეთესო ერთ სივრცეში','აღმოაჩინე ჩვენი კოლექციები და ახალი შეთავაზებები','ყიდვა ახლა'],en:['Shop the best in one place','Explore our collections and latest offers','Shop now'],ru:['Лучшие покупки в одном месте','Откройте наши коллекции и новые предложения','К покупкам']})[currentLang]||['შეიძინე საუკეთესო ერთ სივრცეში','აღმოაჩინე ჩვენი კოლექციები და ახალი შეთავაზებები','ყიდვა ახლა'];
+  const ultraCopy=({ka:['შეიძინე საუკეთესო ერთ სივრცეში','ტანსაცმელი · ფეხსაცმელი · აქსესუარები','ყიდვა ახლა'],en:['Shop the best in one place','Clothing · Footwear · Accessories','Shop now'],ru:['Лучшие покупки в одном месте','Одежда · Обувь · Аксессуары','К покупкам']})[currentLang]||['შეიძინე საუკეთესო ერთ სივრცეში','ტანსაცმელი · ფეხსაცმელი · აქსესუარები','ყიდვა ახლა'];
   const sectionGroups = {
     hero: <>
       
       {/* GEOSTORE FASHION EDITORIAL HERO */}
       <section data-visual-editor-target="hero" {...sectionGeometryProps('hero',videoElementStyle('hero'))} className="gs-fashion-hero gs-editorial-hero" data-ultra-hero={ultraHero?'true':undefined} data-ultra-campaign={ultraHero&&heroCampaign?'true':undefined} data-ultra-art={ultraHero&&!heroCampaign?'true':undefined} data-luxury-hero={luxuryArtworkEnabled ? 'true' : undefined} data-signature-hero={editorialHero ? "true" : undefined} data-chroma-hero={chromaHero ? "true" : undefined} aria-label="GEOSTORE fashion collection">
-        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || (ultraHero?'GEOSTORE ULTRA 3D promotional illustration':'Fashion editorial collection')}>{ultraHero&&!heroCampaign&&<img key="ultra-reference" src={ultraHeroArtwork} width={400} height={203} alt="" decoding="async" loading={sectionOrder[0]==='hero'?'eager':'lazy'} fetchPriority={!visualEditorViewport&&sectionOrder[0]==='hero'&&!selectedProduct?'high':'auto'} className="gs-ultra-hero-art" onError={event=>{event.currentTarget.hidden=true;}}/>}{!heroCampaign && luxuryArtworkEnabled && !siteSettings?.visualDesign?.hero?.imageUrl && luxuryHeroImage && <img src={luxuryHeroImage} alt="" className="gs-luxury-hero-art" decoding="async" loading={sectionOrder[0]==='hero'?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true;}}/>}{heroCampaign && <img key={heroCampaign.image} src={heroCampaign.image} alt="" loading={(chromaHero || luxuryArtworkEnabled || ultraHero) && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'} fetchPriority={(chromaHero || luxuryArtworkEnabled) && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'} decoding="async" className="gs-signature-campaign-image" onError={event=>{event.currentTarget.hidden=true;}} />}</div>
+        <div data-visual-editor-target="hero.image" style={videoElementStyle('hero.image')} className="gs-fashion-hero__image gs-editorial-hero-image" role="img" aria-label={heroCampaign?.title || (ultraHero?'GEOSTORE ULTRA 3D promotional illustration':'Fashion editorial collection')}>{ultraHero&&!heroCampaign&&<img key="ultra-fashion" src={ultraHeroArtwork} alt="" decoding="async" loading={sectionOrder[0]==='hero'?'eager':'lazy'} fetchPriority={!visualEditorViewport&&sectionOrder[0]==='hero'&&!selectedProduct?'high':'auto'} className="gs-ultra-hero-art" onError={event=>{event.currentTarget.hidden=true;}}/>}{!heroCampaign && luxuryArtworkEnabled && !siteSettings?.visualDesign?.hero?.imageUrl && luxuryHeroImage && <img src={luxuryHeroImage} alt="" className="gs-luxury-hero-art" decoding="async" loading={sectionOrder[0]==='hero'?'eager':'lazy'} onError={event=>{event.currentTarget.hidden=true;}}/>}{heroCampaign && <img key={heroCampaign.image} src={heroCampaign.image} alt="" loading={(chromaHero || luxuryArtworkEnabled || ultraHero) && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'} fetchPriority={(chromaHero || luxuryArtworkEnabled) && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'} decoding="async" className="gs-signature-campaign-image" onError={event=>{event.currentTarget.hidden=true;}} />}</div>
         <div className="gs-fashion-hero__content gs-editorial-hero-content">
           <span className="gs-fashion-eyebrow">{ultraHero?'GEOSTORE ULTRA 3D':(visualCopy.heroEyebrow || 'GEOSTORE / NEW SEASON')}</span>
           {(!editorialHero || visualCopy.heroKicker) && <p className="gs-fashion-kicker">{visualCopy.heroKicker || storeText.styleKicker}</p>}
@@ -1426,7 +1430,7 @@ export default function StoreView({
         <button type="button" className="ml-3 underline font-bold" onClick={()=>selectCatalogueCategory('ყველა')}>{storeText.fullCollection}</button>
       </div>}
       {selectedProduct && (
-        <div data-chroma-detail={chromaHero ? "true" : undefined} className="gs-product-modal fixed inset-0 z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto animate-in fade-in duration-300">
+        <div data-ultra-detail={ultraHero?'true':undefined} data-chroma-detail={chromaHero ? "true" : undefined} className="gs-product-modal fixed inset-0 z-[9999] flex items-center justify-center p-2 sm:p-6 overflow-y-auto animate-in fade-in duration-300">
           
           <div ref={productDialogRef} role="dialog" aria-modal="true" aria-labelledby="gs-product-name" className={`gs-product-dialog relative w-full max-w-5xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[92dvh]${purchaseUnavailableReason ? ' gs-product-dialog--purchase-unavailable' : ''}`}>
             
@@ -1548,16 +1552,17 @@ export default function StoreView({
                       <div className="gs-video-size-heading flex justify-between items-center flex-wrap gap-2">
                         <span className="text-slate-300 font-bold">{storeText.sizePrompt} <b className="text-amber-400">{selectedSize}</b></span>
                         <div className="gs-video-size-tools flex items-center gap-2">
-                          <button type="button" onClick={() => setIsSmartSizeModalOpen(true)} className="text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-[11px] cursor-pointer hover:bg-amber-500/20 transition shadow">
+                          {!ultraShoeDetail&&<button type="button" onClick={() => setIsSmartSizeModalOpen(true)} className="text-amber-300 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 text-[11px] cursor-pointer hover:bg-amber-500/20 transition shadow">
                             <Calculator className="w-3.5 h-3.5 text-amber-400" /> {storeText.smartSize}
-                          </button>
+                          </button>}
                           <button type="button" onClick={() => setIsSizeGuideOpen(true)} className="text-slate-400 hover:text-white font-bold flex items-center gap-1 text-[11px] underline cursor-pointer">
                             <Ruler className="w-3.5 h-3.5" /> {storeText.sizeGuide}
                           </button>
                         </div>
                       </div>
 
-                      {smartRecommendedSize && (
+                      {ultraHero&&<p className="gs-ultra-fit-note">{fitNote||'ზომები ბრენდის მიხედვით განსხვავდება.'}</p>}
+                      {smartRecommendedSize && !ultraShoeDetail && (
                         <div className="bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-2xl text-amber-300 text-[11px] font-bold flex items-center gap-2 animate-in fade-in">
                           <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
                           <span>{storeText.recommendedSize} <b className="text-white underline">{smartRecommendedSize}</b></span>
@@ -1828,7 +1833,7 @@ export default function StoreView({
 
       {/* 🌟 ჭკვიანი ზომის შერჩევის მოდალი */}
       {isSmartSizeModalOpen && (
-        <div data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4 animate-in fade-in">
+        <div data-ultra-size={ultraHero?'true':undefined} data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4 animate-in fade-in">
           <form onSubmit={handleCalculateSmartSize} className="gs-size-modal-panel p-6 sm:p-7 max-w-md w-full space-y-5 text-xs relative">
             <button type="button" aria-label={storeText.close} onClick={() => setIsSmartSizeModalOpen(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-base cursor-pointer p-1">✕</button>
             
@@ -1839,6 +1844,7 @@ export default function StoreView({
               <div>
                 <h3 className="font-black text-sm text-white">{storeText.smartSize}</h3>
                 <p className="text-[11px] text-slate-400">{storeText.enterMeasurements}</p>
+                {ultraHero&&<p className="gs-ultra-fit-note">{fitNote}</p>}
               </div>
             </div>
 
@@ -1879,7 +1885,7 @@ export default function StoreView({
 
       {/* 📏 ზომების გიდის მოდალი */}
       {isSizeGuideOpen && (
-        <div data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4">
+        <div data-ultra-size={ultraHero?'true':undefined} data-chroma-size={chromaHero ? "true" : undefined} className="gs-size-modal fixed inset-0 z-[10000] flex items-center justify-center p-4">
           <div className="gs-size-modal-panel p-6 sm:p-7 max-w-md w-full space-y-5 text-xs relative">
             <button type="button" aria-label={storeText.close} onClick={() => setIsSizeGuideOpen(false)} className="absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-base cursor-pointer p-1">✕</button>
             
@@ -1889,11 +1895,12 @@ export default function StoreView({
               </div>
               <div>
                 <h3 className="font-black text-sm text-white">{storeText.sizeChart}</h3>
-                <p className="text-[11px] text-slate-400">{storeText.clothingSizes}</p>
+                <p className="text-[11px] text-slate-400">{ultraShoeDetail?({ka:'ფეხსაცმლის ზომები',en:'Footwear sizes',ru:'Размеры обуви'}[currentLang]||'ფეხსაცმლის ზომები'):storeText.clothingSizes}</p>
               </div>
             </div>
 
-            <div className="space-y-4">
+            {ultraHero&&<p className="gs-ultra-fit-note">{fitNote}</p>}
+            {ultraShoeDetail?<div className="gs-ultra-shoe-guide"><p>{storeText.sizePrompt}</p><div className="gs-ultra-size-list">{availableSizesForSelectedColor.map(size=><span key={size}>{size}</span>)}</div><p>{({ka:'შეადარე ფეხის სიგრძე მწარმოებლის ზომების ცხრილს. ამ პროდუქტის ზუსტი სანტიმეტრები მითითებული არ არის.',en:'Compare foot length with the manufacturer’s size chart. Exact measurements are not provided in this guide.',ru:'Сравните длину стопы с таблицей производителя. Точные мерки в этом справочнике не указаны.'})[currentLang]}</p></div>:<div className="space-y-4">
               <div>
                 <span className="text-amber-400 font-bold block mb-2">👕 {storeText.clothingSizes}:</span>
                 <table className="w-full text-center border-collapse text-xs">
@@ -1913,7 +1920,7 @@ export default function StoreView({
                   </tbody>
                 </table>
               </div>
-            </div>
+            </div>}
 
             <button 
               onClick={() => setIsSizeGuideOpen(false)}

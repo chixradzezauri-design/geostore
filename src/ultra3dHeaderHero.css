@@ -200,3 +200,6 @@
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] h1{
   text-shadow:0 2px 16px #080612dd!important;
 }
+
+/* Fashion direction: retain the dark violet framing and use a local fashion editorial asset. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] .gs-fashion-hero__image::before{content:""!important;display:block!important;z-index:1!important;pointer-events:none;opacity:.65!important;}
