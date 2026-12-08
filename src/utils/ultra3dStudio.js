@@ -51,7 +51,8 @@ export function ultraStudioVariables(raw,device){
  if(v.palette){const p=ULTRA_PALETTES[v.palette];Object.assign(out,{'--ultra-bg':p.canvas,'--ultra-violet':p.accent,'--ultra-panel':'linear-gradient(145deg,'+p.surface+','+p.canvas+')','--ultra-cta':'linear-gradient(145deg,'+p.button+','+p.canvas+')','--gs-canvas':p.canvas,'--gs-surface':p.surface,'--gs-accent':p.accent,'--gs-button-bg':p.button});}
  const map={heroHeight:['--gs-hero-height','px'],heroTitleSize:['--u-hero-title','px'],imagePosition:['--u-art-position','% center'],categoryColumns:['--u-cat-cols',''],productColumns:['--u-product-cols',''],cardRadius:['--u-studio-radius','px']};
  for(const [key,[css,unit]] of Object.entries(map))if(Object.hasOwn(v,key))out[css]=String(v[key])+unit;
- if(Object.hasOwn(v,'shadow'))out['--ultra-shadow']='inset 0 1px 1px #ffffff24,0 6px 20px rgba(8,6,18,'+(v.shadow/100)+')';
+ if(v.palette){const p=ULTRA_PALETTES[v.palette];Object.assign(out,{'--u-polish-surface':out['--ultra-panel'],'--u-polish-media':'radial-gradient(ellipse at 50% 15%, '+p.surface+', '+p.canvas+' 85%)','--u-polish-button':'linear-gradient(145deg,'+p.button+', '+p.canvas+')','--u-polish-edge':p.accent});}
+ if(Object.hasOwn(v,'shadow')){out['--ultra-shadow']='inset 0 1px 1px #ffffff24,0 6px 20px rgba(8,6,18,'+(v.shadow/100)+')';out['--u-polish-depth']=out['--ultra-shadow'];}
  if(v.fontFamily)out['--ultra-heading']=({manrope:"Manrope, 'Noto Sans Georgian', system-ui, sans-serif",georgia:"Georgia, 'Noto Sans Georgian', serif",arial:"Arial, 'Noto Sans Georgian', sans-serif"})[v.fontFamily];
  return out;
 }
