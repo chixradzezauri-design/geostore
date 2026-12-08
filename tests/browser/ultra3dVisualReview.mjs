@@ -43,6 +43,7 @@ async function review(browser,engine,width){
    if(/\/rest\/v1\/(?:orders|expenses)(?:\/|$)/.test(path)||path==='/rest/v1/rpc/has_staff_permission')privateReads.push(path);
    if(req.method()==='GET'&&path==='/rest/v1/storefront_config'){
     const data=chromaPublishedPurchaseFixture();
+    data[0].published_config.siteSettings.shoppingMode={enabled:true};
     data[0].published_config.siteSettings.visualDesign={ultra3d2026:true,luxury3d2026:true,chroma2026:true,signature2026:true,theme:{canvas:'#ff0000'},hero:{imageUrl:'https://example.invalid/legacy.webp'},sectionGeometry:{hero:{maxWidth:50}},...(width===390?{ultraStudio:{mobile:{heroTitleSize:30,productColumns:2,categoryColumns:3}}}:{})};
     return reply(200,data);
    }
@@ -60,6 +61,7 @@ async function review(browser,engine,width){
   await page.waitForFunction(()=>{const img=document.querySelector('.gs-ultra-hero-art');return img?.complete&&img.naturalWidth>0;});
   // The shopping mode switch must not revert to the white legacy surface.
   const modeSurface=root.locator('.gs-shopping-mode-switch');
+  await modeSurface.waitFor({state:'visible',timeout:10000});
   const modeColors=await modeSurface.evaluate(el=>({surface:getComputedStyle(el).backgroundColor,active:getComputedStyle(el.querySelector('[aria-pressed="true"]')).color}));
   assert.equal(modeColors.surface,'rgb(29, 26, 41)','Mode switch theme surface '+prefix);
   assert.equal(modeColors.active,'rgb(255, 255, 255)','Active mode text contrast '+prefix);
