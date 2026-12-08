@@ -163,3 +163,40 @@
   [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]){--u-service-cols:2;--u-hero-content:84%;}
 }
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .gs-site-header[data-ultra-header] .gs-brand-caption{font-size:8px!important;}
+
+/* Stage 3: the owner-provided reference crop is editorial art, never catalogue inventory.
+   The image itself includes its golden ring; do not duplicate it with the CSS placeholder. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store {
+  --u-art-position:50% 46%;
+  --u-art-gradient:linear-gradient(90deg,#12121e 0%,#12121ef5 30%,#151423aa 41%,#18162624 57%,transparent 75%);
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] {
+  --u-art-position:25% top;
+  --u-art-gradient:linear-gradient(90deg,#12121ef7 0%,#12121edb 24%,#15142380 45%,transparent 74%),linear-gradient(0deg,#12121ef0,transparent 45%);
+}
+@media(max-width:640px){
+  [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]){
+    --u-art-position:25% top;
+    --u-art-gradient:linear-gradient(90deg,#12121ef7 0%,#12121edb 24%,#15142380 45%,transparent 74%),linear-gradient(0deg,#12121ef0,transparent 45%);
+  }
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] .gs-fashion-hero__image{
+  background:#171624!important;overflow:hidden!important;z-index:0!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] .gs-fashion-hero__image::before{
+  content:none!important;display:none!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] .gs-fashion-hero__image::after{
+  content:none!important;display:none!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] .gs-ultra-hero-art{
+  display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none!important;
+  object-fit:cover;object-position:var(--u-art-position);filter:none!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] .gs-ultra-hero-art[hidden]{display:none!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"]::after{
+  background:var(--u-art-gradient)!important;z-index:1!important;pointer-events:none!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-art="true"] h1{
+  text-shadow:0 2px 16px #080612dd!important;
+}

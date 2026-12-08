@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {buildStorefrontVisualStyle} from '../src/utils/storefrontVisualDesign.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('ULTRA reference crop is a bounded local WebP and the committed binary is intact',()=>{
+ const b=readFileSync(new URL('../src/assets/ultra3d/hero-reference.webp',import.meta.url));
+ assert.equal(b.toString('ascii',0,4),'RIFF');
+ assert.equal(b.toString('ascii',8,12),'WEBP');
+ assert.equal(b.length,5576);
+ assert.equal(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),'127fff6d512ae8087b89be78c7f9049b571815bc');
+});
+test('ULTRA reference art appears only on default ULTRA hero and retains published campaigns',()=>{
+ const v=read('src/components/StoreView.jsx');
+ assert.ok(v.includes("import ultraHeroArtwork from '../assets/ultra3d/hero-reference.webp?url'"));
+ assert.ok(v.includes('ultraHero&&!heroCampaign&&<img'));
+ assert.ok(v.includes('heroCampaign && <img'));
+ assert.ok(v.includes('onError={event=>{event.currentTarget.hidden=true;}}'));
+ const css=read('src/ultra3dHeaderHero.css');
+ assert.ok(css.includes('object-position:var(--u-art-position)'));
+ assert.ok(css.includes('.gs-ultra-hero-art[hidden]{display:none!important;}'));
+ assert.ok(css.includes('data-gs-storefront-viewport="mobile"'));
+});
+test('ULTRA does not inherit the previous hero image; exiting restores its URL',()=>{
+ const d={hero:{imageUrl:'https://example.com/legacy.webp'}};
+ assert.equal(buildStorefrontVisualStyle(d,'desktop')['--gs-hero-image'],'url("https://example.com/legacy.webp")');
+ assert.equal(buildStorefrontVisualStyle({...d,ultra3d2026:true},'desktop')['--gs-hero-image'],undefined);
+});

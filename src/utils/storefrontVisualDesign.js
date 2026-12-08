@@ -499,7 +499,7 @@ export function buildStorefrontVisualStyle(rawDesign, requestedViewport) {
     '--gs-show-products': sections.products ? 'grid' : 'none'
   };
 
-  if (hero.imageUrl) style['--gs-hero-image'] = 'url("' + hero.imageUrl + '")';
+  if (hero.imageUrl && design.ultra3d2026 !== true) style['--gs-hero-image'] = 'url("' + hero.imageUrl + '")';
   getStorefrontSectionOrder(design,viewport).forEach((id, index) => {
     style['--gs-order-' + id] = String(index + 1);
   });

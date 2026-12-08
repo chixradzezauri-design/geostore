@@ -77,7 +77,7 @@ export default function StorefrontDesignTemplates({design,disabled,onChange}){
     <TemplateThumbnail colors={['#11111e','#202031','#aa78f5','#f6f3fc']}/>
     <p className="text-sm font-bold text-white">GEOSTORE ULTRA 3D</p>
     {activeRenderer==='ultra'&&<span className="gs-template-active">აქტიური მონახაზი</span>}
-    <p className="text-xs leading-relaxed">მუქი იისფერი 3D დიზაინი. ცალკე რეჟიმი: ძველი ფერები, ინდივიდუალური სტილები და ზომები ინახება. პირველი ეტაპი — დიზაინის საფუძველი.</p>
+    <p className="text-xs leading-relaxed">მუქი იისფერი 3D დიზაინი. ცალკე რეჟიმი: ძველი ფერები, ინდივიდუალური სტილები და ზომები ინახება. ეტალონის ბანერი და განახლებული ჰედერი. დიზაინი ჯერ დამუშავების პროცესშია.</p>
     <button type="button" className={button} aria-pressed={activeRenderer==='ultra'} disabled={disabled} onClick={()=>commit(setUltra3dDraft(design,activeRenderer!=='ultra'),activeRenderer==='ultra'?'წინა დიზაინი დაბრუნებულია მონახაზში.':'ULTRA 3D არჩეულია მონახაზში.')}>{activeRenderer==='ultra'?'წინა დიზაინზე დაბრუნება':'ULTRA 3D-ის გამოყენება'}</button>
     <p className="text-xs">მონახაზი არ ნიშნავს საიტზე გამოქვეყნებას.</p>
   </div>
