@@ -26,3 +26,11 @@ export function ultraDiscountPercent(oldPrice,currentPrice){
  if(!Number.isFinite(old)||!Number.isFinite(current)||old<=0||current<=0||current>=old)return 0;
  return Math.max(0,Math.min(99,Math.floor((old-current)/old*100+1e-9)));
 }
+
+// Default art may also fail (unsupported AVIF or broken network response).
+// Walk the unique candidates at most once; after exhaustion the caller hides the image.
+export function nextUltraHeroFallback(ownerUrl,defaultUrl,localWebp,attempt){
+ if(!Number.isSafeInteger(attempt)||attempt<1)return null;
+ const sources=[...new Set([ownerUrl,defaultUrl,localWebp].filter(v=>typeof v==='string'&&v.trim()))];
+ return sources[attempt]||null;
+}

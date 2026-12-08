@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {nextUltraHeroFallback} from '../src/utils/ultra3dDesign.js';
 import {buildStorefrontVisualStyle} from '../src/utils/storefrontVisualDesign.js';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('ULTRA reference crop is a bounded local WebP and the committed binary is intact',()=>{
@@ -38,4 +39,19 @@ test('ULTRA generated fashion artwork matches verified local AVIF and preserves 
  const css=read('src/ultra3dHeaderHero.css');
  assert.ok(css.includes('--u-art-position:25% top'));
  assert.ok(css.includes('var(--u-generated-gradient)'));
+});
+
+test('ULTRA hero fallbacks are bounded, unique and never skip local WebP after a failed owner URL',()=>{
+ const owner='https://example.com/owner.webp',avif='/hero.avif',webp='/hero.webp';
+ assert.equal(nextUltraHeroFallback(owner,avif,webp,1),avif);
+ assert.equal(nextUltraHeroFallback(owner,avif,webp,2),webp);
+ assert.equal(nextUltraHeroFallback(owner,avif,webp,3),null);
+ assert.equal(nextUltraHeroFallback('',avif,webp,1),webp);
+ assert.equal(nextUltraHeroFallback('',avif,webp,2),null);
+ assert.equal(nextUltraHeroFallback(avif,avif,webp,1),webp);
+ assert.equal(nextUltraHeroFallback(owner,avif,webp,0),null);
+ assert.equal(nextUltraHeroFallback(owner,avif,webp,NaN),null);
+ const v=read('src/components/StoreView.jsx');
+ assert.ok(v.includes('nextUltraHeroFallback(ultraSettings.heroImageUrl,ultraHeroArtwork,ultraHeroFallback,attempt)'));
+ assert.ok(v.includes('if(next)img.src=next;else img.hidden=true;'));
 });
