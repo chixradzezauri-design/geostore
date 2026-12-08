@@ -19,3 +19,10 @@ export function ultraReferenceSectionOrder(order,design,shoppingMode='legacy'){
 export function ultraCategoryPhoto(category,localFallback=''){
  return category?.image||category?.img||localFallback||'';
 }
+
+// Conservative percentage from real positive prices; no claim for invalid prices.
+export function ultraDiscountPercent(oldPrice,currentPrice){
+ const old=Number(oldPrice),current=Number(currentPrice);
+ if(!Number.isFinite(old)||!Number.isFinite(current)||old<=0||current<=0||current>=old)return 0;
+ return Math.max(0,Math.min(99,Math.floor((old-current)/old*100+1e-9)));
+}

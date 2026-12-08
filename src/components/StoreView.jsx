@@ -7,7 +7,7 @@ import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFla
 import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signatureHero.js';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import {luxuryReferenceSectionOrder} from '../utils/luxury3dDesign.js';
-import {ultraReferenceSectionOrder, ultraCategoryPhoto} from '../utils/ultra3dDesign.js';
+import {ultraReferenceSectionOrder, ultraCategoryPhoto, ultraDiscountPercent} from '../utils/ultra3dDesign.js';
 import { luxuryHeroImage, luxuryCategoryImage, luxuryCollectionImage } from '../utils/luxury3dAssets.js';
 import ultraHeroArtwork from '../assets/ultra3d/hero-reference.webp?url';
 import { validateImageFile } from '../utils/imageSafety';
@@ -805,11 +805,11 @@ export default function StoreView({
           <div className="gs-video-flash-heading flex flex-col md:flex-row items-center justify-between gap-4 border-b border-amber-500/20 pb-5">
             <div className="flex items-center gap-3">
               <div className="gs-video-flash-icon bg-amber-400 p-3 rounded-2xl text-slate-950">
-                <Timer className="w-6 h-6" />
+                {ultraHero?<Zap className="w-6 h-6" aria-hidden="true"/>:<Timer className="w-6 h-6" />}
               </div>
               <div>
                 <h3 data-visual-editor-target="flashSale.title" style={videoElementStyle('flashSale.title')} id="gs-flash-sale-title" className="text-base sm:text-lg font-black text-white flex items-center gap-2 flex-wrap">
-                  {visualCopy.flashSaleTitle || '⚡ FLASH SALE'} <span data-visual-editor-target="flashSale.badge" style={videoElementStyle('flashSale.badge')} className="text-amber-400 text-[10px] sm:text-xs bg-amber-500/10 px-2.5 py-1 rounded-xl border border-amber-500/30">{visualCopy.flashSaleBadge || storeText.limitedOffer}</span>
+                  {ultraHero?({ka:'საუკეთესო შეთავაზებები',en:'Best offers',ru:'Лучшие предложения'}[currentLang]||'პოპულარული შეთავაზებები'):(visualCopy.flashSaleTitle || '⚡ FLASH SALE')} <span data-visual-editor-target="flashSale.badge" style={videoElementStyle('flashSale.badge')} className="text-amber-400 text-[10px] sm:text-xs bg-amber-500/10 px-2.5 py-1 rounded-xl border border-amber-500/30">{visualCopy.flashSaleBadge || storeText.limitedOffer}</span>
                 </h3>
                 <p data-visual-editor-target="flashSale.description" style={videoElementStyle('flashSale.description')} className="text-slate-400 text-xs">{visualCopy.flashSaleSubtitle || storeText.hurryDiscount}</p>
                 {flashSaleEndAt !== null && (
@@ -840,7 +840,7 @@ export default function StoreView({
 
           {flashCharacter&&<React.Suspense fallback={null}><CharacterContextCard scenario={flashCharacter} lang={currentLang}/></React.Suspense>}
           {flashBannerAppearance.placement!=="above"&&flashBannerNode}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 gs-ultra-offers-grid">
             {flashSaleProducts.map(prod => {
               const originalPrice = Number(prod.oldPriceGEL);
               const salePrice = Number(prod.priceGEL);
@@ -856,8 +856,9 @@ export default function StoreView({
                 <div key={`flash-${prod.id}`} data-visual-editor-target="flashSale.card" style={videoElementStyle('flashSale.card')} className="gs-flash-sale-card group bg-[#060608] border border-amber-500/20 rounded-3xl p-4 flex flex-col justify-between hover:border-amber-400 transition-all shadow-xl">
                   <button type="button" onClick={event => handleOpenProduct(prod, event.currentTarget)} aria-label={`${storeText.viewDetails}: ${prod.name}`} className="gs-flash-sale-media relative bg-[#0d0d12] rounded-2xl p-4 h-40 sm:h-44 w-full flex items-center justify-center cursor-pointer overflow-hidden">
                     {prod.image ? <img data-visual-editor-target="flashSale.image" style={videoElementStyle('flashSale.image')} src={prod.image} alt="" loading="lazy" decoding="async" className="gs-video-flash-image h-full object-contain group-hover:scale-110 transition-transform duration-500" /> : <div className="flex flex-col items-center justify-center gap-2 text-amber-400/70"><ImageIcon className="w-8 h-8" /><span className="text-[10px] font-black tracking-[0.2em]">GEOSTORE</span></div>}
-                    <span data-visual-editor-target="flashSale.discount" style={videoElementStyle('flashSale.discount')} className="gs-flash-sale-discount absolute top-3 left-3 bg-rose-500 text-white px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase">SALE −{discountPercent}%</span>
+                    <span data-visual-editor-target="flashSale.discount" style={videoElementStyle('flashSale.discount')} className="gs-flash-sale-discount absolute top-3 left-3 bg-rose-500 text-white px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase">{ultraHero?(hasCustomProductVariants(prod)||!ultraDiscountPercent(originalPrice,salePrice)?storeText.discount:`−${ultraDiscountPercent(originalPrice,salePrice)}%`):<>SALE −{discountPercent}%</>}</span>
                   </button>
+                  {ultraHero&&<button type="button" className="gs-ultra-offer-wishlist" onClick={()=>toggleWishlist(prod)} aria-label={`${storeText.wishlistTitle}: ${prod.name}`} aria-pressed={wishlist.some(w=>w.id===prod.id)}><Heart aria-hidden="true" size={18} fill={wishlist.some(w=>w.id===prod.id)?"currentColor":"none"}/></button>}
                   <div className="gs-video-flash-copy py-3 space-y-1.5">
                     <h4 className="gs-flash-sale-product-name font-black text-white text-xs hover:text-amber-300">{catalogueNavigation&&productPath(prod.id)?<a href={productPath(prod.id)} className="gs-flash-sale-title-action" onClick={event=>{if(!shouldHandleCatalogueClick(event))return;event.preventDefault();handleOpenProduct(prod,event.currentTarget);}} aria-label={`${storeText.viewDetails}: ${prod.name}`}>{prod.name}</a>:<button type="button" className="gs-flash-sale-title-action" onClick={event => handleOpenProduct(prod, event.currentTarget)} aria-label={`${storeText.viewDetails}: ${prod.name}`}>{prod.name}</button>}</h4>
                     <div className="flex items-baseline gap-2">
@@ -1254,7 +1255,7 @@ export default function StoreView({
 
       {/* Products Grid */}
       {processedProducts.length === 0 ? (
-        <div id="gs-catalog-products" tabIndex={-1} data-chroma-empty={chromaHero ? "true" : undefined} data-gs-empty-kind={emptyCatalogKind} {...sectionGeometryProps('products')} className="gs-empty-products gs-catalog-recovery text-center bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
+        <div id="gs-catalog-products" tabIndex={-1} data-ultra-empty={ultraHero?"true":undefined} data-chroma-empty={chromaHero ? "true" : undefined} data-gs-empty-kind={emptyCatalogKind} {...sectionGeometryProps('products')} className="gs-empty-products gs-catalog-recovery text-center bg-[#0e0e12] border border-amber-500/20 rounded-[2.5rem]">
           <div className="gs-catalog-recovery-content" role="status" aria-live="polite">
             <span className="gs-catalog-recovery-icon" aria-hidden="true">{emptyCatalogKind==='price'?<SlidersHorizontal size={22}/>:emptyCatalogKind==='unverified'?<Timer size={22}/>:<ShoppingBag size={22}/>}</span>
             <p className="gs-empty-products-title font-bold">{emptyCatalogTitle}</p>
@@ -1269,7 +1270,7 @@ export default function StoreView({
         </div>
       ) : (
         <ProductShowcaseLayout {...(luxuryShowcase?{...sectionGeometryProps('products'),className:'gs-luxury-products-layout'}:{})}>
-        <div id="gs-catalog-products" tabIndex={-1} {...sectionGeometryProps('products')} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
+        <div id="gs-catalog-products" tabIndex={-1} {...sectionGeometryProps('products')} data-ultra-products={ultraHero?"true":undefined} data-signature-products={editorialHero ? "true" : undefined} data-chroma-products={chromaHero ? "true" : undefined} className={`gs-catalog-product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7${paginatedProducts.length === 1 ? " gs-catalog-product-grid--single" : ""}`}>
           {editorialHero && <h2 className="gs-signature-products-heading">{currentLang === 'en' ? 'Products' : currentLang === 'ru' ? 'Товары' : 'პროდუქტები'} <span>{processedProducts.length}</span></h2>}
           {paginatedProducts.map(prod => {
             const isWish = wishlist.some(w => w.id === prod.id);
@@ -1325,7 +1326,7 @@ export default function StoreView({
 
                   <div className="gs-catalog-product-badges absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-1.5 z-10">
                     {!hasCustomProductVariants(prod) && Number(prod.oldPriceGEL) > Number(prod.priceGEL) && (
-                      <span className="gs-catalog-sale-badge bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow">{storeText.discount}</span>
+                      <span className="gs-catalog-sale-badge bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 sm:px-3 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow">{ultraHero&&ultraDiscountPercent(prod.oldPriceGEL,prod.priceGEL)?`−${ultraDiscountPercent(prod.oldPriceGEL,prod.priceGEL)}%`:storeText.discount}</span>
                     )}
                     {tagsArray.slice(0, 2).map((tag, idx) => (
                       <span key={idx} className="gs-catalog-tag-badge bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2.5 sm:px-3 py-1 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-wider shadow">{tag}</span>
@@ -1376,7 +1377,7 @@ export default function StoreView({
       )}
 
       {processedProducts.length > 0 && totalProductPages > 1 && (
-        <div data-chroma-pagination={chromaHero ? "true" : undefined} {...sectionGeometryProps('products',{},true)} className="gs-storefront-pagination flex flex-col sm:flex-row items-center justify-between gap-3 mt-7 pt-5 border-t border-amber-500/20">
+        <div data-ultra-pagination={ultraHero?"true":undefined} data-chroma-pagination={chromaHero ? "true" : undefined} {...sectionGeometryProps('products',{},true)} className="gs-storefront-pagination flex flex-col sm:flex-row items-center justify-between gap-3 mt-7 pt-5 border-t border-amber-500/20">
           <p className="text-[11px] text-slate-400 text-center sm:text-left">
             {paginationLabels.showing} {(safeProductPage - 1) * PRODUCTS_PER_PAGE + 1}–{Math.min(safeProductPage * PRODUCTS_PER_PAGE, processedProducts.length)} {paginationLabels.of} {processedProducts.length} {paginationLabels.products}
           </p>
