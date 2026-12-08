@@ -3715,7 +3715,3 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls {grid-template-columns:minmax(0,1fr) !important;}
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls > label:first-child {grid-column:auto;}
 }
-
-/* Keep the whole native summary a single activation surface, including its decorative icon and hint. */
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary > span,
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary::after {pointer-events:none!important;}
