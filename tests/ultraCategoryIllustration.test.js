@@ -37,3 +37,13 @@ test('storefront uses existing owner artwork before local fallback and scopes ne
  assert.match(csp,/img-src[^;]*data:/);
  assert.equal(config.images.dangerouslyAllowSVG,false);
 });
+
+test('fallback electronics images depict distinct devices and child accessories use a backpack',()=>{
+ const devices=['ტელევიზორები','სმარტფონები','ლეპტოპები'].map(name=>ultraCategoryIllustration({name}));
+ assert.equal(new Set(devices).size,3);
+ assert.ok(devices.every(s=>s.startsWith('data:image/svg+xml,')&&s.length<6500));
+ const bag=ultraCategoryIllustration({name:'ქალი'},'აქსესუარები');
+ const pack=ultraCategoryIllustration({name:'ბავშვი'},'აქსესუარები');
+ assert.ok(decodeURIComponent(pack).includes('M91 74V60'));
+ assert.notEqual(bag,pack);
+});
