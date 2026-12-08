@@ -745,7 +745,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               await operationsSummary.click();
               await operations.locator(':scope > .admin-reference-operations-body').waitFor({state:'hidden',timeout:5000});
               assert.equal(await operations.evaluate(el=>el.open),false,'Operations close without losing access');
-              if(targetWidth===390){
+              if(targetWidth===390||targetWidth===1920){
                 await operationsSummary.focus();await operationsSummary.press('Enter');
                 await operations.locator(':scope > .admin-reference-operations-body').waitFor({state:'visible',timeout:5000});
                 assert.ok(await operations.evaluate(el=>el.open),'Keyboard opens operations');
