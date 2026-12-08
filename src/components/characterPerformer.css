@@ -121,3 +121,38 @@
 @media(prefers-reduced-motion:reduce) {
  .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-track {animation:none!important;transition:none!important;}
 }
+
+
+/* ULTRA silent performance: a grounded, lit stage without additional hit
+   targets or content shifts beyond the existing bounded mobile stage. */
+[data-gs-storefront-theme="ultra-3d"] .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-model{
+ filter:drop-shadow(0 2px 1px #0a0714aa) drop-shadow(0 7px 5px #0a071477);
+}
+[data-gs-storefront-theme="ultra-3d"] .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-model::after{
+ bottom:0;left:13%;right:13%;height:9%;
+ background:radial-gradient(ellipse,#090612aa 0%,#15102366 38%,transparent 74%);
+}
+[data-gs-storefront-theme="ultra-3d"] .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-track:is([data-performance-action="rope"],[data-performance-action="swing"]) .gs-character-performer-model::after{opacity:.15}
+[data-gs-storefront-theme="ultra-3d"] .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-rope{
+ background:repeating-linear-gradient(33deg,#674936 0 2px,#d4aa79 2px 4px,#9c7854 4px 6px);
+ box-shadow:inset 1px 0 1px #ffe3bc88,1px 0 2px #0a071466;
+}
+@media(max-width:767px) and (min-height:481px){
+ [data-gs-storefront-theme="ultra-3d"] .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview){
+  --gs-performance-size:min(var(--gs-performance-mobile-size,124px),38cqw,126px);
+  height:clamp(115px,36vw,158px);
+  background:radial-gradient(ellipse at 50% 100%,#aa78f515,transparent 72%);
+ }
+}
+@media(prefers-reduced-motion:no-preference){
+ .gs-character-performer-track:is([data-performance-action="walk"],[data-performance-action="run"],[data-performance-action="sneak"]) .gs-character-art .gs-character-leg-left{
+  transform-origin:61px 140px;animation:gs-performer-vector-step .42s ease-in-out infinite alternate;
+ }
+ .gs-character-performer-track:is([data-performance-action="walk"],[data-performance-action="run"],[data-performance-action="sneak"]) .gs-character-art .gs-character-leg-right{
+  transform-origin:98px 140px;animation:gs-performer-vector-step .42s ease-in-out infinite alternate-reverse;
+ }
+}
+@keyframes gs-performer-vector-step{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-4px) rotate(7deg)}}
+/* Stop the vector gait as soon as the phase ends, and keep all decorative
+   layers below overlays even if the theme is changed mid-performance. */
+.geostore-shell:has(.gs-checkout-dialog,.gs-commerce-dialog--account,.gs-order-tracker-dialog,.gs-ai-dialog,.gs-support-panel) .gs-character-performer:not(.gs-character-performer-preview){visibility:hidden!important}
