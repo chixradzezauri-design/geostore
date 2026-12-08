@@ -705,7 +705,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               const operations=shell.locator('details.admin-reference-operations');
               assert.equal(await operations.count(),1,'One native operations disclosure');
               assert.equal(await operations.evaluate(el=>el.open),false,'Reference dashboard has no duplicated operational cards by default');
-              await operations.locator('summary').click();
+              const operationsSummary=operations.locator(':scope > summary');
+              await operationsSummary.click();
+              await operations.locator(':scope > .admin-reference-operations-body').waitFor({state:'visible',timeout:5000}).catch(async error=>{
+                const state=await operations.evaluate(el=>({open:el.open,summary:el.querySelector('summary')?.getBoundingClientRect().toJSON(),active:document.activeElement?.outerHTML.slice(0,180)}));
+                await capture(page,'operations-disclosure-failure',targetWidth);
+                throw new Error(engine+' '+targetWidth+'px: operational disclosure did not open '+JSON.stringify(state)+'; '+error.message);
+              });
               assert.ok(await operations.evaluate(el=>el.open),'Operational controls accessible through disclosure');
               const overviewIssues = await shell.locator('.admin-command-center').evaluate(node => {
                 const cards = [...node.querySelectorAll('.admin-command-kpi')];
@@ -736,8 +742,17 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               const toneBorders=await shell.locator('.admin-command-kpi[data-admin-kpi-tone]').evaluateAll(cards=>cards.map(card=>{const s=getComputedStyle(card);return {tone:card.dataset.adminKpiTone,color:s.borderTopColor,width:parseFloat(s.borderTopWidth)};}));
               assert.deepEqual(toneBorders.map(x=>x.color),['rgb(20, 89, 74)','rgb(117, 67, 0)','rgb(156, 37, 56)','rgb(37, 75, 138)'],'KPI semantic borders survive card border-color shorthand');
               assert.ok(toneBorders.every(x=>x.width>=3),'All four KPI semantic border accents remain visible');
-              await operations.locator('summary').click();
+              await operationsSummary.click();
+              await operations.locator(':scope > .admin-reference-operations-body').waitFor({state:'hidden',timeout:5000});
               assert.equal(await operations.evaluate(el=>el.open),false,'Operations close without losing access');
+              if(targetWidth===390){
+                await operationsSummary.focus();await operationsSummary.press('Enter');
+                await operations.locator(':scope > .admin-reference-operations-body').waitFor({state:'visible',timeout:5000});
+                assert.ok(await operations.evaluate(el=>el.open),'Keyboard opens operations');
+                await operationsSummary.press('Space');
+                await operations.locator(':scope > .admin-reference-operations-body').waitFor({state:'hidden',timeout:5000});
+                assert.equal(await operations.evaluate(el=>el.open),false,'Keyboard closes operations');
+              }
             }
             if(targetWidth<1024){
               const chrome=await shell.evaluate(root=>{
