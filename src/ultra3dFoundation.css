@@ -10,7 +10,7 @@
   --ultra-panel:linear-gradient(145deg,#383349 0%,#242335 38%,#1a1a28 100%);
   --ultra-cta:linear-gradient(140deg,#a66ef5,#7041c9 55%,#5c30ae);
   --ultra-shadow:inset 0 1px 1px #ffffff24,0 6px 20px #08061266;
-  --ultra-heading:'Manrope','Noto Sans Georgian',system-ui,sans-serif;
+  --ultra-heading:'Manrope','Noto Sans Georgian','DejaVu Sans',system-ui,sans-serif;
 }
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store {
   background:radial-gradient(ellipse at 80% 0%,#34283f 0%,transparent 45%),linear-gradient(145deg,var(--ultra-bg),#1b1929 58%,var(--ultra-bg)) !important;
@@ -102,3 +102,9 @@
 @media (prefers-reduced-motion:reduce) {
   [data-gs-storefront-theme="ultra-3d"] :is(.gs-category-card,.gs-catalog-product-card,.gs-fashion-primary) {transition:none !important;animation:none !important;}
 }
+
+/* Isolated browser captures exposed missing remote-font fallbacks. Allow
+   synthetic weight only within ULTRA and keep the Studio heading choice. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store{font-synthesis:weight;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-site-header,.geostore-storefront,.geostore-site-footer,.gs-signature-mobile-nav){font-synthesis:weight;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront :is(h1,h2,h3,h4,.gs-signature-products-heading){font-family:var(--ultra-heading)!important;font-synthesis:weight!important;}

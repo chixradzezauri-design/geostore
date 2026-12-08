@@ -59,6 +59,11 @@ async function review(browser,engine,width){
   await hero.waitFor({state:'visible'});
   await page.waitForFunction(()=>{const img=document.querySelector('.gs-ultra-hero-art');return img?.complete&&img.naturalWidth>0;});
   await capture('top');await capture('storefront',true);
+  const brand=await root.locator('.gs-brand-name').evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);return {lines:new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size,whiteSpace:getComputedStyle(el).whiteSpace};});
+  assert.equal(brand.whiteSpace,'nowrap','Store name must not wrap');
+  assert.equal(brand.lines,1,'Single-line wordmark');
+  if(width<=640){const position=await hero.evaluate(el=>{const r=el.getBoundingClientRect(),c=el.querySelector('.gs-fashion-hero__content').getBoundingClientRect();return {bottom:r.bottom-c.bottom,top:c.top-r.top};});assert.ok(position.bottom>=-2&&position.bottom<=30,'Mobile hero copy must anchor to bottom');}
+  const numericBadges=await root.locator('.gs-catalog-sale-badge').evaluateAll(nodes=>nodes.filter(n=>/%/.test(n.textContent)).map(n=>getComputedStyle(n).whiteSpace));assert.ok(numericBadges.every(v=>v==='nowrap'),'Numeric badge must not break');
   // Require real pointer hit targets; a visually visible button can still be covered.
   const actions=await root.locator('.gs-signature-actions button').evaluateAll(nodes=>nodes.filter(n=>n.getClientRects().length).map(n=>{const r=n.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {label:n.getAttribute('aria-label')||n.textContent.trim(),left:r.left,right:r.right,width:r.width,hit:Boolean(hit&&n.contains(hit))};}));
   await writeFile(join(dir,prefix+'-header-actions.json'),JSON.stringify(actions,null,2));

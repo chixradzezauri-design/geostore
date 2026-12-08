@@ -57,3 +57,7 @@
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront [data-ultra-pagination] button{min-height:44px!important;border-color:#726281!important;color:#f6f3fc!important;white-space:normal!important;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront [data-ultra-pagination] button[aria-current="page"]{background:#6940bc!important;border-color:#b590f2!important;color:white!important;}
 @media(prefers-reduced-motion:reduce){[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront :is([data-ultra-products],[data-ultra-flash]) :is(img,button){transition:none!important;animation:none!important;}}
+
+/* Keep numeric discounts legible; the original label remains available. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-ultra-products] .gs-catalog-sale-badge,[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-flash-sale-section[data-ultra-flash][data-flash-discount-style="inherit"] .gs-flash-sale-discount{width:max-content!important;min-width:fit-content!important;max-width:100%!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-variant-numeric:tabular-nums;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-catalog-product-grid[data-ultra-products] .gs-catalog-product-badges{width:max-content!important;align-items:flex-start!important;}

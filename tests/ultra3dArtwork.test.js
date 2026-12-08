@@ -36,6 +36,6 @@ test('ULTRA generated fashion artwork matches verified local AVIF and preserves 
  const v=read('src/components/StoreView.jsx');
  for(const token of ['ultraSettings.heroImageUrl||ultraHeroArtwork','data-ultra-generated={ultraHero&&!heroCampaign&&!ultraSettings.heroImageUrl','ultraHeroFallback','fallbackAttempted','referrerPolicy="no-referrer"'])assert.ok(v.includes(token),token);
  const css=read('src/ultra3dHeaderHero.css');
- assert.ok(css.includes('--u-art-position:63% top'));
+ assert.ok(css.includes('--u-art-position:25% top'));
  assert.ok(css.includes('var(--u-generated-gradient)'));
 });
