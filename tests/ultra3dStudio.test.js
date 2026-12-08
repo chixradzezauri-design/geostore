@@ -22,3 +22,7 @@ test('ULTRA settings reject unsafe values and exclude content from templates',()
  assert.deepEqual(normalizeUltraStudio(safe,{presentationOnly:true}),{mobile:{heroHeight:620,categoryColumns:3,shadow:0}});
  assert.equal(ultraStudioVariables({ultra3d2026:false,ultraStudio:safe},'mobile')['--gs-hero-height'],undefined);
 });
+
+test('ULTRA copy allows typing Georgian multiword text without deleting trailing spaces',()=>{
+ const d={ultra3d2026:true};const first=patchUltraStudio(d,'mobile','heroTitle','ახალი ');assert.equal(first.ultraStudio.mobile.heroTitle,'ახალი ');assert.equal(patchUltraStudio(first,'mobile','heroTitle','ახალი კოლექცია').ultraStudio.mobile.heroTitle,'ახალი კოლექცია');
+});

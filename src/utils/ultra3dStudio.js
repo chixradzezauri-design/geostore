@@ -21,7 +21,7 @@ export function normalizeUltraStudio(raw,{presentationOnly=false}={}){
   }
   if(['manrope','georgia','arial'].includes(value.fontFamily))next.fontFamily=value.fontFamily;
   if(!presentationOnly){
-   for(const [k,max] of Object.entries(copyKeys))if(typeof value[k]==='string'&&value[k].trim())next[k]=value[k].trim().slice(0,max);
+   for(const [k,max] of Object.entries(copyKeys))if(typeof value[k]==='string'&&value[k].trim())next[k]=value[k].slice(0,max);
    if(typeof value.heroImageUrl==='string'&&value.heroImageUrl.length<=2048){
     try{const url=new URL(value.heroImageUrl.trim());if(url.protocol==='https:'&&!url.username&&!url.password)next.heroImageUrl=url.href;}catch{}
    }
