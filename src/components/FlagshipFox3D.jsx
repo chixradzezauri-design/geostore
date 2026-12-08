@@ -153,7 +153,7 @@ export default function FlagshipFox3D({characterId='fox',color,emotion='happy',b
             if(gl.getError()!==gl.NO_ERROR)throw Error('draw failed');
             if(firstFrame){firstFrame=false;setReady(true);}
           }
-          if(!motion.matches&&elapsed<(performerAction?Math.min(PREMIUM_MASCOT_MOTION_SECONDS,Math.max(.75,Number(performerDuration)||3)):PREMIUM_MASCOT_MOTION_SECONDS))frame=requestAnimationFrame(render);
+          if(!motion.matches&&elapsed<PREMIUM_MASCOT_MOTION_SECONDS&&(!performerAction||elapsed<Math.max(.75,Number(performerDuration)||3)))frame=requestAnimationFrame(render);
         }catch{fail();}
       };
       frame=requestAnimationFrame(render);
