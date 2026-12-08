@@ -40,6 +40,6 @@ test('ULTRA mobile stage and modal protection stay decorative, and WebGL is phas
  const renderer=readFileSync(new URL('../src/components/FlagshipFox3D.jsx',import.meta.url),'utf8');
  const mascot=readFileSync(new URL('../src/components/CharacterMascot.jsx',import.meta.url),'utf8');
  assert.ok(renderer.includes('motion.matches,performerDuration,performerDirection'));
- assert.ok(renderer.includes('elapsed<(performerAction?Math.min(PREMIUM_MASCOT_MOTION_SECONDS'));
+ assert.ok(renderer.includes('elapsed<PREMIUM_MASCOT_MOTION_SECONDS&&(!performerAction||elapsed<Math.max(.75,Number(performerDuration)||3))'));
  assert.ok(mascot.includes('performerDirection={(settings.side'));
 });
