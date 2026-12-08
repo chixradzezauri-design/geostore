@@ -132,3 +132,13 @@
  [data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-cart-layout[data-ultra-cart="true"] .gs-video-cart-item-details{grid-area:1/2!important;}
  [data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-cart-layout[data-ultra-cart="true"] .gs-cart-remove{grid-area:2/2!important;justify-self:end!important;padding:7px 12px!important;}
 }
+
+/* Real Chromium and WebKit captures revealed a light legacy form underneath
+   the dark checkout header. Set the canvas and its text together. */
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form{background:#211d2d!important;color:#f6efff!important;color-scheme:dark;}
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form label>span:first-child{color:#f2eafa!important;font-size:13px!important;line-height:1.5!important;}
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form label>span:first-child>span{color:#e2b8fa!important;}
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form :is(span,p).text-neutral-500{color:#d1c4e0!important;}
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form svg.text-neutral-400{color:#c5b3df!important;}
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form .gs-checkout-submit-area{background:#211d2d!important;color:#f6efff!important;}
+[data-gs-storefront-theme="ultra-3d"].gs-commerce-overlay--checkout .gs-checkout-dialog .gs-checkout-form :is(input,select):focus{background:#181624!important;border-color:#c2a0ed!important;}
