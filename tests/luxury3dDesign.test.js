@@ -156,6 +156,6 @@ test('Luxury reference composition changes only inherited order, never fast or c
 test('Luxury native disclosure is isolated to phone layout and retains exactly one price and sort form',async()=>{
  const {readFileSync}=await import('node:fs');
  const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
- for(const token of ["const luxuryCompactFilters = luxuryArtworkEnabled && !campaignPreviewOnly && (visualEditorViewport || shoppingMode !== 'fast') && (visualEditorViewport || liveSectionViewport) === 'mobile'", "mobileFilterSheet ? 'dialog' : luxuryCompactFilters ? 'details' : React.Fragment", 'className="gs-luxury-filter-summary"', 'aria-label={filterLabels[0]}', 'onClick={resetCatalogFilters}'])assert.ok(view.includes(token),token);
+ for(const token of ["const luxuryCompactFilters = luxuryArtworkEnabled && !campaignPreviewOnly && (visualEditorViewport || shoppingMode !== 'fast') && (visualEditorViewport || liveSectionViewport) === 'mobile'", "mobileFilterSheet ? 'dialog' : (luxuryCompactFilters||ultraCompactFilters) ? 'details' : React.Fragment", 'className="gs-luxury-filter-summary"', 'aria-label={filterLabels[0]}', 'onClick={resetCatalogFilters}'])assert.ok(view.includes(token),token);
  for(const token of ['value={minPrice}','value={maxPrice}','value={sortBy}'])assert.equal(view.split(token).length,2,token);
 });

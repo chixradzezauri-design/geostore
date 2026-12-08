@@ -118,7 +118,7 @@ export default function StoreView({
   const baseSectionOrder=shoppingSectionOrder(getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport), visualEditorViewport || campaignPreviewOnly ? 'legacy' : shoppingMode);
   const sectionOrder=ultraReferenceSectionOrder(luxuryReferenceSectionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode),siteSettings?.visualDesign,shoppingMode);
   const sectionGeometryProps=(id,base={},secondary=false)=>{
-    const props=buildStorefrontSectionGeometryProps(siteSettings?.visualDesign,id,visualEditorViewport||liveSectionViewport,{secondary});
+    const props=siteSettings?.visualDesign?.ultra3d2026===true?{style:{}}:buildStorefrontSectionGeometryProps(siteSettings?.visualDesign,id,visualEditorViewport||liveSectionViewport,{secondary});
     return {...props,style:{...base,...props.style}};
   };
 
