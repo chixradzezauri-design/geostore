@@ -46,6 +46,7 @@ import './ultra3dCategories.css'
 import './ultra3dProducts.css'
 import './ultra3dDetail.css'
 import './ultra3dCheckout.css'
+import './ultra3dAccount.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)

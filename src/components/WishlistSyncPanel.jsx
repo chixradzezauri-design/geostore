@@ -82,7 +82,7 @@ export default function WishlistSyncPanel({client,getScope,getLocalIds,importFav
   },120000);
   return ()=>window.clearInterval(timer);
  },[autoCompare,confirmation]);
- return <section className="rounded-xl border border-stone-200 bg-white p-4 text-stone-900 space-y-3">
+ return <section className="gs-wishlist-sync-panel rounded-xl border border-stone-200 bg-white p-4 text-stone-900 space-y-3">
  <h3 className="text-sm font-semibold">{t[0]}</h3><p className="text-xs">{extra[7]}</p>
  <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={()=>run('compare')} className="rounded-lg border px-3 py-2 text-xs">{t[1]}</button><button type="button" disabled={busy} onClick={()=>run('retry')} className="rounded-lg border px-3 py-2 text-xs">{t[7]}</button></div>
  <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={autoCompare} onChange={e=>setAutoCompare(e.target.checked)}/>{extra[0]}</label>

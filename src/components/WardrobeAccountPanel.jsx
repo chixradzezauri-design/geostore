@@ -58,7 +58,7 @@ export default function WardrobeAccountPanel({client,getScope,ownerId,lang='ka'}
  // The parent unmounts the wardrobe while auth resolves. Also hide any
  // rendered private data if the parent scope is temporarily invalid.
  if(current.current().authLoading||current.current().ownerId!==ownerId)return null;
- return <section className="rounded-xl border border-stone-200 bg-white p-4 text-stone-900 space-y-3">
+ return <section className="gs-wardrobe-sync-panel rounded-xl border border-stone-200 bg-white p-4 text-stone-900 space-y-3">
  <h3 className="text-sm font-semibold">{t[0]}</h3><p className="text-xs leading-5">{t[5]}</p>
  <button type="button" disabled={busy||writing} onClick={()=>run()} className="rounded-lg border px-3 py-2 text-xs">{t[1]}</button>
  {status==='unavailable'?<p role="status" className="text-xs text-amber-700">{t[4]}</p>:status&&<CustomerSyncStatus status={status} lang={lang}/>}
