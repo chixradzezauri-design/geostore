@@ -158,7 +158,18 @@ async function review(browser,engine,width){
   await root.locator('[data-ultra-detail] .gs-product-dialog').waitFor({state:'visible'});await capture('detail');
   await root.locator('.gs-modal-add-to-cart').click();await root.locator('.gs-product-dialog').waitFor({state:'detached'});
   await root.locator('.gs-signature-actions button').filter({has:page.locator('svg.lucide-shopping-cart')}).click();
-  await root.locator('.gs-cart-item').filter({hasText:'Stage46 Everyday Wallet'}).waitFor({state:'visible'});await capture('cart',true);
+  await root.locator('.gs-cart-item').filter({hasText:'Stage46 Everyday Wallet'}).waitFor({state:'visible'});
+  const cartGeometry=await root.locator('.gs-cart-item').evaluateAll(cards=>cards.map(card=>{
+   const rect=n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
+   return {card:rect(card),media:rect(card.querySelector('.gs-cart-item-media')),details:rect(card.querySelector('.gs-video-cart-item-details')),remove:rect(card.querySelector('.gs-cart-remove')),quantity:[...card.querySelectorAll('.gs-cart-quantity-controls button')].map(rect)};
+  }));
+  for(const g of cartGeometry){
+   assert.ok(g.quantity.every(b=>b.width>=43&&b.height>=43),'Cart quantity targets '+prefix);
+   assert.ok(g.remove.width>=43&&g.remove.height>=43,'Cart remove target '+prefix);
+   if(width<=640){assert.ok(Math.abs(g.media.top-g.details.top)<=3&&g.media.right<=g.details.left+1,'Cart media and details alignment '+prefix);assert.ok(g.remove.top>=g.details.bottom-1,'Cart remove overlaps details '+prefix);}
+  }
+  await writeFile(join(dir,prefix+'-cart-geometry.json'),JSON.stringify(cartGeometry,null,2));
+  await capture('cart',true);
   await root.locator('.gs-cart-checkout').click();await page.locator('.gs-checkout-dialog').waitFor({state:'visible'});
   assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');await capture('checkout');
   await page.locator('.gs-checkout-close').click();
