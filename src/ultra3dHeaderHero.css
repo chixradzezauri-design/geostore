@@ -238,3 +238,52 @@
  [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]) .geostore-storefront .gs-fashion-hero[data-ultra-generated="true"] .gs-fashion-hero__content{position:absolute!important;inset:auto auto 0 0!important;min-height:0!important;width:74%!important;max-width:74%!important;padding:14px 14px 20px!important;justify-content:flex-end!important;}
 }
 @media(max-width:359px){[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]) .gs-site-header[data-ultra-header] .gs-brand-name{font-size:12px!important;}}
+
+
+/* Video polish: premium dimensional framing, campaign controls and service tiles.
+   Do not replace published imagery, links, or Studio dimensions. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"]{
+ border-color:var(--u-polish-edge)!important;
+ box-shadow:var(--u-polish-depth)!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-fashion-hero__actions{gap:8px!important;flex-wrap:wrap!important;min-width:0;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-fashion-primary{
+ max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ border:1px solid #c4a4f4!important;background:var(--u-polish-button)!important;
+ box-shadow:inset 0 1px 1px #ffffff66,0 3px 0 #39205d,0 7px 16px #09071380!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-signature-hero-controls{
+ position:relative!important;inset:auto!important;transform:none!important;z-index:4!important;
+ display:flex!important;flex-wrap:wrap!important;justify-content:center!important;align-self:center!important;
+ width:max-content!important;max-width:calc(100% - 16px)!important;margin:8px auto 12px!important;
+ gap:0!important;padding:2px!important;border:1px solid #88759e!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#463b59,#252034)!important;
+ box-shadow:inset 0 1px 0 #fff3,0 3px 8px #08061288!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-signature-hero-controls button{
+ width:44px!important;min-width:44px!important;min-height:44px!important;color:#f8f1ff!important;
+ padding:4px!important;background:transparent!important;box-shadow:none!important;border-radius:10px!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-signature-hero-dot span{width:8px!important;height:8px!important;background:#8b7ca3!important;border:1px solid #c0add9!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-signature-hero-dot[aria-pressed="true"] span{background:#f0d8ff!important;box-shadow:0 0 8px #bb8affaa!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] .gs-signature-hero-controls button:focus-visible{outline:2px solid #e0c4ff!important;outline-offset:-3px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"]:has(.gs-signature-hero-controls){display:flex!important;flex-direction:column!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"]:has(.gs-signature-hero-controls) .gs-fashion-hero__content{
+ position:relative!important;inset:auto!important;min-height:0!important;height:auto!important;flex:1 0 auto!important;
+ padding-bottom:12px!important;justify-content:flex-end!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-published-banners .gs-signature-banner-card{
+ border:1px solid #82708f!important;border-radius:var(--u-studio-radius,16px)!important;
+ background:var(--u-polish-surface)!important;
+ box-shadow:inset 0 1px 1px #fff3,0 4px 0 #100d1b,0 10px 18px #09071366!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-published-banners .gs-signature-banner-shade{background:linear-gradient(90deg,#171321f5,#171321ad 55%,#17132135)!important;pointer-events:none!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-published-banners .gs-signature-banner-copy :is(h2,p){color:#f9f4ff!important;letter-spacing:0!important;overflow-wrap:anywhere!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-published-banners .gs-signature-banner-copy>span{color:#eddaff!important;letter-spacing:0!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-signature-service-strip .gs-signature-service-link{
+ background:linear-gradient(150deg,#443951,#292538 58%,#211d2e)!important;
+ border-color:#766784!important;box-shadow:inset 0 1px 0 #fff3,0 3px 0 #151120,0 6px 10px #08061244!important;
+}
+@media(prefers-reduced-motion:reduce){
+ [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-fashion-hero[data-ultra-hero="true"] :is(.gs-fashion-primary,.gs-signature-hero-controls button),[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-shopping-mode="fast"]) .geostore-storefront .gs-published-banners .gs-signature-banner-card{animation:none!important;transition:none!important;transform:none!important;}
+}

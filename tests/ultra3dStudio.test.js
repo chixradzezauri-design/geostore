@@ -26,3 +26,18 @@ test('ULTRA settings reject unsafe values and exclude content from templates',()
 test('ULTRA copy allows typing Georgian multiword text without deleting trailing spaces',()=>{
  const d={ultra3d2026:true};const first=patchUltraStudio(d,'mobile','heroTitle','ახალი ');assert.equal(first.ultraStudio.mobile.heroTitle,'ახალი ');assert.equal(patchUltraStudio(first,'mobile','heroTitle','ახალი კოლექცია').ultraStudio.mobile.heroTitle,'ახალი კოლექცია');
 });
+
+
+test('shared polish follows per-device palette and shadow without affecting other themes',()=>{
+ const design={ultra3d2026:true,ultraStudio:{mobile:{palette:'midnight',shadow:0,cardRadius:22},desktop:{palette:'plum',shadow:75}}};
+ const mobile=ultraStudioVariables(design,'mobile'),desktop=ultraStudioVariables(design,'desktop');
+ assert.equal(mobile['--u-polish-surface'],mobile['--ultra-panel']);
+ assert.equal(mobile['--u-polish-edge'],'#a7c7ff');
+ assert.equal(desktop['--u-polish-edge'],'#d3a0e9');
+ assert.equal(mobile['--u-polish-depth'],mobile['--ultra-shadow']);
+ assert.match(mobile['--u-polish-depth'],/rgba\(8,6,18,0\)/);
+ assert.match(desktop['--u-polish-depth'],/rgba\(8,6,18,0\.75\)/);
+ assert.equal(mobile['--u-studio-radius'],'22px');
+ assert.deepEqual(ultraStudioVariables({...design,ultra3d2026:false},'mobile'),{});
+ assert.deepEqual(ultraStudioVariables(design,'tablet'),{});
+});

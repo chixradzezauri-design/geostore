@@ -37,3 +37,10 @@ test('long subcategory labels do not stretch neighbouring short tiles',()=>{
  assert.match(phase,/gs-subcategory-name \{\s*color:#392a20!important;font-size:12px!important;/);
  assert.ok(!phase.includes('align-items:stretch!important'));
 });
+
+test('ULTRA uses bounded 320px thumbnails without changing other themes or upload URLs',()=>{
+ assert.ok(view.includes('width={ultraHero&&!fastShopping?320:640}'));
+ assert.equal(config.git.deploymentEnabled['design/ultra-video-polish-dec08'],false);
+ assert.notEqual(config.git.deploymentEnabled.main,false);
+ assert.equal(config.images.dangerouslyAllowSVG,false);
+});

@@ -8,6 +8,7 @@ import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signat
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import {luxuryReferenceSectionOrder} from '../utils/luxury3dDesign.js';
 import {ultraReferenceSectionOrder, ultraCategoryPhoto, ultraDiscountPercent, nextUltraHeroFallback} from '../utils/ultra3dDesign.js';
+import {ultraCategoryIllustration} from '../utils/ultraCategoryIllustration.js';
 import { luxuryHeroImage, luxuryCategoryImage, luxuryCollectionImage } from '../utils/luxury3dAssets.js';
 import ultraHeroArtwork from '../assets/ultra3d/hero-fashion.avif?url';
 import ultraHeroFallback from '../assets/luxury3d/hero-models.webp?url';
@@ -1049,6 +1050,8 @@ export default function StoreView({
             <div className="gs-home-subcategory-grid">
               {getSubCategories(visibleCategoryParentId).map(sub => {
                 const subCount = getCategoryProductCount(sub.name, true);
+                const subArt = ultraHero&&!fastShopping ? ultraCategoryIllustration(sub,selectedCategory) : '';
+                const subPhoto = sub.image||sub.img||subArt;
                 const isSubSel = selectedSubCategory === sub.name;
                 const SubcategoryControl=catalogueNavigation&&categoryPath(sub.name)?'a':'button';
                 return (
@@ -1062,7 +1065,7 @@ export default function StoreView({
                     onClick={event=>{if(SubcategoryControl==='a'){if(!shouldHandleCatalogueClick(event))return;event.preventDefault();}selectCatalogueCategory(selectedCategory,sub.name,visibleCategoryParentId);}}
                     className={`gs-subcategory-chip gs-home-subcategory-tile px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer border flex items-center gap-2 ${isSubSel ? 'bg-amber-400 text-slate-950 border-amber-400 shadow-lg' : 'bg-[#141418] text-slate-300 border-amber-500/20 hover:text-white'}`}
                   >
-                    <span className="gs-home-subcategory-image"><FolderTree className="gs-home-subcategory-placeholder" size={24} aria-hidden="true"/>{sub.image||sub.img?<CategoryCardPhoto key={sub.image||sub.img} src={sub.image||sub.img} width={320} className="gs-home-subcategory-photo"/>:null}</span>
+                    <span className="gs-home-subcategory-image"><FolderTree className="gs-home-subcategory-placeholder" size={24} aria-hidden="true"/>{subPhoto?<CategoryCardPhoto key={subPhoto} src={subPhoto} fallback={subArt} width={320} className="gs-home-subcategory-photo"/>:null}</span>
                     <span className="gs-subcategory-name">{categoryDisplayName(sub)}</span>
                     <span className={`gs-subcategory-count text-[10px] px-2 py-0.5 rounded-lg ${isSubSel ? 'bg-slate-950 text-amber-400' : 'bg-slate-900 text-amber-400'}`}>{subCount}</span>
                   </SubcategoryControl>
@@ -1107,7 +1110,7 @@ export default function StoreView({
           {(mainCategories.length > 0 ? mainCategories : (categories || []).map(c => typeof c === 'object' ? c : { id: c, name: c })).map((cat,categoryIndex) => {
             const catName = cat.name;
             const catId = cat.id || catName;
-            const catImage = ultraHero ? ultraCategoryPhoto(cat,luxuryCategoryImage(catName)) : (cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)); // Admin-uploaded image takes priority
+            const catImage = ultraHero ? ultraCategoryPhoto(cat,luxuryCategoryImage(catName)) || (!fastShopping?ultraCategoryIllustration(cat):'') : (cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)); // Admin-uploaded image takes priority
             const subCats = getSubCategories(catId);
             const isSelected = selectedCategory === catName;
             const isOpen = visibleCategoryParentId!=null && String(visibleCategoryParentId) === String(catId);
@@ -1140,7 +1143,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?luxuryCategoryImage(catName):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2} width={ultraHero&&!fastShopping?320:640}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>

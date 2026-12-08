@@ -2,13 +2,14 @@ import {mascotLimb,premiumMascotPose} from './mascot3DGeometry.js';
 import {drawPremiumMascotEye} from './mascot3DModels.js';
 // Higher-detail original plush geometry, exclusively for silent performances.
 // No downloaded models, textures or changes to customer avatars.
-export function performerModelPose(id,time,behavior,action,reduced=false,duration=3){
+export function performerModelPose(id,time,behavior,action,reduced=false,duration=3,direction=1){
  const pose=premiumMascotPose(id,time,behavior,reduced);
  const grip=action==='rope'||action==='swing';
  if(reduced)return {...pose,grip};
  const d=Math.max(.75,Math.min(3,Number(duration)||3));
  const t=Math.max(0,Math.min(1,(Number.isFinite(time)?time:0)/d));
- const envelope=Math.sin(Math.PI*t);
+ const envelope=Math.sin(Math.PI*t)**2;
+ const facing=direction<0?-1:1;
  if(grip)return {...pose,yaw:0,lean:0,lift:0,grip:true,step:Math.sin(t*Math.PI*2)*.22*envelope};
  // Complete a bounded gait cycle with eased starts and stops.
  if(['walk','run','sneak'].includes(action)){
@@ -16,7 +17,7 @@ export function performerModelPose(id,time,behavior,action,reduced=false,duratio
   const gait=t*Math.PI*2*(running?4:sneaking?2:3);
   const stride=Math.sin(gait)*envelope*(running?.82:sneaking?.30:.56);
   const bounce=(1-Math.cos(gait*2))*.5*envelope;
-  return {...pose,step:stride,lean:(running?.13:sneaking?.08:.04)*envelope,head:.035*Math.sin(gait)*envelope,breath:bounce*(running?.05:.025),grip:false};
+  return {...pose,step:stride,yaw:facing*(running?.52:sneaking?.40:.46)*envelope,lean:-facing*(running?.13:sneaking?.08:.04)*envelope,head:.035*Math.sin(gait)*envelope,breath:bounce*(running?.05:.025),lift:bounce*(running?.075:.035),wave:0,tail:Math.sin(gait)*.12*envelope,locomotion:true,grip:false};
  }
  if(action==='spin')return {...pose,yaw:2*Math.PI*t,lean:.08*envelope,grip:false};
  if(action==='flip')return {...pose,yaw:.35*envelope,step:.45*envelope,wave:.3*envelope,grip:false};
@@ -28,7 +29,7 @@ export function drawPerformerPlush(id,draw,base,pose,{emotion='happy',blink=fals
  const santa=id==='santa',festive=santa||season==='winter';
  const cream=[.98,.91,.76],ivory=[.99,.97,.92],dark=[.12,.065,.045],black=[.038,.032,.032],pink=[.88,.39,.41],gold=[.96,.67,.17],iris=[.31,.21,.11];
  const boot=base.map(v=>Math.max(.045,v*.45));
- const {step=0,wave=0,tail=0,breath=0,head=0,grip=false}=pose;
+ const {step=0,wave=0,tail=0,breath=0,head=0,grip=false,locomotion=false}=pose;
  const part=(center,scale,tint=base,tilt=0,gloss=.09,fur=1)=>draw(center,scale,tint,tilt,gloss,fur);
  // Rear silhouette, rounded torso, layered belly and soft neck.
  if(!santa){part([-.70,-.57,-.31],[.31,.68,.31],base,-.78+tail);part([-.99,-.17,-.32],[.26,.30,.28],cream,-.78+tail);}
@@ -36,15 +37,17 @@ export function drawPerformerPlush(id,draw,base,pose,{emotion='happy',blink=fals
  part([0,-.49+breath,.35],[.38,.48,.18],cream,0,.06,1);
  part([0,-.06+breath,.04],[.40,.27,.37]);
  for(const sign of [-1,1]){
-  const y=-1.12+sign*step*.10;
-  part([sign*.29,y,.05],[.25,.29,.29],base,sign*step*.17);
-  part([sign*.30,y-.10,.21],[.25,.18,.35],boot,sign*step*.14,.16,santa?0:1);
-  part([sign*.30,y-.15,.35],[.22,.07,.19],cream,0,.12,0);
-  for(const toe of [-1,0,1])part([sign*.30+toe*.105,y-.16,.48],[.035,.022,.022],dark,0,.07,0);
+  const swing=sign*step;
+  const y=-1.12+(locomotion?Math.max(0,swing)*.15:swing*.10);
+  const z=locomotion?swing*.19:0;
+  part([sign*.29,y,.05+z*.5],[.25,.29,.29],base,swing*.17);
+  part([sign*.30,y-.10,.21+z],[.25,.18,.35],boot,swing*.14,.16,santa?0:1);
+  part([sign*.30,y-.15,.35+z],[.22,.07,.19],cream,0,.12,0);
+  for(const toe of [-1,0,1])part([sign*.30+toe*.105,y-.16,.48+z],[.035,.022,.022],dark,0,.07,0);
  }
  // A held rope pose raises a real limb and paw from its shoulder.
  const left=mascotLimb([-.46,-.12,.09],.69,-.48-step*.24);
- const right=mascotLimb([.46,-.12,.09],.74,grip?2.55:1.85+wave);
+ const right=mascotLimb([.46,-.12,.09],.74,grip?2.55:locomotion?.48-step*.42:1.85+wave);
  for(const limb of [left,right]){
   part(limb.center,[.19,.40,.20],base,limb.tilt);
   part(limb.tip,[.19,.20,.18],santa?base:cream,limb.tilt,.1,1);

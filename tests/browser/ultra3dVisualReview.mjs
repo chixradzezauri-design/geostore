@@ -86,6 +86,24 @@ async function review(browser,engine,width){
   assert.equal(layout.productColumns,width<=640?2:width<=1023?3:5);
   assert.equal(layout.categoryColumns,width<=640?3:width<=1023?4:8);
   if(width===390)assert.equal(layout.titleSize,'30px');
+  // Video regression: actual catalogue media controls must not overlap,
+  // purchase action stays within its card; carousel is tested when supplied.
+  const geometry=await root.locator('.gs-catalog-product-card').evaluateAll(cards=>cards.map(card=>{
+   const rect=n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+   const wish=card.querySelector('.gs-catalog-wishlist-toggle'),compare=card.querySelector('.gs-catalog-comparison-toggle'),cta=card.querySelector('.gs-catalog-product-cta');
+   return {card:rect(card),wish:rect(wish),compare:rect(compare),cta:rect(cta)};
+  }));
+  for(const g of geometry){
+   assert.ok(g.wish.width>=44&&g.wish.height>=44&&g.compare.width>=44&&g.compare.height>=44,'Catalogue touch targets '+prefix);
+   assert.ok(g.wish.bottom<=g.compare.top+1,'Catalogue media controls overlap '+prefix);
+   assert.ok(g.cta.height>=44&&g.cta.left>=g.card.left-1&&g.cta.right<=g.card.right+1,'Purchase action outside card '+prefix);
+  }
+  const carousel=hero.locator('.gs-signature-hero-controls');
+  if(await carousel.count()){
+   const bounds=await carousel.evaluate(el=>{const c=el.getBoundingClientRect(),content=el.parentElement.querySelector('.gs-fashion-hero__content').getBoundingClientRect();return {top:c.top,bottom:content.bottom,buttons:[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect().height)};});
+   assert.ok(bounds.top>=bounds.bottom-1&&bounds.buttons.every(h=>h>=44),'Hero controls overlap content '+prefix);
+  }
+
   if(width<=640){
    const nav=root.locator('.gs-signature-mobile-nav[data-ultra-nav]');
    await nav.waitFor({state:'visible'});assert.equal(await nav.locator('button').count(),4);

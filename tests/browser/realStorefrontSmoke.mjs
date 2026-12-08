@@ -65,7 +65,7 @@ try {
       assert.equal(response?.status(), 200, 'Homepage HTTP response');
       await page.locator('.gs-site-header').waitFor({ state: 'visible', timeout: 30000 });
       await page.locator('.geostore-storefront').waitFor({ state: 'visible', timeout: 30000 });
-      await page.locator('.gs-menu-toggle').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('.gs-menu-toggle, .gs-ultra-categories').filter({visible:true}).waitFor({ state: 'visible', timeout: 10000 });
       const before = await page.evaluate(() => ({
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
@@ -216,22 +216,22 @@ try {
       // price inputs live in a real native dialog, not an always-open panel.
       const filterSheet = page.locator('#gs-chroma-filter-sheet');
       const filterTrigger = page.locator('.gs-chroma-filter-trigger');
-      const luxuryDisclosure = page.locator('.gs-luxury-filter-disclosure');
-      const luxurySummary = luxuryDisclosure.locator('summary');
-      const closedLuxuryFilters = async () =>
-        await luxuryDisclosure.count() > 0 && await luxuryDisclosure.evaluate(node=>!node.open);
+      const nativeDisclosure = page.locator('.gs-luxury-filter-disclosure, .gs-ultra-filter-disclosure');
+      const nativeSummary = nativeDisclosure.locator('summary');
+      const closedNativeFilters = async () =>
+        await nativeDisclosure.count() > 0 && await nativeDisclosure.evaluate(node=>!node.open);
       const ensurePriceFilters = async () => {
-        // Luxury 3D uses native details; CHROMA uses native dialog.
+        // Luxury 3D and ULTRA use native details; CHROMA uses native dialog.
         // Legacy, desktop and fast-shopping variants may expose fields inline.
         const entry = priceMin.filter({visible:true})
           .or(filterTrigger.filter({visible:true}))
-          .or(luxurySummary.filter({visible:true})).first();
+          .or(nativeSummary.filter({visible:true})).first();
         await entry.waitFor({state:'visible',timeout:5000});
         if (await priceMin.isVisible()) return;
-        if (await luxurySummary.isVisible()) {
-          if (await closedLuxuryFilters()) await luxurySummary.click({timeout:5000});
+        if (await nativeSummary.isVisible()) {
+          if (await closedNativeFilters()) await nativeSummary.click({timeout:5000});
           await priceMin.waitFor({state:'visible',timeout:5000});
-          assert.equal(await luxuryDisclosure.evaluate(node=>node.open),true,'Luxury filters open in native disclosure');
+          assert.equal(await nativeDisclosure.evaluate(node=>node.open),true,'Luxury/ULTRA filters open in native disclosure');
         } else {
           await filterTrigger.waitFor({state:'visible',timeout:5000});
           await filterTrigger.click({timeout:5000});
@@ -247,7 +247,7 @@ try {
       } catch(error) {
         // Retry only when public settings actually switched to a closed filter surface.
         const closedModal = Boolean(await filterSheet.count()) && !(await filterSheet.isVisible());
-        if(await priceMin.isVisible() || (!closedModal && !(await closedLuxuryFilters())))throw error;
+        if(await priceMin.isVisible() || (!closedModal && !(await closedNativeFilters())))throw error;
         await ensurePriceFilters();
         await priceMin.fill('120',{timeout:5000});
         await priceMax.fill('20',{timeout:5000});
@@ -262,7 +262,7 @@ try {
        const beforeReset = await page.evaluate(() => ({
          theme: document.querySelector('.geostore-shell')?.getAttribute('data-gs-storefront-theme') || '',
          modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal')),
-         disclosure: document.querySelector('.gs-luxury-filter-disclosure')?.open ?? null
+         disclosure: document.querySelector('.gs-luxury-filter-disclosure, .gs-ultra-filter-disclosure')?.open ?? null
        }));
        try {
          await reset.filter({visible:true}).click({timeout:5000});
@@ -272,10 +272,10 @@ try {
          const afterReset = await page.evaluate(() => ({
            theme: document.querySelector('.geostore-shell')?.getAttribute('data-gs-storefront-theme') || '',
            modal: Boolean(document.querySelector('#gs-chroma-filter-sheet')?.matches(':modal')),
-           disclosure: document.querySelector('.gs-luxury-filter-disclosure')?.open ?? null
+           disclosure: document.querySelector('.gs-luxury-filter-disclosure, .gs-ultra-filter-disclosure')?.open ?? null
          }));
          const closedSheet = Boolean(await filterSheet.count()) && !(await filterSheet.isVisible()) && !(await priceMin.isVisible());
-         const closedDisclosure = !(await priceMin.isVisible()) && await closedLuxuryFilters();
+         const closedDisclosure = !(await priceMin.isVisible()) && await closedNativeFilters();
          if (!closedSheet && !closedDisclosure && beforeReset.theme === afterReset.theme && beforeReset.modal === afterReset.modal && beforeReset.disclosure === afterReset.disclosure) throw error;
          await ensurePriceFilters();
          assert.equal(await priceMin.inputValue(),'120','Late theme hydration preserves minimum');
@@ -299,14 +299,16 @@ try {
         await page.waitForFunction(()=>document.querySelector('.gs-chroma-filter-trigger')?.getAttribute('aria-expanded')==='false',null,{timeout:5000});
         assert.equal(await filterTrigger.getAttribute('aria-expanded'),'false','CHROMA filter sheet closes before opening menu');
       }
-      if(await luxuryDisclosure.count() && await luxuryDisclosure.evaluate(node=>node.open)){
-        await luxurySummary.click({timeout:5000});
+      if(await nativeDisclosure.count() && await nativeDisclosure.evaluate(node=>node.open)){
+        await nativeSummary.click({timeout:5000});
         await priceMin.waitFor({state:'hidden',timeout:5000});
-        assert.equal(await luxuryDisclosure.evaluate(node=>node.open),false,'Luxury filter disclosure closes before opening menu');
+        assert.equal(await nativeDisclosure.evaluate(node=>node.open),false,'Luxury/ULTRA filter disclosure closes before opening menu');
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 2,
         'No horizontal overflow after search/filter actions at ' + width + 'px');
-      const toggle = page.locator('.gs-menu-toggle');
+      const toggle = page.locator('.gs-menu-toggle').or(page.locator('.gs-ultra-categories')).filter({visible:true});
+      await toggle.waitFor({state:'visible',timeout:10000});
+      assert.equal(await toggle.count(),1,'Exactly one visible main menu opener at '+width+'px');
       await toggle.click();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'Menu opens at ' + width + 'px');
       await page.locator('#geostore-main-menu').waitFor({ state: 'visible' });
