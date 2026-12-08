@@ -16,6 +16,6 @@ test('fast cart action requires verified catalogue and retains the shared detail
   const view=readFileSync(new URL('../src/components/StoreView.jsx',import.meta.url),'utf8');
   assert.match(view,/fastShopping && catalogueNavigation && catalogueReady && !isClothingOrFootwear\(prod\) && canFastAddProduct\(prod\)/);
   assert.match(view,/fastAdd \? addToCart\(prod\) : handleOpenProduct\(prod, event.currentTarget\)/);
-  assert.match(view,/stockFilterActive = fastShopping && catalogueReady && stockOnly/);
+  assert.match(view,/stockFilterActive = stockFilterAvailable && catalogueReady && stockOnly/);
   assert.match(view,/setStockOnly\(false\)/);
 });

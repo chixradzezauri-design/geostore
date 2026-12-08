@@ -73,6 +73,7 @@ export default function Header({
   const searchId = useId();
   const headerRef = useRef(null);
   const menuToggleRef = useRef(null);
+  const menuOpenerRef = useRef(null);
   const searchInputRef = useRef(null);
   const restoreSearchFocus = useRef(false);
   const t = translations[currentLang] || translations.ka;
@@ -108,7 +109,9 @@ export default function Header({
       if (event.key === 'Escape') {
         closeMenu();
         // Return keyboard users to the control that opened the navigation.
-        menuToggleRef.current?.focus();
+        const opener=menuOpenerRef.current;
+        if(opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll:true});
+        else menuToggleRef.current?.focus({preventScroll:true});
       }
     };
     document.addEventListener('pointerdown', handlePointerDown);
@@ -249,7 +252,7 @@ export default function Header({
           type="button"
           ref={menuToggleRef}
           data-visual-editor-target="header.menu.toggle" style={visualStyle('header.menu.toggle')} className="gs-menu-toggle"
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={event => { menuOpenerRef.current=event.currentTarget; setMenuOpen(open => !open); }}
           aria-label={menuToggleLabel}
           aria-expanded={menuOpen}
           aria-controls="geostore-main-menu"
@@ -297,19 +300,19 @@ export default function Header({
 
           <section data-visual-editor-target="header.menu.section" style={visualStyle('header.menu.section')} className="gs-menu-section gs-video-menu-primary" aria-label={storeAccountLabel}>
             <p data-visual-editor-target="header.menu.sectionTitle" style={visualStyle('header.menu.sectionTitle')} className="gs-menu-section-title">{storeAccountLabel}</p>
-            <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('store')} onClick={() => goTo('store')}>
+            <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('store')} aria-current={activeTab === 'store' ? 'page' : undefined} onClick={() => goTo('store')}>
               <Store aria-hidden="true" /><span>{storeLabel}</span>
             </button>
-            <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('cart')} onClick={() => goTo('cart')}>
+            <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('cart')} aria-current={activeTab === 'cart' ? 'page' : undefined} onClick={() => goTo('cart')}>
               <ShoppingBag aria-hidden="true" /><span>{t.cart || 'კალათა'}</span>
               <span className="gs-menu-count">{cartCount}</span>
             </button>
-            <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('wishlist')} onClick={() => goTo('wishlist')}>
+            <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('wishlist')} aria-current={activeTab === 'wishlist' ? 'page' : undefined} onClick={() => goTo('wishlist')}>
               <Heart aria-hidden="true" /><span>{t.wishlist || 'ფავორიტები'}</span>
               <span className="gs-menu-count">{wishlistCount}</span>
             </button>
             {adminLoggedIn && (
-              <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('admin')} onClick={() => goTo('admin')}>
+              <button type="button" data-visual-editor-target="header.menu.link" style={visualStyle('header.menu.link')} className={linkClass('admin')} aria-current={activeTab === 'admin' ? 'page' : undefined} onClick={() => goTo('admin')}>
                 <ShieldCheck aria-hidden="true" /><span>{adminLabel}</span>
               </button>
             )}
@@ -410,7 +413,7 @@ export default function Header({
       )}
       {signature && !visualEditorViewport && !mobileNavBlocked && <SignatureMobileNav currentLang={currentLang} compactLabels={chroma || luxury} activeTab={activeTab} menuOpen={menuOpen} wishlistCount={wishlistCount}
         onHome={() => { setSelectedCategory?.('ყველა'); goTo('store'); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); }}
-        onCategories={() => { if(activeTab !== 'store') goTo('store'); setMenuOpen(open => activeTab !== 'store' || !open); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); menuToggleRef.current?.focus({preventScroll:true}); }}
+        onCategories={event => { if(activeTab !== 'store') goTo('store'); menuOpenerRef.current=event.currentTarget; setMenuOpen(open => activeTab !== 'store' || !open); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); menuToggleRef.current?.focus({preventScroll:true}); }}
         onDeals={(chroma || luxury) && activeTab==='store' && chromaDealsAvailable ? ()=>{const target=document.querySelector(luxury?'.geostore-shell[data-gs-storefront-theme="luxury-3d"] .gs-flash-sale-section[data-luxury-flash="true"]':'.geostore-shell[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');if(target?.getClientRects().length){closeMenu();target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}} : undefined}
         onWishlist={() => goTo('wishlist')} onProfile={openProfile}/>} 
     </header>

@@ -99,3 +99,25 @@
   .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview){height:96px;--gs-performance-size:min(78px,28cqw)}
  }
 }
+
+/* 2026-12-08: grounded character presentation, no interactive layer. */
+.gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-model {
+  filter:drop-shadow(0 2px 2px #30201524) drop-shadow(0 6px 5px #30201528);
+}
+.gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-model::after {
+  bottom:1%;left:18%;right:18%;height:8%;
+  background:radial-gradient(ellipse,#30201542 0%,#30201518 44%,transparent 72%);
+}
+.gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-track:is([data-performance-action="rope"],[data-performance-action="swing"]) .gs-character-performer-model::after {opacity:.18;}
+@media(max-width:767px) {
+ .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview) {
+  --gs-performance-size:min(var(--gs-performance-mobile-size,124px),34cqw,112px);
+  height:clamp(102px,32vw,148px);
+ }
+ @media(max-height:480px) {
+  .geostore-storefront > .gs-character-performer:not(.gs-character-performer-preview) {height:96px;--gs-performance-size:min(78px,28cqw);}
+ }
+}
+@media(prefers-reduced-motion:reduce) {
+ .gs-character-performer:not(.gs-character-performer-preview) .gs-character-performer-track {animation:none!important;transition:none!important;}
+}

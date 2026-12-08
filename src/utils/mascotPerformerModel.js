@@ -10,6 +10,14 @@ export function performerModelPose(id,time,behavior,action,reduced=false,duratio
  const t=Math.max(0,Math.min(1,(Number.isFinite(time)?time:0)/d));
  const envelope=Math.sin(Math.PI*t);
  if(grip)return {...pose,yaw:0,lean:0,lift:0,grip:true,step:Math.sin(t*Math.PI*2)*.22*envelope};
+ // Complete a bounded gait cycle with eased starts and stops.
+ if(['walk','run','sneak'].includes(action)){
+  const running=action==='run',sneaking=action==='sneak';
+  const gait=t*Math.PI*2*(running?4:sneaking?2:3);
+  const stride=Math.sin(gait)*envelope*(running?.82:sneaking?.30:.56);
+  const bounce=(1-Math.cos(gait*2))*.5*envelope;
+  return {...pose,step:stride,lean:(running?.13:sneaking?.08:.04)*envelope,head:.035*Math.sin(gait)*envelope,breath:bounce*(running?.05:.025),grip:false};
+ }
  if(action==='spin')return {...pose,yaw:2*Math.PI*t,lean:.08*envelope,grip:false};
  if(action==='flip')return {...pose,yaw:.35*envelope,step:.45*envelope,wave:.3*envelope,grip:false};
  if(action==='stumble')return {...pose,lean:Math.sin(t*Math.PI*4)*.26*envelope,step:Math.sin(t*Math.PI*6)*.45*envelope,grip:false};

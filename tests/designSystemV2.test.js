@@ -50,7 +50,7 @@ test('long menu labels and storefront search cannot force intrinsic horizontal o
 test('escape closes the menu and returns keyboard focus to the opener', () => {
   assert.match(header, /const menuToggleRef = useRef\(null\)/);
   assert.match(header, /ref=\{menuToggleRef\}/);
-  assert.match(header, /if \(event\.key === 'Escape'\) \{\s*closeMenu\(\);\s*\/\/[^\n]*\s*menuToggleRef\.current\?\.focus\(\)/);
+  assert.match(header, /if \(event\.key === 'Escape'\) \{\s*closeMenu\(\);[\s\S]*?const opener=menuOpenerRef\.current;\s*if\(opener\?\.isConnected && opener\.getClientRects\(\)\.length\) opener\.focus\(\{preventScroll:true\}\);\s*else menuToggleRef\.current\?\.focus\(\{preventScroll:true\}\)/);
   assert.match(header, /aria-expanded=\{menuOpen\}/);
   assert.match(browser, /page\.keyboard\.press\('Escape'\)/);
   assert.match(browser, /document\.activeElement === node/);
@@ -152,7 +152,7 @@ test('stage 5 category images are native lazy images with unchanged crop and ove
   const lazyImages = store.match(/className="gs-category-photo[^"]*"[^>]*loading="lazy" decoding="async"/g) || [];
   assert.equal(lazyImages.length, 1);
   assert.match(store, /loading=\{priority\?'eager':'lazy'\}/);
-  assert.match(store, /categoryPhotoDeliveryUrl\(src\),src,fallback/);
+  assert.match(store, /categoryPhotoDeliveryUrl\(src,width\),src,fallback/);
   assert.match(design, /\.gs-category-card > img\.gs-category-photo\s*\{\s*display: block;/);
   assert.match(design, /object-fit: cover;/);
   assert.match(layoutBrowser, /categoryImageFit/);

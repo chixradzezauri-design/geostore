@@ -4239,7 +4239,7 @@ export default function App() {
 
             {WISHLIST_SYNC_ENABLED && !authLoading && currentUser?.id && activeCartOwnerRef.current.userId===currentUser.id && <Suspense fallback={null}><WishlistSyncPanel key={currentUser.id+':'+wishlistSyncScopeRef.current.epoch} client={supabase} getScope={()=>wishlistSyncScopeRef.current} getLocalIds={()=>projectWishlistIds(wishlistRef.current)} importFavorite={importSyncedFavorite} lang={currentLang}/></Suspense>}
             {wishlist.length === 0 ? (
-              <div className="gs-video-wishlist-empty">{emptyWishlistCharacter&&<Suspense fallback={null}><CharacterContextCard scenario={emptyWishlistCharacter} lang={currentLang}/></Suspense>}<p className="gs-wishlist-empty text-slate-500 text-xs py-8">{t.emptyWishlist}</p><button type="button" className="gs-video-continue-shopping" onClick={() => setActiveTab('store')}>{currentLang === 'en' ? 'Continue shopping' : currentLang === 'ru' ? 'Продолжить покупки' : 'შეძენის გაგრძელება'}</button></div>
+              <div className="gs-video-wishlist-empty">{emptyWishlistCharacter&&<Suspense fallback={null}><CharacterContextCard scenario={emptyWishlistCharacter} lang={currentLang}/></Suspense>}<span className="gs-wishlist-empty-icon" aria-hidden="true"><Heart size={26}/></span><p className="gs-wishlist-empty text-slate-500 text-xs py-8">{t.emptyWishlist}</p><p className="gs-commerce-empty-help">{currentLang === 'en' ? 'Save products with the heart button to find them here later.' : currentLang === 'ru' ? 'Нажмите на сердечко, чтобы сохранить товары здесь.' : 'დააჭირე გულის ღილაკს, რომ სასურველი პროდუქტები აქ შეინახო.'}</p><button type="button" className="gs-video-continue-shopping" onClick={() => setActiveTab('store')}>{currentLang === 'en' ? 'Continue shopping' : currentLang === 'ru' ? 'Продолжить покупки' : 'შეძენის გაგრძელება'}</button></div>
             ) : (
               <div className="gs-wishlist-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {wishlist.map((savedProd) => {
@@ -4275,6 +4275,7 @@ export default function App() {
                         <p className="gs-wishlist-product-price font-black text-xs mt-1">
                           {savedPrice === null ? '—' : formatPrice(savedPrice)}
                         </p>
+                        {(!liveProduct || getProductAvailableStock(prod) <= 0) && <p className="gs-wishlist-stock-note">{savedAction}</p>}
                       </div>
                     </div>
 
@@ -4314,6 +4315,7 @@ export default function App() {
                 </span>
                 {emptyCartCharacter&&<Suspense fallback={null}><CharacterContextCard scenario={emptyCartCharacter} lang={currentLang}/></Suspense>}
                 <p className="text-slate-500 text-sm font-medium">{t.emptyCart}</p>
+                <p className="gs-commerce-empty-help">{currentLang === 'en' ? 'Explore the catalogue and add products you like.' : currentLang === 'ru' ? 'Откройте каталог и добавьте понравившиеся товары.' : 'დაათვალიერე კატალოგი და დაამატე სასურველი პროდუქტები.'}</p>
                 <button type="button" className="gs-video-continue-shopping" onClick={() => setActiveTab('store')}>{currentLang === 'en' ? 'Continue shopping' : currentLang === 'ru' ? 'Продолжить покупки' : 'შეძენის გაგრძელება'}</button>
               </div>
             ) : (
@@ -4476,7 +4478,7 @@ export default function App() {
                     )}
                   </div>
 
-                  <div className="gs-cart-totals space-y-1.5 text-xs text-slate-300">
+                  <div className="gs-cart-totals space-y-1.5 text-xs text-slate-300" aria-live="polite" aria-atomic="true">
                     <div className="flex justify-between">
                       <span>{t.subtotal}</span>
                       <span>{formatPrice(cartSubtotalGEL)}</span>
@@ -4576,7 +4578,8 @@ export default function App() {
                 <button type="button" className="gs-profile-pro-primary" disabled={authLoading || supportOpen || isNotificationsOpen} onClick={()=>setIsNotificationsOpen(true)}>
                   <span>{currentLang==='en'?'Notifications':currentLang==='ru'?'Уведомления':'შეტყობინებები'}</span>{unreadNotificationsCount>0&&<span className="gs-profile-pro-count" aria-label={String(unreadNotificationsCount)}>{unreadNotificationsCount}</span>}
                 </button>
-                <button type="button" className="gs-profile-pro-secondary" onClick={()=>document.getElementById('gs-profile-pro-orders')?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}>{t.orderHistory}</button>
+                <button type="button" className="gs-profile-pro-secondary" onClick={()=>{const target=document.getElementById('gs-profile-pro-orders');target?.focus({preventScroll:true});target?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}>{t.orderHistory}</button>
+                {!authLoading && currentUser.id && activeCartOwnerRef.current.userId === currentUser.id && <button type="button" className="gs-profile-pro-secondary gs-profile-statistics-shortcut" onClick={()=>{const target=document.getElementById('gs-profile-statistics');target?.focus({preventScroll:true});target?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}>{currentLang==='en'?'Purchase statistics':currentLang==='ru'?'Статистика покупок':'შენაძენების სტატისტიკა'}</button>}
               </nav>
               <div className="gs-video-profile-security pt-4 border-t border-slate-800/80 space-y-3">
                 <h3 className="font-black text-amber-400 flex items-center gap-2">
@@ -4604,8 +4607,8 @@ export default function App() {
             </div>
 
             {!authLoading && currentUser.id && activeCartOwnerRef.current.userId === currentUser.id && !adminLoggedIn && <CustomerPersonalOffers key={currentUser.id} products={products} wishlist={wishlist} ready={catalogueVerifiedEpoch===productsAccessEpoch.current} lang={currentLang} formatPrice={formatPrice} onOpenProduct={handleFindSavedProduct}/>}
-            {!authLoading && currentUser.id && activeCartOwnerRef.current.userId === currentUser.id && <CustomerPurchaseStatistics key={currentUser.id} orders={myOrders} loading={myOrdersLoading} error={myOrdersError} lang={currentLang} formatPrice={formatPrice}/>}
-            <div id="gs-profile-pro-orders" className="gs-profile-orders bg-slate-900/40 border border-slate-800/80 p-8 rounded-[2.5rem] space-y-4 text-xs shadow-2xl backdrop-blur-2xl">
+            {!authLoading && currentUser.id && activeCartOwnerRef.current.userId === currentUser.id && <div id="gs-profile-statistics" tabIndex={-1}><CustomerPurchaseStatistics key={currentUser.id} orders={myOrders} loading={myOrdersLoading} error={myOrdersError} lang={currentLang} formatPrice={formatPrice}/></div>}
+            <div id="gs-profile-pro-orders" tabIndex={-1} className="gs-profile-orders bg-slate-900/40 border border-slate-800/80 p-8 rounded-[2.5rem] space-y-4 text-xs shadow-2xl backdrop-blur-2xl">
               <h3 className="text-sm font-black text-white flex items-center gap-2 border-b border-slate-800/80 pb-4">
                 <ShoppingBag className="w-4 h-4 text-emerald-400" />
                 {t.orderHistory}
@@ -4626,9 +4629,11 @@ export default function App() {
                     {myOrdersError}
                   </p>
                 ) : myOrders.length === 0 ? (
-                  <p className="text-slate-500 text-xs py-6 text-center">
-                    {t.noOrders}
-                  </p>
+                  <div className="gs-profile-empty-orders text-center">
+                    <span aria-hidden="true" className="gs-profile-empty-icon"><ShoppingBag size={26}/></span>
+                    <p>{t.noOrders}</p>
+                    <button type="button" className="gs-profile-pro-secondary" onClick={()=>setActiveTab('store')}>{currentLang==='en'?'Explore products':currentLang==='ru'?'Посмотреть товары':'პროდუქტების დათვალიერება'}</button>
+                  </div>
                 ) : (
                   myOrders.map((order) => (
                       <div
