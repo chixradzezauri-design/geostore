@@ -99,7 +99,15 @@ export async function runSignatureStorefrontSmoke(browser,host,widths=[320,390,7
      await page.keyboard.press('Escape');
      await menu.waitFor({state:'detached'});
      assert.equal(await categoriesControl.getAttribute('aria-expanded'),'false');
-     assert.ok(await page.locator('.gs-menu-toggle').evaluate(el=>document.activeElement===el),'Escape restores menu trigger focus');
+     assert.ok(await categoriesControl.evaluate(el=>document.activeElement===el),'Escape restores actual mobile categories opener focus');
+     const headerToggle=page.locator('.gs-menu-toggle');
+     await headerToggle.click();
+     await menu.waitFor({state:'visible'});
+     assert.equal(await headerToggle.getAttribute('aria-expanded'),'true');
+     await page.keyboard.press('Escape');
+     await menu.waitFor({state:'detached'});
+     assert.equal(await headerToggle.getAttribute('aria-expanded'),'false');
+     assert.ok(await headerToggle.evaluate(el=>document.activeElement===el),'Escape restores actual header opener focus');
    }
    const columns=await page.locator('[data-signature-products="true"]').evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
    assert.equal(columns,width<360?1:width<=640?2:width<=1023?3:6,'Signature columns at '+width);
