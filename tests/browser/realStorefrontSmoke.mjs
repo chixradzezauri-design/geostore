@@ -65,7 +65,7 @@ try {
       assert.equal(response?.status(), 200, 'Homepage HTTP response');
       await page.locator('.gs-site-header').waitFor({ state: 'visible', timeout: 30000 });
       await page.locator('.geostore-storefront').waitFor({ state: 'visible', timeout: 30000 });
-      await page.locator('.gs-menu-toggle').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('.gs-menu-toggle, .gs-ultra-categories').filter({visible:true}).waitFor({ state: 'visible', timeout: 10000 });
       const before = await page.evaluate(() => ({
         documentWidth: document.documentElement.scrollWidth,
         viewportWidth: window.innerWidth,
@@ -306,7 +306,9 @@ try {
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width + 2,
         'No horizontal overflow after search/filter actions at ' + width + 'px');
-      const toggle = page.locator('.gs-menu-toggle');
+      const toggle = page.locator('.gs-menu-toggle').or(page.locator('.gs-ultra-categories')).filter({visible:true});
+      await toggle.waitFor({state:'visible',timeout:10000});
+      assert.equal(await toggle.count(),1,'Exactly one visible main menu opener at '+width+'px');
       await toggle.click();
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'Menu opens at ' + width + 'px');
       await page.locator('#geostore-main-menu').waitFor({ state: 'visible' });
