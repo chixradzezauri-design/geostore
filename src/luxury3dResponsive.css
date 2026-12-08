@@ -597,21 +597,21 @@
   border-radius:16px!important;
   box-shadow:0 1px 0 #fff inset,0 3px 0 #b69b7d33,0 8px 20px #38261919!important;
 }
-[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel > .gs-home-subcategory-grid {align-items:stretch!important;}
+[data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel > .gs-home-subcategory-grid {align-items:start!important;}
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel .gs-home-subcategory-grid > .gs-home-subcategory-tile {
   background:linear-gradient(180deg,#fffdf9,#f2e9dc)!important;
   border:1px solid #d7c2a8!important;
   color:#392a20!important;
   box-shadow:0 1px 0 #fff inset,0 3px 0 #c0a58744,0 5px 12px #38261914!important;
-  padding:6px!important;
+  padding:5px!important;
 }
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel .gs-home-subcategory-image {background:linear-gradient(145deg,#f8f1e6,#e9d9c4)!important;}
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel .gs-home-subcategory-placeholder {color:#806648!important;}
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel .gs-home-subcategory-tile .gs-subcategory-name {
-  color:#392a20!important;font-size:13px!important;
+  color:#392a20!important;font-size:12px!important;
 }
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel .gs-home-subcategory-tile .gs-subcategory-count {
-  margin-top:auto;color:#503a25!important;background:#e9d9c4!important;
+  margin-top:0;color:#503a25!important;background:#e9d9c4!important;
 }
 [data-gs-storefront-theme="luxury-3d"].geostore-fashion-store .geostore-storefront #gs-video-collections[data-gs-category-premium="true"] #gs-subcategory-panel .gs-home-subcategory-tile[aria-pressed="true"] {
   border-color:#805126!important;outline:2px solid #805126!important;outline-offset:-2px;

@@ -29,3 +29,11 @@ test('first two main category photos retain eager priority regardless of section
  assert.ok(view.includes("loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding=\"async\""));
  assert.ok(!view.includes('priority={categoryIndex<2 &&'));
 });
+
+test('long subcategory labels do not stretch neighbouring short tiles',()=>{
+ const css=readFileSync(new URL('../src/luxury3dResponsive.css',import.meta.url),'utf8');
+ const phase=css.split('2026-12-08 storefront video audit, phase 3:')[1].split('2026-12-08 storefront video audit, phase 4:')[0];
+ assert.match(phase,/gs-home-subcategory-grid \{align-items:start!important;\}/);
+ assert.match(phase,/gs-subcategory-name \{\s*color:#392a20!important;font-size:12px!important;/);
+ assert.ok(!phase.includes('align-items:stretch!important'));
+});
