@@ -141,6 +141,11 @@ async function review(browser,engine,width){
    await ai.locator('.gs-ai-close').click();
    await ai.waitFor({state:'detached'});
   }
+  // The shopping mode switch must not revert to the white legacy surface.
+  const modeSurface=root.locator('.gs-shopping-mode-switch');
+  const modeColors=await modeSurface.evaluate(el=>({surface:getComputedStyle(el).backgroundColor,active:getComputedStyle(el.querySelector('[aria-pressed="true"]')).color}));
+  assert.equal(modeColors.surface,'rgb(29, 26, 41)','Mode switch theme surface '+prefix);
+  assert.equal(modeColors.active,'rgb(255, 255, 255)','Active mode text contrast '+prefix);
   const filters=root.locator('[data-ultra-filters]');await filters.scrollIntoViewIfNeeded();
   if(width<=640){const d=filters.locator('.gs-ultra-filter-disclosure');assert.equal(await d.evaluate(el=>el.open),false);await d.locator('summary').click();}
   const min=filters.locator('.gs-price-input').first(),max=filters.locator('.gs-price-input').last(),sort=filters.locator('.gs-sort-select');
