@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('CHROMA prioritizes only the live first hero campaign and defers lower campaigns',()=>{
+test('CHROMA, Luxury and ULTRA prioritize only the live first hero campaign and defer lower campaigns',()=>{
  const v=read('src/components/StoreView.jsx');
  assert.ok(v.includes("loading={(chromaHero || luxuryArtworkEnabled || ultraHero) && !visualEditorViewport && sectionOrder[0] !== 'hero' ? 'lazy' : 'eager'}"));
- assert.ok(v.includes("fetchPriority={(chromaHero || luxuryArtworkEnabled) && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'}"));
+ assert.ok(v.includes("fetchPriority={(chromaHero || luxuryArtworkEnabled || ultraHero) && !visualEditorViewport && sectionOrder[0] === 'hero' && !selectedProduct ? 'high' : 'auto'}"));
  assert.ok(v.includes('loading="eager" fetchPriority={catalogueNavigation && !visualEditorViewport ? "high" : "auto"}'));
  for(const cls of ['gs-catalog-product-image','gs-video-flash-image','gs-flash-campaign-banner']) {
   const line=v.split('\n').find(s=>s.includes('loading="lazy"')&&s.includes(cls));
