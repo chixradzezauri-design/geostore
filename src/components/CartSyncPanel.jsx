@@ -66,7 +66,7 @@ export default function CartSyncPanel({client,getScope,getCart,validateStock,pla
  }
  const describe=line=>[line.productId,line.size,line.color,line.variantId,line.giftWrap?'Gift':null,line.vipWarranty?'VIP':null].filter(Boolean).join(' · ')+' × '+line.quantity;
  const groups=review?[[t[2],review.localOnly.map(line=>({line})),true],[t[3],review.remoteOnly.map(line=>({line})),false],[t[4],review.quantityChanged,true]]:[];
- return <section className="rounded-xl border border-stone-200 bg-white p-4 text-stone-900 space-y-3">
+ return <section className="gs-cart-sync-panel rounded-xl border border-stone-200 bg-white p-4 text-stone-900 space-y-3">
  <h3 className="text-sm font-semibold">{t[0]}</h3><p className="text-xs leading-5">{t[8]}</p>
  <div className="flex flex-wrap gap-2">{[['compare',t[1]],['retry',t[9]]].map(([action,label])=><button key={action} type="button" disabled={busy} onClick={()=>run(action)} className="rounded-lg border px-3 py-2 text-xs">{label}</button>)}{pending&&<button type="button" disabled={busy} onClick={()=>setConfirm({action:'discard',entry:pending})} className="rounded-lg border px-3 py-2 text-xs">{t[10]}</button>}</div>
  {status==='unavailable'?<p role="status" className="text-xs text-amber-700">{t[12]}</p>:status&&<CustomerSyncStatus status={status} lang={lang}/>}

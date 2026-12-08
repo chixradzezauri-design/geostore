@@ -516,7 +516,7 @@ export default function Modals({
     <>
       {/* 1. შეკვეთის გაფორმების მოდალი */}
       {isCheckoutOpen && createPortal(
-        <div data-gs-storefront-theme={['chroma','luxury-3d'].includes(storefrontThemeScope) ? storefrontThemeScope : undefined} style={storefrontThemeStyle} className="gs-commerce-overlay gs-commerce-overlay--checkout fixed inset-0 z-[10000] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-6">
+        <div data-gs-storefront-theme={['chroma','luxury-3d','ultra-3d'].includes(storefrontThemeScope) ? storefrontThemeScope : undefined} style={storefrontThemeStyle} className="gs-commerce-overlay gs-commerce-overlay--checkout fixed inset-0 z-[10000] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-6">
           <section
             ref={checkoutDialogRef}
             role="dialog"
@@ -618,7 +618,7 @@ export default function Modals({
       )}
 
       {orderConfirmation && createPortal(
-        <div data-gs-storefront-theme={['chroma','luxury-3d'].includes(storefrontThemeScope) ? storefrontThemeScope : undefined} style={storefrontThemeStyle} className="gs-commerce-overlay gs-commerce-overlay--success fixed inset-0 z-[10001] flex items-center justify-center overflow-y-auto bg-black/70 p-4 py-8 backdrop-blur-sm">
+        <div data-gs-storefront-theme={['chroma','luxury-3d','ultra-3d'].includes(storefrontThemeScope) ? storefrontThemeScope : undefined} style={storefrontThemeStyle} className="gs-commerce-overlay gs-commerce-overlay--success fixed inset-0 z-[10001] flex items-center justify-center overflow-y-auto bg-black/70 p-4 py-8 backdrop-blur-sm">
           <section
             role="dialog"
             aria-modal="true"
