@@ -1610,6 +1610,11 @@
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations[open] > .admin-reference-operations-body {padding:8px;}
 }
 
+/* Keep native summary layout semantics in WebKit; flex belongs inside the summary. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary::-webkit-details-marker {display:none;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary::marker {content:"";}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary .admin-reference-operations-row {display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:28px;}
+
 /* Final audit 9A — contain accessible context and measured phone refinements. */
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header .admin-pro-page-identity {position:relative!important;min-width:0!important;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-workspace-main > .admin-studio-page-header .admin-pro-page-identity > .admin-pro-section-context.sr-only {position:absolute!important;inset-block-start:0!important;inset-inline-start:0!important;width:1px!important;min-width:1px!important;max-width:1px!important;height:1px!important;min-height:1px!important;max-height:1px!important;margin:0!important;padding:0!important;border:0!important;clip-path:inset(50%);white-space:nowrap!important;}
@@ -3715,8 +3720,3 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls {grid-template-columns:minmax(0,1fr) !important;}
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls > label:first-child {grid-column:auto;}
 }
-
-/* Keep native summary layout semantics in WebKit; flex belongs inside the summary. */
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary::-webkit-details-marker {display:none;}
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary::marker {content:"";}
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary .admin-reference-operations-row {display:flex!important;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:28px;}
