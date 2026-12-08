@@ -54,3 +54,25 @@
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-size-modal[data-ultra-size] .gs-size-modal-panel .gs-ultra-size-list{display:flex;flex-wrap:wrap;gap:6px;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-size-modal[data-ultra-size] .gs-size-modal-panel .gs-ultra-size-list span{padding:6px 10px;border:1px solid #8871a0;border-radius:8px;background:#30263e;}
 @media(prefers-reduced-motion:reduce){[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail] .gs-product-dialog *,[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-size-modal[data-ultra-size] .gs-size-modal-panel *{animation:none!important;transition:none!important;}}
+
+
+/* Video 00:38–00:46: keep the detail canvas dark and readable, including
+   the nested scroll surface. Do not change variant or purchase logic. */
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-modal-body{
+ background:linear-gradient(150deg,#292538,#1b1928 72%)!important;
+ color:#f6f3fc!important;color-scheme:dark;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-detail-info{color:#f6f3fc!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog :is(.gs-size-selector,.gs-color-selector,.gs-custom-variant-selector,.gs-product-option-card,.gs-product-reviews,.gs-product-review-entry,.gs-product-detail-specs){
+ color:#e8dff5!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog :is(.gs-size-selector,.gs-color-selector,.gs-custom-variant-selector,.gs-product-option-card,.gs-product-detail-specs) :is(.text-slate-400,.text-slate-500,.text-amber-400,.text-amber-300){
+ color:#ded2ef!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-review-entry-toggle{background:#30283f!important;color:#f6f3fc!important;border:1px solid #756582!important;border-radius:10px!important;min-height:44px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-reviews :is(p,label,.text-slate-400,.text-slate-500){color:#d7cce8!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-option-checkbox{accent-color:#a77af0!important;min-width:18px;min-height:18px;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-detail-image-stage{background:radial-gradient(ellipse at 50% 20%,#635477,#2c253d 70%)!important;box-shadow:inset 0 1px 1px #fff3,0 7px 18px #08061266!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-gallery-counter{font-size:12px!important;color:#e3d5f4!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-video-size-tools button{min-height:44px!important;white-space:normal!important;}
+@media(max-width:640px){[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-modal-body{padding:12px!important;}[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .geostore-storefront .gs-product-modal[data-ultra-detail="true"] .gs-product-dialog .gs-product-gallery-thumb{width:54px!important;height:54px!important;flex-basis:54px!important;}}
