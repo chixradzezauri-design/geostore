@@ -86,6 +86,18 @@ async function review(browser,engine,width){
   assert.equal(layout.productColumns,width<=640?2:width<=1023?3:5);
   assert.equal(layout.categoryColumns,width<=640?3:width<=1023?4:8);
   if(width===390)assert.equal(layout.titleSize,'30px');
+  // Reject the oversized empty category rectangles from the production recording.
+  const categoryGeometry=await root.locator('[data-ultra-categories] .gs-category-grid > .gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map(card=>{
+   const rect=card.getBoundingClientRect(),copy=card.querySelector('.gs-signature-category-copy'),label=copy?.getBoundingClientRect(),media=card.querySelector('img.gs-category-photo')?.getBoundingClientRect()||card.querySelector('.gs-category-artwork-meta')?.getBoundingClientRect();
+   return {name:card.getAttribute('aria-label'),height:rect.height,media:media?.height,label:label?.height,unusedBottom:label?rect.bottom-label.bottom:null,mediaOverlap:media&&label?media.bottom-label.top:null};
+  }));
+  assert.ok(categoryGeometry.length>0,'Category cards must render '+prefix);
+  for(const g of categoryGeometry){
+   assert.ok(g.media>0&&g.label>0&&g.height<=g.media+g.label+42,'Oversized category card '+prefix+' '+JSON.stringify(g));
+   assert.ok(g.unusedBottom>=-1&&g.unusedBottom<=22&&g.mediaOverlap<=1,'Category whitespace or overlap '+prefix+' '+JSON.stringify(g));
+  }
+  await writeFile(join(dir,prefix+'-category-geometry.json'),JSON.stringify(categoryGeometry,null,2));
+
   // Video regression: actual catalogue media controls must not overlap,
   // purchase action stays within its card; carousel is tested when supplied.
   const geometry=await root.locator('.gs-catalog-product-card').evaluateAll(cards=>cards.map(card=>{
