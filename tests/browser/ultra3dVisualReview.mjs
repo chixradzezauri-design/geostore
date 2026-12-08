@@ -137,6 +137,14 @@ async function review(browser,engine,width){
    await nav.waitFor({state:'visible'});assert.equal(await nav.locator('button').count(),4);
    assert.ok(await nav.locator('button').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
    await root.locator('.gs-signature-wishlist-action').waitFor({state:'visible'});
+   await root.locator('.gs-signature-wishlist-action').click();
+   await root.locator('.gs-wishlist-page').waitFor({state:'visible'});
+   const savedNav=await nav.locator('button').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,height:r.height,width:r.width};}));
+   assert.ok(savedNav.length>=4&&savedNav.every(b=>Math.abs(b.top-savedNav[0].top)<=2&&b.width>=44&&b.height>=44&&b.left>=-1&&b.right<=width+1),'Wishlist navigation must stay in one row '+prefix+' '+JSON.stringify(savedNav));
+   await capture('wishlist');
+   await nav.getByRole('button',{name:'მთავარი',exact:true}).click();
+   await hero.waitFor({state:'visible'});
+
    await nav.getByRole('button',{name:'აქციები',exact:true}).click();await capture('deals');
   }
   if(width>=1024){
