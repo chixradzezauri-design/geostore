@@ -4301,7 +4301,7 @@ export default function App() {
         )}
 
         {activeTab === 'cart' && (
-          <div data-chroma-cart={chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma' ? "true" : undefined} className="gs-cart-page gs-cart-layout space-y-6">
+          <div data-ultra-cart={storefrontThemeScope(siteSettings?.visualDesign, activeTab)==='ultra-3d'?"true":undefined} data-chroma-cart={chromaStorefrontScope(siteSettings?.visualDesign, activeTab) === 'chroma' ? "true" : undefined} className="gs-cart-page gs-cart-layout space-y-6">
             <h2 className="gs-cart-title text-xl font-black text-white tracking-tight flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-emerald-400" />
               {t.cart} <span className="gs-cart-count">{cart.reduce((sum,item)=>sum + Number(item.quantity || 0),0)}</span>

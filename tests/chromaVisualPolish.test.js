@@ -5,7 +5,7 @@ import postcss from 'postcss';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('deals nav follows actual visible eligible section and leaves Signature unchanged',()=>{
  const v=read('src/components/StoreView.jsx'),h=read('src/components/Header.jsx'),app=read('src/App.jsx');
- for(const token of ['(chromaHero||luxuryArtworkEnabled)&&flashSaleProducts.length>0','sections?.flashSale!==false',"sectionOrder.includes('flashSale')",'onChromaDealsAvailability(chromaDealsAvailable)'])assert.ok(v.includes(token),token);
+ for(const token of ['(chromaHero||luxuryArtworkEnabled||ultraHero)&&flashSaleProducts.length>0','sections?.flashSale!==false',"sectionOrder.includes('flashSale')",'onChromaDealsAvailability(chromaDealsAvailable)'])assert.ok(v.includes(token),token);
  assert.ok(h.includes("(chroma || luxury) && activeTab==='store' && chromaDealsAvailable"));
  assert.ok(h.includes('target?.getClientRects().length'));
  assert.ok(app.includes('onChromaDealsAvailability={setChromaDealsAvailable}'));

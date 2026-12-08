@@ -1,4 +1,5 @@
 import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFlashCampaignBanner, normalizeFlashTimerStyle, normalizeFlashTimerMotion, FLASH_PRODUCT_APPEARANCE, normalizeFlashProductAppearance, normalizeFlashBannerAppearance } from './flashCampaignThemes.js';
+import {normalizeUltraStudio,ultraStudioVariables} from './ultra3dStudio.js';
 const SECTION_IDS = ['hero', 'banners', 'flashSale', 'categories', 'filters', 'products'];
 const validSectionOrder = value => Array.isArray(value)&&value.length===SECTION_IDS.length&&new Set(value).size===SECTION_IDS.length&&value.every(id=>SECTION_IDS.includes(id));
 export function getStorefrontSectionOrder(raw,viewport='desktop'){
@@ -278,6 +279,8 @@ export function normalizeStorefrontVisualDesign(rawDesign) {
     ...(raw.signature2026 === true ? { signature2026: true } : {}),
     ...(raw.chroma2026 === true ? { chroma2026: true } : {}),
     ...(raw.luxury3d2026 === true ? { luxury3d2026: true } : {}),
+    ...(raw.ultra3d2026 === true ? { ultra3d2026: true } : {}),
+    ...(Object.keys(normalizeUltraStudio(raw.ultraStudio)).length?{ultraStudio:normalizeUltraStudio(raw.ultraStudio)}:{}),
     ...(normalizeFlashCampaignTheme(raw.flashCampaignTheme) !== 'inherit' ? { flashCampaignTheme: normalizeFlashCampaignTheme(raw.flashCampaignTheme) } : {}),
     ...(normalizeFlashCampaignLayout(raw.flashCampaignLayout) !== 'inherit' ? { flashCampaignLayout: normalizeFlashCampaignLayout(raw.flashCampaignLayout) } : {}),
     ...(normalizeFlashCampaignBanner(raw.flashCampaignBanner) ? { flashCampaignBanner: normalizeFlashCampaignBanner(raw.flashCampaignBanner) } : {}),
@@ -451,6 +454,12 @@ export function buildStorefrontVisualStyle(rawDesign, requestedViewport) {
   const layout = { ...design.layout, ...(responsive.layout || {}) };
   const theme = { ...design.theme, ...(responsive.theme || {}) };
   const typography = { ...design.typography, ...(responsive.typography || {}) };
+  // ULTRA uses its own render-time palette and geometry; never overwrite the previous theme.
+  if (design.ultra3d2026 === true) {
+    Object.assign(theme,{canvas:'#11111e',surface:'#202031',surfaceSoft:'#2d293d',ink:'#f6f3fc',muted:'#c2bbd3',line:'#555064',accent:'#aa78f5',accentDark:'#6940bc',buttonBackground:'#6940bc',buttonText:'#ffffff',heroText:'#f6f3fc'});
+    Object.assign(typography,{fontFamily:'manrope',headingFontFamily:'manrope',baseFontSize:14,headingScale:1});
+    Object.assign(layout,{contentWidth:1440,sectionGap:22,heroHeight:viewport==='mobile'?350:viewport==='tablet'?380:420,categoryCardHeight:viewport==='mobile'?122:148,categoryColumns:viewport==='mobile'?3:viewport==='tablet'?4:6,productColumns:viewport==='mobile'?2:viewport==='tablet'?3:5,heroContentWidth:viewport==='mobile'?75:46,bannerHeight:220,productImageRatio:1,cardRadius:16,buttonRadius:12});
+  }
   const elementStyles = responsive.elementStyles || {};
   const hero = design.hero;
   const sections = design.sections;
@@ -492,16 +501,18 @@ export function buildStorefrontVisualStyle(rawDesign, requestedViewport) {
     '--gs-show-products': sections.products ? 'grid' : 'none'
   };
 
-  if (hero.imageUrl) style['--gs-hero-image'] = 'url("' + hero.imageUrl + '")';
+  if (hero.imageUrl && design.ultra3d2026 !== true) style['--gs-hero-image'] = 'url("' + hero.imageUrl + '")';
   getStorefrontSectionOrder(design,viewport).forEach((id, index) => {
     style['--gs-order-' + id] = String(index + 1);
   });
-  return style;
+  return {...style,...ultraStudioVariables(design,viewport)};
 }
 
 
 export function buildStorefrontElementStyle(rawDesign, elementId, requestedViewport) {
   if (!ELEMENT_STYLE_IDS.includes(elementId)) return {};
+  // Keep legacy per-element colors and sizes stored, but do not leak them into ULTRA.
+  if (rawDesign?.ultra3d2026 === true) return {};
   const raw = isPlainObject(rawDesign) ? rawDesign : {};
   const rawElementStyles = isPlainObject(raw.elementStyles) ? raw.elementStyles : {};
   const baseValue = isPlainObject(rawElementStyles[elementId]) ? rawElementStyles[elementId] : {};
@@ -582,10 +593,11 @@ export const STOREFRONT_DESIGN_TEMPLATE_LIMIT=5;
 const templateIdValid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const templateNameValid=v=>typeof v==='string'&&v===v.trim()&&v.length>0&&v.length<=40&&!/[\u0000-\u001f\u007f-\u009f]/.test(v);
 const baseTemplateRenderers=['classic','signature','chroma','chroma-signature'];
-const templateRenderers=[...baseTemplateRenderers,...baseTemplateRenderers.map(mode=>'luxury-3d:'+mode)];
-const templateRenderer=d=>{const base=d.chroma2026===true?(d.signature2026===true?'chroma-signature':'chroma'):d.signature2026===true?'signature':'classic';return d.luxury3d2026===true?'luxury-3d:'+base:base;};
+const legacyTemplateRenderers=[...baseTemplateRenderers,...baseTemplateRenderers.map(mode=>'luxury-3d:'+mode)];
+const templateRenderers=[...legacyTemplateRenderers,...legacyTemplateRenderers.map(mode=>'ultra-3d:'+mode)];
+const templateRenderer=d=>{const base=d.chroma2026===true?(d.signature2026===true?'chroma-signature':'chroma'):d.signature2026===true?'signature':'classic';const legacy=d.luxury3d2026===true?'luxury-3d:'+base:base;return d.ultra3d2026===true?'ultra-3d:'+legacy:legacy;};
 function storefrontTemplateSnapshot(d,renderer=templateRenderer(d)){
- return {...(templateRenderers.includes(renderer)?{renderer}:{}),theme:{...d.theme},typography:{...d.typography},layout:{...d.layout},responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:{...d.responsive[v].theme},typography:{...d.responsive[v].typography},layout:{...d.responsive[v].layout}}]))};
+ return {...(templateRenderers.includes(renderer)?{renderer}:{}),...(renderer?.startsWith('ultra-3d:')?{ultraStudio:normalizeUltraStudio(d.ultraStudio,{presentationOnly:true})}:{}),theme:{...d.theme},typography:{...d.typography},layout:{...d.layout},responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:{...d.responsive[v].theme},typography:{...d.responsive[v].typography},layout:{...d.responsive[v].layout}}]))};
 }
 function normalizeStorefrontDesignTemplates(raw){
  if(!Array.isArray(raw))return [];
@@ -595,7 +607,7 @@ function normalizeStorefrontDesignTemplates(raw){
   if(!templateIdValid(entry?.id)||ids.has(entry.id)||!templateNameValid(entry.name)||!isPlainObject(s?.theme)||!isPlainObject(s?.typography)||!isPlainObject(s?.layout)||!isPlainObject(s?.responsive))continue;
   // Project only presentation tokens before normalization; no nested libraries,
   // content, images, private business data, product ordering or visibility.
-  const safe=normalizeStorefrontVisualDesign({theme:s.theme,typography:s.typography,layout:s.layout,responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:s.responsive[v]?.theme,typography:s.responsive[v]?.typography,layout:s.responsive[v]?.layout}]))});
+  const safe=normalizeStorefrontVisualDesign({ultraStudio:normalizeUltraStudio(s.ultraStudio,{presentationOnly:true}),theme:s.theme,typography:s.typography,layout:s.layout,responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{theme:s.responsive[v]?.theme,typography:s.responsive[v]?.typography,layout:s.responsive[v]?.layout}]))});
   ids.add(entry.id);out.push({id:entry.id,name:entry.name,snapshot:storefrontTemplateSnapshot(safe,templateRenderers.includes(s.renderer)?s.renderer:null)});
  }
  return out;
@@ -611,8 +623,16 @@ export function applyStorefrontDesignTemplate(raw,id,scope='all'){
  const keys=['theme','typography','layout'].filter(k=>scope==='all'||scope===k);
  const s=t.snapshot;
  // A partial palette/font/layout application must never switch the renderer.
- const baseRenderer=typeof s.renderer==='string'?s.renderer.replace(/^luxury-3d:/,''):'';
- const mode=scope==='all'&&templateRenderers.includes(s.renderer)?{luxury3d2026:s.renderer.startsWith('luxury-3d:'),chroma2026:['chroma','chroma-signature'].includes(baseRenderer),signature2026:['signature','chroma-signature'].includes(baseRenderer)}:{};
+ const legacyRenderer=typeof s.renderer==='string'?s.renderer.replace(/^ultra-3d:/,''):'';
+ const baseRenderer=legacyRenderer.replace(/^luxury-3d:/,'');
+ const mode=scope==='all'&&templateRenderers.includes(s.renderer)?{ultra3d2026:s.renderer.startsWith('ultra-3d:'),luxury3d2026:legacyRenderer.startsWith('luxury-3d:'),chroma2026:['chroma','chroma-signature'].includes(baseRenderer),signature2026:['signature','chroma-signature'].includes(baseRenderer)}:{};
+ if(s.renderer?.startsWith('ultra-3d:')&&(scope==='all'||d.ultra3d2026===true)){
+  const next=normalizeUltraStudio(d.ultraStudio),saved=normalizeUltraStudio(s.ultraStudio,{presentationOnly:true});
+  const groupKeys=scope==='theme'?['palette']:scope==='typography'?['fontFamily','heroTitleSize']:scope==='layout'?['heroHeight','imagePosition','categoryColumns','productColumns','cardRadius','shadow']:['palette','fontFamily','heroTitleSize','heroHeight','imagePosition','categoryColumns','productColumns','cardRadius','shadow'];
+  for(const v of ['desktop','tablet','mobile']){const slot={...next[v]};for(const k of groupKeys){delete slot[k];if(Object.hasOwn(saved[v]||{},k))slot[k]=saved[v][k];}next[v]=slot;}
+  return normalizeStorefrontVisualDesign({...d,...mode,ultraStudio:next});
+ }
+ if(d.ultra3d2026===true&&scope!=='all')return d;
  return normalizeStorefrontVisualDesign({...d,...mode,...Object.fromEntries(keys.map(k=>[k,s[k]])),responsive:Object.fromEntries(['tablet','mobile'].map(v=>[v,{...d.responsive[v],...Object.fromEntries(keys.map(k=>[k,s.responsive[v][k]]))}]))});
 }
 export function renameStorefrontDesignTemplate(raw,id,name){
