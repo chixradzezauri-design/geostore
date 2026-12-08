@@ -31,7 +31,8 @@
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-brand-name,.gs-signature-actions button,.gs-signature-category-nav button,.gs-menu-toggle,.gs-header-search input,.gs-signature-mobile-nav button) {
   color:var(--ultra-ink) !important;
 }
-[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store :is(.gs-brand-caption,.gs-header-search input::placeholder) {color:var(--ultra-muted) !important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-brand-caption,
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-header-search input::placeholder {color:var(--ultra-muted) !important;}
 [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-header-search {
   background:linear-gradient(145deg,#343047,#222132) !important;
   border:1px solid #7b6b9b !important;border-radius:999px !important;

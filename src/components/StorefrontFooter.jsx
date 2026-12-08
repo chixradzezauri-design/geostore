@@ -19,7 +19,7 @@ export default function StorefrontFooter({
   const styleFor = id => withStorefrontVideoTokens(buildStorefrontElementStyle(visualDesign, id, visualEditorViewport), id);
 
   return (
-    <footer data-chroma-footer={chromaStorefrontScope(visualDesign, activeTab) === 'chroma' ? 'true' : undefined} data-visual-editor-target="footer" style={styleFor('footer')} className="geostore-site-footer w-full mt-6 py-6 text-center space-y-3">
+    <footer data-ultra-footer={visualDesign?.ultra3d2026===true&&activeTab!=='admin'?"true":undefined} data-chroma-footer={chromaStorefrontScope(visualDesign, activeTab) === 'chroma' ? 'true' : undefined} data-visual-editor-target="footer" style={styleFor('footer')} className="geostore-site-footer w-full mt-6 py-6 text-center space-y-3">
       {activeTab !== 'admin' && (
         <div className="gs-video-footer-identity">
           <strong>{siteSettings?.storeName || 'GEOSTORE'}</strong>

@@ -2497,7 +2497,7 @@ export default function StorefrontVisualEditor({
               setIsWarrantyOpen={NOOP}
               currentLang="ka"
             />}
-            {!campaignOnly&&(previewDesign.signature2026 === true || Boolean(storefrontThemeScope(previewDesign))) && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" compactLabels={Boolean(storefrontThemeScope(previewDesign))} onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onDeals={previewDealsAvailable?()=>{const target=previewFrameRef.current?.querySelector('.gs-flash-sale-section:is([data-chroma-flash="true"],[data-luxury-flash="true"],[data-ultra-flash="true"])');target?.scrollIntoView({block:'nearest',behavior:'auto'});}:undefined} onWishlist={NOOP} onProfile={NOOP}/>}
+            {!campaignOnly&&(previewDesign.signature2026 === true || Boolean(storefrontThemeScope(previewDesign))) && previewMode === "mobile" && <SignatureMobileNav currentLang="ka" ultraNav={previewDesign.ultra3d2026===true} compactLabels={Boolean(storefrontThemeScope(previewDesign))} onHome={() => setPreviewCategory("ყველა")} onCategories={NOOP} onDeals={previewDealsAvailable?()=>{const target=previewFrameRef.current?.querySelector('.gs-flash-sale-section:is([data-chroma-flash="true"],[data-luxury-flash="true"],[data-ultra-flash="true"])');target?.scrollIntoView({block:'nearest',behavior:'auto'});}:undefined} onWishlist={NOOP} onProfile={NOOP}/>}
           </div>
         </div>
       </div>
