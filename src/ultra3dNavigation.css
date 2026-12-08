@@ -97,3 +97,23 @@
  [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-main-menu .gs-menu-languages{justify-content:flex-start!important;}
 }
 @media(prefers-reduced-motion:reduce){[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-main-menu button,[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav] button{animation:none!important;transition:none!important;}}
+
+/* Recovery: video shows a white shopping mode switch on the dark header. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-shopping-mode-row{padding:4px 12px 8px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-shopping-mode-switch{background:#1d1a29!important;border:1px solid #665a76!important;border-radius:14px!important;box-shadow:inset 0 2px 5px #0c091566!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-shopping-mode-switch>button{color:#d8cee5!important;background:transparent!important;border-color:transparent!important;min-height:44px!important;font-size:12px!important;line-height:1.4!important;box-shadow:none!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-shopping-mode-switch>button[aria-pressed="true"]{background:var(--ultra-cta)!important;color:#fff!important;border-color:#b18be7!important;box-shadow:inset 0 1px 1px #fff3!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-category-breadcrumb{color:#f6efff!important;background:#252132!important;border-color:#71637f!important;gap:8px!important;padding:10px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-category-breadcrumb :is(span,b,strong,button){color:#f6efff!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront :is(.gs-category-reopen,.gs-category-view-products){background:#352943!important;color:#f7efff!important;border:1px solid #8972a1!important;min-height:44px!important;border-radius:10px!important;box-shadow:none!important;white-space:normal!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-category-view-products{background:var(--ultra-cta)!important;color:#fff!important;}
+
+/* Navigation may contain five actions on Wishlist when deals are active.
+   Fit all actual actions in one row; never force a hidden navigation visible. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]{gap:3px!important;box-shadow:0 -4px 12px #09071355!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]:has(>button:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]>button{padding:5px 2px!important;min-height:54px!important;justify-content:center!important;align-items:center!important;box-sizing:border-box!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]>button>svg{width:21px!important;height:21px!important;flex:none;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]>button>span{font-size:11px!important;line-height:1.4!important;letter-spacing:0!important;word-break:normal!important;white-space:normal!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]>button:is([aria-current="page"],[aria-expanded="true"]){box-shadow:inset 0 1px 0 #fff3!important;}
+@media(max-width:360px){[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-signature-mobile-nav[data-ultra-nav]:has(>button:nth-child(5))>button>span{font-size:10px!important;}}

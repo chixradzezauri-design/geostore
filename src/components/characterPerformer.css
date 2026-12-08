@@ -146,13 +146,19 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .gs-character-performer-track:is([data-performance-action="walk"],[data-performance-action="run"],[data-performance-action="sneak"]) .gs-character-art .gs-character-leg-left{
-  transform-origin:61px 140px;animation:gs-performer-vector-step .42s ease-in-out infinite alternate;
+  transform-origin:61px 140px;animation:gs-performer-vector-step .42s ease-in-out var(--gs-performance-steps,4) alternate;
  }
  .gs-character-performer-track:is([data-performance-action="walk"],[data-performance-action="run"],[data-performance-action="sneak"]) .gs-character-art .gs-character-leg-right{
-  transform-origin:98px 140px;animation:gs-performer-vector-step .42s ease-in-out infinite alternate-reverse;
+  transform-origin:98px 140px;animation:gs-performer-vector-step .42s ease-in-out var(--gs-performance-steps,4) alternate-reverse;
  }
 }
 @keyframes gs-performer-vector-step{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-4px) rotate(7deg)}}
 /* Stop the vector gait as soon as the phase ends, and keep all decorative
    layers below overlays even if the theme is changed mid-performance. */
 .geostore-shell:has(.gs-checkout-dialog,.gs-commerce-dialog--account,.gs-order-tracker-dialog,.gs-ai-dialog,.gs-support-panel) .gs-character-performer:not(.gs-character-performer-preview){visibility:hidden!important}
+
+/* Checkout uses a portal outside the shell; do not let decorative motion
+   continue over an active commerce dialog. The preview stays independent. */
+body:has(.gs-commerce-overlay--checkout,.gs-commerce-overlay--success) .geostore-shell .gs-character-performer:not(.gs-character-performer-preview){visibility:hidden!important}
+.geostore-shell:has(.gs-product-modal,.gs-chroma-filter-sheet[open],.gs-order-tracker-dialog,.gs-ai-dialog,.gs-support-panel,.gs-commerce-dialog--account,.gs-commerce-dialog--notifications) .gs-character-performer:not(.gs-character-performer-preview) *{animation-play-state:paused!important}
+body:has(.gs-commerce-overlay--checkout,.gs-commerce-overlay--success) .geostore-shell .gs-character-performer:not(.gs-character-performer-preview) *{animation-play-state:paused!important}

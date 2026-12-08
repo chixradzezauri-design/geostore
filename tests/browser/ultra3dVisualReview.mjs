@@ -43,6 +43,7 @@ async function review(browser,engine,width){
    if(/\/rest\/v1\/(?:orders|expenses)(?:\/|$)/.test(path)||path==='/rest/v1/rpc/has_staff_permission')privateReads.push(path);
    if(req.method()==='GET'&&path==='/rest/v1/storefront_config'){
     const data=chromaPublishedPurchaseFixture();
+    data[0].published_config.siteSettings.shoppingMode={enabled:true};
     data[0].published_config.siteSettings.visualDesign={ultra3d2026:true,luxury3d2026:true,chroma2026:true,signature2026:true,theme:{canvas:'#ff0000'},hero:{imageUrl:'https://example.invalid/legacy.webp'},sectionGeometry:{hero:{maxWidth:50}},...(width===390?{ultraStudio:{mobile:{heroTitleSize:30,productColumns:2,categoryColumns:3}}}:{})};
     return reply(200,data);
    }
@@ -58,6 +59,12 @@ async function review(browser,engine,width){
   const hero=root.locator('[data-ultra-hero="true"]');
   await hero.waitFor({state:'visible'});
   await page.waitForFunction(()=>{const img=document.querySelector('.gs-ultra-hero-art');return img?.complete&&img.naturalWidth>0;});
+  // The shopping mode switch must not revert to the white legacy surface.
+  const modeSurface=root.locator('.gs-shopping-mode-switch');
+  await modeSurface.waitFor({state:'visible',timeout:10000});
+  const modeColors=await modeSurface.evaluate(el=>({surface:getComputedStyle(el).backgroundColor,active:getComputedStyle(el.querySelector('[aria-pressed="true"]')).color}));
+  assert.equal(modeColors.surface,'rgb(29, 26, 41)','Mode switch theme surface '+prefix);
+  assert.equal(modeColors.active,'rgb(255, 255, 255)','Active mode text contrast '+prefix);
   await capture('top');await capture('storefront',true);
   const brand=await root.locator('.gs-brand-name').evaluate(el=>{const range=document.createRange();range.selectNodeContents(el);return {lines:new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size,whiteSpace:getComputedStyle(el).whiteSpace};});
   assert.equal(brand.whiteSpace,'nowrap','Store name must not wrap');
@@ -86,6 +93,27 @@ async function review(browser,engine,width){
   assert.equal(layout.productColumns,width<=640?2:width<=1023?3:5);
   assert.equal(layout.categoryColumns,width<=640?3:width<=1023?4:8);
   if(width===390)assert.equal(layout.titleSize,'30px');
+  // Readability and touch targets of the actual service links, including long Georgian labels.
+  const services=await root.locator('.gs-signature-service-strip').evaluate(el=>{
+   const frame=el.getBoundingClientRect();
+   return {columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,links:[...el.querySelectorAll('button')].map(button=>{const b=button.getBoundingClientRect(),s=button.querySelector('span').getBoundingClientRect();return {height:b.height,inside:b.left>=frame.left-1&&b.right<=frame.right+1&&s.left>=b.left-1&&s.right<=b.right+1&&s.top>=b.top-1&&s.bottom<=b.bottom+1};})};
+  });
+  assert.ok(services.links.length>0&&services.links.every(b=>b.height>=44&&b.inside),'Service layout '+prefix+' '+JSON.stringify(services));
+  if(width<=640)assert.equal(services.columns,2,'Compact mobile service grid '+prefix);
+  await writeFile(join(dir,prefix+'-services.json'),JSON.stringify(services,null,2));
+
+  // Reject the oversized empty category rectangles from the production recording.
+  const categoryGeometry=await root.locator('[data-ultra-categories] .gs-category-grid > .gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map(card=>{
+   const rect=card.getBoundingClientRect(),copy=card.querySelector('.gs-signature-category-copy'),label=copy?.getBoundingClientRect(),media=card.querySelector('img.gs-category-photo')?.getBoundingClientRect()||card.querySelector('.gs-category-artwork-meta')?.getBoundingClientRect();
+   return {name:card.getAttribute('aria-label'),height:rect.height,media:media?.height,label:label?.height,unusedBottom:label?rect.bottom-label.bottom:null,mediaOverlap:media&&label?media.bottom-label.top:null};
+  }));
+  assert.ok(categoryGeometry.length>0,'Category cards must render '+prefix);
+  for(const g of categoryGeometry){
+   assert.ok(g.media>0&&g.label>0&&g.height<=g.media+g.label+42,'Oversized category card '+prefix+' '+JSON.stringify(g));
+   assert.ok(g.unusedBottom>=-1&&g.unusedBottom<=22&&g.mediaOverlap<=1,'Category whitespace or overlap '+prefix+' '+JSON.stringify(g));
+  }
+  await writeFile(join(dir,prefix+'-category-geometry.json'),JSON.stringify(categoryGeometry,null,2));
+
   // Video regression: actual catalogue media controls must not overlap,
   // purchase action stays within its card; carousel is tested when supplied.
   const geometry=await root.locator('.gs-catalog-product-card').evaluateAll(cards=>cards.map(card=>{
@@ -109,6 +137,14 @@ async function review(browser,engine,width){
    await nav.waitFor({state:'visible'});assert.equal(await nav.locator('button').count(),4);
    assert.ok(await nav.locator('button').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
    await root.locator('.gs-signature-wishlist-action').waitFor({state:'visible'});
+   await root.locator('.gs-signature-wishlist-action').click();
+   await root.locator('.gs-wishlist-page').waitFor({state:'visible'});
+   const savedNav=await nav.locator('button').evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,height:r.height,width:r.width};}));
+   assert.ok(savedNav.length>=4&&savedNav.every(b=>Math.abs(b.top-savedNav[0].top)<=2&&b.width>=44&&b.height>=44&&b.left>=-1&&b.right<=width+1),'Wishlist navigation must stay in one row '+prefix+' '+JSON.stringify(savedNav));
+   await capture('wishlist');
+   await nav.getByRole('button',{name:'მთავარი',exact:true}).click();
+   await hero.waitFor({state:'visible'});
+
    await nav.getByRole('button',{name:'აქციები',exact:true}).click();await capture('deals');
   }
   if(width>=1024){
@@ -139,9 +175,29 @@ async function review(browser,engine,width){
   await root.locator('[data-ultra-detail] .gs-product-dialog').waitFor({state:'visible'});await capture('detail');
   await root.locator('.gs-modal-add-to-cart').click();await root.locator('.gs-product-dialog').waitFor({state:'detached'});
   await root.locator('.gs-signature-actions button').filter({has:page.locator('svg.lucide-shopping-cart')}).click();
-  await root.locator('.gs-cart-item').filter({hasText:'Stage46 Everyday Wallet'}).waitFor({state:'visible'});await capture('cart',true);
+  await root.locator('.gs-cart-item').filter({hasText:'Stage46 Everyday Wallet'}).waitFor({state:'visible'});
+  const cartGeometry=await root.locator('.gs-cart-item').evaluateAll(cards=>cards.map(card=>{
+   const rect=n=>{const r=n.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};};
+   return {card:rect(card),media:rect(card.querySelector('.gs-cart-item-media')),details:rect(card.querySelector('.gs-video-cart-item-details')),remove:rect(card.querySelector('.gs-cart-remove')),quantity:[...card.querySelectorAll('.gs-cart-quantity-controls button')].map(rect)};
+  }));
+  for(const g of cartGeometry){
+   assert.ok(g.quantity.every(b=>b.width>=43&&b.height>=43),'Cart quantity targets '+prefix);
+   assert.ok(g.remove.width>=43&&g.remove.height>=43,'Cart remove target '+prefix);
+   if(width<=640){assert.ok(Math.abs(g.media.top-g.details.top)<=3&&g.media.right<=g.details.left+1,'Cart media and details alignment '+prefix);assert.ok(g.remove.top>=g.details.bottom-1,'Cart remove overlaps details '+prefix);}
+  }
+  await writeFile(join(dir,prefix+'-cart-geometry.json'),JSON.stringify(cartGeometry,null,2));
+  await capture('cart',true);
   await root.locator('.gs-cart-checkout').click();await page.locator('.gs-checkout-dialog').waitFor({state:'visible'});
-  assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');await capture('checkout');
+  assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');
+  const checkoutColors=await page.locator('.gs-checkout-form').evaluate(form=>{
+   const luminance=rgb=>{const a=rgb.match(/[\d.]+/g).slice(0,3).map(v=>{const n=Number(v)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;});return .2126*a[0]+.7152*a[1]+.0722*a[2];};
+   const bg=getComputedStyle(form).backgroundColor,L=luminance(bg);
+   const labels=[...form.querySelectorAll('label>span:first-child')].map(n=>{const text=getComputedStyle(n).color,F=luminance(text);return {text,contrast:(Math.max(L,F)+.05)/(Math.min(L,F)+.05)};});
+   return {bg,labels};
+  });
+  assert.equal(checkoutColors.bg,'rgb(33, 29, 45)','Checkout form cannot revert to light legacy canvas '+prefix);
+  assert.ok(checkoutColors.labels.length>=5&&checkoutColors.labels.every(x=>x.contrast>=4.5),'Checkout label contrast '+prefix+' '+JSON.stringify(checkoutColors));
+  await capture('checkout');
   await page.locator('.gs-checkout-close').click();
   assert.deepEqual(writes,[]);assert.deepEqual(privateReads,[]);assert.deepEqual(errors,[]);
   results.push(prefix+' PASS');console.log('PASS ULTRA '+prefix+' '+JSON.stringify(layout));

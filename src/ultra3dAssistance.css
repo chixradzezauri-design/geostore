@@ -48,3 +48,25 @@
  [data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-composer-area{padding-bottom:max(10px,env(safe-area-inset-bottom))!important;}
 }
 @media(prefers-reduced-motion:reduce){[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-assistance-launchers button,[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog button{animation:none!important;transition:none!important;}}
+
+/* In-flow contextual decorations must never look like a white popup in ULTRA.
+   Keep the user's configured character artwork and existing scenario visibility. */
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-character-context{background:#292335!important;color:#f6efff!important;border:1px solid #776586!important;border-radius:12px!important;box-shadow:inset 0 1px 0 #fff2!important;font-family:var(--ultra-heading)!important;text-align:start!important;padding:8px 10px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-character-context-copy{min-width:0!important;overflow-wrap:anywhere!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-character-context-copy strong{color:#f5eaff!important;font-size:12px!important;line-height:1.5!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-character-context-copy span{color:#dcd0e8!important;font-size:12px!important;line-height:1.55!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-character-context-art{width:48px!important;flex-basis:48px!important;}
+
+/* Keep auxiliary surfaces readable and visually quiet. No changes to support or AI logic. */
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-conversation{overscroll-behavior:contain;min-height:0;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-message-text{font-size:13px!important;line-height:1.6!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-suggestion-chip{font-size:12px!important;line-height:1.45!important;border-radius:10px!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-welcome-note{line-height:1.6!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-close{min-width:44px!important;min-height:44px!important;color:#f6efff!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-composer{min-width:0!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-ai-dialog .gs-ai-input{min-width:0!important;max-width:100%!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-assistance-launchers .gs-floating-support .gs-support-panel{box-shadow:0 10px 30px #08061299!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-assistance-launchers .gs-floating-support .gs-support-panel .gs-support-heading-copy{min-width:0;overflow-wrap:anywhere;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-assistance-launchers .gs-floating-support .gs-support-panel .gs-support-heading-copy strong{font-size:15px!important;line-height:1.45!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-assistance-launchers .gs-floating-support .gs-support-panel .gs-support-heading-copy small{line-height:1.5!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-shell.geostore-fashion-store .gs-assistance-launchers .gs-floating-support .gs-support-panel .gs-support-field{max-width:100%;box-sizing:border-box;}

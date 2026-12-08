@@ -6,12 +6,12 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const css = read('../src/shoppingDiscovery.css');
 const main = read('../src/main.jsx');
 const root = postcss.parse(css);
-test('all discovery CSS selectors require the opted-in live storefront', () => {
+test('all discovery CSS selectors require the opted-in live storefront and exclude dedicated ULTRA presentation', () => {
   let count = 0;
   root.walkRules(rule => {
     count++;
     for (const selector of rule.selectors) {
-      assert.ok(selector.startsWith('[data-gs-shopping-mode="discovery"].geostore-shell.geostore-fashion-store .geostore-storefront '), selector);
+      assert.ok(selector.startsWith('[data-gs-shopping-mode="discovery"].geostore-shell.geostore-fashion-store:not([data-gs-storefront-theme="ultra-3d"]) .geostore-storefront '), selector);
     }
   });
   assert.ok(count >= 10);
