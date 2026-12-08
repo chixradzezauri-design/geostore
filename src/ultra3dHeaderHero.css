@@ -1,0 +1,165 @@
+/* Stage 2: reference header and hero geometry. All selectors explicitly scoped.
+   Live viewport and Visual Studio device frames share the same layout tokens. */
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store {
+  --u-header-columns:auto minmax(160px,1fr) auto;
+  --u-header-search-area:search;
+  --u-header-areas:"brand search actions";
+  --u-desktop-nav:flex;
+  --u-menu-display:none;
+  --u-profile-display:inline-flex;
+  --u-register-display:inline-flex;
+  --u-hero-pad:clamp(24px,4vw,56px);
+  --u-hero-content:48%;
+  --u-hero-title:clamp(32px,3.6vw,52px);
+  --u-hero-image-left:35%;
+  --u-service-cols:4;
+  --u-service-gap:12px;
+  --u-service-direction:row;
+  --u-service-copy:block;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:is([data-gs-storefront-viewport="mobile"],[data-gs-storefront-viewport="tablet"]) {
+  --u-header-columns:44px minmax(0,1fr) auto;
+  --u-header-areas:"menu brand actions" "search search search";
+  --u-desktop-nav:none;--u-menu-display:inline-flex;
+  --u-profile-display:none;--u-register-display:none;
+  --u-hero-pad:18px;--u-hero-content:75%;--u-hero-title:clamp(25px,5vw,34px);
+  --u-hero-image-left:18%;--u-service-cols:4;--u-service-gap:5px;--u-service-direction:column;--u-service-copy:none;
+}
+@media(max-width:1023px){
+  [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]){
+    --u-header-columns:44px minmax(0,1fr) auto;
+    --u-header-areas:"menu brand actions" "search search search";
+    --u-desktop-nav:none;--u-menu-display:inline-flex;
+    --u-profile-display:none;--u-register-display:none;
+    --u-hero-pad:18px;--u-hero-content:75%;--u-hero-title:clamp(25px,5vw,34px);
+    --u-hero-image-left:18%;--u-service-cols:4;--u-service-gap:5px;--u-service-direction:column;--u-service-copy:none;
+  }
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-site-header-inner{
+  display:grid!important;grid-template-columns:var(--u-header-columns);grid-template-areas:var(--u-header-areas);
+  width:100%!important;max-width:1440px!important;gap:8px 18px!important;padding:9px clamp(8px,2.5vw,36px)!important;
+  align-items:center;min-height:64px!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-brand-button{grid-area:brand;min-width:0;max-width:100%;padding:0!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-brand-lockup{display:flex!important;align-items:center;gap:9px;min-width:0;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-brand-monogram{
+  display:grid!important;place-items:center;font-style:italic;font-size:clamp(29px,3.8vw,52px)!important;
+  line-height:1!important;width:auto!important;height:auto!important;flex:none;
+  background:linear-gradient(145deg,#edc8ff,#9b61ec 58%,#7141d1)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-brand-name{
+  font-size:clamp(17px,2.1vw,28px)!important;letter-spacing:.025em!important;overflow-wrap:anywhere;font-weight:800!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-brand-caption{
+  display:block!important;font-size:9px!important;letter-spacing:.18em!important;color:#e2dced!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-site-announcement{
+  min-height:0!important;background:#151421!important;color:#d7cce7!important;border-bottom:1px solid #ffffff12;
+  padding:3px 10px!important;font-size:10px!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-header-search-row{
+  grid-area:search;position:relative!important;display:flex!important;align-items:center;min-width:0;
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;gap:4px!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-header-search{
+  flex:1;min-width:0;min-height:44px!important;padding-inline:12px!important;box-shadow:inset 0 1px 5px #0005!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-header-search input{
+  min-width:0;font-size:16px!important;background:transparent!important;border:0!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-ultra-search-submit{
+  display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #b28aee;border-radius:14px;
+  background:var(--ultra-cta);color:white;box-shadow:0 3px 12px #9563ec55;flex:none;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-header-image-search{
+  min-width:44px!important;min-height:44px!important;flex:none;background:#242235!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-menu-toggle{
+  grid-area:menu;display:var(--u-menu-display)!important;min-width:44px!important;min-height:44px!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions{
+  grid-area:actions;display:flex!important;gap:2px!important;align-items:center;justify-content:flex-end;min-width:0;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions button{
+  position:relative;min-width:44px!important;min-height:44px!important;background:transparent!important;
+  color:#f7f4ff!important;border:0!important;box-shadow:none!important;padding:6px!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions button span{
+  background:#9359c9!important;color:white!important;border:1px solid #c09ce9;top:1px;right:1px;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions .gs-ultra-profile-action{display:var(--u-profile-display)!important;gap:6px;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions .gs-ultra-register{
+  display:var(--u-register-display)!important;align-items:center;gap:7px;border:1px solid #deb77a!important;
+  background:linear-gradient(145deg,#362b24,#211b22)!important;color:#ffe0a9!important;
+  border-radius:999px!important;padding:6px 12px!important;box-shadow:0 0 14px #e2b76e30!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-signature-actions .gs-chroma-redundant-search{display:none!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-ultra-desktop-nav{
+  display:var(--u-desktop-nav);align-items:center;justify-content:space-between;gap:8px;max-width:1440px;
+  padding:4px clamp(12px,2.5vw,36px);margin-inline:auto;border-top:1px solid #51465c;min-width:0;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-ultra-desktop-nav button{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;
+  font-size:13px;font-weight:650;line-height:1.3;overflow-wrap:anywhere;color:#f6f3fc;
+  border:1px solid transparent;border-radius:12px;padding:4px 10px;background:transparent;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-ultra-desktop-nav button svg{width:20px;height:20px;flex:none;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-ultra-desktop-nav :is(.gs-ultra-categories,button[aria-pressed="true"]){
+  background:linear-gradient(145deg,#65517e,#38304d);border-color:#a48bc4;box-shadow:inset 0 0 8px #c9b3fa3b;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .gs-site-header[data-ultra-header] .gs-main-menu{
+  background:#202031!important;color:#f6f3fc!important;border-color:#555064!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero]{
+  min-height:var(--gs-hero-height,420px)!important;position:relative!important;isolation:isolate;
+  background:radial-gradient(ellipse at 75% 15%,#39324b,#161522 70%)!important;
+  border:1px solid #54465f!important;border-radius:16px!important;overflow:hidden!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero] .gs-fashion-hero__image{
+  position:absolute!important;inset:0 0 0 var(--u-hero-image-left)!important;width:auto!important;height:auto!important;
+  opacity:1!important;transform:none!important;mask-image:none!important;
+  background:radial-gradient(ellipse at 65% 65%,#352746,#141522 75%)!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero]:not([data-ultra-campaign]) .gs-fashion-hero__image::before{
+  content:""!important;display:block!important;position:absolute!important;width:78%;aspect-ratio:1;
+  top:7%;left:10%;border:3px solid #ffdfb1;border-radius:50%;
+  background:transparent!important;box-shadow:0 0 10px #ffbe6c,0 0 25px #fcbb735e,inset 0 0 14px #ffca8c4d;opacity:1!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero]::after{
+  background:linear-gradient(90deg,#12121eee 0%,#171526d9 31%,#17152674 54%,transparent 87%)!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero] .gs-fashion-hero__content{
+  position:relative!important;z-index:3!important;width:var(--u-hero-content)!important;max-width:var(--u-hero-content)!important;
+  padding:var(--u-hero-pad) var(--u-hero-pad) 62px!important;min-width:0!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero] h1{
+  color:#f1e8ff!important;font-size:var(--u-hero-title)!important;line-height:1.2!important;letter-spacing:0!important;
+  font-family:var(--ultra-heading)!important;font-weight:800!important;overflow-wrap:break-word!important;text-wrap:balance;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero] .gs-fashion-eyebrow{
+  color:#d9bdfb!important;letter-spacing:.2em!important;font-size:11px!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-fashion-hero[data-ultra-hero] .gs-fashion-primary{
+  min-height:44px!important;background:var(--ultra-cta)!important;color:white!important;border-radius:14px!important;
+  padding:10px 18px!important;box-shadow:inset 0 1px 4px #fff4,0 4px 18px #9865e65c!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-signature-service-strip{
+  display:grid!important;grid-template-columns:repeat(var(--u-service-cols),minmax(0,1fr))!important;gap:var(--u-service-gap)!important;
+  background:transparent!important;border:0!important;padding:0!important;margin-block:10px 0!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-signature-service-strip .gs-signature-service-link{
+  display:flex!important;flex-direction:var(--u-service-direction)!important;gap:6px!important;padding:8px 4px!important;
+  min-height:68px!important;text-align:center!important;min-width:0!important;border:1px solid #555064!important;
+  background:var(--ultra-panel)!important;border-radius:12px!important;color:#f6f3fc!important;box-shadow:var(--ultra-shadow)!important;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-signature-service-strip .gs-signature-service-link strong{
+  font-size:clamp(10px,1.2vw,13px)!important;line-height:1.35!important;overflow-wrap:anywhere;
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-signature-service-strip .gs-signature-service-link small{display:var(--u-service-copy)!important;color:#c2bbd3!important;}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store .geostore-storefront .gs-signature-service-strip .gs-signature-service-link svg{color:#d8b9ff!important;}
+@media(max-width:360px){
+  [data-gs-storefront-theme="ultra-3d"].geostore-fashion-store:not([data-gs-storefront-viewport]){--u-service-cols:2;--u-hero-content:84%;}
+}
+[data-gs-storefront-theme="ultra-3d"].geostore-fashion-store[data-gs-storefront-viewport="mobile"] .gs-site-header[data-ultra-header] .gs-brand-caption{font-size:8px!important;}

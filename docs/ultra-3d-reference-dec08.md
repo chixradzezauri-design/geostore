@@ -13,3 +13,6 @@ Next implementation gates:
 - Accumulate on this branch/draft PR. No production merge or publish without explicit owner approval. A branch push may trigger configured automatic CI/preview; do not manually deploy.
 
 Stage 1 intentionally does not claim full visual parity or a finished design.
+
+## Stage 2
+Two-row ULTRA header, real search submission and retained photo search, account/register, counts, real department shortcuts, actual eligible deals, tracking/support; responsive header and hero layout, localized default reference copy, warm halo and service strip under visible hero. No fake video, PRO entitlement, stock, warranty or service-hour claims. Existing published campaign remains authoritative. Reference character/product artwork still outstanding. Stage 1 CI: 1796 passed, four source-contract tests failed on changed conditional strings. Updated those tests to require the extended behavior and added ULTRA-specific source/CSS guards. Re-run all tests before release.

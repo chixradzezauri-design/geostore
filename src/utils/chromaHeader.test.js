@@ -7,8 +7,8 @@ test('CHROMA header reuses existing controls and a single search row',()=>{
  assert.ok(h.includes("chromaStorefrontScope(visualDesign, activeTab) === 'chroma'"));
  assert.ok(h.includes('const searchVisible = chroma || !signature'));
  assert.equal((h.match(/data-visual-editor-target="header.search.input"/g)||[]).length,1);
- assert.ok(h.includes('{chroma && searchRow}'));
- assert.ok(h.includes('{!chroma && searchRow}'));
+ assert.ok(h.includes('{(chroma || ultra) && searchRow}'));
+ assert.ok(h.includes('{!chroma && !ultra && searchRow}'));
  for(const handler of ["goTo('cart')","goTo('wishlist')","onClick={openProfile}","runAction(setIsImageSearchOpen)","setSelectedCategory?.(name)","!mobileNavBlocked"]) assert.ok(h.includes(handler),handler);
 });
 test('CHROMA header stylesheet is scoped and loaded after legacy styles',()=>{

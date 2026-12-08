@@ -41,6 +41,7 @@ import './luxury3dDetail.css'
 import './luxury3dAccount.css'
 import './luxury3dResponsive.css'
 import './ultra3dFoundation.css'
+import './ultra3dHeaderHero.css'
 
 const disposeDiagnostics = installBrowserDiagnostics(window)
 if (import.meta.hot) import.meta.hot.dispose(disposeDiagnostics)
