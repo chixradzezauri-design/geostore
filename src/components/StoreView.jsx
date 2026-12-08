@@ -7,6 +7,7 @@ import { normalizeFlashCampaignTheme, normalizeFlashCampaignLayout, normalizeFla
 import { getSignatureCampaignSlides, signatureSlideIndex } from '../utils/signatureHero.js';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
 import {luxuryReferenceSectionOrder} from '../utils/luxury3dDesign.js';
+import {ultraReferenceSectionOrder, ultraCategoryPhoto} from '../utils/ultra3dDesign.js';
 import { luxuryHeroImage, luxuryCategoryImage, luxuryCollectionImage } from '../utils/luxury3dAssets.js';
 import ultraHeroArtwork from '../assets/ultra3d/hero-reference.webp?url';
 import { validateImageFile } from '../utils/imageSafety';
@@ -113,7 +114,7 @@ export default function StoreView({
     return()=>window.removeEventListener('resize',sync);
   },[visualEditorViewport]);
   const baseSectionOrder=shoppingSectionOrder(getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport), visualEditorViewport || campaignPreviewOnly ? 'legacy' : shoppingMode);
-  const sectionOrder=luxuryReferenceSectionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode);
+  const sectionOrder=ultraReferenceSectionOrder(luxuryReferenceSectionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode),siteSettings?.visualDesign,shoppingMode);
   const sectionGeometryProps=(id,base={},secondary=false)=>{
     const props=buildStorefrontSectionGeometryProps(siteSettings?.visualDesign,id,visualEditorViewport||liveSectionViewport,{secondary});
     return {...props,style:{...base,...props.style}};
@@ -881,11 +882,11 @@ export default function StoreView({
     categories: <>
 
       {/* 🌟 PREMIUM REDESIGNED CATEGORIES & SUBCATEGORIES DISCOVERY SECTION (WITH UPLOADED PHOTO SUPPORT) */}
-      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined} data-gs-category-premium={fastShopping?undefined:"true"}>
+      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-ultra-categories={ultraHero?'true':undefined} data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined} data-gs-category-premium={fastShopping?undefined:"true"}>
         <div className="gs-editorial-collections-heading flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-2 border-b border-amber-500/20 pb-4">
           <div>
             <h3 data-visual-editor-target="categories.title" style={videoElementStyle('categories.title')} className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">
-              <FolderTree className="w-4 h-4 text-amber-400" /> {visualCopy.categoriesTitle || storeText.discoverCollections}
+              <FolderTree className="w-4 h-4 text-amber-400" /> {ultraHero?({ka:'პოპულარული კატეგორიები',en:'Popular categories',ru:'Популярные категории'}[currentLang]||'პოპულარული კატეგორიები'):(visualCopy.categoriesTitle || storeText.discoverCollections)}
             </h3>
             <p data-visual-editor-target="categories.description" style={videoElementStyle('categories.description')} className="text-slate-400 text-xs mt-0.5">{visualCopy.categoriesSubtitle || storeText.collectionIntro}</p>
           </div>
@@ -1081,7 +1082,7 @@ export default function StoreView({
                 : 'border-amber-500/20 hover:border-amber-400 hover:scale-[1.02]'
             }`}
           >
-            <img className="gs-category-photo gs-editorial-category-photo" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=88" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+            {!ultraHero&&<img className="gs-category-photo gs-editorial-category-photo" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=88" alt="" aria-hidden="true" loading="lazy" decoding="async" />}
             <div className="flex justify-between items-start z-10">
               <div className="gs-category-icon gs-category-icon--all"><Sparkles className="w-5 h-5" /></div>
               <span className="text-[10px] font-black text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-xl border border-amber-500/20">
@@ -1097,7 +1098,7 @@ export default function StoreView({
           {(mainCategories.length > 0 ? mainCategories : (categories || []).map(c => typeof c === 'object' ? c : { id: c, name: c })).map((cat,categoryIndex) => {
             const catName = cat.name;
             const catId = cat.id || catName;
-            const catImage = cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName); // Admin-uploaded image takes priority
+            const catImage = ultraHero ? ultraCategoryPhoto(cat,luxuryCategoryImage(catName)) : (cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)); // Admin-uploaded image takes priority
             const subCats = getSubCategories(catId);
             const isSelected = selectedCategory === catName;
             const isOpen = visibleCategoryParentId!=null && String(visibleCategoryParentId) === String(catId);
@@ -1130,7 +1131,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={(luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName)} priority={categoryIndex<2}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?luxuryCategoryImage(catName):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
