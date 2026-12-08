@@ -93,6 +93,15 @@ async function review(browser,engine,width){
   assert.equal(layout.productColumns,width<=640?2:width<=1023?3:5);
   assert.equal(layout.categoryColumns,width<=640?3:width<=1023?4:8);
   if(width===390)assert.equal(layout.titleSize,'30px');
+  // Readability and touch targets of the actual service links, including long Georgian labels.
+  const services=await root.locator('.gs-signature-service-strip').evaluate(el=>{
+   const frame=el.getBoundingClientRect();
+   return {columns:getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length,links:[...el.querySelectorAll('button')].map(button=>{const b=button.getBoundingClientRect(),s=button.querySelector('span').getBoundingClientRect();return {height:b.height,inside:b.left>=frame.left-1&&b.right<=frame.right+1&&s.left>=b.left-1&&s.right<=b.right+1&&s.top>=b.top-1&&s.bottom<=b.bottom+1};})};
+  });
+  assert.ok(services.links.length>0&&services.links.every(b=>b.height>=44&&b.inside),'Service layout '+prefix+' '+JSON.stringify(services));
+  if(width<=640)assert.equal(services.columns,2,'Compact mobile service grid '+prefix);
+  await writeFile(join(dir,prefix+'-services.json'),JSON.stringify(services,null,2));
+
   // Reject the oversized empty category rectangles from the production recording.
   const categoryGeometry=await root.locator('[data-ultra-categories] .gs-category-grid > .gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map(card=>{
    const rect=card.getBoundingClientRect(),copy=card.querySelector('.gs-signature-category-copy'),label=copy?.getBoundingClientRect(),media=card.querySelector('img.gs-category-photo')?.getBoundingClientRect()||card.querySelector('.gs-category-artwork-meta')?.getBoundingClientRect();
