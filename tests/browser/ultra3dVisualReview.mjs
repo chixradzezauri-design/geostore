@@ -188,7 +188,16 @@ async function review(browser,engine,width){
   await writeFile(join(dir,prefix+'-cart-geometry.json'),JSON.stringify(cartGeometry,null,2));
   await capture('cart',true);
   await root.locator('.gs-cart-checkout').click();await page.locator('.gs-checkout-dialog').waitFor({state:'visible'});
-  assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');await capture('checkout');
+  assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');
+  const checkoutColors=await page.locator('.gs-checkout-form').evaluate(form=>{
+   const luminance=rgb=>{const a=rgb.match(/[\d.]+/g).slice(0,3).map(v=>{const n=Number(v)/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4;});return .2126*a[0]+.7152*a[1]+.0722*a[2];};
+   const bg=getComputedStyle(form).backgroundColor,L=luminance(bg);
+   const labels=[...form.querySelectorAll('label>span:first-child')].map(n=>{const text=getComputedStyle(n).color,F=luminance(text);return {text,contrast:(Math.max(L,F)+.05)/(Math.min(L,F)+.05)};});
+   return {bg,labels};
+  });
+  assert.equal(checkoutColors.bg,'rgb(33, 29, 45)','Checkout form cannot revert to light legacy canvas '+prefix);
+  assert.ok(checkoutColors.labels.length>=5&&checkoutColors.labels.every(x=>x.contrast>=4.5),'Checkout label contrast '+prefix+' '+JSON.stringify(checkoutColors));
+  await capture('checkout');
   await page.locator('.gs-checkout-close').click();
   assert.deepEqual(writes,[]);assert.deepEqual(privateReads,[]);assert.deepEqual(errors,[]);
   results.push(prefix+' PASS');console.log('PASS ULTRA '+prefix+' '+JSON.stringify(layout));
