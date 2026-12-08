@@ -133,9 +133,10 @@ export default function StoreView({
       : { ends: 'დასრულდება', locale: 'ka-GE', remaining: 'დარჩენილია', hours: 'საათი', minutes: 'წუთი', seconds: 'წამი', save: 'ზოგავ', last: n => `ბოლო ${n} ცალი`, soldOut: 'ამოიწურა' };
   const flashBannerNode = flashCampaignBanner ? <img key={flashCampaignBanner} src={flashCampaignBanner} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={flashBannerStyle(flashBannerAppearance,visualEditorViewport||liveSectionViewport)} className="gs-flash-campaign-banner" onError={event=>{event.currentTarget.hidden=true;}} /> : null;
   const signatureHero = siteSettings?.visualDesign?.signature2026 === true;
-  const luxuryArtworkEnabled=siteSettings?.visualDesign?.luxury3d2026===true;
+  const ultraHero=siteSettings?.visualDesign?.ultra3d2026===true;
+  const luxuryArtworkEnabled=!ultraHero&&siteSettings?.visualDesign?.luxury3d2026===true;
   const chromaHero = !luxuryArtworkEnabled && chromaStorefrontScope(siteSettings?.visualDesign) === 'chroma';
-  const editorialHero = signatureHero || chromaHero || luxuryArtworkEnabled;
+  const editorialHero = signatureHero || chromaHero || luxuryArtworkEnabled || ultraHero;
   // The live phone uses the native top layer, while the editor keeps its
   // controls in the preview frame (no modal outside the editor).
   const mobileFilterSheet = chromaHero && !visualEditorViewport && liveSectionViewport === 'mobile' &&
@@ -617,7 +618,7 @@ export default function StoreView({
     () => getActiveFlashSaleProducts(activeProducts, flashSaleClock),
     [activeProducts, flashSaleClock]
   );
-  const chromaDealsAvailable=(chromaHero||luxuryArtworkEnabled)&&flashSaleProducts.length>0&&siteSettings?.visualDesign?.sections?.flashSale!==false&&sectionOrder.includes('flashSale');
+  const chromaDealsAvailable=(chromaHero||luxuryArtworkEnabled||ultraHero)&&flashSaleProducts.length>0&&siteSettings?.visualDesign?.sections?.flashSale!==false&&sectionOrder.includes('flashSale');
   useEffect(()=>{
     if(typeof onChromaDealsAvailability!=='function')return;
     onChromaDealsAvailability(chromaDealsAvailable);

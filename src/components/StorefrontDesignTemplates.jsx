@@ -3,6 +3,7 @@ import {STOREFRONT_DESIGN_TEMPLATE_LIMIT,saveStorefrontDesignTemplate,applyStore
 import {applySignature2026Design} from '../utils/signature2026Design.js';
 import {buildChromaDraft,CHROMA_COLORS} from '../utils/chromaDesign.js';
 import {setLuxury3dDraft} from '../utils/luxury3dDesign.js';
+import {setUltra3dDraft} from '../utils/ultra3dDesign.js';
 const button='min-h-11 rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50';
 const input='min-h-11 w-full min-w-0 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-white disabled:opacity-50';
 // Schematic palette thumbnails, not real storefront screenshots or product data.
@@ -36,7 +37,7 @@ export default function StorefrontDesignTemplates({design,disabled,onChange}){
  const [templateQuery,setTemplateQuery]=useState('');
  const query=templateQuery.trim().toLocaleLowerCase('ka-GE');
  const visibleRows=rows.filter(row=>row.name.toLocaleLowerCase('ka-GE').includes(query));
- const activeRenderer=design.luxury3d2026===true?'luxury':design.chroma2026===true?'chroma':design.signature2026===true?'signature':'classic';
+ const activeRenderer=design.ultra3d2026===true?'ultra':design.luxury3d2026===true?'luxury':design.chroma2026===true?'chroma':design.signature2026===true?'signature':'classic';
  function commit(next,message){if(disabled)return;if(!next){setNotice('მოქმედება ვერ შესრულდა. გადაამოწმეთ სახელი და დუბლირება.');return;}onChange(next);setNotice(message+' საერთო საცავში დასაფიქსირებლად შეინახეთ მონახაზი.');}
  function save(){if(disabled||!globalThis.crypto?.randomUUID)return;const next=saveStorefrontDesignTemplate(design,{id:crypto.randomUUID(),name:name.trim()});commit(next,'შაბლონი დამატებულია.');if(next)setName('');}
  return <details className="gs-storefront-design-templates min-w-0 rounded-xl border border-slate-700 bg-slate-950/60 p-3 space-y-3">
@@ -72,6 +73,14 @@ export default function StorefrontDesignTemplates({design,disabled,onChange}){
   <p className="text-xs text-slate-400">შაბლონის გამოყენება ცვლის მხოლოდ მონახაზს. შეინახეთ მონახაზი სხვა მოწყობილობაზე გამოსაჩენად. საიტზე ცვლილების ასახვას ცალკე გამოქვეყნება სჭირდება. შაბლონის სახელი და ვიზუალური პარამეტრები გამოქვეყნებულ კონფიგურაციაშიც შეიძლება მოხვდეს — არ გამოიყენოთ პირადი ან საიდუმლო ინფორმაცია.</p>
   <p className="text-xs text-slate-400">მინიატურები აჩვენებს პალიტრისა და განლაგების იდეას. რეალური შედეგი შეამოწმეთ Live Preview-ში.</p>
   <div className="gs-template-gallery">
+  <div className="gs-template-card rounded-lg p-3 space-y-2" data-template-active={activeRenderer==='ultra'}>
+    <TemplateThumbnail colors={['#11111e','#202031','#aa78f5','#f6f3fc']}/>
+    <p className="text-sm font-bold text-white">GEOSTORE ULTRA 3D</p>
+    {activeRenderer==='ultra'&&<span className="gs-template-active">აქტიური მონახაზი</span>}
+    <p className="text-xs leading-relaxed">მუქი იისფერი 3D დიზაინი. ცალკე რეჟიმი: ძველი ფერები, ინდივიდუალური სტილები და ზომები ინახება. პირველი ეტაპი — დიზაინის საფუძველი.</p>
+    <button type="button" className={button} aria-pressed={activeRenderer==='ultra'} disabled={disabled} onClick={()=>commit(setUltra3dDraft(design,activeRenderer!=='ultra'),activeRenderer==='ultra'?'წინა დიზაინი დაბრუნებულია მონახაზში.':'ULTRA 3D არჩეულია მონახაზში.')}>{activeRenderer==='ultra'?'წინა დიზაინზე დაბრუნება':'ULTRA 3D-ის გამოყენება'}</button>
+    <p className="text-xs">მონახაზი არ ნიშნავს საიტზე გამოქვეყნებას.</p>
+  </div>
   <div className="gs-template-card rounded-lg border border-amber-500/40 p-3 space-y-2" data-template-active={activeRenderer==='signature'}>
     <TemplateThumbnail colors={['#f6f3ef','#ebe5dd','#a38450','#201c19']}/>
     <p className="text-sm font-bold text-white">GEOSTORE Signature 2026</p>
@@ -97,7 +106,7 @@ export default function StorefrontDesignTemplates({design,disabled,onChange}){
     {activeRenderer==='luxury'&&<span className="gs-template-active">აქტიური მონახაზი</span>}
     <p className="text-xs leading-relaxed text-slate-300">რეალისტური მოცულობითი ზედაპირები, ბრინჯაოს დეტალები და რბილი ჩრდილები. ჩართვა და გამორთვა არ ცვლის წინა დიზაინის პარამეტრებს, ფოტოებსა და პროდუქტებს.</p>
     <div className="flex gap-1" aria-label="Luxury 3D ფერები">{['#f2ebe4','#d4b28a','#936e48','#392a20'].map(color=><span key={color} className="h-7 w-7 rounded border border-slate-500" style={{backgroundColor:color}}/>)}</div>
-    <button type="button" className={button} aria-pressed={design.luxury3d2026===true} disabled={disabled} onClick={()=>commit(setLuxury3dDraft(design,design.luxury3d2026!==true),design.luxury3d2026===true?'წინა დიზაინი დაბრუნებულია მონახაზში.':'Luxury 3D არჩეულია მონახაზში.')}>{design.luxury3d2026===true?'წინა დიზაინზე დაბრუნება':'Luxury 3D-ის გამოყენება'}</button>
+    <button type="button" className={button} aria-pressed={activeRenderer==='luxury'} disabled={disabled} onClick={()=>commit(setLuxury3dDraft(design,activeRenderer!=='luxury'),activeRenderer==='luxury'?'წინა დიზაინი დაბრუნებულია მონახაზში.':'Luxury 3D არჩეულია მონახაზში.')}>{activeRenderer==='luxury'?'წინა დიზაინზე დაბრუნება':'Luxury 3D-ის გამოყენება'}</button>
     <p className="text-xs text-slate-400">ცვლილება მხოლოდ მონახაზზე მოქმედებს; საიტზე ასახვას ცალკე გამოქვეყნება სჭირდება.</p>
   </div>
   </div>

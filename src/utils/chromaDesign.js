@@ -31,7 +31,7 @@ const VIEWPORT_LAYOUT = Object.freeze({
 
 // A strict opt-in scope; unknown or string flags cannot activate the theme.
 export function chromaStorefrontScope(design, activeTab = 'store') {
-  return activeTab !== 'admin' && design?.chroma2026 === true ? 'chroma' : undefined;
+  return activeTab !== 'admin' && design?.ultra3d2026 !== true && design?.chroma2026 === true ? 'chroma' : undefined;
 }
 
 // Pure draft transformer, used by the owner-only template editor. Retain the
@@ -46,7 +46,7 @@ export function buildChromaDraft(raw) {
     }
   ]));
   return normalizeStorefrontVisualDesign({
-    ...design, luxury3d2026: false, chroma2026: true, theme: { ...CHROMA_THEME }, typography: { ...CHROMA_TYPOGRAPHY },
+    ...design, ultra3d2026: false, luxury3d2026: false, chroma2026: true, theme: { ...CHROMA_THEME }, typography: { ...CHROMA_TYPOGRAPHY },
     layout: { ...CHROMA_LAYOUT }, responsive
   });
 }
