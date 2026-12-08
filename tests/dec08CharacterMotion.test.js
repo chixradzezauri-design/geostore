@@ -19,3 +19,27 @@ test('mobile performers remain clipped, decorative and bounded in size',()=>{
  assert.ok(css.includes('overflow:hidden!important'));
  assert.ok(css.includes('prefers-reduced-motion:reduce'));
 });
+
+
+test('silent performers face the travel direction and settle at both phase boundaries',()=>{
+ for(const action of ['walk','run','sneak']){
+  const a=performerModelPose('fox',1.5,'wave',action,false,3,1);
+  const b=performerModelPose('fox',1.5,'wave',action,false,3,-1);
+  assert.ok(a.yaw>0&&b.yaw<0);
+  assert.equal(a.yaw,-b.yaw);assert.equal(a.lean,-b.lean);
+  assert.equal(a.locomotion,true);assert.equal(a.wave,0);
+  for(const t of [0,3,6]){
+   const pose=performerModelPose('fox',t,'wave',action,false,3);
+   assert.ok(Math.abs(pose.yaw)<1e-9&&Math.abs(pose.lift)<1e-9);
+  }
+ }
+});
+test('ULTRA mobile stage and modal protection stay decorative, and WebGL is phase bounded',()=>{
+ assert.ok(css.includes('38cqw,126px'));
+ assert.ok(css.includes('.gs-checkout-dialog,.gs-commerce-dialog--account'));
+ const renderer=readFileSync(new URL('../src/components/FlagshipFox3D.jsx',import.meta.url),'utf8');
+ const mascot=readFileSync(new URL('../src/components/CharacterMascot.jsx',import.meta.url),'utf8');
+ assert.ok(renderer.includes('motion.matches,performerDuration,performerDirection'));
+ assert.ok(renderer.includes('elapsed<(performerAction?Math.min(PREMIUM_MASCOT_MOTION_SECONDS'));
+ assert.ok(mascot.includes('performerDirection={(settings.side'));
+});
