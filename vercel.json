@@ -114,7 +114,8 @@
       "fix/home-category-media-navigation-dec04": false,
       "fix/storefront-mobile-video-dec04": false,
       "fix/storefront-video-audit-2026-12-08": false,
-      "design/ultra-video-polish-dec08": false
+      "design/ultra-video-polish-dec08": false,
+      "fix/ultra-visual-recovery-dec08": false
     }
   },
   "functions": {
