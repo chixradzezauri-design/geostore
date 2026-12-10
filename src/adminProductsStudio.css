@@ -156,3 +156,11 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-quality-row-status[data-quality-state="review"] {color:#76551e!important;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-quality-row-status[data-quality-state="complete"] {color:#14594a!important;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel :is(.admin-catalogue-quality-filters button,.admin-quality-issues button,.admin-product-quality-review summary):focus-visible {outline:2px solid #08765b!important;outline-offset:2px;}
+
+/* Keep photo controls inside the usable viewport above fixed mobile navigation. */
+@media (max-width:767px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel :is(.admin-product-photo-studio,.admin-workspace-gallery-card) :is(button,select,summary,input) {
+    scroll-margin-block-start: 20px;
+    scroll-margin-block-end: calc(88px + env(safe-area-inset-bottom,0px));
+  }
+}

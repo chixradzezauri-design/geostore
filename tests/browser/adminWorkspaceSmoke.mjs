@@ -1266,12 +1266,26 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const photos=shell.locator('.admin-product-gallery-thumbnail img');
           await photos.nth(1).waitFor({state:'visible',timeout:20000});
           assert.equal(await photos.nth(1).getAttribute('src'),gifSource);
-          await shell.getByRole('button',{name:'ფოტო 2 — წინ გადატანა',exact:true}).click();
+          // A fixed mobile nav occupies part of the viewport. Scroll like a user
+          // before clicking, and verify the actual hit target (no forced clicks).
+          const clickPhotoOrder=async name=>{
+            const control=shell.getByRole('button',{name,exact:true});
+            await control.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+            await page.waitForFunction(({name})=>{
+              const el=[...document.querySelectorAll('.admin-workspace-gallery-card button')].find(button=>button.getAttribute('aria-label')===name);
+              if(!el)return false;
+              const r=el.getBoundingClientRect();
+              const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              return !!hit&&el.contains(hit);
+            },{name},{timeout:5000});
+            await control.click();
+          };
+          await clickPhotoOrder('ფოტო 2 — წინ გადატანა');
           assert.equal(await photos.first().getAttribute('src'),gifSource);
           assert.equal(await photos.nth(1).getAttribute('src'),optimized);
           assert.equal(await shell.locator('[data-admin-pro-product-photo-preview="true"]').getAttribute('src'),gifSource);
           assert.equal(await shell.locator('.admin-workspace-gallery-card[data-admin-video02-primary="true"]').count(),1);
-          await shell.getByRole('button',{name:'ფოტო 1 — უკან გადატანა',exact:true}).click();
+          await clickPhotoOrder('ფოტო 1 — უკან გადატანა');
           assert.equal(await photos.first().getAttribute('src'),optimized);
           assert.equal(await photos.nth(1).getAttribute('src'),gifSource);
           await remove();
