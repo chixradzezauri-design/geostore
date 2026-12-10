@@ -1128,7 +1128,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-sm text-white">{staff.display_name || staff.email}</strong>
                       <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-200">{STAFF_ROLE_LABELS[staff.role] || staff.role}</span>
-                      <span data-admin-pro-staff-state={staff.is_active ? "active" : "inactive"} className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${staff.is_active ? 'border-emerald-500/25 text-emerald-200' : 'border-rose-500/25 text-rose-200'}`}>{staff.is_active ? 'აქტიური' : 'წვდომა გაუქმებულია'}</span>
+                      <span data-admin-pro-staff-state={staff.is_active ? "active" : "inactive"} className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${staff.is_active ? 'border-emerald-500/25 text-emerald-200' : 'border-rose-500/25 text-rose-200'}`}>{!staff.is_active ? 'წვდომა გაუქმებულია' : staff.auth_confirmed === true && !staff.auth_account_missing ? 'აქტიური' : 'Auth დასადასტურებელია'}</span>
                     </div>
                     <p className="admin-unified-staff-email mt-1 text-xs text-slate-400">{staff.email}</p>
                     <span className="admin-unified-staff-auth" data-admin-staff-auth={staff.auth_account_missing ? "missing" : staff.auth_confirmed ? "confirmed" : "pending"}>Auth: {staff.auth_account_missing ? 'ანგარიში ვერ დადასტურდა' : staff.auth_confirmed ? 'ანგარიში დადასტურებულია' : 'მოწვევა ელოდება დადასტურებას'}</span>
