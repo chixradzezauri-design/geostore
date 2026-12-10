@@ -56,6 +56,7 @@ import '../adminStudioWorkspace.css';
 import '../adminProductsStudio.css';
 import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
 import { buildSimilarProductDraft } from '../utils/adminSimilarProduct.js';
+import { fashionAttributeProfile, appendFashionTag, fashionTagSelected, fashionMaterialChoices } from '../utils/adminFashionAttributes.js';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
 import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
@@ -5780,6 +5781,9 @@ export default function AdminDashboardPro({
   const catLower = productForm.category.toLowerCase();
   const isClothing = isClothingProductCategory(productForm.category);
   const isShoes = isShoesProductCategory(productForm.category);
+  const fashionProfile = fashionAttributeProfile(safeCategories,productForm.category);
+  const materialChoices = fashionMaterialChoices(fashionProfile);
+  const fashionTagGroups = fashionProfile?.groups || [];
   const isLaptop = catLower.includes('ლეპტოპ') || catLower.includes('კომპიუტერ');
   const isPhone = catLower.includes('სმარტფონ') || catLower.includes('ტელეფონ');
   const variantSizeOptions = adminVariantDimensionValues(sizeColorStock, 'size');
@@ -7726,6 +7730,31 @@ export default function AdminDashboardPro({
                       <div>
                         <label className="text-slate-400 font-bold block mb-1">ფერები</label>
                         <input type="text" aria-label="ფერები" value={productOptionDrafts.availableColors} onChange={e => setProductOptionDrafts(prev => ({ ...prev, availableColors: e.target.value }))} onBlur={e => handleProductOptionChange('availableColors', e.target.value)} className="w-full bg-slate-900 border border-emerald-500/20 p-3 rounded-xl text-white text-base sm:text-xs min-h-[48px] admin-product-option-input outline-none focus:border-emerald-400" />
+                      </div>
+                    </div>
+                  )}
+                  {fashionProfile && !isLaptop && !isPhone && (
+                    <div className="admin-fashion-attribute-studio">
+                      <div className="admin-fashion-attribute-heading"><Sparkles className="w-5 h-5" aria-hidden="true"/><div><h5>{fashionProfile.title}</h5><p>მახასიათებლები ინახება არსებულ ველებსა და პროდუქტის საძიებო ტეგებში.</p></div></div>
+                      {!isClothing&&!isShoes&&<label className="admin-fashion-field">მასალა<input type="text" aria-label="აქსესუარის ან პროდუქტის მასალა" value={productForm.material} onChange={e=>setProductForm(prev=>({...prev,material:e.target.value}))} placeholder="მაგ: ტყავი, ბამბა"/></label>}
+                      <div className="admin-fashion-choice-group" role="group" aria-label="მასალის სწრაფი არჩევა">
+                        <strong>მასალის სწრაფი არჩევა</strong>
+                        <div className="admin-fashion-choice-buttons">{materialChoices.map(value=><button key={value} type="button" aria-pressed={productForm.material===value} disabled={Boolean(String(productForm.material||'').trim())&&productForm.material!==value} onClick={()=>setProductForm(prev=>String(prev.material||'').trim()?prev:{...prev,material:value})}>{value}</button>)}</div>
+                        <p>არსებული მასალა ავტომატურად არ ჩანაცვლდება. სხვა მასალისთვის შეცვალეთ ტექსტური ველი.</p>
+                      </div>
+                      <div className="admin-fashion-field-grid">
+                        <label className="admin-fashion-field">მოდელი / სერია<input type="text" value={productForm.model} onChange={e=>setProductForm(prev=>({...prev,model:e.target.value}))} placeholder="მოდელის დასახელება"/></label>
+                        <label className="admin-fashion-field">გამძლეობა / მოვლა<input type="text" value={productForm.durability} onChange={e=>setProductForm(prev=>({...prev,durability:e.target.value}))} placeholder="მხოლოდ დადასტურებული ინფორმაცია"/></label>
+                      </div>
+                      <div className="admin-fashion-tag-section">
+                        <strong>დამატებითი მახასიათებლები · საძიებო ტეგები</strong>
+                        <p>აირჩიეთ მხოლოდ რეალური მახასიათებლები. ტეგები ემატება არსებულ ტეგებს, ახალი მონაცემთა ველები არ იქმნება.</p>
+                        {fashionTagGroups.map(group=><div key={group.label} className="admin-fashion-choice-group" role="group" aria-label={group.label}><b>{group.label}</b><div className="admin-fashion-choice-buttons">{group.values.map(value=>{
+                          const selected=fashionTagSelected(productForm.tags,value);
+                          const available=appendFashionTag(productForm.tags,value)!==null;
+                          return <button key={value} type="button" aria-pressed={selected} disabled={selected||!available} onClick={()=>setProductForm(prev=>{const next=appendFashionTag(prev.tags,value);return next===null?prev:{...prev,tags:next};})}>{value}{selected&&<span aria-hidden="true"> ✓</span>}</button>;
+                        })}</div></div>)}
+                        <p>ტეგების შეცვლა ან წაშლა შეგიძლიათ აღწერის განყოფილებაში. მაქსიმუმ 30 უნიკალური ტეგი.</p>
                       </div>
                     </div>
                   )}
