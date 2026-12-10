@@ -154,3 +154,16 @@ test('admin staff navigation does not reference child-local staffList state', ()
   assert.match(adminDashboard, /\{ id: 'staff', label: '👔 თანამშრომლები & როლები', icon: UserCog \}/);
   assert.doesNotMatch(adminDashboard, /\{ id: 'staff', label: '👔 თანამშრომლები & როლები', count: staffList/);
 });
+
+test('repeated invitations cannot overwrite existing or revoked staff membership', () => {
+  const invite = edge.slice(edge.indexOf("if (action === 'invite')"),edge.indexOf("if (action === 'update')"));
+  assert.match(invite,/existingMembership/);
+  assert.match(invite,/\.from\('admin_staff_members'\)\s*\.insert\(/);
+  assert.doesNotMatch(invite,/\.upsert\(/);
+  assert.match(invite,/saveError\.code === '23505'/);
+});
+test('staff updates require explicit active boolean and validation failures return 400', () => {
+  assert.match(edge,/typeof body\.is_active !== 'boolean'/);
+  assert.match(edge,/error instanceof StaffInputError/);
+  assert.doesNotMatch(edge,/error instanceof Error \? error\.message/);
+});
