@@ -3871,7 +3871,7 @@ export default function AdminDashboardPro({
   };
 
   const handleRemoveGalleryPhoto = (idx) => {
-    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productImageBatchRef.current || idx < 0 || idx >= selectedImages.length) return;
+    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productImageBatchRef.current || productSaveInFlight.current || !Number.isInteger(idx) || idx < 0 || idx >= selectedImages.length) return;
     if (editingProductId && selectedImages.length === 1 && !window.confirm('ეს პროდუქტის ბოლო ფოტოა. ნამდვილად გსურთ მისი მოცილება? ცვლილება მხოლოდ შენახვის შემდეგ აისახება.')) return;
     setSelectedImages(prev => prev.filter((_, i) => i !== idx));
     setGalleryPreviewIndex(index=>galleryRemovedIndex(index,idx,selectedImages.length));
@@ -3886,7 +3886,7 @@ export default function AdminDashboardPro({
     setGalleryPhotoBackup(backup=>backup?{...backup,index:galleryMovedIndex(backup.index,from,to)}:null);
   };
   const handleGalleryPhotoCopy = (index,source,result) => {
-    if(!canChangeGallery()||selectedImages[index]!==source||!/^data:image\\/(jpeg|png|webp);base64,/i.test(source)||!result.startsWith('data:image/webp;base64,')||!isValidImageDataUrl(result,MAX_PRODUCT_IMAGE_BYTES))return;
+    if(!canChangeGallery()||selectedImages[index]!==source||typeof source!=='string'||!/^data:image\/(jpeg|png|webp);base64,/i.test(source)||typeof result!=='string'||!result.startsWith('data:image/webp;base64,')||!isValidImageDataUrl(result,MAX_PRODUCT_IMAGE_BYTES))return;
     if(source===result)return;
     setSelectedImages(prev=>galleryReplacePhoto(prev,index,source,result));
     setGalleryPhotoBackup({index,before:source,after:result});
