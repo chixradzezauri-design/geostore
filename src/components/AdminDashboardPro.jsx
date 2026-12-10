@@ -55,6 +55,7 @@ import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import '../adminProductsStudio.css';
 import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
+import { buildSimilarProductDraft } from '../utils/adminSimilarProduct.js';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
 import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
@@ -2104,6 +2105,7 @@ export default function AdminDashboardPro({
   });
   const [stockDrafts, setStockDrafts] = useState({});
   const [editingProductId, setEditingProductId] = useState(null);
+  const [similarProductSource,setSimilarProductSource]=useState('');
   const [selectedImages, setSelectedImages] = useState([]);
   const [galleryPreviewIndex,setGalleryPreviewIndex]=useState(0);
   const [galleryPhotoBackup,setGalleryPhotoBackup]=useState(null);
@@ -2175,6 +2177,13 @@ export default function AdminDashboardPro({
     setProductVariants(prev => prev.map(variant => String(variant.id) === String(variantId)
       ? { ...variant, stock: stockText === '' ? 0 : Number(stockText) }
       : variant));
+  };
+
+  const handleSimilarVariantPrice = (variantId,raw) => {
+    if(!similarProductSource || editingProductId || productSaveInFlight.current)return;
+    const value=String(raw??'');
+    if(value!==''&&(!/^\d+(?:\.\d{0,2})?$/.test(value)||Number(value)>1000000000))return;
+    setProductVariants(prev=>prev.map(variant=>String(variant.id)===String(variantId)?{...variant,priceGEL:value}:variant));
   };
 
   const handleEnableSizeColorStock = () => {
@@ -2800,6 +2809,7 @@ export default function AdminDashboardPro({
     replenishmentRecoveryRef.current = false;
     invalidateProductImageBatch();
     setSelectedImages([]);
+    setSimilarProductSource('');
     productSaveInFlight.current = null;
     setProductSaveBusy(false);
     setProductSaveNotice(null);
@@ -3909,6 +3919,7 @@ export default function AdminDashboardPro({
     const savedColors = Array.isArray(p.availableColors)
       ? p.availableColors
       : Array.isArray(p.available_colors) ? p.available_colors : [];
+    setSimilarProductSource('');
     setEditingProductId(String(p.id));
     setProductOptionDrafts({
       availableSizes: savedSizes.join(', '),
@@ -3943,10 +3954,34 @@ export default function AdminDashboardPro({
     document.getElementById('geostore-product-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleCreateSimilarProduct = (source) => {
+    if(!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productSaveInFlight.current || productImageBatchRef.current || productRowInFlight.current.size || quickProductInFlight.current.size) return;
+    if(!safeCategories.some(category=>category.name===source.category))return alert('წყაროს კატეგორია აღარ არის ხელმისაწვდომი. ჯერ გაასწორეთ კატეგორია.');
+    const draft=buildSimilarProductDraft(source,createAdminId,supportsSizeColorInventoryCategory(source.category));
+    if(!draft.ok)return alert('წყაროს მახასიათებლების უსაფრთხოდ გადატანა ვერ მოხერხდა. გადაამოწმეთ ზომები, ფერები და ვარიანტები.');
+    if(!window.confirm('შეიქმნას მსგავსი პროდუქტის ახალი მონახაზი? მიმდინარე რედაქტორის მონახაზი შეიცვლება. ფოტოები, ფასები, მარაგი და აქციები არ გადმოვა; ინდივიდუალური ვარიანტების ფასები იქნება 0 და უნდა გადაამოწმოთ.'))return;
+    invalidateProductImageBatch();
+    setProductSaveNotice(null);
+    setEditingProductId(null);
+    setSimilarProductSource(String(source.name||'პროდუქტი'));
+    setNewVarName('');setNewVarPrice('');setNewVarStock('');
+    setProductForm({...productFormInitial,...draft.form});
+    setProductOptionDrafts({availableSizes:draft.form.availableSizes.join(', '),availableColors:draft.form.availableColors.join(', ')});
+    setSelectedImages([]);
+    setInitialSizeColorStock([]);
+    setInitialCustomVariantStock([]);
+    setSizeColorStock(draft.sizeColorStock);
+    setProductVariants(draft.customVariants);
+    const form=document.getElementById('geostore-product-form');
+    form?.scrollIntoView({block:'start',behavior:'auto'});
+    form?.focus({preventScroll:true});
+  };
+
   const resetProductEditor = () => {
     setNewVarName(''); setNewVarPrice(''); setNewVarStock('');
     invalidateProductImageBatch();
     setEditingProductId(null);
+    setSimilarProductSource('');
     setProductForm(productFormInitial);
     setProductOptionDrafts({
       availableSizes: productFormInitial.availableSizes.join(', '),
@@ -3965,6 +4000,7 @@ export default function AdminDashboardPro({
     if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion) || productSaveInFlight.current) return;
     if (productRowInFlight.current.size || quickProductInFlight.current.size) return alert('დაელოდეთ კატალოგის მიმდინარე ცვლილებების დასრულებას.');
     if(productImageBatchRef.current)return alert('დაელოდეთ ფოტოების დამუშავების დასრულებას.');
+    if(similarProductSource && !editingProductId && productForm.stock === '' && sizeColorStock.length === 0) return alert('მსგავსი პროდუქტის მარაგი მიუთითეთ პირდაპირ — 0 დასაშვებია.');
     const productName = String(productForm.name || '').trim();
     if (!productName || productForm.priceGEL === '') return alert('შეავსეთ პროდუქტის სახელი და ფასი.');
     if (productName.length > 160) return alert('პროდუქტის სახელი მაქსიმუმ 160 სიმბოლოს უნდა შეიცავდეს.');
@@ -4081,6 +4117,7 @@ export default function AdminDashboardPro({
       };
       return alert(sizeColorErrors[sizeColorValidation.reason] || 'ზომისა და ფერის მარაგის შემოწმება ვერ მოხერხდა.');
     }
+    if(similarProductSource && !editingProductId && productVariants.some(variant=>variant.priceGEL===''||Number(variant.priceGEL)<=0))return alert('მსგავსი პროდუქტის თითოეულ ინდივიდუალურ ვარიანტს მიუთითეთ დადებითი ფასი ან წაშალეთ არასაჭირო ვარიანტი.');
     const variantsValidation = validateProductVariants([...productVariants, ...normalizedSizeColorStock]);
     if (!variantsValidation.valid) {
       const variantErrors = {
@@ -4147,7 +4184,7 @@ export default function AdminDashboardPro({
       description: productForm.description || '',
       available_sizes: availableSizes,
       available_colors: availableColors,
-      variants: [...productVariants, ...normalizedSizeColorStock],
+      variants: [...productVariants.map(variant=>({...variant,priceGEL:Number(variant.priceGEL)})), ...normalizedSizeColorStock],
       material: productForm.material || '',
       durability: productForm.durability || '',
       brand: productForm.brand || 'GEOSTORE',
@@ -7527,7 +7564,7 @@ export default function AdminDashboardPro({
             <div key="editor" className="admin-unified-product-editor min-w-0 border space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-emerald-500/20 pb-4">
                 <div className="min-w-0"><h3 className="font-black text-white text-base flex items-center gap-2.5">
-                  <Plus className="w-5 h-5 text-emerald-400" /> {editingProductId ? 'პროდუქტის სრული რედაქტირება' : 'პროდუქტის დამატება'}
+                  <Plus className="w-5 h-5 text-emerald-400" /> {editingProductId ? 'პროდუქტის სრული რედაქტირება' : similarProductSource ? 'მსგავსი პროდუქტის შექმნა' : 'პროდუქტის დამატება'}
                 </h3><p className="admin-pro-product-helper">ძირითადი ინფორმაცია, მახასიათებლები და ფოტოები.</p></div>
                 <button 
                   onClick={handleExportProducts}
@@ -7544,6 +7581,7 @@ export default function AdminDashboardPro({
               </nav>
               {(productSaveBusy || productSaveNotice) && <div className="admin-video02-save-feedback" role={productSaveNotice?.type === "error" ? "alert" : "status"} data-result={productSaveBusy ? "pending" : productSaveNotice.type}>{productSaveBusy ? "პროდუქტი ინახება…" : productSaveNotice.text}</div>}
               <form id="geostore-product-form" tabIndex={-1} onSubmit={handleSaveProduct} inert={productSaveBusy ? "" : undefined} aria-busy={productSaveBusy} className="admin-product-form space-y-5 text-xs">
+                {similarProductSource && !editingProductId && <div className="admin-similar-draft-note" role="status"><strong>ახალი მონახაზი · {similarProductSource}</strong><p>გადმოტანილია აღწერა, კატეგორია და მახასიათებლები. შეავსეთ ახალი სახელი, ფასი, თვითღირებულება, ფოტოები და რეალური მარაგი. ინდივიდუალური ვარიანტების ფასები საწყისად 0 ₾-ია.</p><button type="button" onClick={()=>{if(window.confirm("გაუქმდეს მსგავსი პროდუქტის მონახაზი?"))resetProductEditor();}}>მონახაზის გაუქმება</button></div>}
                 <h4 className="admin-pro-product-section-title">ძირითადი ინფორმაცია</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
@@ -7772,6 +7810,7 @@ export default function AdminDashboardPro({
                   {productVariants.length ? <div className="space-y-2">{productVariants.map(variant => (
                     <div key={variant.id} className="admin-custom-variant-row flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-900 p-3 text-xs">
                       <div className="admin-custom-variant-identity min-w-0 flex-1"><b className="text-white">{variant.name}</b><span className="ml-2 text-amber-300">{Number(variant.priceGEL).toFixed(2)} ₾</span></div>
+                      {similarProductSource&&!editingProductId&&<label className="admin-similar-variant-price">ფასი (₾)<input type="number" min="0" max="1000000000" step="0.01" inputMode="decimal" aria-label={`ახალი ვარიანტის ფასი: ${variant.name}`} value={variant.priceGEL} onChange={event=>handleSimilarVariantPrice(variant.id,event.target.value)}/></label>}
                       <label className="admin-custom-variant-stock flex items-center gap-2 text-[10px] text-slate-400">
                         მარაგი
                         <input type="number" min="0" max="1000000" step="1" inputMode="numeric" aria-label={`ვარიანტის მარაგი: ${variant.name}`} value={variant.stock} onChange={event => handleCustomVariantStockChange(variant.id, event.target.value)} className="w-20 bg-slate-950 border border-amber-500/30 p-2 rounded-lg text-white text-xs outline-none" />
@@ -7914,6 +7953,7 @@ export default function AdminDashboardPro({
                         </span>
                         {quickProductNotice?.id === String(p.id) && <p role={quickProductNotice.type === "error" ? "alert" : "status"} className="mt-1 text-xs leading-relaxed" style={{color: quickProductNotice.type === "error" ? "#9c2538" : "#14594a"}}>{quickProductNotice.text}</p>}
                         {["priceGEL","purchaseCost","stock"].some(field => quickProductBusy.has(field + ":" + String(p.id))) && <p role="status" className="mt-1 text-xs">ინახება…</p>}
+                        <button type="button" className="admin-similar-product-button" disabled={productSaveBusy||productImagesBusy||productDeleteBusy.size>0||Object.keys(productPublishBusyIds).length>0||quickProductBusy.size>0} aria-label={`მსგავსი პროდუქტის შექმნა: ${p.name}`} onClick={()=>handleCreateSimilarProduct(p)}>მსგავსი პროდუქტი</button>
                       </div>
                     </div>
 

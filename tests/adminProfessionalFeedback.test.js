@@ -7,8 +7,11 @@ test('shared feedback preserves error precedence and image fallback is display-o
  for(const term of ['<AdminThumbnailImage key={src} src={src}','src={failed ? ADMIN_THUMBNAIL_FALLBACK : src}','onError={failed ? undefined : () => setFailed(true)}','data:image/svg+xml,','supportTicketsLoading ? "loading" : supportTicketsError ? "error"','crmLoading ? "loading" : crmError ? "error"','data-admin-pro-feedback="loading"><span aria-hidden="true" className="admin-pro-loading-indicator" />მარაგის ისტორია იტვირთება…','onClick={() => void fetchTickets()}','onClick={() => void fetchAdminCustomers()}','setAdminVisualReloadKey(value => value + 1)'])assert.ok(app.includes(term),term);
  const sharedPhotoPreview=app.slice(app.indexOf('function CategoryStudioPhotoPreview('),app.indexOf('const SUPABASE_URL'));
  assert.equal((app.match(/<AdminThumbnail data-admin-pro-/g)||[]).length,7);
- assert.equal((app.match(/<CategoryStudioPhotoPreview /g)||[]).length,3);
- assert.match(sharedPhotoPreview,/<AdminThumbnail data-admin-pro-category-photo="true" src=\{activeSource\}/);
+ assert.equal((app.match(/<CategoryStudioPhotoPreview /g)||[]).length,4);
+ assert.equal((app.match(/<CategoryStudioPhotoPreview productPhoto /g)||[]).length,1);
+ assert.ok(sharedPhotoPreview.includes('<AdminThumbnail data-admin-pro-category-photo={productPhoto?undefined:"true"} data-admin-pro-product-photo-preview={productPhoto?"true":undefined} src={activeSource}'));
+ assert.ok(app.includes('onApply={result=>handleGalleryPhotoCopy(activeGalleryIndex,activeGallerySource,result)}'));
+ assert.ok(app.includes('onUndo={handleUndoGalleryPhoto}'));
  assert.match(sharedPhotoPreview,/dataset\.adminProImageFallback==='true'/);
  const css=read('src/adminVideoRedesign.css').split('/* Admin PRO 14')[1];assert.ok(css);
  for(const term of ['[data-admin-pro-feedback="error"]','[data-admin-pro-image-fallback="true"]',':focus-visible','prefers-reduced-motion: reduce'])assert.ok(css.includes(term),term);
