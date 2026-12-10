@@ -1,10 +1,11 @@
+import {adminCatalogueStockValue} from './adminProductStatus.js';
 import {validateAdminOptionDraft} from './adminVariantDraftSafety.js';
 // Read-only UI helpers; never create IDs or modify an existing variant.
 export function adminVariantStockSummary(rows) {
   let total=0,available=0,out=0;
   for(const row of Array.isArray(rows)?rows:[]) {
-    const n=Number(row?.stock);
-    if(!row||!Number.isSafeInteger(n)||n<0)continue;
+    const n=adminCatalogueStockValue(row?.stock);
+    if(n===null)continue;
     total+=n;
     if(n>0)available++;else out++;
   }

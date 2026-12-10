@@ -20,3 +20,5 @@ test('empty or malformed catalogue does not invent products', () => {
   assert.deepEqual(summarizeAdminProductStatuses(null),{all:0,published:0,hidden:0,low:0,out:0});
   assert.deepEqual(summarizeAdminProductStatuses([null,undefined]),{all:0,published:0,hidden:0,low:0,out:0});
 });
+
+test('unknown, blank, negative and fractional stock are not sold out',()=>{for(const stock of [undefined,null,'',false,-1,0.5,'bad'])assert.equal(matchesAdminProductStatus({stock},'out'),false);assert.equal(matchesAdminProductStatus({stock:'0'},'out'),true);});

@@ -1180,6 +1180,20 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
           assert.equal(await productSearch.inputValue(),'','Catalogue reset restores search');
           assert.ok(await shell.locator('.admin-pro-product-result-row').isVisible());
+          const list=shell.locator('.admin-products-list');
+          const rowCount=await list.locator('.admin-product-row').count();
+          await shell.locator('.admin-catalogue-mode button').nth(1).click();
+          assert.equal(await list.getAttribute('data-admin-catalogue-view'),'cards');
+          assert.equal(await list.locator('.admin-product-row').count(),rowCount);
+          await shell.locator('.admin-catalogue-mode button').first().click();
+          assert.equal(await list.getAttribute('data-admin-catalogue-view'),'compact');
+          const quality=shell.locator('.admin-catalogue-quality-filters');
+          await quality.locator('button').nth(2).click();
+          assert.equal(await quality.locator('button').nth(2).getAttribute('aria-pressed'),'true');
+          await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
+          assert.equal(await quality.locator('button').first().getAttribute('aria-pressed'),'true');
+          assert.equal(await list.locator('.admin-product-row').count(),rowCount);
+          assert.deepEqual(writes,[],'Product display and quality filters are read-only');
           const gallery=shell.locator('#admin-workspace-product-gallery');
           // Deterministic large JPEG, locally generated; no actual Storage writes.
           const bytes=await page.evaluate(async()=>{
@@ -1246,13 +1260,25 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const encoded=Buffer.from(optimized.split(',')[1],'base64');
           assert.ok(encoded.length<=eligible.length*0.85,'WebP must save at least 15%');
           await page.waitForFunction(()=>{const img=document.querySelector('.admin-product-gallery-thumbnail img');return img?.naturalWidth===2048&&img?.naturalHeight===1365;});
+          const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');
+          const gifSource='data:image/gif;base64,'+gif.toString('base64');
+          await gallery.setInputFiles({name:'fixture.gif',mimeType:'image/gif',buffer:gif});
+          const photos=shell.locator('.admin-product-gallery-thumbnail img');
+          await photos.nth(1).waitFor({state:'visible',timeout:20000});
+          assert.equal(await photos.nth(1).getAttribute('src'),gifSource);
+          await shell.getByRole('button',{name:'ფოტო 2 — წინ გადატანა',exact:true}).click();
+          assert.equal(await photos.first().getAttribute('src'),gifSource);
+          assert.equal(await photos.nth(1).getAttribute('src'),optimized);
+          assert.equal(await shell.locator('[data-admin-pro-product-photo-preview="true"]').getAttribute('src'),gifSource);
+          assert.equal(await shell.locator('.admin-workspace-gallery-card[data-admin-video02-primary="true"]').count(),1);
+          await shell.getByRole('button',{name:'ფოტო 1 — უკან გადატანა',exact:true}).click();
+          assert.equal(await photos.first().getAttribute('src'),optimized);
+          assert.equal(await photos.nth(1).getAttribute('src'),gifSource);
+          await remove();
+          assert.equal(await thumbnail.getAttribute('src'),gifSource);
           await remove();
           await thumbnail.waitFor({state:'detached'});
-          const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');
-          await gallery.setInputFiles({name:'fixture.gif',mimeType:'image/gif',buffer:gif});
-          await thumbnail.waitFor({state:'visible'});
-          assert.equal(await thumbnail.getAttribute('src'),'data:image/gif;base64,'+gif.toString('base64'));
-          await shell.getByRole('button',{name:'ფოტო 1 — წაშლა',exact:true}).click();
+          assert.deepEqual(writes,[],'Photo preview and ordering do not persist or delete files');
         }
         if (tab === 'settings') {
           const fee = page.locator('#admin-workspace-delivery-tbilisi');

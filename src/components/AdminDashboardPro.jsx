@@ -27,7 +27,7 @@ import { getFinancialOrderEventDate, getFinancialDeliveryCharge, isReconciledOrd
 import { getPaginationItems } from '../utils/pagination.js';
 import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
 import { matchesAdminProductStatus, summarizeAdminProductStatuses } from '../utils/adminProductStatus.js';
-import { adminCatalogueBrands, adminCataloguePriceRange, matchesAdminCatalogueFacets, compareAdminCatalogueProducts } from '../utils/adminCatalogueFacets.js';
+import { adminCatalogueBrands, adminCataloguePriceRange, matchesAdminCatalogueFacets, compareAdminCatalogueProducts , adminCatalogueCategoryNames } from '../utils/adminCatalogueFacets.js';
 import { validateAdminOptionDraft, countAdminVariantPairs, hasRemovedStockedPair } from '../utils/adminVariantDraftSafety.js';
 import { adminVariantStockSummary, adminVariantDimensionValues, adminVariantVisibleRows, adminVariantPresetDraft, adminVariantColorSwatch } from '../utils/adminVariantStudio.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
@@ -2238,6 +2238,8 @@ export default function AdminDashboardPro({
   };
 
   const handleCategoryChange = (catName) => {
+    if(catName===productForm.category)return;
+    if(!editingProductId&&sizeColorStock.some(row=>Number(row.stock)>0))return alert('კატეგორიის შეცვლამდე გაანულეთ მონახაზში მითითებული ზომა/ფერის მარაგი, რათა მონაცემები შემთხვევით არ დაიკარგოს.');
     // Category changes on saved products must not regenerate variant IDs or erase stock.
     if (editingProductId) {
       if (sizeColorStock.length > 0 && !supportsSizeColorInventoryCategory(catName)) {
@@ -5664,11 +5666,7 @@ export default function AdminDashboardPro({
 
   const matchesProductSearch = createAdminProductMatcher(productSearchQuery);
   const selectedProductCategory = safeCategories.find(category => category.name === productCategoryFilter);
-  const productCategoryNames = productCategoryFilter === 'ყველა'
-    ? null
-    : selectedProductCategory && !selectedProductCategory.parentId
-      ? [selectedProductCategory.name, ...safeCategories.filter(category => category.parentId === selectedProductCategory.id).map(category => category.name)]
-      : [productCategoryFilter];
+  const productCategoryNames = adminCatalogueCategoryNames(safeCategories,productCategoryFilter);
 
   const productStatusSummary = summarizeAdminProductStatuses(products);
   const catalogueBrands = adminCatalogueBrands(products);
@@ -5799,7 +5797,7 @@ export default function AdminDashboardPro({
   const customStockSummary = adminVariantStockSummary(productVariants);
   const activeGalleryIndex = Math.max(0,Math.min(galleryPreviewIndex,selectedImages.length-1));
   const activeGallerySource = selectedImages[activeGalleryIndex];
-  const draftQuality = reviewAdminProductQuality({...productForm,availableSizes:validateAdminOptionDraft(productOptionDrafts.availableSizes).options,availableColors:validateAdminOptionDraft(productOptionDrafts.availableColors).options,image:selectedImages[0],gallery:selectedImages},safeCategories);
+  const draftQuality = reviewAdminProductQuality({...productForm,availableSizes:validateAdminOptionDraft(productOptionDrafts.availableSizes).valid?validateAdminOptionDraft(productOptionDrafts.availableSizes).options:[],availableColors:validateAdminOptionDraft(productOptionDrafts.availableColors).valid?validateAdminOptionDraft(productOptionDrafts.availableColors).options:[],image:selectedImages[0],gallery:selectedImages},safeCategories);
   const activeGalleryBackup = galleryPhotoBackup?.index===activeGalleryIndex && galleryPhotoBackup?.after===activeGallerySource ? galleryPhotoBackup : null;
   const sizePresets = isShoes ? ['35','36','37','38','39','40','41','42','43','44','45','46','47'] : isClothing ? ['XXS','XS','S','M','L','XL','XXL','3XL','4XL'] : ['One Size'];
   const colorPresets = ['შავი','თეთრი','ნაცრისფერი','ლურჯი','წითელი','მწვანე','ბეჟი','ყავისფერი','ვარდისფერი'];

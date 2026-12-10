@@ -26,3 +26,5 @@ test('accessories need no mandatory size or color recommendation; summary counts
  assert.deepEqual(summarizeAdminProductQuality([complete,missing]),{total:2,complete:1,review:1,photos:1,attributes:0});
  assert.deepEqual(summarizeAdminProductQuality([]),{total:0,complete:0,review:0,photos:0,attributes:0});
 });
+
+test('quality flags duplicate options and malformed tags',()=>{const result=reviewAdminProductQuality({...full,tags:['one','ONE'],availableSizes:['M','m'],availableColors:['x'.repeat(41)]},cats);assert.deepEqual(result.issues.map(x=>x.key),['tags','sizes','colors']);});

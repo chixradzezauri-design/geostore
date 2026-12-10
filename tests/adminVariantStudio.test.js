@@ -23,3 +23,5 @@ test('swatches use fixed colors only and unknown stock is not counted',()=>{
  assert.equal(adminVariantColorSwatch('url(test)'),null);
  assert.deepEqual(adminVariantStockSummary([null,{stock:'bad'},{stock:-1},{stock:0}]),{total:0,available:0,out:1});
 });
+
+test('unknown stock is excluded from summary',()=>assert.deepEqual(adminVariantStockSummary([{stock:null},{stock:''},{stock:false},{stock:'0'}]),{total:0,available:0,out:1}));
