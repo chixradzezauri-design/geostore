@@ -7702,7 +7702,7 @@ export default function AdminDashboardPro({
                   <label htmlFor="admin-workspace-product-gallery" className="text-slate-300 font-bold flex items-center gap-2 cursor-pointer">
                     <ImageIcon className="w-4 h-4 text-emerald-400" /> პროდუქტის ფოტოები <span className="admin-video02-section-count">{selectedImages.length} / {MAX_PRODUCT_GALLERY_IMAGES}</span>
                   </label>
-                  <label className="admin-catalogue-upload" htmlFor="admin-workspace-product-gallery"><ImageIcon aria-hidden="true" className="w-5 h-5" /><span>{productImagesBusy ? "ფოტოები მუშავდება…" : "ფოტოების არჩევა"}</span></label>
+                  {studioAppearance && <label className="admin-catalogue-upload" htmlFor="admin-workspace-product-gallery"><ImageIcon aria-hidden="true" className="w-5 h-5" /><span>{productImagesBusy ? "ფოტოები მუშავდება…" : "ფოტოების არჩევა"}</span></label>}
                   <input id="admin-workspace-product-gallery" aria-label="პროდუქტის ფოტოების არჩევა" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
                   
                   <p className="admin-workspace-gallery-help text-slate-400 text-xs">თითოეული მაქსიმუმ 5 MB. პირველი ფოტო მთავარია. ცვლილებები ინახება პროდუქტის შენახვისას.</p>
@@ -7771,9 +7771,9 @@ export default function AdminDashboardPro({
                 <button type="button" aria-pressed={productCategoryFilter === 'ყველა'} onClick={() => {setProductCategoryFilter('ყველა');setProductPage(1);}}>ყველა ({(products || []).length})</button>
                 {safeCategories.filter(category=>!category.parentId).map(category=><button type="button" key={category.id} aria-pressed={productCategoryFilter===category.name} onClick={()=>{setProductCategoryFilter(category.name);setProductPage(1);}}>{category.name}</button>)}
               </div>}
-              <div className="admin-catalogue-status-strip" role="group" aria-label="პროდუქტის სტატუსით გაფილტვრა">
+              <div className="admin-catalogue-status-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="group" aria-label="პროდუქტის სტატუსით გაფილტვრა">
                 {[['all','ყველა',PackageCheck],['published','გამოქვეყნებული',Eye],['hidden','დამალული',EyeOff],['low','მცირე მარაგი',Layers],['out','ამოწურული',ShieldAlert]].map(([status,label,StatusIcon]) => (
-                  <button key={status} type="button" aria-pressed={productStatusFilter === status} onClick={() => {setProductStatusFilter(status);setProductPage(1);}}><StatusIcon aria-hidden="true" className="w-4 h-4" /><span>{label}</span><b>{productStatusSummary[status]}</b></button>
+                  <button key={status} type="button" className={`min-w-0 min-h-[44px] rounded-xl border p-2 text-xs font-semibold flex flex-wrap items-center gap-1.5 ${productStatusFilter === status ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slate-900 text-slate-200 border-slate-600"}`} aria-pressed={productStatusFilter === status} onClick={() => {setProductStatusFilter(status);setProductPage(1);}}><StatusIcon aria-hidden="true" className="w-4 h-4" /><span>{label}</span><b>{productStatusSummary[status]}</b></button>
                 ))}
               </div>
               <p id="admin-video02-search-help" className="admin-pro-product-helper">ძიება სახელით, SKU-ით, ბრენდით, კატეგორიით ან მახასიათებლებით.</p>
