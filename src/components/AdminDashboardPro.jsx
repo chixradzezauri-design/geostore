@@ -27,6 +27,7 @@ import { getFinancialOrderEventDate, getFinancialDeliveryCharge, isReconciledOrd
 import { getPaginationItems } from '../utils/pagination.js';
 import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
 import { matchesAdminProductStatus, summarizeAdminProductStatuses } from '../utils/adminProductStatus.js';
+import { adminCatalogueBrands, adminCataloguePriceRange, matchesAdminCatalogueFacets, compareAdminCatalogueProducts } from '../utils/adminCatalogueFacets.js';
 import { validateAdminOptionDraft, countAdminVariantPairs, hasRemovedStockedPair } from '../utils/adminVariantDraftSafety.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
 import { getAuthenticatedExpenseHeaders, getRevalidatedExpenseAccessHeaders, getRevalidatedExpenseWriteHeaders, requireExpensePermission, requireExpensePrincipal } from '../utils/expenseRequestSecurity.js';
@@ -51,6 +52,7 @@ import '../adminUnifiedWorkspace.css';
 import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.js';
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
+import '../adminProductsStudio.css';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
 import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
@@ -1388,6 +1390,11 @@ export default function AdminDashboardPro({
   const [productCategoryFilter, setProductCategoryFilter] = useState('ყველა');
   const [productPage, setProductPage] = useState(1);
   const [productStatusFilter, setProductStatusFilter] = useState('all');
+  const [productCatalogueMode, setProductCatalogueMode] = useState('compact');
+  const [productBrandFilter, setProductBrandFilter] = useState('');
+  const [productMinPrice, setProductMinPrice] = useState('');
+  const [productMaxPrice, setProductMaxPrice] = useState('');
+  const [productSort, setProductSort] = useState('newest');
   const [productPublishBusyIds, setProductPublishBusyIds] = useState({});
   const productSaveInFlight = useRef(null);
   const [productSaveBusy, setProductSaveBusy] = useState(false);
@@ -5588,19 +5595,16 @@ export default function AdminDashboardPro({
       : [productCategoryFilter];
 
   const productStatusSummary = summarizeAdminProductStatuses(products);
-  const activeProductFilters = Boolean(productSearchQuery || productCategoryFilter !== 'ყველა' || productStatusFilter !== 'all');
+  const catalogueBrands = adminCatalogueBrands(products);
+  const cataloguePriceRange = adminCataloguePriceRange(productMinPrice, productMaxPrice);
+  const activeProductFilters = Boolean(productSearchQuery || productCategoryFilter !== 'ყველა' || productStatusFilter !== 'all' || productBrandFilter || productMinPrice || productMaxPrice || productSort !== 'newest');
+  const clearProductFilters = () => { setProductSearchQuery(''); setProductCategoryFilter('ყველა'); setProductStatusFilter('all'); setProductBrandFilter(''); setProductMinPrice(''); setProductMaxPrice(''); setProductSort('newest'); setProductPage(1); };
   const filteredProducts = (products || []).filter(product => {
     const matchesCategory = !productCategoryNames ||
       productCategoryNames.includes(String(product.category || '').trim());
-    return matchesCategory && matchesProductSearch(product) && matchesAdminProductStatus(product, productStatusFilter);
-  }).sort((left, right) => {
-    // Keep the admin catalogue in a deterministic order even when the
-    // server returns rows with identical timestamps in a different order.
-    const leftTime = Date.parse(left.createdAt || left.created_at || '') || 0;
-    const rightTime = Date.parse(right.createdAt || right.created_at || '') || 0;
-    return rightTime - leftTime ||
-      String(left.id ?? '').localeCompare(String(right.id ?? ''));
-  });
+    return matchesCategory && matchesProductSearch(product) && matchesAdminProductStatus(product, productStatusFilter)
+      && matchesAdminCatalogueFacets(product, productBrandFilter, cataloguePriceRange);
+  }).sort((left, right) => compareAdminCatalogueProducts(left, right, productSort));
 
   const totalProductPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
   const safeProductPage = Math.min(Math.max(1, productPage), totalProductPages);
@@ -7702,7 +7706,7 @@ export default function AdminDashboardPro({
                   <label htmlFor="admin-workspace-product-gallery" className="text-slate-300 font-bold flex items-center gap-2 cursor-pointer">
                     <ImageIcon className="w-4 h-4 text-emerald-400" /> პროდუქტის ფოტოები <span className="admin-video02-section-count">{selectedImages.length} / {MAX_PRODUCT_GALLERY_IMAGES}</span>
                   </label>
-                  {studioAppearance && <label className="admin-catalogue-upload" htmlFor="admin-workspace-product-gallery"><ImageIcon aria-hidden="true" className="w-5 h-5" /><span>{productImagesBusy ? "ფოტოები მუშავდება…" : "ფოტოების არჩევა"}</span></label>}
+                  
                   <input id="admin-workspace-product-gallery" aria-label="პროდუქტის ფოტოების არჩევა" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
                   
                   <p className="admin-workspace-gallery-help text-slate-400 text-xs">თითოეული მაქსიმუმ 5 MB. პირველი ფოტო მთავარია. ცვლილებები ინახება პროდუქტის შენახვისას.</p>
@@ -7776,14 +7780,32 @@ export default function AdminDashboardPro({
                   <button key={status} type="button" className={`min-w-0 min-h-[44px] rounded-xl border p-2 text-xs font-semibold flex flex-wrap items-center gap-1.5 ${productStatusFilter === status ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slate-900 text-slate-200 border-slate-600"}`} aria-pressed={productStatusFilter === status} onClick={() => {setProductStatusFilter(status);setProductPage(1);}}><StatusIcon aria-hidden="true" className="w-4 h-4" /><span>{label}</span><b>{productStatusSummary[status]}</b></button>
                 ))}
               </div>
+              {selectedProductCategory && safeCategories.some(category => category.parentId === selectedProductCategory.id) && (
+                <div className="admin-catalogue-subcategories flex flex-wrap gap-2" role="group" aria-label="ქვეკატეგორიების სწრაფი ფილტრი">
+                  {safeCategories.filter(category => category.parentId === selectedProductCategory.id).map(category => <button key={category.id} type="button" className="rounded-xl border px-3 py-2 text-xs min-h-[44px]" onClick={() => {setProductCategoryFilter(category.name);setProductPage(1);}}>{categoryChoiceLabel(category,safeCategories)}</button>)}
+                </div>
+              )}
+              <div className="admin-catalogue-tools grid gap-3">
+                <div className="admin-catalogue-mode flex flex-wrap gap-2" role="group" aria-label="კატალოგის ხედის არჩევა">
+                  <button type="button" className="rounded-xl border px-3 py-2 min-h-[44px] flex items-center gap-2" aria-pressed={productCatalogueMode === 'compact'} onClick={() => setProductCatalogueMode('compact')}><Layers className="w-4 h-4" aria-hidden="true"/> კომპაქტური სია</button>
+                  <button type="button" className="rounded-xl border px-3 py-2 min-h-[44px] flex items-center gap-2" aria-pressed={productCatalogueMode === 'cards'} onClick={() => setProductCatalogueMode('cards')}><LayoutDashboard className="w-4 h-4" aria-hidden="true"/> 3D ბარათები</button>
+                </div>
+                <div className="admin-catalogue-facets grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  <label>ბრენდი<select className="w-full min-w-0 rounded-lg border p-2" value={productBrandFilter} onChange={e => {setProductBrandFilter(e.target.value);setProductPage(1);}}><option value="">ყველა ბრენდი</option>{productBrandFilter && !catalogueBrands.includes(productBrandFilter) && <option value={productBrandFilter}>{productBrandFilter}</option>}{catalogueBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
+                  <label>ფასი მინ. (₾)<input type="number" min="0" max="1000000000" step="0.01" inputMode="decimal" className="w-full min-w-0 rounded-lg border p-2" value={productMinPrice} aria-invalid={!cataloguePriceRange.valid} onChange={e => {setProductMinPrice(e.target.value);setProductPage(1);}} /></label>
+                  <label>ფასი მაქს. (₾)<input type="number" min="0" max="1000000000" step="0.01" inputMode="decimal" className="w-full min-w-0 rounded-lg border p-2" value={productMaxPrice} aria-invalid={!cataloguePriceRange.valid} onChange={e => {setProductMaxPrice(e.target.value);setProductPage(1);}} /></label>
+                  <label>დალაგება<select className="w-full min-w-0 rounded-lg border p-2" value={productSort} onChange={e => {setProductSort(e.target.value);setProductPage(1);}}><option value="newest">უახლესი</option><option value="price-asc">ფასი: ზრდადობით</option><option value="price-desc">ფასი: კლებადობით</option><option value="name">სახელით</option><option value="stock">მარაგი: მცირე პირველად</option></select></label>
+                </div>
+                {!cataloguePriceRange.valid && <p role="alert" className="admin-pro-product-helper">შეამოწმეთ ფასის დიაპაზონი: მინიმალური ფასი არ უნდა აღემატებოდეს მაქსიმალურს.</p>}
+              </div>
               <p id="admin-video02-search-help" className="admin-pro-product-helper">ძიება სახელით, SKU-ით, ბრენდით, კატეგორიით ან მახასიათებლებით.</p>
-              <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && activeProductFilters && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductStatusFilter("all"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
+              <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && activeProductFilters && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={clearProductFilters}>ფილტრების გასუფთავება</button>}</div>
               <p className="admin-pro-product-helper admin-catalogue-quick-help">ფასი და მარაგი ინახება ველიდან გასვლისას. Enter — შენახვა; Escape — გაუქმება.</p>
-              <div className="admin-products-list space-y-3.5">
+              <div data-admin-catalogue-view={productCatalogueMode} className="admin-products-list space-y-3.5">
                 {filteredProducts.length === 0 ? (
                   <div data-admin-pro-feedback="empty" className="rounded-2xl border border-dashed border-emerald-500/20 px-4 py-10 text-center text-xs text-slate-400">
                     <p>{activeProductFilters ? "შერჩეული ფილტრებით პროდუქტები ვერ მოიძებნა." : "პროდუქტები ჯერ არ არის."}</p>
-                    {activeProductFilters && <button type="button" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductStatusFilter("all"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}
+                    {activeProductFilters && <button type="button" className="admin-workspace-product-reset" onClick={clearProductFilters}>ფილტრების გასუფთავება</button>}
                   </div>
                 ) : paginatedProducts.map(p => (
                   <div key={p.id} data-admin-catalogue-stock={matchesAdminProductStatus(p, "out") ? "out" : matchesAdminProductStatus(p, "low") ? "low" : "normal"} className="admin-product-row min-w-0 border rounded-xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
