@@ -54,6 +54,7 @@ import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import '../adminProductsStudio.css';
+import '../adminCommandDisclosure.css';
 import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
 import { buildSimilarProductDraft } from '../utils/adminSimilarProduct.js';
 import { fashionAttributeProfile, appendFashionTag, fashionTagSelected, fashionMaterialChoices } from '../utils/adminFashionAttributes.js';
