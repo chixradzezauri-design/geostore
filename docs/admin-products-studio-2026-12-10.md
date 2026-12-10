@@ -1,0 +1,7 @@
+# Products Studio — 2026-12-10
+
+34.77-second mobile video: catalogue cards 0–7s, editor and variants 7–16s, navigation and category filters 17–34s. The zero result for the women's subcategory is not evidence of incorrect stored categories. The existing filter includes children for a selected parent; no product reassignment is attempted.
+
+Stage 1: read-only publication/stock filters, combined reset, actual loaded counts, larger uncropped thumbnail, compact layered cards and editor navigation, localized accessible photo picker. All existing mutation handlers, permission checks, stock variant IDs, product data, and upload validation remain in place. The quick-edit save behavior is explicitly described.
+
+Pending: actual browser and mobile visual regression, functional tests for filters, upload and variant editing, further form/navigation and variant management design. Do not merge or deploy without owner approval.

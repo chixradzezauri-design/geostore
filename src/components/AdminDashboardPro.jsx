@@ -26,6 +26,7 @@ import { normalizeOrderItems, normalizeOrderTotal, splitOrderRevenue } from '../
 import { getFinancialOrderEventDate, getFinancialDeliveryCharge, isReconciledOrderRevenue } from '../utils/financeOrderReconciliation.js';
 import { getPaginationItems } from '../utils/pagination.js';
 import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
+import { matchesAdminProductStatus, summarizeAdminProductStatuses } from '../utils/adminProductStatus.js';
 import { validateAdminOptionDraft, countAdminVariantPairs, hasRemovedStockedPair } from '../utils/adminVariantDraftSafety.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
 import { getAuthenticatedExpenseHeaders, getRevalidatedExpenseAccessHeaders, getRevalidatedExpenseWriteHeaders, requireExpensePermission, requireExpensePrincipal } from '../utils/expenseRequestSecurity.js';
@@ -1386,6 +1387,7 @@ export default function AdminDashboardPro({
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState('ყველა');
   const [productPage, setProductPage] = useState(1);
+  const [productStatusFilter, setProductStatusFilter] = useState('all');
   const [productPublishBusyIds, setProductPublishBusyIds] = useState({});
   const productSaveInFlight = useRef(null);
   const [productSaveBusy, setProductSaveBusy] = useState(false);
@@ -5585,10 +5587,12 @@ export default function AdminDashboardPro({
       ? [selectedProductCategory.name, ...safeCategories.filter(category => category.parentId === selectedProductCategory.id).map(category => category.name)]
       : [productCategoryFilter];
 
+  const productStatusSummary = summarizeAdminProductStatuses(products);
+  const activeProductFilters = Boolean(productSearchQuery || productCategoryFilter !== 'ყველა' || productStatusFilter !== 'all');
   const filteredProducts = (products || []).filter(product => {
     const matchesCategory = !productCategoryNames ||
       productCategoryNames.includes(String(product.category || '').trim());
-    return matchesCategory && matchesProductSearch(product);
+    return matchesCategory && matchesProductSearch(product) && matchesAdminProductStatus(product, productStatusFilter);
   }).sort((left, right) => {
     // Keep the admin catalogue in a deterministic order even when the
     // server returns rows with identical timestamps in a different order.
@@ -7698,7 +7702,8 @@ export default function AdminDashboardPro({
                   <label htmlFor="admin-workspace-product-gallery" className="text-slate-300 font-bold flex items-center gap-2 cursor-pointer">
                     <ImageIcon className="w-4 h-4 text-emerald-400" /> პროდუქტის ფოტოები <span className="admin-video02-section-count">{selectedImages.length} / {MAX_PRODUCT_GALLERY_IMAGES}</span>
                   </label>
-                  <input id="admin-workspace-product-gallery" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
+                  <label className="admin-catalogue-upload" htmlFor="admin-workspace-product-gallery"><ImageIcon aria-hidden="true" className="w-5 h-5" /><span>{productImagesBusy ? "ფოტოები მუშავდება…" : "ფოტოების არჩევა"}</span></label>
+                  <input id="admin-workspace-product-gallery" aria-label="პროდუქტის ფოტოების არჩევა" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
                   
                   <p className="admin-workspace-gallery-help text-slate-400 text-xs">თითოეული მაქსიმუმ 5 MB. პირველი ფოტო მთავარია. ცვლილებები ინახება პროდუქტის შენახვისას.</p>
                   {selectedImages.length === 0 && <div className="admin-video02-gallery-empty"><ImageIcon className="w-6 h-6" aria-hidden="true" /><span>ფოტოები ჯერ არ არის დამატებული</span></div>}
@@ -7766,16 +7771,22 @@ export default function AdminDashboardPro({
                 <button type="button" aria-pressed={productCategoryFilter === 'ყველა'} onClick={() => {setProductCategoryFilter('ყველა');setProductPage(1);}}>ყველა ({(products || []).length})</button>
                 {safeCategories.filter(category=>!category.parentId).map(category=><button type="button" key={category.id} aria-pressed={productCategoryFilter===category.name} onClick={()=>{setProductCategoryFilter(category.name);setProductPage(1);}}>{category.name}</button>)}
               </div>}
+              <div className="admin-catalogue-status-strip" role="group" aria-label="პროდუქტის სტატუსით გაფილტვრა">
+                {[['all','ყველა',PackageCheck],['published','გამოქვეყნებული',Eye],['hidden','დამალული',EyeOff],['low','მცირე მარაგი',Layers],['out','ამოწურული',ShieldAlert]].map(([status,label,StatusIcon]) => (
+                  <button key={status} type="button" aria-pressed={productStatusFilter === status} onClick={() => {setProductStatusFilter(status);setProductPage(1);}}><StatusIcon aria-hidden="true" className="w-4 h-4" /><span>{label}</span><b>{productStatusSummary[status]}</b></button>
+                ))}
+              </div>
               <p id="admin-video02-search-help" className="admin-pro-product-helper">ძიება სახელით, SKU-ით, ბრენდით, კატეგორიით ან მახასიათებლებით.</p>
-              <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && (productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
+              <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && activeProductFilters && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductStatusFilter("all"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
+              <p className="admin-pro-product-helper admin-catalogue-quick-help">ფასი და მარაგი ინახება ველიდან გასვლისას. Enter — შენახვა; Escape — გაუქმება.</p>
               <div className="admin-products-list space-y-3.5">
                 {filteredProducts.length === 0 ? (
                   <div data-admin-pro-feedback="empty" className="rounded-2xl border border-dashed border-emerald-500/20 px-4 py-10 text-center text-xs text-slate-400">
-                    <p>{productSearchQuery || productCategoryFilter !== "ყველა" ? "შერჩეული ფილტრებით პროდუქტები ვერ მოიძებნა." : "პროდუქტები ჯერ არ არის."}</p>
-                    {(productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}
+                    <p>{activeProductFilters ? "შერჩეული ფილტრებით პროდუქტები ვერ მოიძებნა." : "პროდუქტები ჯერ არ არის."}</p>
+                    {activeProductFilters && <button type="button" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductStatusFilter("all"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}
                   </div>
                 ) : paginatedProducts.map(p => (
-                  <div key={p.id} className="admin-product-row min-w-0 border rounded-xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                  <div key={p.id} data-admin-catalogue-stock={matchesAdminProductStatus(p, "out") ? "out" : matchesAdminProductStatus(p, "low") ? "low" : "normal"} className="admin-product-row min-w-0 border rounded-xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div className="admin-product-identity flex min-w-0 items-center gap-3.5">
                       {p.image ? <AdminThumbnail data-admin-pro-product-image="true" src={p.image} alt="" loading="lazy" decoding="async" className="w-14 h-14 object-cover bg-slate-950 p-1 rounded-2xl border border-emerald-500/20 shrink-0" /> : <div data-admin-pro-product-image="true" className="w-14 h-14 flex items-center justify-center bg-slate-950 rounded-2xl border border-emerald-500/20 shrink-0 text-emerald-400"><ImageIcon className="w-5 h-5" /></div>}
                       <div>
