@@ -123,10 +123,19 @@ RESET request.jwt.claim.jwt;
 -- on the next statement, without requiring token refresh or changing Auth.
 \echo 'Stage56: role transition and immediate permission revocation'
 BEGIN;
+-- Match hosted Supabase service_role only inside this disposable transaction.
+-- The earlier plain PostgreSQL fixture intentionally creates it without BYPASSRLS.
+ALTER ROLE service_role BYPASSRLS;
 SET LOCAL ROLE service_role;
-UPDATE public.admin_staff_members
+DO $write$
+DECLARE affected integer;
+BEGIN
+  UPDATE public.admin_staff_members
 SET role='finance',permissions='{"analytics":true,"expenses":true}'::jsonb
 WHERE user_id='56000000-0000-4000-8000-000000000003';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN RAISE EXCEPTION 'Stage56 role transition expected exactly one membership row, got %', affected; END IF;
+END $write$;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','56000000-0000-4000-8000-000000000003',true);
@@ -143,8 +152,14 @@ BEGIN
 END $transition$;
 RESET ROLE;
 SET LOCAL ROLE service_role;
-UPDATE public.admin_staff_members SET is_active=false
+DO $write$
+DECLARE affected integer;
+BEGIN
+  UPDATE public.admin_staff_members SET is_active=false
 WHERE user_id='56000000-0000-4000-8000-000000000003';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN RAISE EXCEPTION 'Stage56 revocation expected exactly one membership row, got %', affected; END IF;
+END $write$;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 DO $revoked$
@@ -155,8 +170,14 @@ BEGIN
 END $revoked$;
 RESET ROLE;
 SET LOCAL ROLE service_role;
-UPDATE public.admin_staff_members SET is_active=true
+DO $write$
+DECLARE affected integer;
+BEGIN
+  UPDATE public.admin_staff_members SET is_active=true
 WHERE user_id='56000000-0000-4000-8000-000000000003';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN RAISE EXCEPTION 'Stage56 reactivation expected exactly one membership row, got %', affected; END IF;
+END $write$;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 DO $restored$
