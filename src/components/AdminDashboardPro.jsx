@@ -50,6 +50,7 @@ import { fetchAdminPanelVisualDesign, saveAdminPanelVisualDesignToCloud } from '
 import '../adminPanelVisualDesign.css';
 import '../adminVideoRedesign.css';
 import '../adminUnifiedWorkspace.css';
+import { suggestedStaffPermissions, staffAccessChange } from '../utils/adminStaffRolePresets.js';
 import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.js';
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
@@ -667,6 +668,33 @@ const STAFF_ROLE_LABELS = Object.fromEntries(
   STAFF_ROLE_OPTIONS.map(({ value, label }) => [value, label])
 );
 
+function StaffRoleSuggestion({ form, setForm, busy, original = null }) {
+  const suggested = suggestedStaffPermissions(form.role);
+  const change = staffAccessChange(original || { role: form.role, permissions: {} }, form);
+  const differs = STAFF_PERMISSION_OPTIONS.some(({ key }) => suggested[key] !== form.permissions[key]);
+  const labels = keys => STAFF_PERMISSION_OPTIONS.filter(({ key }) => keys.includes(key)).map(({ label }) => label).join(', ');
+  return (
+    <div className="admin-staff-role-review space-y-2" aria-label="როლისა და უფლებების მიმოხილვა">
+      <div className="admin-staff-role-preset">
+        <div className="min-w-0">
+          <strong>{STAFF_ROLE_LABELS[form.role]} — რეკომენდებული უფლებები</strong>
+          <p>{labels(Object.keys(suggested).filter(key => suggested[key]))}</p>
+        </div>
+        <button type="button" disabled={busy || !differs} onClick={() => setForm(current => ({ ...current, permissions: suggestedStaffPermissions(current.role) }))}>
+          {differs ? 'შაბლონის გამოყენება' : 'შაბლონი შერჩეულია'}
+        </button>
+      </div>
+      <div className="admin-staff-access-diff" aria-live="polite">
+        {original && change.roleChanged && <p><strong>როლი:</strong> {STAFF_ROLE_LABELS[original.role] || original.role} → {STAFF_ROLE_LABELS[form.role]}</p>}
+        {change.added.length > 0 && <p data-staff-diff="added"><strong>დაემატება:</strong> {labels(change.added)}</p>}
+        {change.removed.length > 0 && <p data-staff-diff="removed"><strong>გაუქმდება:</strong> {labels(change.removed)}</p>}
+        {original && !change.changed && <p>როლი და უფლებები უცვლელია.</p>}
+        <p>ცვლილებები ძალაში შევა მხოლოდ სერვერზე შენახვის შემდეგ.</p>
+      </div>
+    </div>
+  );
+}
+
 function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualContent = {} }) {
   const [staffList, setStaffList] = useState([]);
   const [legacyStaffList] = useState(() => {
@@ -698,7 +726,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
     display_name: '',
     email: '',
     role: 'manager',
-    permissions: createStaffPermissions({ products: true, orders: true })
+    permissions: createStaffPermissions()
   });
 
   const refreshStaffList = async (silent = false) => {
@@ -814,7 +842,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         display_name: '',
         email: '',
         role: 'manager',
-        permissions: createStaffPermissions({ products: true, orders: true })
+        permissions: createStaffPermissions()
       });
     }
   };
@@ -861,6 +889,8 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
       setStaffListError('აქტიურ თანამშრომელს მინიმუმ ერთი მოდულის უფლება უნდა ჰქონდეს.');
       return;
     }
+    const change = staffAccessChange(staff, editForm);
+    if (change.changed && !window.confirm('დადასტურება: შეცვალოთ თანამშრომლის როლი ან მოდულების უფლებები?')) return;
     staffMutationRef.current = true;
     setStaffActionBusy(true);
     setStaffListError('');
@@ -987,7 +1017,8 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
           </div>
           <div className="admin-unified-staff-permissions rounded-2xl border border-emerald-500/15 bg-slate-950 p-4 space-y-3">
             <p className="font-bold text-slate-300">მიანიჭეთ მხოლოდ საჭირო მოდულები: {Object.values(staffForm.permissions).filter(Boolean).length} / {STAFF_PERMISSION_OPTIONS.length}</p>
-            <p className="text-xs text-slate-400">როლის არჩევა მოდულების უფლებებს ავტომატურად არ ცვლის.</p>
+            <p className="text-xs text-slate-400">როლის არჩევა უფლებებს ავტომატურად არ ცვლის. გამოიყენეთ შაბლონი ან აირჩიეთ მოდულები ხელით.</p>
+            <StaffRoleSuggestion form={staffForm} setForm={setStaffForm} busy={staffActionBusy || !staffListReady} />
             <div className="admin-staff-permission-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {STAFF_PERMISSION_OPTIONS.map((permission) => (
                 <label key={permission.key} className="flex items-center gap-2 text-slate-300 cursor-pointer">
@@ -1000,7 +1031,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
               ))}
             </div>
           </div>
-          <button type="submit" disabled={staffActionBusy || !staffListReady} className="admin-staff-create-submit rounded-xl bg-emerald-500 px-5 py-3 font-black text-slate-950 disabled:opacity-50">
+          <button type="submit" disabled={staffActionBusy || !staffListReady || !Object.values(staffForm.permissions).some(Boolean)} className="admin-staff-create-submit rounded-xl bg-emerald-500 px-5 py-3 font-black text-slate-950 disabled:opacity-50">
             <span className="admin-pro-control-caption">{staffActionBusy ? 'მოწვევა იგზავნება…' : 'Supabase Auth-ში მოწვევა და უფლებების მინიჭება'}</span>
           </button>
         </form>
@@ -1094,6 +1125,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
                         {STAFF_ROLE_OPTIONS.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                       </select>
                     </div>
+                    <StaffRoleSuggestion form={editForm} setForm={setEditForm} busy={staffActionBusy || !staffListReady} original={staff} />
                     <p className="text-xs text-slate-300">არჩეული უფლებები: {Object.values(editForm.permissions).filter(Boolean).length} / {STAFF_PERMISSION_OPTIONS.length}</p>
                     <div className="admin-staff-permission-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                       {STAFF_PERMISSION_OPTIONS.map((permission) => (
@@ -1108,7 +1140,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
                     </div>
                     <div className="flex justify-end gap-2">
                       <button type="button" onClick={() => setEditingStaffId(null)} className="rounded-lg bg-slate-950 px-3 py-2 text-xs text-slate-300">გაუქმება</button>
-                      <button type="button" disabled={staffActionBusy || !staffListReady} data-admin-staff-action="save" onClick={() => saveStaff(staff)} className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 disabled:opacity-50">სერვერზე შენახვა</button>
+                      <button type="button" disabled={staffActionBusy || !staffListReady || (staff.is_active && !Object.values(editForm.permissions).some(Boolean)) || (!staffAccessChange(staff, editForm).changed && editForm.display_name.trim() === staff.display_name)} data-admin-staff-action="save" onClick={() => saveStaff(staff)} className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 disabled:opacity-50">სერვერზე შენახვა</button>
                     </div>
                   </div>
                 )}
