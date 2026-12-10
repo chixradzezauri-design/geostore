@@ -54,6 +54,7 @@ import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import '../adminProductsStudio.css';
+import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
 import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
@@ -87,7 +88,7 @@ function AdminThumbnail({ src, ...props }) {
 }
 
 // Preview state is isolated from the category draft and the existing upload pipeline.
-function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLabel,originalSrc='',onApply,onUndo,canUndo=false}) {
+function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLabel,originalSrc='',onApply,onUndo,canUndo=false,productPhoto=false}) {
   const [fit,setFit]=useState('contain');
   const [compare,setCompare]=useState(false);
   const [loaded,setLoaded]=useState(null);
@@ -132,10 +133,10 @@ function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLab
     }catch(error){setNotice(error.message||'ფოტოს შეცვლა ვერ მოხერხდა; ორიგინალი უცვლელია.');}
     finally{if(canvas){canvas.width=0;canvas.height=0;}}
   };
-  return <div className="gs-category-photo-preview" aria-label="კატეგორიის ფოტოს წინასწარი ნახვა">
+  return <div className="gs-category-photo-preview" aria-label={productPhoto ? "პროდუქტის ფოტოს წინასწარი ნახვა" : "კატეგორიის ფოტოს წინასწარი ნახვა"}>
     <div className="gs-category-photo-top"><strong>Photo Studio ULTRA</strong><span>{compare?'თავდაპირველი ფოტო':'არჩეული ფოტო'}</span></div>
     <div ref={imageRef} className={'gs-category-photo-stage'+(cropActive?' gs-category-photo-crop':'')} style={cropActive?{aspectRatio:String(targetRatio)}:undefined}>
-      <AdminThumbnail data-admin-pro-category-photo="true" src={activeSource} alt={alt}
+      <AdminThumbnail data-admin-pro-category-photo={productPhoto?undefined:"true"} data-admin-pro-product-photo-preview={productPhoto?"true":undefined} src={activeSource} alt={alt}
         decoding="async" style={{objectFit:cropActive?'cover':fit,objectPosition:cropActive?positionX+'% '+positionY+'%':'center'}}
         onLoad={event=>setLoaded(event.currentTarget.dataset.adminProImageFallback==='true'?{src:activeSource,error:true}:{src:activeSource,width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}/>
       {info?.error&&<p role="status">ფოტოს ჩვენება ვერ მოხერხდა. გადაამოწმეთ ფაილი ან ბმული.</p>}
@@ -2104,9 +2105,11 @@ export default function AdminDashboardPro({
   const [stockDrafts, setStockDrafts] = useState({});
   const [editingProductId, setEditingProductId] = useState(null);
   const [selectedImages, setSelectedImages] = useState([]);
+  const [galleryPreviewIndex,setGalleryPreviewIndex]=useState(0);
+  const [galleryPhotoBackup,setGalleryPhotoBackup]=useState(null);
   const [productImagesBusy,setProductImagesBusy]=useState(false);
   const productImageBatchRef=useRef(null);
-  const invalidateProductImageBatch=()=>{productImageBatchRef.current=null;setProductImagesBusy(false);};
+  const invalidateProductImageBatch=()=>{productImageBatchRef.current=null;setProductImagesBusy(false);setGalleryPreviewIndex(0);setGalleryPhotoBackup(null);};
   useEffect(()=>()=>{productImageBatchRef.current=null;},[]);
   const [productVariants, setProductVariants] = useState([]);
   const [initialCustomVariantStock, setInitialCustomVariantStock] = useState([]);
@@ -3871,6 +3874,28 @@ export default function AdminDashboardPro({
     if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productImageBatchRef.current || idx < 0 || idx >= selectedImages.length) return;
     if (editingProductId && selectedImages.length === 1 && !window.confirm('ეს პროდუქტის ბოლო ფოტოა. ნამდვილად გსურთ მისი მოცილება? ცვლილება მხოლოდ შენახვის შემდეგ აისახება.')) return;
     setSelectedImages(prev => prev.filter((_, i) => i !== idx));
+    setGalleryPreviewIndex(index=>galleryRemovedIndex(index,idx,selectedImages.length));
+    setGalleryPhotoBackup(backup=>!backup||backup.index===idx?null:{...backup,index:backup.index>idx?backup.index-1:backup.index});
+  };
+
+  const canChangeGallery = () => hasProductsPermission && isCurrentAdminSession(adminSessionVersion.current) && !productImageBatchRef.current && !productSaveInFlight.current;
+  const handleMoveGalleryPhoto = (from,to) => {
+    if(!canChangeGallery()||from===to||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=selectedImages.length||to>=selectedImages.length)return;
+    setSelectedImages(prev=>galleryMovePhoto(prev,from,to));
+    setGalleryPreviewIndex(to);
+    setGalleryPhotoBackup(backup=>backup?{...backup,index:galleryMovedIndex(backup.index,from,to)}:null);
+  };
+  const handleGalleryPhotoCopy = (index,source,result) => {
+    if(!canChangeGallery()||selectedImages[index]!==source||!/^data:image\\/(jpeg|png|webp);base64,/i.test(source)||!result.startsWith('data:image/webp;base64,')||!isValidImageDataUrl(result,MAX_PRODUCT_IMAGE_BYTES))return;
+    if(source===result)return;
+    setSelectedImages(prev=>galleryReplacePhoto(prev,index,source,result));
+    setGalleryPhotoBackup({index,before:source,after:result});
+  };
+  const handleUndoGalleryPhoto = () => {
+    const backup=galleryPhotoBackup;
+    if(!canChangeGallery()||!backup||selectedImages[backup.index]!==backup.after)return;
+    setSelectedImages(prev=>galleryReplacePhoto(prev,backup.index,backup.after,backup.before));
+    setGalleryPhotoBackup(null);
   };
 
   const handleEditProduct = (p) => {
@@ -5727,6 +5752,9 @@ export default function AdminDashboardPro({
   const variantVisibleRows = adminVariantVisibleRows(sizeColorStock, effectiveVariantSize, effectiveVariantColor);
   const variantStockSummary = adminVariantStockSummary(sizeColorStock);
   const customStockSummary = adminVariantStockSummary(productVariants);
+  const activeGalleryIndex = Math.max(0,Math.min(galleryPreviewIndex,selectedImages.length-1));
+  const activeGallerySource = selectedImages[activeGalleryIndex];
+  const activeGalleryBackup = galleryPhotoBackup?.index===activeGalleryIndex && galleryPhotoBackup?.after===activeGallerySource ? galleryPhotoBackup : null;
   const sizePresets = isShoes ? ['35','36','37','38','39','40','41','42','43','44','45','46','47'] : isClothing ? ['XXS','XS','S','M','L','XL','XXL','3XL','4XL'] : ['One Size'];
   const colorPresets = ['შავი','თეთრი','ნაცრისფერი','ლურჯი','წითელი','მწვანე','ბეჟი','ყავისფერი','ვარდისფერი'];
 
@@ -7764,13 +7792,29 @@ export default function AdminDashboardPro({
                   {selectedImages.length === 0 && <div className="admin-video02-gallery-empty"><ImageIcon className="w-6 h-6" aria-hidden="true" /><span>ფოტოები ჯერ არ არის დამატებული</span></div>}
                   {productImagesBusy&&<p role="status" aria-live="polite" className="text-xs text-slate-300">ფოტოები მუშავდება…</p>}
                   {selectedImages.length > 0 && (
+                    <div className="admin-product-photo-studio">
+                      <div className="admin-product-photo-studio-heading"><strong>ფოტო სტუდია</strong><span>ფოტო {activeGalleryIndex+1} / {selectedImages.length}{activeGalleryIndex===0?' · მთავარი ფოტო':''}</span></div>
+                      <div className="admin-product-photo-nav" role="group" aria-label="გალერეის პრევიუს არჩევა">
+                        <button type="button" disabled={activeGalleryIndex===0} onClick={()=>setGalleryPreviewIndex(activeGalleryIndex-1)}>წინა ფოტო</button>
+                        <button type="button" disabled={activeGalleryIndex===selectedImages.length-1} onClick={()=>setGalleryPreviewIndex(activeGalleryIndex+1)}>შემდეგი ფოტო</button>
+                      </div>
+                      <CategoryStudioPhotoPreview productPhoto key={activeGalleryIndex+':'+activeGallerySource} src={activeGallerySource} alt={'პროდუქტის ფოტო '+(activeGalleryIndex+1)} pending={productImagesBusy} disabled={productSaveBusy} originalSrc={activeGalleryBackup?.before||''} canUndo={Boolean(activeGalleryBackup)} onUndo={handleUndoGalleryPhoto} onApply={result=>handleGalleryPhotoCopy(activeGalleryIndex,activeGallerySource,result)} onRemove={()=>handleRemoveGalleryPhoto(activeGalleryIndex)} removeLabel={'არჩეული ფოტოს მოცილება: '+(activeGalleryIndex+1)}/>
+                      <p className="admin-pro-product-helper">ფოტოების რიგი და დამუშავებული ასლი ინახება მხოლოდ პროდუქტის შენახვის შემდეგ. GIF და შენახული ბმულები არ გადაკეთდება.</p>
+                    </div>
+                  )}
+                  {selectedImages.length > 0 && (
                     <div className="admin-workspace-gallery-grid">
                       {selectedImages.map((img, idx) => (
-                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} className="admin-workspace-gallery-card"><div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
+                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} data-gallery-selected={idx===activeGalleryIndex?"true":undefined} className="admin-workspace-gallery-card"><div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
                           <AdminThumbnail data-admin-pro-gallery-image="true" src={img} alt="" className="w-full h-full object-cover rounded-xl" />
                           <button type="button" onClick={() => handleRemoveGalleryPhoto(idx)} disabled={productImagesBusy} aria-label={`ფოტო ${idx + 1} — წაშლა`} className="admin-product-gallery-remove absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full w-5 h-5 text-[11px] font-black flex items-center justify-center shadow cursor-pointer"><Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" /><span>წაშლა</span></button>
                         </div>
-                        {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" disabled={productImagesBusy} className="admin-workspace-gallery-select" onClick={() => { if (!productImageBatchRef.current) setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)]); }}>მთავრად არჩევა</button>}
+                        <button type="button" className="admin-gallery-preview-select" aria-label={'ფოტო '+(idx+1)+' — წინასწარი ნახვა'} aria-pressed={idx===activeGalleryIndex} onClick={()=>setGalleryPreviewIndex(idx)}>ნახვა · {idx+1}</button>
+                        {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" disabled={productImagesBusy} className="admin-workspace-gallery-select" onClick={() => { if (!canChangeGallery())return; setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)]); setGalleryPreviewIndex(0); setGalleryPhotoBackup(backup=>backup?{...backup,index:galleryMovedIndex(backup.index,idx,0)}:null); }}>მთავრად არჩევა</button>}
+                        <div className="admin-gallery-reorder" role="group" aria-label={'ფოტო '+(idx+1)+' — რიგის შეცვლა'}>
+                          <button type="button" disabled={productImagesBusy||idx===0} aria-label={'ფოტო '+(idx+1)+' — წინ გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx-1)}>←</button>
+                          <button type="button" disabled={productImagesBusy||idx===selectedImages.length-1} aria-label={'ფოტო '+(idx+1)+' — უკან გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx+1)}>→</button>
+                        </div>
                         </div>
                       ))}
                     </div>
