@@ -44,6 +44,11 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 850 }, reducedMotion: 'reduce' });
     const errors = [];
     const writes = [];
+    const staffFixtures = [
+      {id:'10000000-0000-4000-8000-000000000001',email:'operator-fixture@workspace.test',display_name:'ტესტური ოპერატორი',role:'operator',permissions:{products:false,orders:true,analytics:false,expenses:false,crm:false,support:true,settings:false},is_active:true,auth_confirmed:true,auth_account_missing:false},
+      {id:'10000000-0000-4000-8000-000000000002',email:'finance-fixture@workspace.test',display_name:'ტესტური ფინანსისტი',role:'finance',permissions:{products:false,orders:false,analytics:true,expenses:true,crm:false,support:false,settings:false},is_active:false,auth_confirmed:true,auth_account_missing:false},
+      {id:'10000000-0000-4000-8000-000000000003',email:'pending-fixture@workspace.test',display_name:'ტესტური მოწვევა',role:'product_manager',permissions:{products:true,orders:false,analytics:false,expenses:false,crm:false,support:false,settings:false},is_active:true,auth_confirmed:false,auth_account_missing:false}
+    ];
     try {
       // Intercept the complete backend, including realtime. No real account,
       // database records, emails, payments or writes are used in this test.
@@ -83,7 +88,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
         }
         // Verified STABLE read-only RPC: the POST transport does not mutate orders.
         if (path === '/rest/v1/rpc/admin_order_ledger_page' && method === 'POST') return respond([]);
-        if (path === '/functions/v1/manage-admin-staff' && method === 'POST' && req.postDataJSON()?.action === 'list') return respond({ staff: [] });
+        if (path === '/functions/v1/manage-admin-staff' && method === 'POST' && req.postDataJSON()?.action === 'list') return respond({ staff: staffFixtures });
         if (method === 'GET' || (method === 'POST' && /^\/rest\/v1\/rpc\/(?:get_|list_|admin_list_|admin_order_image_refs_page$)/.test(path))) return respond([]);
         writes.push(method + ' ' + path);
         return respond({ message: 'Workspace fixture: mutation blocked' }, 403);
@@ -175,6 +180,13 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const moduleIcon=shell.locator('[data-admin-mobile-module-icon]');
           assert.equal(await moduleIcon.getAttribute('data-admin-mobile-module-icon'),tab,'Mobile icon matches the selected module');
           assert.ok(await moduleIcon.isVisible(),'Mobile selected module icon is visible');
+        }
+        if(tab==='staff'){
+          await shell.locator('[data-admin-pro-staff-card]').first().waitFor({state:'visible'});
+          assert.equal(await shell.locator('[data-admin-pro-staff-card]').count(),3,'Populated synthetic staff directory');
+          for(const [key,count] of [['all','3'],['active','1'],['auth','1'],['inactive','1']]){
+            assert.equal(await shell.locator('[data-staff-kpi="'+key+'"] strong').textContent(),count,'Staff KPI reflects fixture '+key);
+          }
         }
         // Capture the untouched module before any fixture edits or interactions.
         visualBaseline.push(await collectAdminVisualBaseline(shell,tab));
@@ -877,6 +889,29 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await page.waitForFunction(expected => window.innerWidth === expected, width, { polling: 50, timeout: 5000 });
         }
         if (layoutOnly) continue;
+        if(tab==='staff'){
+          const staff=shell.locator('.admin-staff');
+          const cards=staff.locator('[data-admin-pro-staff-card]');
+          const roleFilter=staff.locator('#admin-staff-role-filter');
+          await roleFilter.selectOption('finance');
+          assert.equal(await cards.count(),1,'Role filter narrows directory');
+          await roleFilter.selectOption('all');
+          await staff.locator('[data-staff-kpi="auth"]').click();
+          assert.equal(await cards.count(),1,'Pending Auth KPI selects pending account');
+          await staff.locator('[data-staff-kpi="all"]').click();
+          assert.equal(await cards.count(),3,'Total KPI resets filters');
+          const operator=cards.filter({hasText:'operator-fixture@workspace.test'});
+          await operator.getByRole('button',{name:'როლის/უფლებების შეცვლა',exact:true}).click();
+          await operator.getByLabel('თანამშრომლის როლის შეცვლა',{exact:true}).selectOption('finance');
+          assert.equal(await operator.locator('input[type="checkbox"]:checked').count(),2,'Role selection alone retains current permissions');
+          await operator.getByRole('button',{name:'შაბლონის გამოყენება',exact:true}).click();
+          assert.ok((await operator.locator('[data-staff-diff="added"]').textContent()).includes('ანალიტიკა'));
+          assert.ok((await operator.locator('[data-staff-diff="removed"]').textContent()).includes('შეკვეთები'));
+          await capture(page,'staff-role-review',width);
+          await operator.getByRole('button',{name:'გაუქმება',exact:true}).click();
+          assert.equal(await operator.locator('[role="meter"]').getAttribute('aria-valuenow'),'2','Cancelling preserves saved permissions');
+          assert.equal(writes.filter(value=>value.includes('manage-admin-staff')).length,0,'Review and filter never send staff mutations');
+        }
         if(tab==='analytics'){
           assert.equal(await shell.locator('[data-admin-pro-finance-kpi]').count(),8,'All eight financial KPI cards retained');
           const financePaint=await shell.locator('[data-admin-pro-finance-kpi]').evaluateAll(nodes=>nodes.map(node=>{const s=getComputedStyle(node);return {radius:parseFloat(s.borderTopLeftRadius),shadow:s.boxShadow};}));
