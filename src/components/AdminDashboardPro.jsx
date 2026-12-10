@@ -7884,16 +7884,17 @@ export default function AdminDashboardPro({
                   {selectedImages.length > 0 && (
                     <div className="admin-workspace-gallery-grid">
                       {selectedImages.map((img, idx) => (
-                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} data-gallery-selected={idx===activeGalleryIndex?"true":undefined} className="admin-workspace-gallery-card"><div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
+                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} data-gallery-selected={idx===activeGalleryIndex?"true":undefined} className="admin-workspace-gallery-card">
+                        <div className="admin-gallery-reorder" role="group" aria-label={'ფოტო '+(idx+1)+' — რიგის შეცვლა'}>
+                          <button type="button" disabled={productImagesBusy||idx===0} aria-label={'ფოტო '+(idx+1)+' — წინ გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx-1)}>←</button>
+                          <button type="button" disabled={productImagesBusy||idx===selectedImages.length-1} aria-label={'ფოტო '+(idx+1)+' — უკან გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx+1)}>→</button>
+                        </div>
+                        <div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
                           <AdminThumbnail data-admin-pro-gallery-image="true" src={img} alt="" className="w-full h-full object-cover rounded-xl" />
                           <button type="button" onClick={() => handleRemoveGalleryPhoto(idx)} disabled={productImagesBusy} aria-label={`ფოტო ${idx + 1} — წაშლა`} className="admin-product-gallery-remove absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full w-5 h-5 text-[11px] font-black flex items-center justify-center shadow cursor-pointer"><Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" /><span>წაშლა</span></button>
                         </div>
                         <button type="button" className="admin-gallery-preview-select" aria-label={'ფოტო '+(idx+1)+' — წინასწარი ნახვა'} aria-pressed={idx===activeGalleryIndex} onClick={()=>setGalleryPreviewIndex(idx)}>ნახვა · {idx+1}</button>
                         {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" disabled={productImagesBusy} className="admin-workspace-gallery-select" onClick={() => { if (!canChangeGallery())return; setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)]); setGalleryPreviewIndex(0); setGalleryPhotoBackup(backup=>backup?{...backup,index:galleryMovedIndex(backup.index,idx,0)}:null); }}>მთავრად არჩევა</button>}
-                        <div className="admin-gallery-reorder" role="group" aria-label={'ფოტო '+(idx+1)+' — რიგის შეცვლა'}>
-                          <button type="button" disabled={productImagesBusy||idx===0} aria-label={'ფოტო '+(idx+1)+' — წინ გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx-1)}>←</button>
-                          <button type="button" disabled={productImagesBusy||idx===selectedImages.length-1} aria-label={'ფოტო '+(idx+1)+' — უკან გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx+1)}>→</button>
-                        </div>
                         </div>
                       ))}
                     </div>

@@ -1277,7 +1277,14 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
               const r=el.getBoundingClientRect();
               const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
               return !!hit&&el.contains(hit);
-            },{name},{timeout:5000});
+            },{name},{timeout:5000}).catch(async error=>{
+              const state=await control.evaluate(el=>{
+                const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+                const nav=document.querySelector('.admin-reference-mobile-nav');
+                return {rect:r.toJSON(),hit:hit?.outerHTML.slice(0,350),nav:nav?.getBoundingClientRect().toJSON(),viewport:{width:innerWidth,height:innerHeight,scrollY,scrollHeight:document.scrollingElement?.scrollHeight},ancestors:[...(()=>{const parents=[];for(let p=el.parentElement;p&&parents.length<10;p=p.parentElement)parents.push(p);return parents;})()].map(p=>({class:p.className,overflow:getComputedStyle(p).overflow,scrollTop:p.scrollTop,scrollHeight:p.scrollHeight,clientHeight:p.clientHeight}))};
+              });
+              throw new Error(engine+' '+width+'px gallery reorder hit target unavailable: '+JSON.stringify(state)+'; '+error.message);
+            });
             await control.click();
           };
           await clickPhotoOrder('ფოტო 2 — წინ გადატანა');
