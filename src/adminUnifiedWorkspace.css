@@ -4039,3 +4039,19 @@
 @media (prefers-reduced-motion:reduce) {
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] :is(button,label) {transition:none !important; animation:none !important;}
 }
+
+
+/* Staff role review: explicit, non-mutating permission suggestions. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-review {min-inline-size:0; font-size:12px; line-height:1.55;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-preset {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:10px; border:1px solid var(--av-border); border-radius:12px; background:var(--av-surface); color:var(--av-text); box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 8px rgba(15,23,42,.08);}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-preset > div {flex:1 1 180px; overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-review :is(strong,p) {color:var(--av-text) !important; -webkit-text-fill-color:currentColor !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-preset button {min-height:44px; max-inline-size:100%; border:1px solid var(--av-border); border-radius:10px; padding:6px 10px; color:var(--av-text) !important; background:var(--av-inset) !important; font-weight:700; white-space:normal; box-shadow:0 2px 0 var(--av-border);}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-preset button:disabled {opacity:.65; box-shadow:none;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-access-diff {padding:8px 10px; border-radius:10px; border:1px solid var(--av-border); background:var(--av-inset); overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-access-diff p + p {margin-block-start:4px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-access-diff [data-staff-diff="added"] {border-inline-start:3px solid #16856c; padding-inline-start:6px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-access-diff [data-staff-diff="removed"] {border-inline-start:3px solid #b74455; padding-inline-start:6px;}
+@media(max-width:480px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-role-preset button {inline-size:100%;}
+}
