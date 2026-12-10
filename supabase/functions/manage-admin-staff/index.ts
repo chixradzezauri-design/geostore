@@ -189,6 +189,17 @@ Deno.serve(async (request: Request) => {
 
       const invitationMetadataKey = 'geostore_staff_invitation_token';
       let targetUser = await findAuthUserByEmail(admin, email);
+      // Existing membership is edited through the dedicated update action only.
+      // Re-inviting a revoked account must never silently reactivate it.
+      const { data: existingMembership, error: existingMembershipError } = await admin
+        .from('admin_staff_members')
+        .select('id')
+        .eq('email', email)
+        .maybeSingle();
+      if (existingMembershipError) throw existingMembershipError;
+      if (existingMembership) {
+        return json({ error: 'თანამშრომელი უკვე დაკავშირებულია. გამოიყენეთ როლის შეცვლა ან წვდომის აღდგენა.' }, 409);
+      }
       let invitedNewUser = false;
       let recoveredPendingInvite = false;
       let invitationToken: string | null = null;
@@ -258,7 +269,7 @@ Deno.serve(async (request: Request) => {
 
       const { data: staff, error: saveError } = await admin
         .from('admin_staff_members')
-        .upsert({
+        .insert({
           user_id: targetUser.id,
           email,
           display_name: displayName,
@@ -267,11 +278,13 @@ Deno.serve(async (request: Request) => {
           is_active: true,
           invited_by: caller.id,
           updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' })
+        })
         .select('id,user_id,email,display_name,role,permissions,is_active,created_at,updated_at')
         .single();
 
       if (saveError) {
+        // The unique constraint also blocks concurrent invites and renamed Auth accounts.
+        if (saveError.code === '23505') return json({ error: 'თანამშრომელი უკვე დაკავშირებულია. განაახლეთ სია.' }, 409);
         // Keep both the Auth account and pending invitation marker intact. The
         // owner can retry; an unconfirmed account is recoverable only with this
         // exact server-recorded invitation token and still receives no access
@@ -279,8 +292,7 @@ Deno.serve(async (request: Request) => {
         throw saveError;
       }
 
-      // Cleanup is best-effort: a failed cleanup is harmless and a retry remains
-      // idempotent because the membership upsert and token check are repeatable.
+      // Cleanup is best-effort. A repeated request cannot replace the saved membership.
       const { error: pendingCleanupError } = await admin
         .from('admin_staff_pending_invites')
         .delete()
@@ -307,6 +319,9 @@ Deno.serve(async (request: Request) => {
       const displayName = String(body.display_name || '').trim();
       if (displayName.length < 2 || displayName.length > 100) {
         return json({ error: 'სახელი უნდა შეიცავდეს 2-100 სიმბოლოს.' }, 400);
+      }
+      if (typeof body.is_active !== 'boolean') {
+        return json({ error: 'წვდომის სტატუსი უნდა იყოს true ან false.' }, 400);
       }
       if (body.is_active !== false && !Object.values(permissions).some(Boolean)) {
         return json({ error: 'აქტიურ თანამშრომელს მინიმუმ ერთი მოდულის უფლება უნდა ჰქონდეს.' }, 400);
@@ -350,6 +365,6 @@ Deno.serve(async (request: Request) => {
     return json({ error: 'მოთხოვნილი მოქმედება მხარდაჭერილი არ არის.' }, 400);
   } catch (error) {
     console.error('manage-admin-staff failed:', error);
-    return json({ error: error instanceof Error ? error.message : 'შიდა სერვერული შეცდომა.' }, 500);
+    return json({ error: 'სერვერული მოქმედება ვერ შესრულდა. განაახლეთ სია და გადაამოწმეთ ცვლილება.' }, 500);
   }
 });
