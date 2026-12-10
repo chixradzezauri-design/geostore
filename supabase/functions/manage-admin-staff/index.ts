@@ -49,20 +49,22 @@ function getPublishableKey(): string {
   throw new Error('Supabase publishable key is not configured.');
 }
 
+class StaffInputError extends Error {}
+
 function normalizePermissions(value: unknown): Record<Permission, boolean> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new Error('თანამშრომლის მოდულების უფლებები არასწორია.');
+    throw new StaffInputError('თანამშრომლის მოდულების უფლებები არასწორია.');
   }
 
   const input = value as Record<string, unknown>;
   if (Object.keys(input).some((key) => !PERMISSIONS.includes(key as Permission))) {
-    throw new Error('მითითებულია უცნობი მოდულის უფლება.');
+    throw new StaffInputError('მითითებულია უცნობი მოდულის უფლება.');
   }
 
   return Object.fromEntries(
     PERMISSIONS.map((key) => {
       if (input[key] !== undefined && typeof input[key] !== 'boolean') {
-        throw new Error('მოდულის თითოეული უფლება უნდა იყოს true ან false.');
+        throw new StaffInputError('მოდულის თითოეული უფლება უნდა იყოს true ან false.');
       }
       return [key, input[key] === true];
     })
@@ -71,7 +73,7 @@ function normalizePermissions(value: unknown): Record<Permission, boolean> {
 
 function validateRole(value: unknown): StaffRole {
   if (typeof value !== 'string' || !ROLES.includes(value as StaffRole)) {
-    throw new Error('თანამშრომლის როლი არასწორია.');
+    throw new StaffInputError('თანამშრომლის როლი არასწორია.');
   }
   return value as StaffRole;
 }
@@ -364,6 +366,7 @@ Deno.serve(async (request: Request) => {
 
     return json({ error: 'მოთხოვნილი მოქმედება მხარდაჭერილი არ არის.' }, 400);
   } catch (error) {
+    if (error instanceof StaffInputError) return json({ error: error.message }, 400);
     console.error('manage-admin-staff failed:', error);
     return json({ error: 'სერვერული მოქმედება ვერ შესრულდა. განაახლეთ სია და გადაამოწმეთ ცვლილება.' }, 500);
   }
