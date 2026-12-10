@@ -27,3 +27,18 @@ test('server staff UI exposes all seven module permissions and revokes without d
   assert.match(source, /Auth ანგარიში არ წაიშლება/);
   assert.match(source, /staff\.is_active/);
 });
+
+test('staff mutation success requires an independent server readback for every change', () => {
+  assert.match(source, /const verifyStaffMutation = async/);
+  assert.match(source, /const members = await refreshStaffList\(true\)/);
+  assert.match(source, /saved\.role !== expected\.role/);
+  assert.match(source, /saved\.permissions\?\.\[key\] !== expected\.permissions\[key\]/);
+  assert.match(source, /saved\.is_active !== expected\.is_active/);
+  assert.equal((source.match(/await verifyStaffMutation\(result,/g) || []).length, 4);
+});
+test('selecting an existing account stages a no-permission form instead of inviting immediately', () => {
+  const handler = source.slice(source.indexOf('const handleAddExistingUser ='), source.indexOf('const beginEdit ='));
+  assert.match(handler, /permissions: createStaffPermissions\(\)/);
+  assert.doesNotMatch(handler, /await inviteStaff/);
+  assert.match(source, /id="admin-staff-invite-name"/);
+});
