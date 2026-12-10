@@ -1,0 +1,6 @@
+/* Native details remains the sole activation mechanism. The visual-only
+   row must not become the pointer target instead of its summary in WebKit. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary > .admin-reference-operations-row,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-reference-operations > summary > .admin-reference-operations-row * {
+  pointer-events: none !important;
+}

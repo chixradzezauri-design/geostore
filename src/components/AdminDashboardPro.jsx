@@ -26,7 +26,10 @@ import { normalizeOrderItems, normalizeOrderTotal, splitOrderRevenue } from '../
 import { getFinancialOrderEventDate, getFinancialDeliveryCharge, isReconciledOrderRevenue } from '../utils/financeOrderReconciliation.js';
 import { getPaginationItems } from '../utils/pagination.js';
 import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
+import { matchesAdminProductStatus, summarizeAdminProductStatuses } from '../utils/adminProductStatus.js';
+import { adminCatalogueBrands, adminCataloguePriceRange, matchesAdminCatalogueFacets, compareAdminCatalogueProducts , adminCatalogueCategoryNames } from '../utils/adminCatalogueFacets.js';
 import { validateAdminOptionDraft, countAdminVariantPairs, hasRemovedStockedPair } from '../utils/adminVariantDraftSafety.js';
+import { adminVariantStockSummary, adminVariantDimensionValues, adminVariantVisibleRows, adminVariantPresetDraft, adminVariantColorSwatch } from '../utils/adminVariantStudio.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
 import { getAuthenticatedExpenseHeaders, getRevalidatedExpenseAccessHeaders, getRevalidatedExpenseWriteHeaders, requireExpensePermission, requireExpensePrincipal } from '../utils/expenseRequestSecurity.js';
 import { invalidateAdminSessionOperations } from '../utils/adminSessionLifecycle.js';
@@ -50,6 +53,12 @@ import '../adminUnifiedWorkspace.css';
 import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.js';
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
+import '../adminProductsStudio.css';
+import '../adminCommandDisclosure.css';
+import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
+import { buildSimilarProductDraft } from '../utils/adminSimilarProduct.js';
+import { fashionAttributeProfile, appendFashionTag, fashionTagSelected, fashionMaterialChoices } from '../utils/adminFashionAttributes.js';
+import { reviewAdminProductQuality, summarizeAdminProductQuality, matchesAdminProductQuality } from '../utils/adminProductQuality.js';
 import { groupAdminWorkspaceNavigation, adminWorkspaceNavigationLabel } from '../utils/adminWorkspaceNavigation.js';
 import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from './AdminEmeraldToolbar.jsx';
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
@@ -83,7 +92,7 @@ function AdminThumbnail({ src, ...props }) {
 }
 
 // Preview state is isolated from the category draft and the existing upload pipeline.
-function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLabel,originalSrc='',onApply,onUndo,canUndo=false}) {
+function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLabel,originalSrc='',onApply,onUndo,canUndo=false,productPhoto=false}) {
   const [fit,setFit]=useState('contain');
   const [compare,setCompare]=useState(false);
   const [loaded,setLoaded]=useState(null);
@@ -128,10 +137,10 @@ function CategoryStudioPhotoPreview({src,alt,pending,disabled,onRemove,removeLab
     }catch(error){setNotice(error.message||'ფოტოს შეცვლა ვერ მოხერხდა; ორიგინალი უცვლელია.');}
     finally{if(canvas){canvas.width=0;canvas.height=0;}}
   };
-  return <div className="gs-category-photo-preview" aria-label="კატეგორიის ფოტოს წინასწარი ნახვა">
+  return <div className="gs-category-photo-preview" aria-label={productPhoto ? "პროდუქტის ფოტოს წინასწარი ნახვა" : "კატეგორიის ფოტოს წინასწარი ნახვა"}>
     <div className="gs-category-photo-top"><strong>Photo Studio ULTRA</strong><span>{compare?'თავდაპირველი ფოტო':'არჩეული ფოტო'}</span></div>
     <div ref={imageRef} className={'gs-category-photo-stage'+(cropActive?' gs-category-photo-crop':'')} style={cropActive?{aspectRatio:String(targetRatio)}:undefined}>
-      <AdminThumbnail data-admin-pro-category-photo="true" src={activeSource} alt={alt}
+      <AdminThumbnail data-admin-pro-category-photo={productPhoto?undefined:"true"} data-admin-pro-product-photo-preview={productPhoto?"true":undefined} src={activeSource} alt={alt}
         decoding="async" style={{objectFit:cropActive?'cover':fit,objectPosition:cropActive?positionX+'% '+positionY+'%':'center'}}
         onLoad={event=>setLoaded(event.currentTarget.dataset.adminProImageFallback==='true'?{src:activeSource,error:true}:{src:activeSource,width:event.currentTarget.naturalWidth,height:event.currentTarget.naturalHeight})}/>
       {info?.error&&<p role="status">ფოტოს ჩვენება ვერ მოხერხდა. გადაამოწმეთ ფაილი ან ბმული.</p>}
@@ -1386,6 +1395,13 @@ export default function AdminDashboardPro({
   const [productSearchQuery, setProductSearchQuery] = useState('');
   const [productCategoryFilter, setProductCategoryFilter] = useState('ყველა');
   const [productPage, setProductPage] = useState(1);
+  const [productStatusFilter, setProductStatusFilter] = useState('all');
+  const [productQualityFilter,setProductQualityFilter]=useState('all');
+  const [productCatalogueMode, setProductCatalogueMode] = useState('compact');
+  const [productBrandFilter, setProductBrandFilter] = useState('');
+  const [productMinPrice, setProductMinPrice] = useState('');
+  const [productMaxPrice, setProductMaxPrice] = useState('');
+  const [productSort, setProductSort] = useState('newest');
   const [productPublishBusyIds, setProductPublishBusyIds] = useState({});
   const productSaveInFlight = useRef(null);
   const [productSaveBusy, setProductSaveBusy] = useState(false);
@@ -2093,15 +2109,21 @@ export default function AdminDashboardPro({
   });
   const [stockDrafts, setStockDrafts] = useState({});
   const [editingProductId, setEditingProductId] = useState(null);
+  const [similarProductSource,setSimilarProductSource]=useState('');
   const [selectedImages, setSelectedImages] = useState([]);
+  const [galleryPreviewIndex,setGalleryPreviewIndex]=useState(0);
+  const [galleryPhotoBackup,setGalleryPhotoBackup]=useState(null);
   const [productImagesBusy,setProductImagesBusy]=useState(false);
   const productImageBatchRef=useRef(null);
-  const invalidateProductImageBatch=()=>{productImageBatchRef.current=null;setProductImagesBusy(false);};
+  const invalidateProductImageBatch=()=>{productImageBatchRef.current=null;setProductImagesBusy(false);setGalleryPreviewIndex(0);setGalleryPhotoBackup(null);};
   useEffect(()=>()=>{productImageBatchRef.current=null;},[]);
   const [productVariants, setProductVariants] = useState([]);
   const [initialCustomVariantStock, setInitialCustomVariantStock] = useState([]);
   const [sizeColorStock, setSizeColorStock] = useState(() => buildSizeColorStockVariants(productFormInitial.availableSizes, productFormInitial.availableColors, [], 0));
   const [initialSizeColorStock, setInitialSizeColorStock] = useState([]);
+  const [variantStudioSize, setVariantStudioSize] = useState('');
+  const [variantStudioColor, setVariantStudioColor] = useState('');
+  useEffect(() => { setVariantStudioSize(''); setVariantStudioColor(''); }, [editingProductId, productForm.category]);
   const [newVarName, setNewVarName] = useState('');
   const [newVarPrice, setNewVarPrice] = useState('');
   const [newVarStock, setNewVarStock] = useState('');
@@ -2161,6 +2183,13 @@ export default function AdminDashboardPro({
       : variant));
   };
 
+  const handleSimilarVariantPrice = (variantId,raw) => {
+    if(!similarProductSource || editingProductId || productSaveInFlight.current)return;
+    const value=String(raw??'');
+    if(value!==''&&(!/^\d+(?:\.\d{0,2})?$/.test(value)||Number(value)>1000000000))return;
+    setProductVariants(prev=>prev.map(variant=>String(variant.id)===String(variantId)?{...variant,priceGEL:value}:variant));
+  };
+
   const handleEnableSizeColorStock = () => {
     if (productVariants.length > 0) {
       return alert('ამ პროდუქტს უკვე აქვს ინდივიდუალური ვარიანტები. ზომებისა და ფერების მარაგის მატრიცა მათთან ერთად არ გამოიყენება.');
@@ -2202,7 +2231,16 @@ export default function AdminDashboardPro({
     setProductForm(prev => ({ ...prev, [field]: nextOptions }));
   };
 
+  const appendVariantStudioPreset = (field, value) => {
+    const next = adminVariantPresetDraft(productOptionDrafts[field], value);
+    if (next === null) return;
+    setProductOptionDrafts(prev => ({ ...prev, [field]: next }));
+    handleProductOptionChange(field, next);
+  };
+
   const handleCategoryChange = (catName) => {
+    if(catName===productForm.category)return;
+    if(!editingProductId&&sizeColorStock.some(row=>Number(row.stock)>0))return alert('კატეგორიის შეცვლამდე გაანულეთ მონახაზში მითითებული ზომა/ფერის მარაგი, რათა მონაცემები შემთხვევით არ დაიკარგოს.');
     // Category changes on saved products must not regenerate variant IDs or erase stock.
     if (editingProductId) {
       if (sizeColorStock.length > 0 && !supportsSizeColorInventoryCategory(catName)) {
@@ -2777,6 +2815,7 @@ export default function AdminDashboardPro({
     replenishmentRecoveryRef.current = false;
     invalidateProductImageBatch();
     setSelectedImages([]);
+    setSimilarProductSource('');
     productSaveInFlight.current = null;
     setProductSaveBusy(false);
     setProductSaveNotice(null);
@@ -3848,9 +3887,31 @@ export default function AdminDashboardPro({
   };
 
   const handleRemoveGalleryPhoto = (idx) => {
-    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productImageBatchRef.current || idx < 0 || idx >= selectedImages.length) return;
+    if (!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productImageBatchRef.current || productSaveInFlight.current || !Number.isInteger(idx) || idx < 0 || idx >= selectedImages.length) return;
     if (editingProductId && selectedImages.length === 1 && !window.confirm('ეს პროდუქტის ბოლო ფოტოა. ნამდვილად გსურთ მისი მოცილება? ცვლილება მხოლოდ შენახვის შემდეგ აისახება.')) return;
     setSelectedImages(prev => prev.filter((_, i) => i !== idx));
+    setGalleryPreviewIndex(index=>galleryRemovedIndex(index,idx,selectedImages.length));
+    setGalleryPhotoBackup(backup=>!backup||backup.index===idx?null:{...backup,index:backup.index>idx?backup.index-1:backup.index});
+  };
+
+  const canChangeGallery = () => hasProductsPermission && isCurrentAdminSession(adminSessionVersion.current) && !productImageBatchRef.current && !productSaveInFlight.current;
+  const handleMoveGalleryPhoto = (from,to) => {
+    if(!canChangeGallery()||from===to||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=selectedImages.length||to>=selectedImages.length)return;
+    setSelectedImages(prev=>galleryMovePhoto(prev,from,to));
+    setGalleryPreviewIndex(to);
+    setGalleryPhotoBackup(backup=>backup?{...backup,index:galleryMovedIndex(backup.index,from,to)}:null);
+  };
+  const handleGalleryPhotoCopy = (index,source,result) => {
+    if(!canChangeGallery()||selectedImages[index]!==source||typeof source!=='string'||!/^data:image\/(jpeg|png|webp);base64,/i.test(source)||typeof result!=='string'||!result.startsWith('data:image/webp;base64,')||!isValidImageDataUrl(result,MAX_PRODUCT_IMAGE_BYTES))return;
+    if(source===result)return;
+    setSelectedImages(prev=>galleryReplacePhoto(prev,index,source,result));
+    setGalleryPhotoBackup({index,before:source,after:result});
+  };
+  const handleUndoGalleryPhoto = () => {
+    const backup=galleryPhotoBackup;
+    if(!canChangeGallery()||!backup||selectedImages[backup.index]!==backup.after)return;
+    setSelectedImages(prev=>galleryReplacePhoto(prev,backup.index,backup.after,backup.before));
+    setGalleryPhotoBackup(null);
   };
 
   const handleEditProduct = (p) => {
@@ -3864,6 +3925,7 @@ export default function AdminDashboardPro({
     const savedColors = Array.isArray(p.availableColors)
       ? p.availableColors
       : Array.isArray(p.available_colors) ? p.available_colors : [];
+    setSimilarProductSource('');
     setEditingProductId(String(p.id));
     setProductOptionDrafts({
       availableSizes: savedSizes.join(', '),
@@ -3898,10 +3960,34 @@ export default function AdminDashboardPro({
     document.getElementById('geostore-product-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const handleCreateSimilarProduct = (source) => {
+    if(!hasProductsPermission || !isCurrentAdminSession(adminSessionVersion.current) || productSaveInFlight.current || productImageBatchRef.current || productRowInFlight.current.size || quickProductInFlight.current.size) return;
+    if(!safeCategories.some(category=>category.name===source.category))return alert('წყაროს კატეგორია აღარ არის ხელმისაწვდომი. ჯერ გაასწორეთ კატეგორია.');
+    const draft=buildSimilarProductDraft(source,createAdminId,supportsSizeColorInventoryCategory(source.category));
+    if(!draft.ok)return alert('წყაროს მახასიათებლების უსაფრთხოდ გადატანა ვერ მოხერხდა. გადაამოწმეთ ზომები, ფერები და ვარიანტები.');
+    if(!window.confirm('შეიქმნას მსგავსი პროდუქტის ახალი მონახაზი? მიმდინარე რედაქტორის მონახაზი შეიცვლება. ფოტოები, ფასები, მარაგი და აქციები არ გადმოვა; ინდივიდუალური ვარიანტების ფასები იქნება 0 და უნდა გადაამოწმოთ.'))return;
+    invalidateProductImageBatch();
+    setProductSaveNotice(null);
+    setEditingProductId(null);
+    setSimilarProductSource(String(source.name||'პროდუქტი'));
+    setNewVarName('');setNewVarPrice('');setNewVarStock('');
+    setProductForm({...productFormInitial,...draft.form});
+    setProductOptionDrafts({availableSizes:draft.form.availableSizes.join(', '),availableColors:draft.form.availableColors.join(', ')});
+    setSelectedImages([]);
+    setInitialSizeColorStock([]);
+    setInitialCustomVariantStock([]);
+    setSizeColorStock(draft.sizeColorStock);
+    setProductVariants(draft.customVariants);
+    const form=document.getElementById('geostore-product-form');
+    form?.scrollIntoView({block:'start',behavior:'auto'});
+    form?.focus({preventScroll:true});
+  };
+
   const resetProductEditor = () => {
     setNewVarName(''); setNewVarPrice(''); setNewVarStock('');
     invalidateProductImageBatch();
     setEditingProductId(null);
+    setSimilarProductSource('');
     setProductForm(productFormInitial);
     setProductOptionDrafts({
       availableSizes: productFormInitial.availableSizes.join(', '),
@@ -3920,6 +4006,7 @@ export default function AdminDashboardPro({
     if (!hasProductsPermission || !isCurrentAdminSession(requestSessionVersion) || productSaveInFlight.current) return;
     if (productRowInFlight.current.size || quickProductInFlight.current.size) return alert('დაელოდეთ კატალოგის მიმდინარე ცვლილებების დასრულებას.');
     if(productImageBatchRef.current)return alert('დაელოდეთ ფოტოების დამუშავების დასრულებას.');
+    if(similarProductSource && !editingProductId && productForm.stock === '' && sizeColorStock.length === 0) return alert('მსგავსი პროდუქტის მარაგი მიუთითეთ პირდაპირ — 0 დასაშვებია.');
     const productName = String(productForm.name || '').trim();
     if (!productName || productForm.priceGEL === '') return alert('შეავსეთ პროდუქტის სახელი და ფასი.');
     if (productName.length > 160) return alert('პროდუქტის სახელი მაქსიმუმ 160 სიმბოლოს უნდა შეიცავდეს.');
@@ -4036,6 +4123,7 @@ export default function AdminDashboardPro({
       };
       return alert(sizeColorErrors[sizeColorValidation.reason] || 'ზომისა და ფერის მარაგის შემოწმება ვერ მოხერხდა.');
     }
+    if(similarProductSource && !editingProductId && productVariants.some(variant=>variant.priceGEL===''||Number(variant.priceGEL)<=0))return alert('მსგავსი პროდუქტის თითოეულ ინდივიდუალურ ვარიანტს მიუთითეთ დადებითი ფასი ან წაშალეთ არასაჭირო ვარიანტი.');
     const variantsValidation = validateProductVariants([...productVariants, ...normalizedSizeColorStock]);
     if (!variantsValidation.valid) {
       const variantErrors = {
@@ -4102,7 +4190,7 @@ export default function AdminDashboardPro({
       description: productForm.description || '',
       available_sizes: availableSizes,
       available_colors: availableColors,
-      variants: [...productVariants, ...normalizedSizeColorStock],
+      variants: [...productVariants.map(variant=>({...variant,priceGEL:Number(variant.priceGEL)})), ...normalizedSizeColorStock],
       material: productForm.material || '',
       durability: productForm.durability || '',
       brand: productForm.brand || 'GEOSTORE',
@@ -5579,24 +5667,21 @@ export default function AdminDashboardPro({
 
   const matchesProductSearch = createAdminProductMatcher(productSearchQuery);
   const selectedProductCategory = safeCategories.find(category => category.name === productCategoryFilter);
-  const productCategoryNames = productCategoryFilter === 'ყველა'
-    ? null
-    : selectedProductCategory && !selectedProductCategory.parentId
-      ? [selectedProductCategory.name, ...safeCategories.filter(category => category.parentId === selectedProductCategory.id).map(category => category.name)]
-      : [productCategoryFilter];
+  const productCategoryNames = adminCatalogueCategoryNames(safeCategories,productCategoryFilter);
 
+  const productStatusSummary = summarizeAdminProductStatuses(products);
+  const catalogueBrands = adminCatalogueBrands(products);
+  const qualityReviews = new Map((products||[]).filter(Boolean).map(product=>[product,reviewAdminProductQuality(product,safeCategories)]));
+  const qualitySummary = summarizeAdminProductQuality([...qualityReviews.values()]);
+  const cataloguePriceRange = adminCataloguePriceRange(productMinPrice, productMaxPrice);
+  const activeProductFilters = Boolean(productSearchQuery || productCategoryFilter !== 'ყველა' || productStatusFilter !== 'all' || productQualityFilter !== 'all' || productBrandFilter || productMinPrice || productMaxPrice || productSort !== 'newest');
+  const clearProductFilters = () => { setProductSearchQuery(''); setProductCategoryFilter('ყველა'); setProductStatusFilter('all'); setProductQualityFilter('all'); setProductBrandFilter(''); setProductMinPrice(''); setProductMaxPrice(''); setProductSort('newest'); setProductPage(1); };
   const filteredProducts = (products || []).filter(product => {
     const matchesCategory = !productCategoryNames ||
       productCategoryNames.includes(String(product.category || '').trim());
-    return matchesCategory && matchesProductSearch(product);
-  }).sort((left, right) => {
-    // Keep the admin catalogue in a deterministic order even when the
-    // server returns rows with identical timestamps in a different order.
-    const leftTime = Date.parse(left.createdAt || left.created_at || '') || 0;
-    const rightTime = Date.parse(right.createdAt || right.created_at || '') || 0;
-    return rightTime - leftTime ||
-      String(left.id ?? '').localeCompare(String(right.id ?? ''));
-  });
+    return matchesCategory && matchesProductSearch(product) && matchesAdminProductStatus(product, productStatusFilter)
+      && matchesAdminCatalogueFacets(product, productBrandFilter, cataloguePriceRange) && matchesAdminProductQuality(qualityReviews.get(product),productQualityFilter);
+  }).sort((left, right) => compareAdminCatalogueProducts(left, right, productSort));
 
   const totalProductPages = Math.max(1, Math.ceil(filteredProducts.length / PRODUCTS_PER_PAGE));
   const safeProductPage = Math.min(Math.max(1, productPage), totalProductPages);
@@ -5699,8 +5784,24 @@ export default function AdminDashboardPro({
   const catLower = productForm.category.toLowerCase();
   const isClothing = isClothingProductCategory(productForm.category);
   const isShoes = isShoesProductCategory(productForm.category);
+  const fashionProfile = fashionAttributeProfile(safeCategories,productForm.category);
+  const materialChoices = fashionMaterialChoices(fashionProfile);
+  const fashionTagGroups = fashionProfile?.groups || [];
   const isLaptop = catLower.includes('ლეპტოპ') || catLower.includes('კომპიუტერ');
   const isPhone = catLower.includes('სმარტფონ') || catLower.includes('ტელეფონ');
+  const variantSizeOptions = adminVariantDimensionValues(sizeColorStock, 'size');
+  const variantColorOptions = adminVariantDimensionValues(sizeColorStock, 'color');
+  const effectiveVariantSize = variantSizeOptions.includes(variantStudioSize) ? variantStudioSize : '';
+  const effectiveVariantColor = variantColorOptions.includes(variantStudioColor) ? variantStudioColor : '';
+  const variantVisibleRows = adminVariantVisibleRows(sizeColorStock, effectiveVariantSize, effectiveVariantColor);
+  const variantStockSummary = adminVariantStockSummary(sizeColorStock);
+  const customStockSummary = adminVariantStockSummary(productVariants);
+  const activeGalleryIndex = Math.max(0,Math.min(galleryPreviewIndex,selectedImages.length-1));
+  const activeGallerySource = selectedImages[activeGalleryIndex];
+  const draftQuality = reviewAdminProductQuality({...productForm,availableSizes:validateAdminOptionDraft(productOptionDrafts.availableSizes).valid?validateAdminOptionDraft(productOptionDrafts.availableSizes).options:[],availableColors:validateAdminOptionDraft(productOptionDrafts.availableColors).valid?validateAdminOptionDraft(productOptionDrafts.availableColors).options:[],image:selectedImages[0],gallery:selectedImages},safeCategories);
+  const activeGalleryBackup = galleryPhotoBackup?.index===activeGalleryIndex && galleryPhotoBackup?.after===activeGallerySource ? galleryPhotoBackup : null;
+  const sizePresets = isShoes ? ['35','36','37','38','39','40','41','42','43','44','45','46','47'] : isClothing ? ['XXS','XS','S','M','L','XL','XXL','3XL','4XL'] : ['One Size'];
+  const colorPresets = ['შავი','თეთრი','ნაცრისფერი','ლურჯი','წითელი','მწვანე','ბეჟი','ყავისფერი','ვარდისფერი'];
 
   const replenishmentPositions = buildInventoryReplenishmentPlan(products, replenishmentSettings);
   const replenishmentSummaryVerified = replenishmentSettingsReady && !replenishmentError && !replenishmentLoading;
@@ -7471,7 +7572,7 @@ export default function AdminDashboardPro({
             <div key="editor" className="admin-unified-product-editor min-w-0 border space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-emerald-500/20 pb-4">
                 <div className="min-w-0"><h3 className="font-black text-white text-base flex items-center gap-2.5">
-                  <Plus className="w-5 h-5 text-emerald-400" /> {editingProductId ? 'პროდუქტის სრული რედაქტირება' : 'პროდუქტის დამატება'}
+                  <Plus className="w-5 h-5 text-emerald-400" /> {editingProductId ? 'პროდუქტის სრული რედაქტირება' : similarProductSource ? 'მსგავსი პროდუქტის შექმნა' : 'პროდუქტის დამატება'}
                 </h3><p className="admin-pro-product-helper">ძირითადი ინფორმაცია, მახასიათებლები და ფოტოები.</p></div>
                 <button 
                   onClick={handleExportProducts}
@@ -7488,6 +7589,14 @@ export default function AdminDashboardPro({
               </nav>
               {(productSaveBusy || productSaveNotice) && <div className="admin-video02-save-feedback" role={productSaveNotice?.type === "error" ? "alert" : "status"} data-result={productSaveBusy ? "pending" : productSaveNotice.type}>{productSaveBusy ? "პროდუქტი ინახება…" : productSaveNotice.text}</div>}
               <form id="geostore-product-form" tabIndex={-1} onSubmit={handleSaveProduct} inert={productSaveBusy ? "" : undefined} aria-busy={productSaveBusy} className="admin-product-form space-y-5 text-xs">
+                {similarProductSource && !editingProductId && <div className="admin-similar-draft-note" role="status"><strong>ახალი მონახაზი · {similarProductSource}</strong><p>გადმოტანილია აღწერა, კატეგორია და მახასიათებლები. შეავსეთ ახალი სახელი, ფასი, თვითღირებულება, ფოტოები და რეალური მარაგი. ინდივიდუალური ვარიანტების ფასები საწყისად 0 ₾-ია.</p><button type="button" onClick={()=>{if(window.confirm("გაუქმდეს მსგავსი პროდუქტის მონახაზი?"))resetProductEditor();}}>მონახაზის გაუქმება</button></div>}
+                <details className="admin-product-quality-review" data-quality-state={draftQuality.issues.length?'review':'complete'}>
+                  <summary><span>მონახაზის ხარისხის შემოწმება</span><strong>{draftQuality.score}%</strong></summary>
+                  <progress max="100" value={draftQuality.score} aria-label="მონახაზის შევსების ხარისხი"/>
+                  <p>შევსების შეფასება ეფუძნება მხოლოდ ველების არსებობასა და ფორმატს. ეს არ არის ფოტოების რეალური ჩატვირთვის ან სერვერის ვალიდაციის ტესტი.</p>
+                  {draftQuality.issues.length?<div className="admin-quality-issues">{draftQuality.issues.map(issue=><button key={issue.key} type="button" onClick={()=>{const section=document.getElementById(issue.target);section?.scrollIntoView({block:'start',behavior:'auto'});section?.focus({preventScroll:true});}}><span>{issue.label}</span><span aria-hidden="true">→</span></button>)}</div>:<p>შემოწმებული ველები შევსებულია.</p>}
+                  <p>რეკომენდაციები არ ბლოკავს შენახვას; არსებული სავალდებულო ვალიდაცია უცვლელია.</p>
+                </details>
                 <h4 className="admin-pro-product-section-title">ძირითადი ინფორმაცია</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
@@ -7635,7 +7744,51 @@ export default function AdminDashboardPro({
                       </div>
                     </div>
                   )}
+                  {fashionProfile && !isLaptop && !isPhone && (
+                    <div className="admin-fashion-attribute-studio">
+                      <div className="admin-fashion-attribute-heading"><Sparkles className="w-5 h-5" aria-hidden="true"/><div><h5>{fashionProfile.title}</h5><p>მახასიათებლები ინახება არსებულ ველებსა და პროდუქტის საძიებო ტეგებში.</p></div></div>
+                      {!isClothing&&!isShoes&&<label className="admin-fashion-field">მასალა<input type="text" aria-label="აქსესუარის ან პროდუქტის მასალა" value={productForm.material} onChange={e=>setProductForm(prev=>({...prev,material:e.target.value}))} placeholder="მაგ: ტყავი, ბამბა"/></label>}
+                      <div className="admin-fashion-choice-group" role="group" aria-label="მასალის სწრაფი არჩევა">
+                        <strong>მასალის სწრაფი არჩევა</strong>
+                        <div className="admin-fashion-choice-buttons">{materialChoices.map(value=><button key={value} type="button" aria-pressed={productForm.material===value} disabled={Boolean(String(productForm.material||'').trim())&&productForm.material!==value} onClick={()=>setProductForm(prev=>String(prev.material||'').trim()?prev:{...prev,material:value})}>{value}</button>)}</div>
+                        <p>არსებული მასალა ავტომატურად არ ჩანაცვლდება. სხვა მასალისთვის შეცვალეთ ტექსტური ველი.</p>
+                      </div>
+                      <div className="admin-fashion-field-grid">
+                        <label className="admin-fashion-field">მოდელი / სერია<input type="text" value={productForm.model} onChange={e=>setProductForm(prev=>({...prev,model:e.target.value}))} placeholder="მოდელის დასახელება"/></label>
+                        <label className="admin-fashion-field">გამძლეობა / მოვლა<input type="text" value={productForm.durability} onChange={e=>setProductForm(prev=>({...prev,durability:e.target.value}))} placeholder="მხოლოდ დადასტურებული ინფორმაცია"/></label>
+                      </div>
+                      <div className="admin-fashion-tag-section">
+                        <strong>დამატებითი მახასიათებლები · საძიებო ტეგები</strong>
+                        <p>აირჩიეთ მხოლოდ რეალური მახასიათებლები. ტეგები ემატება არსებულ ტეგებს, ახალი მონაცემთა ველები არ იქმნება.</p>
+                        {fashionTagGroups.map(group=><div key={group.label} className="admin-fashion-choice-group" role="group" aria-label={group.label}><b>{group.label}</b><div className="admin-fashion-choice-buttons">{group.values.map(value=>{
+                          const selected=fashionTagSelected(productForm.tags,value);
+                          const available=appendFashionTag(productForm.tags,value)!==null;
+                          return <button key={value} type="button" aria-pressed={selected} disabled={selected||!available} onClick={()=>setProductForm(prev=>{const next=appendFashionTag(prev.tags,value);return next===null?prev:{...prev,tags:next};})}>{value}{selected&&<span aria-hidden="true"> ✓</span>}</button>;
+                        })}</div></div>)}
+                        <p>ტეგების შეცვლა ან წაშლა შეგიძლიათ აღწერის განყოფილებაში. მაქსიმუმ 30 უნიკალური ტეგი.</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
+
+                {!isLaptop && !isPhone && (
+                  <div className="admin-variant-preset-panel" aria-label="მახასიათებლების სწრაფი დამატება">
+                    <h4>ზომებისა და ფერების სწრაფი დამატება</h4>
+                    <p>აირჩიეთ მხოლოდ ის ზომები და ფერები, რომლებიც პროდუქტს ნამდვილად აქვს. არჩევა არ ანაწილებს მარაგს.</p>
+                    {[['availableSizes','ზომები',sizePresets],['availableColors','ფერები',colorPresets]].map(([field,label,presets]) => (
+                      <div key={field} className="admin-variant-preset-group" role="group" aria-label={label}>
+                        <b>{label}</b><div className="admin-variant-preset-buttons">
+                          {presets.map(value => {
+                            const selected = validateAdminOptionDraft(productOptionDrafts[field]).options.some(item => item.toLocaleLowerCase() === value.toLocaleLowerCase());
+                            const next = adminVariantPresetDraft(productOptionDrafts[field], value);
+                            const swatch = field === 'availableColors' ? adminVariantColorSwatch(value) : null;
+                            return <button key={value} type="button" disabled={selected || next === null} aria-label={selected ? label + ': ' + value + ' — უკვე დამატებულია' : label + ': ' + value + ' — დამატება'} className="admin-variant-preset-button" data-option-selected={selected ? 'true' : 'false'} onClick={() => appendVariantStudioPreset(field,value)}>{swatch && <span aria-hidden="true" className="admin-variant-color-swatch" style={{backgroundColor:swatch}}/>}{value}{selected && <span aria-hidden="true">✓</span>}</button>;
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {(isClothing || isShoes) && (
                   <div id="admin-unified-size-color-stock" tabIndex={-1} className="admin-size-color-stock-editor min-w-0 border rounded-xl p-3 space-y-3">
@@ -7643,17 +7796,26 @@ export default function AdminDashboardPro({
                     <p className="text-slate-400 text-xs leading-relaxed">თითოეული ზომა/ფერი ცალკე აღირიცხება. 0 — მიუწვდომელია. საერთო მარაგი ავტომატურად არ ნაწილდება.</p>
                     <div className="admin-video02-variant-summary" aria-label="მარაგის შეჯამება">
                       <span>კომბინაციები <b>{sizeColorStock.length} / 50</b></span>
-                      <span>ჯამური მარაგი <b>{sizeColorStock.reduce((total, row) => total + (Number(row.stock) || 0), 0)} ც.</b></span>
+                      <span>ჯამური მარაგი <b>{variantStockSummary.total} ც.</b></span>
+                      <span>მარაგშია <b>{variantStockSummary.available}</b></span>
+                      <span>ამოწურული <b>{variantStockSummary.out}</b></span>
                     </div>
                     {sizeColorStock.length === 0 ? (
                       <button type="button" onClick={handleEnableSizeColorStock} className="w-full rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-xs font-black text-cyan-200">შექმენი ზომებისა და ფერების მარაგის ცხრილი</button>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {sizeColorStock.map(variant => (
+                        <div className="admin-variant-studio-filter">
+                          <label>ზომა<select value={effectiveVariantSize} onChange={event => setVariantStudioSize(event.target.value)}><option value="">ყველა ზომა</option>{variantSizeOptions.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+                          <label>ფერი<select value={effectiveVariantColor} onChange={event => setVariantStudioColor(event.target.value)}><option value="">ყველა ფერი</option>{variantColorOptions.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+                          <button type="button" onClick={() => {setVariantStudioSize('');setVariantStudioColor('');}}>გასუფთავება</button>
+                        </div>
+                        <p role="status" className="admin-pro-product-helper">ნაჩვენებია {variantVisibleRows.length} / {sizeColorStock.length} კომბინაცია. ფილტრები მარაგს არ ცვლის.</p>
+                        <div className="admin-variant-studio-grid grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {variantVisibleRows.map(variant => (
                             <div key={variant.id} className="admin-size-color-stock-row flex items-center justify-between gap-3 rounded-xl border border-cyan-500/20 bg-slate-900 p-3">
                               <div className="admin-size-color-stock-identity min-w-0">
                                 <b className="block text-white text-xs">{variant.size || '—'} / {variant.color || '—'}</b>
+                                <span className="admin-variant-stock-state" data-variant-stock={Number(variant.stock)>0?'available':'out'}>{adminVariantColorSwatch(variant.color) && <span className="admin-variant-color-swatch" aria-hidden="true" style={{backgroundColor:adminVariantColorSwatch(variant.color)}}/>}{Number(variant.stock)>0?'მარაგშია':'ამოწურული'}</span>
                                 <span className="text-[10px] text-slate-500">{Number(variant.priceGEL ?? productForm.priceGEL ?? 0).toFixed(2)} ₾</span>
                               </div>
                               <label className="admin-size-color-stock-control flex items-center gap-2 text-[10px] text-slate-400">
@@ -7674,17 +7836,21 @@ export default function AdminDashboardPro({
                   <p className="text-slate-400 text-xs leading-relaxed">თითოეულ ვარიანტს აქვს საკუთარი ფასი და მარაგი — ორივე სერვერზე მოწმდება.</p>
                   <div className="admin-video02-variant-summary" aria-label="ვარიანტების შეჯამება">
                     <span>ვარიანტები <b>{productVariants.length} / 50</b></span>
-                    <span>ჯამური მარაგი <b>{productVariants.reduce((total, row) => total + (Number(row.stock) || 0), 0)} ც.</b></span>
+                    <span>ჯამური მარაგი <b>{customStockSummary.total} ც.</b></span>
+                    <span>მარაგშია <b>{customStockSummary.available}</b></span>
+                    <span>ამოწურული <b>{customStockSummary.out}</b></span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <input aria-label="ვარიანტის სახელი" value={newVarName} onChange={e => setNewVarName(e.target.value)} maxLength={80} placeholder="ვარიანტის სახელი" className="sm:col-span-2 min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
                     <input aria-label="ვარიანტის ფასი ლარში" value={newVarPrice} onChange={e => setNewVarPrice(e.target.value)} inputMode="decimal" placeholder="ფასი ₾" className="min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
                     <input aria-label="ვარიანტის მარაგი" value={newVarStock} onChange={e => setNewVarStock(e.target.value)} inputMode="numeric" placeholder="მარაგი (ც.)" className="min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
-                    <button type="button" onClick={() => handleAddCustomVariant({ preventDefault: () => {} })} className="sm:col-span-4 rounded-xl bg-amber-400 px-4 py-3 text-xs font-black text-slate-950">ვარიანტის დამატება</button>
+                    <button type="button" disabled={sizeColorStock.length > 0 || productVariants.length >= 50} onClick={() => handleAddCustomVariant({ preventDefault: () => {} })} className="sm:col-span-4 rounded-xl bg-amber-400 px-4 py-3 text-xs font-black text-slate-950">ვარიანტის დამატება</button>
                   </div>
+                  {sizeColorStock.length > 0 && <p className="admin-variant-mode-note">ამ პროდუქტზე ზომა/ფერის მარაგის რეჟიმია ჩართული. ინდივიდუალური ვარიანტები ამ რეჟიმთან ერთად არ გამოიყენება.</p>}
                   {productVariants.length ? <div className="space-y-2">{productVariants.map(variant => (
                     <div key={variant.id} className="admin-custom-variant-row flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-900 p-3 text-xs">
                       <div className="admin-custom-variant-identity min-w-0 flex-1"><b className="text-white">{variant.name}</b><span className="ml-2 text-amber-300">{Number(variant.priceGEL).toFixed(2)} ₾</span></div>
+                      {similarProductSource&&!editingProductId&&<label className="admin-similar-variant-price">ფასი (₾)<input type="number" min="0" max="1000000000" step="0.01" inputMode="decimal" aria-label={`ახალი ვარიანტის ფასი: ${variant.name}`} value={variant.priceGEL} onChange={event=>handleSimilarVariantPrice(variant.id,event.target.value)}/></label>}
                       <label className="admin-custom-variant-stock flex items-center gap-2 text-[10px] text-slate-400">
                         მარაგი
                         <input type="number" min="0" max="1000000" step="1" inputMode="numeric" aria-label={`ვარიანტის მარაგი: ${variant.name}`} value={variant.stock} onChange={event => handleCustomVariantStockChange(variant.id, event.target.value)} className="w-20 bg-slate-950 border border-amber-500/30 p-2 rounded-lg text-white text-xs outline-none" />
@@ -7698,19 +7864,37 @@ export default function AdminDashboardPro({
                   <label htmlFor="admin-workspace-product-gallery" className="text-slate-300 font-bold flex items-center gap-2 cursor-pointer">
                     <ImageIcon className="w-4 h-4 text-emerald-400" /> პროდუქტის ფოტოები <span className="admin-video02-section-count">{selectedImages.length} / {MAX_PRODUCT_GALLERY_IMAGES}</span>
                   </label>
-                  <input id="admin-workspace-product-gallery" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
+                  
+                  <input id="admin-workspace-product-gallery" aria-label="პროდუქტის ფოტოების არჩევა" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" disabled={productImagesBusy} onChange={handleImageChange} className="w-full text-slate-400 text-xs file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer" />
                   
                   <p className="admin-workspace-gallery-help text-slate-400 text-xs">თითოეული მაქსიმუმ 5 MB. პირველი ფოტო მთავარია. ცვლილებები ინახება პროდუქტის შენახვისას.</p>
                   {selectedImages.length === 0 && <div className="admin-video02-gallery-empty"><ImageIcon className="w-6 h-6" aria-hidden="true" /><span>ფოტოები ჯერ არ არის დამატებული</span></div>}
                   {productImagesBusy&&<p role="status" aria-live="polite" className="text-xs text-slate-300">ფოტოები მუშავდება…</p>}
                   {selectedImages.length > 0 && (
+                    <div className="admin-product-photo-studio">
+                      <div className="admin-product-photo-studio-heading"><strong>ფოტო სტუდია</strong><span>ფოტო {activeGalleryIndex+1} / {selectedImages.length}{activeGalleryIndex===0?' · მთავარი ფოტო':''}</span></div>
+                      <div className="admin-product-photo-nav" role="group" aria-label="გალერეის პრევიუს არჩევა">
+                        <button type="button" disabled={activeGalleryIndex===0} onClick={()=>setGalleryPreviewIndex(activeGalleryIndex-1)}>წინა ფოტო</button>
+                        <button type="button" disabled={activeGalleryIndex===selectedImages.length-1} onClick={()=>setGalleryPreviewIndex(activeGalleryIndex+1)}>შემდეგი ფოტო</button>
+                      </div>
+                      <CategoryStudioPhotoPreview productPhoto key={activeGalleryIndex+':'+activeGallerySource} src={activeGallerySource} alt={'პროდუქტის ფოტო '+(activeGalleryIndex+1)} pending={productImagesBusy} disabled={productSaveBusy} originalSrc={activeGalleryBackup?.before||''} canUndo={Boolean(activeGalleryBackup)} onUndo={handleUndoGalleryPhoto} onApply={result=>handleGalleryPhotoCopy(activeGalleryIndex,activeGallerySource,result)} onRemove={()=>handleRemoveGalleryPhoto(activeGalleryIndex)} removeLabel={'არჩეული ფოტოს მოცილება: '+(activeGalleryIndex+1)}/>
+                      <p className="admin-pro-product-helper">ფოტოების რიგი და დამუშავებული ასლი ინახება მხოლოდ პროდუქტის შენახვის შემდეგ. GIF და შენახული ბმულები არ გადაკეთდება.</p>
+                    </div>
+                  )}
+                  {selectedImages.length > 0 && (
                     <div className="admin-workspace-gallery-grid">
                       {selectedImages.map((img, idx) => (
-                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} className="admin-workspace-gallery-card"><div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
+                        <div key={idx} data-admin-video02-primary={idx === 0 ? "true" : undefined} data-gallery-selected={idx===activeGalleryIndex?"true":undefined} className="admin-workspace-gallery-card">
+                        <div className="admin-gallery-reorder" role="group" aria-label={'ფოტო '+(idx+1)+' — რიგის შეცვლა'}>
+                          <button type="button" disabled={productImagesBusy||idx===0} aria-label={'ფოტო '+(idx+1)+' — წინ გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx-1)}>←</button>
+                          <button type="button" disabled={productImagesBusy||idx===selectedImages.length-1} aria-label={'ფოტო '+(idx+1)+' — უკან გადატანა'} onClick={()=>handleMoveGalleryPhoto(idx,idx+1)}>→</button>
+                        </div>
+                        <div className="admin-product-gallery-thumbnail relative w-20 h-20 bg-slate-900 border border-emerald-500/20 rounded-2xl p-1.5 shrink-0 shadow-lg">
                           <AdminThumbnail data-admin-pro-gallery-image="true" src={img} alt="" className="w-full h-full object-cover rounded-xl" />
                           <button type="button" onClick={() => handleRemoveGalleryPhoto(idx)} disabled={productImagesBusy} aria-label={`ფოტო ${idx + 1} — წაშლა`} className="admin-product-gallery-remove absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full w-5 h-5 text-[11px] font-black flex items-center justify-center shadow cursor-pointer"><Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" /><span>წაშლა</span></button>
                         </div>
-                        {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" disabled={productImagesBusy} className="admin-workspace-gallery-select" onClick={() => { if (!productImageBatchRef.current) setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)]); }}>მთავრად არჩევა</button>}
+                        <button type="button" className="admin-gallery-preview-select" aria-label={'ფოტო '+(idx+1)+' — წინასწარი ნახვა'} aria-pressed={idx===activeGalleryIndex} onClick={()=>setGalleryPreviewIndex(idx)}>ნახვა · {idx+1}</button>
+                        {idx === 0 ? <span className="admin-workspace-gallery-primary">მთავარი ფოტო</span> : <button type="button" disabled={productImagesBusy} className="admin-workspace-gallery-select" onClick={() => { if (!canChangeGallery())return; setSelectedImages(prev => [prev[idx], ...prev.filter((_, i) => i !== idx)]); setGalleryPreviewIndex(0); setGalleryPhotoBackup(backup=>backup?{...backup,index:galleryMovedIndex(backup.index,idx,0)}:null); }}>მთავრად არჩევა</button>}
                         </div>
                       ))}
                     </div>
@@ -7766,16 +7950,47 @@ export default function AdminDashboardPro({
                 <button type="button" aria-pressed={productCategoryFilter === 'ყველა'} onClick={() => {setProductCategoryFilter('ყველა');setProductPage(1);}}>ყველა ({(products || []).length})</button>
                 {safeCategories.filter(category=>!category.parentId).map(category=><button type="button" key={category.id} aria-pressed={productCategoryFilter===category.name} onClick={()=>{setProductCategoryFilter(category.name);setProductPage(1);}}>{category.name}</button>)}
               </div>}
+              <div className="admin-catalogue-status-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2" role="group" aria-label="პროდუქტის სტატუსით გაფილტვრა">
+                {[['all','ყველა',PackageCheck],['published','გამოქვეყნებული',Eye],['hidden','დამალული',EyeOff],['low','მცირე მარაგი',Layers],['out','ამოწურული',ShieldAlert]].map(([status,label,StatusIcon]) => (
+                  <button key={status} type="button" className={`min-w-0 min-h-[44px] rounded-xl border p-2 text-xs font-semibold flex flex-wrap items-center gap-1.5 ${productStatusFilter === status ? "bg-emerald-500 text-slate-950 border-emerald-400" : "bg-slate-900 text-slate-200 border-slate-600"}`} aria-pressed={productStatusFilter === status} onClick={() => {setProductStatusFilter(status);setProductPage(1);}}><StatusIcon aria-hidden="true" className="w-4 h-4" /><span>{label}</span><b>{productStatusSummary[status]}</b></button>
+                ))}
+              </div>
+              {selectedProductCategory && safeCategories.some(category => category.parentId === selectedProductCategory.id) && (
+                <div className="admin-catalogue-subcategories flex flex-wrap gap-2" role="group" aria-label="ქვეკატეგორიების სწრაფი ფილტრი">
+                  {safeCategories.filter(category => category.parentId === selectedProductCategory.id).map(category => <button key={category.id} type="button" className="rounded-xl border px-3 py-2 text-xs min-h-[44px]" onClick={() => {setProductCategoryFilter(category.name);setProductPage(1);}}>{categoryChoiceLabel(category,safeCategories)}</button>)}
+                </div>
+              )}
+              <div className="admin-catalogue-quality" aria-label="ჩატვირთული კატალოგის ხარისხის შეჯამება">
+                <div className="admin-catalogue-quality-heading"><strong>კატალოგის ხარისხის კონტროლი</strong><span>{qualitySummary.total} ჩატვირთული პროდუქტი</span></div>
+                <div className="admin-catalogue-quality-filters" role="group" aria-label="ხარისხის ფილტრები">
+                  {[['all','ყველა',qualitySummary.total],['complete','შევსებული',qualitySummary.complete],['review','გადასამოწმებელი',qualitySummary.review],['photos','ფოტოები აკლია',qualitySummary.photos],['attributes','მახასიათებლები აკლია',qualitySummary.attributes]].map(([key,label,count])=><button key={key} type="button" aria-pressed={productQualityFilter===key} onClick={()=>{setProductQualityFilter(key);setProductPage(1);}}><span>{label}</span><b>{count}</b></button>)}
+                </div>
+                <p>მაჩვენებლები არ ნიშნავს გამოქვეყნების სტატუსს ან რეალური ფოტოს შემოწმებას.</p>
+              </div>
+              <div className="admin-catalogue-tools grid gap-3">
+                <div className="admin-catalogue-mode flex flex-wrap gap-2" role="group" aria-label="კატალოგის ხედის არჩევა">
+                  <button type="button" className="rounded-xl border px-3 py-2 min-h-[44px] flex items-center gap-2" aria-pressed={productCatalogueMode === 'compact'} onClick={() => setProductCatalogueMode('compact')}><Layers className="w-4 h-4" aria-hidden="true"/> კომპაქტური სია</button>
+                  <button type="button" className="rounded-xl border px-3 py-2 min-h-[44px] flex items-center gap-2" aria-pressed={productCatalogueMode === 'cards'} onClick={() => setProductCatalogueMode('cards')}><LayoutDashboard className="w-4 h-4" aria-hidden="true"/> 3D ბარათები</button>
+                </div>
+                <div className="admin-catalogue-facets grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  <label>ბრენდი<select className="w-full min-w-0 rounded-lg border p-2" value={productBrandFilter} onChange={e => {setProductBrandFilter(e.target.value);setProductPage(1);}}><option value="">ყველა ბრენდი</option>{productBrandFilter && !catalogueBrands.includes(productBrandFilter) && <option value={productBrandFilter}>{productBrandFilter}</option>}{catalogueBrands.map(brand => <option key={brand} value={brand}>{brand}</option>)}</select></label>
+                  <label>ფასი მინ. (₾)<input type="number" min="0" max="1000000000" step="0.01" inputMode="decimal" className="w-full min-w-0 rounded-lg border p-2" value={productMinPrice} aria-invalid={!cataloguePriceRange.valid} onChange={e => {setProductMinPrice(e.target.value);setProductPage(1);}} /></label>
+                  <label>ფასი მაქს. (₾)<input type="number" min="0" max="1000000000" step="0.01" inputMode="decimal" className="w-full min-w-0 rounded-lg border p-2" value={productMaxPrice} aria-invalid={!cataloguePriceRange.valid} onChange={e => {setProductMaxPrice(e.target.value);setProductPage(1);}} /></label>
+                  <label>დალაგება<select className="w-full min-w-0 rounded-lg border p-2" value={productSort} onChange={e => {setProductSort(e.target.value);setProductPage(1);}}><option value="newest">უახლესი</option><option value="price-asc">ფასი: ზრდადობით</option><option value="price-desc">ფასი: კლებადობით</option><option value="name">სახელით</option><option value="stock">მარაგი: მცირე პირველად</option></select></label>
+                </div>
+                {!cataloguePriceRange.valid && <p role="alert" className="admin-pro-product-helper">შეამოწმეთ ფასის დიაპაზონი: მინიმალური ფასი არ უნდა აღემატებოდეს მაქსიმალურს.</p>}
+              </div>
               <p id="admin-video02-search-help" className="admin-pro-product-helper">ძიება სახელით, SKU-ით, ბრენდით, კატეგორიით ან მახასიათებლებით.</p>
-              <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && (productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}</div>
-              <div className="admin-products-list space-y-3.5">
+              <div className="admin-pro-product-result-row"><p role="status" className="admin-pro-product-helper">ნაპოვნია {filteredProducts.length} / {(products || []).length} ჩატვირთული პროდუქტი</p>{filteredProducts.length > 0 && activeProductFilters && <button type="button" data-admin-pro-product-reset="true" className="admin-workspace-product-reset" onClick={clearProductFilters}>ფილტრების გასუფთავება</button>}</div>
+              <p className="admin-pro-product-helper admin-catalogue-quick-help">ფასი და მარაგი ინახება ველიდან გასვლისას. Enter — შენახვა; Escape — გაუქმება.</p>
+              <div data-admin-catalogue-view={productCatalogueMode} className="admin-products-list space-y-3.5">
                 {filteredProducts.length === 0 ? (
                   <div data-admin-pro-feedback="empty" className="rounded-2xl border border-dashed border-emerald-500/20 px-4 py-10 text-center text-xs text-slate-400">
-                    <p>{productSearchQuery || productCategoryFilter !== "ყველა" ? "შერჩეული ფილტრებით პროდუქტები ვერ მოიძებნა." : "პროდუქტები ჯერ არ არის."}</p>
-                    {(productSearchQuery || productCategoryFilter !== "ყველა") && <button type="button" className="admin-workspace-product-reset" onClick={() => { setProductSearchQuery(""); setProductCategoryFilter("ყველა"); setProductPage(1); }}>ფილტრების გასუფთავება</button>}
+                    <p>{activeProductFilters ? "შერჩეული ფილტრებით პროდუქტები ვერ მოიძებნა." : "პროდუქტები ჯერ არ არის."}</p>
+                    {activeProductFilters && <button type="button" className="admin-workspace-product-reset" onClick={clearProductFilters}>ფილტრების გასუფთავება</button>}
                   </div>
                 ) : paginatedProducts.map(p => (
-                  <div key={p.id} className="admin-product-row min-w-0 border rounded-xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                  <div key={p.id} data-admin-catalogue-stock={matchesAdminProductStatus(p, "out") ? "out" : matchesAdminProductStatus(p, "low") ? "low" : "normal"} className="admin-product-row min-w-0 border rounded-xl p-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
                     <div className="admin-product-identity flex min-w-0 items-center gap-3.5">
                       {p.image ? <AdminThumbnail data-admin-pro-product-image="true" src={p.image} alt="" loading="lazy" decoding="async" className="w-14 h-14 object-cover bg-slate-950 p-1 rounded-2xl border border-emerald-500/20 shrink-0" /> : <div data-admin-pro-product-image="true" className="w-14 h-14 flex items-center justify-center bg-slate-950 rounded-2xl border border-emerald-500/20 shrink-0 text-emerald-400"><ImageIcon className="w-5 h-5" /></div>}
                       <div>
@@ -7786,6 +8001,8 @@ export default function AdminDashboardPro({
                         </span>
                         {quickProductNotice?.id === String(p.id) && <p role={quickProductNotice.type === "error" ? "alert" : "status"} className="mt-1 text-xs leading-relaxed" style={{color: quickProductNotice.type === "error" ? "#9c2538" : "#14594a"}}>{quickProductNotice.text}</p>}
                         {["priceGEL","purchaseCost","stock"].some(field => quickProductBusy.has(field + ":" + String(p.id))) && <p role="status" className="mt-1 text-xs">ინახება…</p>}
+                        <span className="admin-quality-row-status" data-quality-state={qualityReviews.get(p)?.issues.length?"review":"complete"}>{qualityReviews.get(p)?.issues.length?`გადასამოწმებელი: ${qualityReviews.get(p).issues.length}`:"შემოწმებული ველები შევსებულია"} · {qualityReviews.get(p)?.score ?? 0}%</span>
+                        <button type="button" className="admin-similar-product-button" disabled={productSaveBusy||productImagesBusy||productDeleteBusy.size>0||Object.keys(productPublishBusyIds).length>0||quickProductBusy.size>0} aria-label={`მსგავსი პროდუქტის შექმნა: ${p.name}`} onClick={()=>handleCreateSimilarProduct(p)}>მსგავსი პროდუქტი</button>
                       </div>
                     </div>
 

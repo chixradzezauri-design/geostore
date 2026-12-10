@@ -10,7 +10,7 @@ export function createAdminProductMatcher(query) {
     if (!product || typeof product !== 'object') return false;
     const fields = [
       product.name, product.sku, product.category, product.brand, product.model,
-      product.material, product.cpu, product.ram, product.storage,
+      product.material, product.durability, product.cpu, product.ram, product.storage,
       ...list(product.tags),
       ...list(product.availableSizes ?? product.available_sizes),
       ...list(product.availableColors ?? product.available_colors),

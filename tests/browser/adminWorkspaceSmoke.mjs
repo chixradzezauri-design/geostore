@@ -1180,6 +1180,20 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
           assert.equal(await productSearch.inputValue(),'','Catalogue reset restores search');
           assert.ok(await shell.locator('.admin-pro-product-result-row').isVisible());
+          const list=shell.locator('.admin-products-list');
+          const rowCount=await list.locator('.admin-product-row').count();
+          await shell.locator('.admin-catalogue-mode button').nth(1).click();
+          assert.equal(await list.getAttribute('data-admin-catalogue-view'),'cards');
+          assert.equal(await list.locator('.admin-product-row').count(),rowCount);
+          await shell.locator('.admin-catalogue-mode button').first().click();
+          assert.equal(await list.getAttribute('data-admin-catalogue-view'),'compact');
+          const quality=shell.locator('.admin-catalogue-quality-filters');
+          await quality.locator('button').nth(2).click();
+          assert.equal(await quality.locator('button').nth(2).getAttribute('aria-pressed'),'true');
+          await shell.getByRole('button',{name:'ფილტრების გასუფთავება',exact:true}).first().click();
+          assert.equal(await quality.locator('button').first().getAttribute('aria-pressed'),'true');
+          assert.equal(await list.locator('.admin-product-row').count(),rowCount);
+          assert.deepEqual(writes,[],'Product display and quality filters are read-only');
           const gallery=shell.locator('#admin-workspace-product-gallery');
           // Deterministic large JPEG, locally generated; no actual Storage writes.
           const bytes=await page.evaluate(async()=>{
@@ -1246,13 +1260,46 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const encoded=Buffer.from(optimized.split(',')[1],'base64');
           assert.ok(encoded.length<=eligible.length*0.85,'WebP must save at least 15%');
           await page.waitForFunction(()=>{const img=document.querySelector('.admin-product-gallery-thumbnail img');return img?.naturalWidth===2048&&img?.naturalHeight===1365;});
+          const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');
+          const gifSource='data:image/gif;base64,'+gif.toString('base64');
+          await gallery.setInputFiles({name:'fixture.gif',mimeType:'image/gif',buffer:gif});
+          const photos=shell.locator('.admin-product-gallery-thumbnail img');
+          await photos.nth(1).waitFor({state:'visible',timeout:20000});
+          assert.equal(await photos.nth(1).getAttribute('src'),gifSource);
+          // A fixed mobile nav occupies part of the viewport. Scroll like a user
+          // before clicking, and verify the actual hit target (no forced clicks).
+          const clickPhotoOrder=async name=>{
+            const control=shell.getByRole('button',{name,exact:true});
+            await control.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+            await page.waitForFunction(({name})=>{
+              const el=[...document.querySelectorAll('.admin-workspace-gallery-card button')].find(button=>button.getAttribute('aria-label')===name);
+              if(!el)return false;
+              const r=el.getBoundingClientRect();
+              const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+              return !!hit&&el.contains(hit);
+            },{name},{timeout:5000}).catch(async error=>{
+              const state=await control.evaluate(el=>{
+                const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+                const nav=document.querySelector('.admin-reference-mobile-nav');
+                return {rect:r.toJSON(),hit:hit?.outerHTML.slice(0,350),nav:nav?.getBoundingClientRect().toJSON(),viewport:{width:innerWidth,height:innerHeight,scrollY,scrollHeight:document.scrollingElement?.scrollHeight},ancestors:[...(()=>{const parents=[];for(let p=el.parentElement;p&&parents.length<10;p=p.parentElement)parents.push(p);return parents;})()].map(p=>({class:p.className,overflow:getComputedStyle(p).overflow,scrollTop:p.scrollTop,scrollHeight:p.scrollHeight,clientHeight:p.clientHeight}))};
+              });
+              throw new Error(engine+' '+width+'px gallery reorder hit target unavailable: '+JSON.stringify(state)+'; '+error.message);
+            });
+            await control.click();
+          };
+          await clickPhotoOrder('ფოტო 2 — წინ გადატანა');
+          assert.equal(await photos.first().getAttribute('src'),gifSource);
+          assert.equal(await photos.nth(1).getAttribute('src'),optimized);
+          assert.equal(await shell.locator('[data-admin-pro-product-photo-preview="true"]').getAttribute('src'),gifSource);
+          assert.equal(await shell.locator('.admin-workspace-gallery-card[data-admin-video02-primary="true"]').count(),1);
+          await clickPhotoOrder('ფოტო 1 — უკან გადატანა');
+          assert.equal(await photos.first().getAttribute('src'),optimized);
+          assert.equal(await photos.nth(1).getAttribute('src'),gifSource);
+          await remove();
+          assert.equal(await thumbnail.getAttribute('src'),gifSource);
           await remove();
           await thumbnail.waitFor({state:'detached'});
-          const gif=Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64');
-          await gallery.setInputFiles({name:'fixture.gif',mimeType:'image/gif',buffer:gif});
-          await thumbnail.waitFor({state:'visible'});
-          assert.equal(await thumbnail.getAttribute('src'),'data:image/gif;base64,'+gif.toString('base64'));
-          await shell.getByRole('button',{name:'ფოტო 1 — წაშლა',exact:true}).click();
+          assert.deepEqual(writes,[],'Photo preview and ordering do not persist or delete files');
         }
         if (tab === 'settings') {
           const fee = page.locator('#admin-workspace-delivery-tbilisi');
