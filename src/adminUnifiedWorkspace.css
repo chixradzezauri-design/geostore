@@ -3979,3 +3979,63 @@
     position: static !important;
   }
 }
+
+
+/* Staff studio: local scope, theme-compatible depth and readable legacy notices. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] { min-inline-size:0; }
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] > :is(.admin-staff-panel,.admin-staff-list-panel) {
+  min-inline-size:0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb,var(--av-surface) 80%,white), 0 2px 0 color-mix(in srgb,var(--av-border) 80%,transparent), 0 8px 20px rgba(15,23,42,.09) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-legacy {
+  background:var(--av-surface) !important;
+  border-color:var(--av-border) !important;
+  color:var(--av-text) !important;
+  box-shadow:inset 3px 0 0 #b7791f,0 4px 12px rgba(15,23,42,.08) !important;
+  padding:12px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-legacy :is(h3,p,span,button) {
+  color:var(--av-text) !important;
+  -webkit-text-fill-color:currentColor !important;
+  overflow-wrap:anywhere;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-legacy button {
+  min-height:44px; background:var(--av-surface) !important;
+  border-color:var(--av-border) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-unified-staff-permissions {padding:10px !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-permission-grid {gap:6px !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-permission-grid label {
+  min-inline-size:0; min-height:44px !important;
+  display:flex; align-items:center; gap:8px; padding:6px 8px !important;
+  border-radius:10px;
+  overflow-wrap:anywhere;
+  color:var(--av-text) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 4px rgba(15,23,42,.07);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-permission-grid input[type="checkbox"] {
+  flex:0 0 18px; inline-size:18px !important; block-size:18px !important;
+  min-inline-size:18px; min-block-size:18px;
+  accent-color:var(--av-accent,#126b59);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-unified-staff-summary > div {
+  min-inline-size:0;
+  box-shadow:0 2px 0 color-mix(in srgb,var(--av-border) 65%,transparent),0 5px 12px rgba(15,23,42,.08) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] :is(button,select,input):focus-visible {
+  outline:2px solid var(--av-focus,var(--av-accent,#126b59)) !important;
+  outline-offset:2px;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-unified-staff-actions button {
+  color:var(--av-text) !important; -webkit-text-fill-color:currentColor !important;
+  min-height:44px;
+}
+@media (min-width:360px) and (max-width:639px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-permission-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] .admin-staff-permission-grid label {font-size:12px !important; line-height:1.35;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] :is(button,label) {transition:none !important; animation:none !important;}
+}
