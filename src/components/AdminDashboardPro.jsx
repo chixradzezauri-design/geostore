@@ -29,6 +29,7 @@ import { createAdminProductMatcher } from '../utils/adminProductSearch.js';
 import { matchesAdminProductStatus, summarizeAdminProductStatuses } from '../utils/adminProductStatus.js';
 import { adminCatalogueBrands, adminCataloguePriceRange, matchesAdminCatalogueFacets, compareAdminCatalogueProducts } from '../utils/adminCatalogueFacets.js';
 import { validateAdminOptionDraft, countAdminVariantPairs, hasRemovedStockedPair } from '../utils/adminVariantDraftSafety.js';
+import { adminVariantStockSummary, adminVariantDimensionValues, adminVariantVisibleRows, adminVariantPresetDraft, adminVariantColorSwatch } from '../utils/adminVariantStudio.js';
 import { isConfirmedExpenseInsert, isConfirmedExpenseDelete, isExpenseAccessDeniedStatus } from '../utils/expenseMutationSafety.js';
 import { getAuthenticatedExpenseHeaders, getRevalidatedExpenseAccessHeaders, getRevalidatedExpenseWriteHeaders, requireExpensePermission, requireExpensePrincipal } from '../utils/expenseRequestSecurity.js';
 import { invalidateAdminSessionOperations } from '../utils/adminSessionLifecycle.js';
@@ -2111,6 +2112,9 @@ export default function AdminDashboardPro({
   const [initialCustomVariantStock, setInitialCustomVariantStock] = useState([]);
   const [sizeColorStock, setSizeColorStock] = useState(() => buildSizeColorStockVariants(productFormInitial.availableSizes, productFormInitial.availableColors, [], 0));
   const [initialSizeColorStock, setInitialSizeColorStock] = useState([]);
+  const [variantStudioSize, setVariantStudioSize] = useState('');
+  const [variantStudioColor, setVariantStudioColor] = useState('');
+  useEffect(() => { setVariantStudioSize(''); setVariantStudioColor(''); }, [editingProductId, productForm.category]);
   const [newVarName, setNewVarName] = useState('');
   const [newVarPrice, setNewVarPrice] = useState('');
   const [newVarStock, setNewVarStock] = useState('');
@@ -2209,6 +2213,13 @@ export default function AdminDashboardPro({
       setSizeColorStock(rows);
     }
     setProductForm(prev => ({ ...prev, [field]: nextOptions }));
+  };
+
+  const appendVariantStudioPreset = (field, value) => {
+    const next = adminVariantPresetDraft(productOptionDrafts[field], value);
+    if (next === null) return;
+    setProductOptionDrafts(prev => ({ ...prev, [field]: next }));
+    handleProductOptionChange(field, next);
   };
 
   const handleCategoryChange = (catName) => {
@@ -5709,6 +5720,15 @@ export default function AdminDashboardPro({
   const isShoes = isShoesProductCategory(productForm.category);
   const isLaptop = catLower.includes('ლეპტოპ') || catLower.includes('კომპიუტერ');
   const isPhone = catLower.includes('სმარტფონ') || catLower.includes('ტელეფონ');
+  const variantSizeOptions = adminVariantDimensionValues(sizeColorStock, 'size');
+  const variantColorOptions = adminVariantDimensionValues(sizeColorStock, 'color');
+  const effectiveVariantSize = variantSizeOptions.includes(variantStudioSize) ? variantStudioSize : '';
+  const effectiveVariantColor = variantColorOptions.includes(variantStudioColor) ? variantStudioColor : '';
+  const variantVisibleRows = adminVariantVisibleRows(sizeColorStock, effectiveVariantSize, effectiveVariantColor);
+  const variantStockSummary = adminVariantStockSummary(sizeColorStock);
+  const customStockSummary = adminVariantStockSummary(productVariants);
+  const sizePresets = isShoes ? ['35','36','37','38','39','40','41','42','43','44','45','46','47'] : isClothing ? ['XXS','XS','S','M','L','XL','XXL','3XL','4XL'] : ['One Size'];
+  const colorPresets = ['შავი','თეთრი','ნაცრისფერი','ლურჯი','წითელი','მწვანე','ბეჟი','ყავისფერი','ვარდისფერი'];
 
   const replenishmentPositions = buildInventoryReplenishmentPlan(products, replenishmentSettings);
   const replenishmentSummaryVerified = replenishmentSettingsReady && !replenishmentError && !replenishmentLoading;
@@ -7645,23 +7665,51 @@ export default function AdminDashboardPro({
                   )}
                 </div>
 
+                {!isLaptop && !isPhone && (
+                  <div className="admin-variant-preset-panel" aria-label="მახასიათებლების სწრაფი დამატება">
+                    <h4>ზომებისა და ფერების სწრაფი დამატება</h4>
+                    <p>აირჩიეთ მხოლოდ ის ზომები და ფერები, რომლებიც პროდუქტს ნამდვილად აქვს. არჩევა არ ანაწილებს მარაგს.</p>
+                    {[['availableSizes','ზომები',sizePresets],['availableColors','ფერები',colorPresets]].map(([field,label,presets]) => (
+                      <div key={field} className="admin-variant-preset-group" role="group" aria-label={label}>
+                        <b>{label}</b><div className="admin-variant-preset-buttons">
+                          {presets.map(value => {
+                            const selected = validateAdminOptionDraft(productOptionDrafts[field]).options.some(item => item.toLocaleLowerCase() === value.toLocaleLowerCase());
+                            const next = adminVariantPresetDraft(productOptionDrafts[field], value);
+                            const swatch = field === 'availableColors' ? adminVariantColorSwatch(value) : null;
+                            return <button key={value} type="button" disabled={selected || next === null} aria-label={selected ? label + ': ' + value + ' — უკვე დამატებულია' : label + ': ' + value + ' — დამატება'} className="admin-variant-preset-button" data-option-selected={selected ? 'true' : 'false'} onClick={() => appendVariantStudioPreset(field,value)}>{swatch && <span aria-hidden="true" className="admin-variant-color-swatch" style={{backgroundColor:swatch}}/>}{value}{selected && <span aria-hidden="true">✓</span>}</button>;
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {(isClothing || isShoes) && (
                   <div id="admin-unified-size-color-stock" tabIndex={-1} className="admin-size-color-stock-editor min-w-0 border rounded-xl p-3 space-y-3">
                     <h4 className="text-cyan-300 font-black text-sm flex items-center gap-2"><Layers className="w-4 h-4" /> ზომისა და ფერის მარაგი <span className="admin-video02-section-count">{sizeColorStock.length}</span></h4>
                     <p className="text-slate-400 text-xs leading-relaxed">თითოეული ზომა/ფერი ცალკე აღირიცხება. 0 — მიუწვდომელია. საერთო მარაგი ავტომატურად არ ნაწილდება.</p>
                     <div className="admin-video02-variant-summary" aria-label="მარაგის შეჯამება">
                       <span>კომბინაციები <b>{sizeColorStock.length} / 50</b></span>
-                      <span>ჯამური მარაგი <b>{sizeColorStock.reduce((total, row) => total + (Number(row.stock) || 0), 0)} ც.</b></span>
+                      <span>ჯამური მარაგი <b>{variantStockSummary.total} ც.</b></span>
+                      <span>მარაგშია <b>{variantStockSummary.available}</b></span>
+                      <span>ამოწურული <b>{variantStockSummary.out}</b></span>
                     </div>
                     {sizeColorStock.length === 0 ? (
                       <button type="button" onClick={handleEnableSizeColorStock} className="w-full rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-3 text-xs font-black text-cyan-200">შექმენი ზომებისა და ფერების მარაგის ცხრილი</button>
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {sizeColorStock.map(variant => (
+                        <div className="admin-variant-studio-filter">
+                          <label>ზომა<select value={effectiveVariantSize} onChange={event => setVariantStudioSize(event.target.value)}><option value="">ყველა ზომა</option>{variantSizeOptions.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+                          <label>ფერი<select value={effectiveVariantColor} onChange={event => setVariantStudioColor(event.target.value)}><option value="">ყველა ფერი</option>{variantColorOptions.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
+                          <button type="button" onClick={() => {setVariantStudioSize('');setVariantStudioColor('');}}>გასუფთავება</button>
+                        </div>
+                        <p role="status" className="admin-pro-product-helper">ნაჩვენებია {variantVisibleRows.length} / {sizeColorStock.length} კომბინაცია. ფილტრები მარაგს არ ცვლის.</p>
+                        <div className="admin-variant-studio-grid grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {variantVisibleRows.map(variant => (
                             <div key={variant.id} className="admin-size-color-stock-row flex items-center justify-between gap-3 rounded-xl border border-cyan-500/20 bg-slate-900 p-3">
                               <div className="admin-size-color-stock-identity min-w-0">
                                 <b className="block text-white text-xs">{variant.size || '—'} / {variant.color || '—'}</b>
+                                <span className="admin-variant-stock-state" data-variant-stock={Number(variant.stock)>0?'available':'out'}>{adminVariantColorSwatch(variant.color) && <span className="admin-variant-color-swatch" aria-hidden="true" style={{backgroundColor:adminVariantColorSwatch(variant.color)}}/>}{Number(variant.stock)>0?'მარაგშია':'ამოწურული'}</span>
                                 <span className="text-[10px] text-slate-500">{Number(variant.priceGEL ?? productForm.priceGEL ?? 0).toFixed(2)} ₾</span>
                               </div>
                               <label className="admin-size-color-stock-control flex items-center gap-2 text-[10px] text-slate-400">
@@ -7682,14 +7730,17 @@ export default function AdminDashboardPro({
                   <p className="text-slate-400 text-xs leading-relaxed">თითოეულ ვარიანტს აქვს საკუთარი ფასი და მარაგი — ორივე სერვერზე მოწმდება.</p>
                   <div className="admin-video02-variant-summary" aria-label="ვარიანტების შეჯამება">
                     <span>ვარიანტები <b>{productVariants.length} / 50</b></span>
-                    <span>ჯამური მარაგი <b>{productVariants.reduce((total, row) => total + (Number(row.stock) || 0), 0)} ც.</b></span>
+                    <span>ჯამური მარაგი <b>{customStockSummary.total} ც.</b></span>
+                    <span>მარაგშია <b>{customStockSummary.available}</b></span>
+                    <span>ამოწურული <b>{customStockSummary.out}</b></span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <input aria-label="ვარიანტის სახელი" value={newVarName} onChange={e => setNewVarName(e.target.value)} maxLength={80} placeholder="ვარიანტის სახელი" className="sm:col-span-2 min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
                     <input aria-label="ვარიანტის ფასი ლარში" value={newVarPrice} onChange={e => setNewVarPrice(e.target.value)} inputMode="decimal" placeholder="ფასი ₾" className="min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
                     <input aria-label="ვარიანტის მარაგი" value={newVarStock} onChange={e => setNewVarStock(e.target.value)} inputMode="numeric" placeholder="მარაგი (ც.)" className="min-w-0 bg-slate-900 border border-amber-500/20 p-3 rounded-xl text-white text-xs outline-none" />
-                    <button type="button" onClick={() => handleAddCustomVariant({ preventDefault: () => {} })} className="sm:col-span-4 rounded-xl bg-amber-400 px-4 py-3 text-xs font-black text-slate-950">ვარიანტის დამატება</button>
+                    <button type="button" disabled={sizeColorStock.length > 0 || productVariants.length >= 50} onClick={() => handleAddCustomVariant({ preventDefault: () => {} })} className="sm:col-span-4 rounded-xl bg-amber-400 px-4 py-3 text-xs font-black text-slate-950">ვარიანტის დამატება</button>
                   </div>
+                  {sizeColorStock.length > 0 && <p className="admin-variant-mode-note">ამ პროდუქტზე ზომა/ფერის მარაგის რეჟიმია ჩართული. ინდივიდუალური ვარიანტები ამ რეჟიმთან ერთად არ გამოიყენება.</p>}
                   {productVariants.length ? <div className="space-y-2">{productVariants.map(variant => (
                     <div key={variant.id} className="admin-custom-variant-row flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-900 p-3 text-xs">
                       <div className="admin-custom-variant-identity min-w-0 flex-1"><b className="text-white">{variant.name}</b><span className="ml-2 text-amber-300">{Number(variant.priceGEL).toFixed(2)} ₾</span></div>

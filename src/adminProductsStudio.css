@@ -49,3 +49,31 @@
 @media (max-width:359px) {
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-products-list[data-admin-catalogue-view="cards"] .admin-product-controls {grid-template-columns:minmax(0,1fr)!important;}
 }
+
+/* Stage 3: variant workbench. Native inputs and existing mutation handlers stay intact. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-panel {display:grid;gap:10px;min-width:0;padding:12px;border:1px solid var(--av-border,#84998e);border-radius:14px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-panel h4 {font-size:14px;font-weight:700;line-height:1.5;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-panel p {font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-group {display:grid;gap:6px;min-width:0;font-size:12px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-buttons {display:flex;flex-wrap:wrap;gap:7px;min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-button {display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px!important;min-width:44px!important;max-width:100%;padding:7px 10px!important;border:1px solid currentColor;border-radius:10px!important;font-size:12px!important;line-height:1.5;white-space:normal;overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-preset-button[data-option-selected="true"] {border-style:double;opacity:1!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-color-swatch {display:inline-block;flex:0 0 14px;width:14px;height:14px;border-radius:50%;border:1px solid #80968c;box-shadow:inset 0 1px 2px #ffffff66,0 1px 2px #15222922;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-studio-filter {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;align-items:end;min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-studio-filter > label {display:grid;gap:4px;min-width:0;font-size:12px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-studio-filter :is(select,button) {min-width:0;width:100%;min-height:44px!important;padding:7px 9px!important;border:1px solid currentColor;border-radius:10px!important;font-size:16px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-studio-filter > button {font-size:12px!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-studio-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important;gap:8px!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-stock-state {display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;line-height:1.4;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel .admin-variant-mode-note {font-size:12px;line-height:1.5;border-inline-start:3px solid #b6822d;padding:8px;overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-preset-panel {background:linear-gradient(145deg,#fff,#edf4ef)!important;color:#24443a!important;border-color:#c7d9cf!important;box-shadow:inset 0 1px 0 #fff,0 4px 9px #183b3018;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-preset-button {background:linear-gradient(145deg,#fff,#e7f0ea)!important;color:#24443a!important;border:1px solid #b8cfc1!important;box-shadow:inset 0 1px 0 #fff,0 2px 0 #cbdad1,0 4px 6px #183b3018;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-preset-button[data-option-selected="true"] {background:#dceee4!important;color:#14594a!important;border-color:#7eaf96!important;box-shadow:inset 0 1px 3px #183b3020!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-studio-filter :is(select,button) {background:linear-gradient(145deg,#fff,#eef4ef)!important;color:#24443a!important;border-color:#93a7a0!important;box-shadow:0 2px 4px #183b3018;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-stock-state[data-variant-stock="available"] {color:#14594a!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-stock-state[data-variant-stock="out"] {color:#9c2538!important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-products-panel .admin-variant-mode-note {background:#fff6e6;color:#76551e!important;border-radius:8px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel :is(.admin-variant-preset-button,.admin-variant-studio-filter select,.admin-variant-studio-filter button):focus-visible {outline:2px solid #08765b!important;outline-offset:2px;}
+@media (prefers-reduced-motion:reduce) {
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-products-panel :is(.admin-variant-preset-button,.admin-variant-studio-filter button) {animation:none!important;transition:none!important;}
+}
