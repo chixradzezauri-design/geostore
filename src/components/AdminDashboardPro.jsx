@@ -50,6 +50,7 @@ import { fetchAdminPanelVisualDesign, saveAdminPanelVisualDesignToCloud } from '
 import '../adminPanelVisualDesign.css';
 import '../adminVideoRedesign.css';
 import '../adminUnifiedWorkspace.css';
+import { suggestedStaffPermissions, staffAccessChange } from '../utils/adminStaffRolePresets.js';
 import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.js';
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
@@ -667,6 +668,33 @@ const STAFF_ROLE_LABELS = Object.fromEntries(
   STAFF_ROLE_OPTIONS.map(({ value, label }) => [value, label])
 );
 
+function StaffRoleSuggestion({ form, setForm, busy, original = null }) {
+  const suggested = suggestedStaffPermissions(form.role);
+  const change = staffAccessChange(original || { role: form.role, permissions: {} }, form);
+  const differs = STAFF_PERMISSION_OPTIONS.some(({ key }) => suggested[key] !== form.permissions[key]);
+  const labels = keys => STAFF_PERMISSION_OPTIONS.filter(({ key }) => keys.includes(key)).map(({ label }) => label).join(', ');
+  return (
+    <div className="admin-staff-role-review space-y-2" aria-label="როლისა და უფლებების მიმოხილვა">
+      <div className="admin-staff-role-preset">
+        <div className="min-w-0">
+          <strong>{STAFF_ROLE_LABELS[form.role]} — რეკომენდებული უფლებები</strong>
+          <p>{labels(Object.keys(suggested).filter(key => suggested[key]))}</p>
+        </div>
+        <button type="button" disabled={busy || !differs} onClick={() => setForm(current => ({ ...current, permissions: suggestedStaffPermissions(current.role) }))}>
+          {differs ? 'შაბლონის გამოყენება' : 'შაბლონი შერჩეულია'}
+        </button>
+      </div>
+      <div className="admin-staff-access-diff" aria-live="polite">
+        {original && change.roleChanged && <p><strong>როლი:</strong> {STAFF_ROLE_LABELS[original.role] || original.role} → {STAFF_ROLE_LABELS[form.role]}</p>}
+        {change.added.length > 0 && <p data-staff-diff="added"><strong>დაემატება:</strong> {labels(change.added)}</p>}
+        {change.removed.length > 0 && <p data-staff-diff="removed"><strong>გაუქმდება:</strong> {labels(change.removed)}</p>}
+        {original && !change.changed && <p>როლი და უფლებები უცვლელია.</p>}
+        <p>ცვლილებები ძალაში შევა მხოლოდ სერვერზე შენახვის შემდეგ.</p>
+      </div>
+    </div>
+  );
+}
+
 function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualContent = {} }) {
   const [staffList, setStaffList] = useState([]);
   const [legacyStaffList] = useState(() => {
@@ -688,6 +716,8 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
   const [staffListError, setStaffListError] = useState('');
   const [staffListNotice, setStaffListNotice] = useState('');
   const [selectedUserEmail, setSelectedUserEmail] = useState('');
+  const [existingUserSearch, setExistingUserSearch] = useState('');
+  const [staffRoleFilter, setStaffRoleFilter] = useState('all');
   const [editingStaffId, setEditingStaffId] = useState(null);
   const [editForm, setEditForm] = useState({
     display_name: '',
@@ -698,7 +728,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
     display_name: '',
     email: '',
     role: 'manager',
-    permissions: createStaffPermissions({ products: true, orders: true })
+    permissions: createStaffPermissions()
   });
 
   const refreshStaffList = async (silent = false) => {
@@ -718,7 +748,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
       if (requestId !== staffListRequestRef.current) return false;
       setStaffList(result.staff);
       setStaffListReady(true);
-      return true;
+      return result.staff;
     } catch (error) {
       if (requestId === staffListRequestRef.current) {
         setStaffListError(error?.message || 'თანამშრომლების სია ვერ ჩაიტვირთა.');
@@ -739,6 +769,31 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
     void refreshStaffList();
     return () => { staffListRequestRef.current++; };
   }, [isOwner]);
+
+  // Verify the persisted record independently of the mutation response.
+  const verifyStaffMutation = async (result, expected, expectedId = null) => {
+    const members = await refreshStaffList(true);
+    const saved = members && members.find(member => member.id === result?.staff?.id);
+    if (!saved || (expectedId && saved.id !== expectedId) ||
+        (expected.email && saved.email.toLowerCase() !== expected.email) ||
+        (expected.display_name !== undefined && saved.display_name !== expected.display_name) ||
+        (expected.role !== undefined && saved.role !== expected.role) ||
+        (expected.is_active !== undefined && saved.is_active !== expected.is_active) ||
+        (expected.permissions && STAFF_PERMISSION_OPTIONS.some(({ key }) =>
+          saved.permissions?.[key] !== expected.permissions[key]))) {
+      setStaffListReady(false);
+      throw new Error('სერვერმა მოქმედება მიიღო, მაგრამ შენახული უფლებები ვერ დადასტურდა. ხელახლა განაახლეთ სია და გადაამოწმეთ ჩანაწერი, სანამ მოქმედებას გაიმეორებთ.');
+    }
+    return saved;
+  };
+
+  const recordStaffActivity = async (message) => {
+    try {
+      if (typeof logActivity === 'function') await logActivity(message);
+    } catch {
+      setStaffListNotice(current => current + ' აქტივობის ჟურნალში ჩაწერა ვერ დადასტურდა.');
+    }
+  };
 
   const inviteStaff = async ({ email, display_name, role, permissions }) => {
     if (!isOwner || !staffListReady || staffMutationRef.current) return;
@@ -766,13 +821,11 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         role,
         permissions: normalizedPermissions
       });
-      await refreshStaffList(true);
+      await verifyStaffMutation(result, { email: normalizedEmail, display_name: normalizedName, role, permissions: normalizedPermissions, is_active: true });
       setStaffListNotice(result.invited
         ? `მოწვევა გაიგზავნა მისამართზე ${normalizedEmail}. ანგარიშის მფლობელმა უნდა დაასრულოს რეგისტრაცია.`
         : `არსებული Supabase Auth ანგარიში (${normalizedEmail}) თანამშრომლის ჩანაწერს დაუკავშირდა.`);
-      if (typeof logActivity === 'function') {
-        await logActivity(`თანამშრომლის Auth ანგარიში დაემატა: ${normalizedEmail}`);
-      }
+      await recordStaffActivity(`თანამშრომლის Auth ანგარიში დაემატა: ${normalizedEmail}`);
       return result;
     } catch (error) {
       setStaffListError(error?.message || 'თანამშრომლის მოწვევა ვერ შესრულდა.');
@@ -791,7 +844,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         display_name: '',
         email: '',
         role: 'manager',
-        permissions: createStaffPermissions({ products: true, orders: true })
+        permissions: createStaffPermissions()
       });
     }
   };
@@ -805,13 +858,18 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
       setStaffListError('მომხმარებლის ელფოსტა ვერ მოიძებნა.');
       return;
     }
-    const result = await inviteStaff({
+    // Choosing an account does not grant access before explicit review.
+    setStaffForm({
       email: target.email,
       display_name: target.name || target.display_name || target.email.split('@')[0],
       role: 'manager',
-      permissions: createStaffPermissions({ orders: true })
+      permissions: createStaffPermissions()
     });
-    if (result) setSelectedUserEmail('');
+    setSelectedUserEmail('');
+    setExistingUserSearch('');
+    setStaffListError('');
+    setStaffListNotice('აირჩიეთ როლი და მოდულების უფლებები, შემდეგ დაადასტურეთ დაკავშირება.');
+    document.getElementById('admin-staff-invite-name')?.focus();
   };
 
   const beginEdit = (staff) => {
@@ -834,12 +892,14 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
       setStaffListError('აქტიურ თანამშრომელს მინიმუმ ერთი მოდულის უფლება უნდა ჰქონდეს.');
       return;
     }
+    const change = staffAccessChange(staff, editForm);
+    if (change.changed && !window.confirm('დადასტურება: შეცვალოთ თანამშრომლის როლი ან მოდულების უფლებები?')) return;
     staffMutationRef.current = true;
     setStaffActionBusy(true);
     setStaffListError('');
     setStaffListNotice('');
     try {
-      await callStaffAdminApi({
+      const result = await callStaffAdminApi({
         action: 'update',
         id: staff.id,
         display_name: cleanName,
@@ -847,12 +907,10 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         permissions: editForm.permissions,
         is_active: staff.is_active
       });
-      await refreshStaffList(true);
+      await verifyStaffMutation(result, { display_name: cleanName, role: editForm.role, permissions: editForm.permissions, is_active: staff.is_active }, staff.id);
       setEditingStaffId(null);
       setStaffListNotice('თანამშრომლის როლი და მოდულების უფლებები Supabase-ში განახლდა.');
-      if (typeof logActivity === 'function') {
-        await logActivity(`თანამშრომლის უფლებები განახლდა: ${staff.email}`);
-      }
+      await recordStaffActivity(`თანამშრომლის უფლებები განახლდა: ${staff.email}`);
     } catch (error) {
       setStaffListError(error?.message || 'თანამშრომლის უფლებების განახლება ვერ მოხერხდა.');
     } finally {
@@ -869,12 +927,10 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
     setStaffListError('');
     setStaffListNotice('');
     try {
-      await callStaffAdminApi({ action: 'revoke', id: staff.id });
-      await refreshStaffList(true);
+      const result = await callStaffAdminApi({ action: 'revoke', id: staff.id });
+      await verifyStaffMutation(result, { is_active: false }, staff.id);
       setStaffListNotice('თანამშრომლის სერვერული წვდომა გაუქმდა. Supabase Auth ანგარიში შენარჩუნებულია.');
-      if (typeof logActivity === 'function') {
-        await logActivity(`თანამშრომლის წვდომა გაუქმდა: ${staff.email}`);
-      }
+      await recordStaffActivity(`თანამშრომლის წვდომა გაუქმდა: ${staff.email}`);
     } catch (error) {
       setStaffListError(error?.message || 'წვდომის გაუქმება ვერ მოხერხდა.');
     } finally {
@@ -894,7 +950,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
     setStaffListError('');
     setStaffListNotice('');
     try {
-      await callStaffAdminApi({
+      const result = await callStaffAdminApi({
         action: 'update',
         id: staff.id,
         display_name: staff.display_name,
@@ -902,11 +958,9 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         permissions: createStaffPermissions(staff.permissions),
         is_active: true
       });
-      await refreshStaffList(true);
+      await verifyStaffMutation(result, { role: staff.role, permissions: createStaffPermissions(staff.permissions), is_active: true }, staff.id);
       setStaffListNotice('თანამშრომლის სერვერული წვდომა ხელახლა გააქტიურდა.');
-      if (typeof logActivity === 'function') {
-        await logActivity(`თანამშრომლის წვდომა აღდგა: ${staff.email}`);
-      }
+      await recordStaffActivity(`თანამშრომლის წვდომა აღდგა: ${staff.email}`);
     } catch (error) {
       setStaffListError(error?.message || 'წვდომის აღდგენა ვერ მოხერხდა.');
     } finally {
@@ -917,18 +971,53 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
 
   if (!isOwner) return null;
   const staffSearchTerm = staffSearch.trim().toLocaleLowerCase();
+  const existingSearchTerm = existingUserSearch.trim().toLocaleLowerCase();
+  const existingCandidates = (Array.isArray(usersList) ? usersList : []).filter(user => user?.email &&
+    (!existingSearchTerm || [user.name, user.display_name, user.email].some(value => String(value || '').toLocaleLowerCase().includes(existingSearchTerm))));
+  const staffStats = [
+    { key: 'all', label: 'სულ თანამშრომლები', value: staffList.length, Icon: Users },
+    { key: 'active', label: 'დადასტურებული წვდომა', value: staffList.filter(staff => staff.is_active && staff.auth_confirmed === true && !staff.auth_account_missing).length, Icon: UserCheck },
+    { key: 'auth', label: 'Auth დასადასტურებელია', value: staffList.filter(staff => staff.is_active && (staff.auth_account_missing || staff.auth_confirmed !== true)).length, Icon: KeyRound },
+    { key: 'inactive', label: 'წვდომა გაუქმებულია', value: staffList.filter(staff => !staff.is_active).length, Icon: UserX }
+  ];
+  const jumpToStaff = id => {
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  };
   const filteredStaff = staffList.filter(staff => {
     const matchesSearch = !staffSearchTerm || [staff.display_name, staff.email, STAFF_ROLE_LABELS[staff.role] || staff.role]
       .some(value => String(value || '').toLocaleLowerCase().includes(staffSearchTerm));
     const matchesStatus = staffStatusFilter === 'all' ||
-      (staffStatusFilter === 'active' && staff.is_active) ||
+      (staffStatusFilter === 'active' && staff.is_active && staff.auth_confirmed === true && !staff.auth_account_missing) ||
       (staffStatusFilter === 'inactive' && !staff.is_active) ||
-      (staffStatusFilter === 'auth' && (staff.auth_account_missing || !staff.auth_confirmed));
-    return staff.id === editingStaffId || (matchesSearch && matchesStatus);
+      (staffStatusFilter === 'auth' && staff.is_active && (staff.auth_account_missing || staff.auth_confirmed !== true));
+    const matchesRole = staffRoleFilter === 'all' || staff.role === staffRoleFilter;
+    return staff.id === editingStaffId || (matchesSearch && matchesStatus && matchesRole);
   });
 
   return (
     <div className="admin-staff space-y-4" data-admin-pro-staff>
+      <section className="admin-staff-studio-hero" aria-label="თანამშრომლების მართვის ცენტრი">
+        <div className="admin-staff-studio-title">
+          <span className="admin-staff-studio-emblem" aria-hidden="true"><UserCog /></span>
+          <div className="min-w-0"><p>GEOSTORE · ADMIN PRO</p><h2>თანამშრომლები და როლები</h2><span>ანგარიშები, მოდულები და სერვერული წვდომა</span></div>
+        </div>
+        <div className="admin-staff-studio-kpis" role="group" aria-label="თანამშრომლების სტატისტიკა">
+          {staffStats.map(({ key, label, value, Icon }) => (
+            <button key={key} type="button" data-staff-kpi={key} disabled={!staffListReady || staffActionBusy} aria-pressed={staffStatusFilter === key}
+              onClick={() => { setStaffStatusFilter(key); setStaffSearch(''); setStaffRoleFilter('all'); jumpToStaff('admin-staff-directory'); }}>
+              <Icon aria-hidden="true" /><span>{label}</span><strong>{staffListReady ? value : '—'}</strong>
+            </button>
+          ))}
+        </div>
+        <div className="admin-staff-studio-jumps" role="group" aria-label="სწრაფი მოქმედებები">
+          <button type="button" onClick={() => jumpToStaff('admin-staff-existing')}><Users aria-hidden="true" /> არსებული ანგარიში</button>
+          <button type="button" onClick={() => jumpToStaff('admin-staff-invite-name')}><Plus aria-hidden="true" /> მოწვევა</button>
+          <button type="button" onClick={() => jumpToStaff('admin-staff-directory')}><Search aria-hidden="true" /> თანამშრომლების სია</button>
+          {legacyStaffList.length > 0 && <button type="button" onClick={() => jumpToStaff('admin-staff-legacy')}><Layers aria-hidden="true" /> ძველი ჩანაწერები ({legacyStaffList.length})</button>}
+        </div>
+      </section>
       <div role="note" className="admin-unified-staff-context border p-3 text-xs leading-6">
         <strong className="block mb-1">თანამშრომლების რეალური ავტორიზაცია ჩართულია.</strong>
         მოწვევა ქმნის ან აკავშირებს Supabase Auth ანგარიშს. როლი და მოდულების უფლებები ინახება სერვერზე და მოწმდება მონაცემთა ბაზის RLS/RPC წესებით. წვდომის გაუქმება თანამშრომელს სისტემიდან თიშავს, მაგრამ მის Auth ანგარიშსა და არსებულ მონაცემებს არ შლის.
@@ -937,19 +1026,21 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
       {staffListError && <div role="alert" className="admin-staff-feedback admin-staff-feedback-error border p-3 text-xs">{staffListError}</div>}
       {staffListNotice && <div role="status" className="admin-staff-feedback admin-staff-feedback-success border p-3 text-xs">{staffListNotice}</div>}
 
-      <section className="admin-staff-panel min-w-0 border space-y-3">
+      <section id="admin-staff-existing" tabIndex={-1} className="admin-staff-panel min-w-0 border space-y-3">
         <h3 className="font-black text-white text-base flex items-center gap-2"><Users className="w-5 h-5 text-emerald-400" /> {visualContent.staffExistingUsersTitle || 'არსებული მომხმარებლის დაკავშირება'}</h3>
+        <label className="admin-staff-existing-search"><Search aria-hidden="true" /><input type="search" aria-label="არსებული ანგარიშის ძიება" placeholder="სახელი ან ელფოსტა" value={existingUserSearch} onChange={event => { setExistingUserSearch(event.target.value); setSelectedUserEmail(''); }} /></label>
+        <p className="admin-staff-candidate-count" role="status">ნაპოვნია {existingCandidates.length} ანგარიში</p>
         <form onSubmit={handleAddExistingUser} className="admin-staff-existing-form grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-3">
           <span className="admin-pro-native-control-boundary">
           <select aria-label="არსებული მომხმარებლის არჩევა" value={selectedUserEmail} onChange={(event) => setSelectedUserEmail(event.target.value)} className="min-w-0 bg-slate-950 border border-emerald-500/20 p-3 rounded-xl text-white">
             <option value="">აირჩიეთ საიტზე არსებული მომხმარებელი</option>
-            {(usersList || []).filter((user) => user.email).map((user) => (
+            {existingCandidates.map((user) => (
               <option key={user.id || user.email} value={user.email}>{user.name || user.email} — {user.email}</option>
             ))}
           </select>
           </span>
           <button type="submit" disabled={staffActionBusy || !staffListReady || !selectedUserEmail} className="rounded-xl bg-emerald-500 px-5 py-3 text-xs font-black text-slate-950 disabled:opacity-50">
-            <span className="admin-pro-control-caption">{staffActionBusy ? 'მუშავდება…' : 'Auth ანგარიშთან დაკავშირება'}</span>
+            <span className="admin-pro-control-caption">{staffActionBusy ? 'მუშავდება…' : 'როლისა და უფლებების არჩევა'}</span>
           </button>
         </form>
       </section>
@@ -958,7 +1049,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         <h3 className="font-black text-white text-base flex items-center gap-2"><UserCog className="w-5 h-5 text-emerald-400" /> {visualContent.staffInviteTitle || 'ახალი თანამშრომლის მოწვევა'}</h3>
         <form onSubmit={handleInviteStaff} aria-label="ახალი თანამშრომლის მოწვევა" className="admin-staff-create-form space-y-4 text-xs">
           <div className="admin-staff-create-fields grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input aria-label="თანამშრომლის სახელი" type="text" required minLength={2} maxLength={100} value={staffForm.display_name} onChange={(event) => setStaffForm((current) => ({ ...current, display_name: event.target.value }))} placeholder="თანამშრომლის სახელი" className="bg-slate-950 border border-emerald-500/20 p-3 rounded-xl text-white" />
+            <input id="admin-staff-invite-name" aria-label="თანამშრომლის სახელი" type="text" required minLength={2} maxLength={100} value={staffForm.display_name} onChange={(event) => setStaffForm((current) => ({ ...current, display_name: event.target.value }))} placeholder="თანამშრომლის სახელი" className="bg-slate-950 border border-emerald-500/20 p-3 rounded-xl text-white" />
             <input aria-label="თანამშრომლის ელფოსტა" type="email" required maxLength={254} value={staffForm.email} onChange={(event) => setStaffForm((current) => ({ ...current, email: event.target.value }))} placeholder="ელფოსტა" className="bg-slate-950 border border-emerald-500/20 p-3 rounded-xl text-white" />
             <select aria-label="თანამშრომლის როლი" value={staffForm.role} onChange={(event) => setStaffForm((current) => ({ ...current, role: event.target.value }))} className="bg-slate-950 border border-emerald-500/20 p-3 rounded-xl text-white">
               {STAFF_ROLE_OPTIONS.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
@@ -966,7 +1057,8 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
           </div>
           <div className="admin-unified-staff-permissions rounded-2xl border border-emerald-500/15 bg-slate-950 p-4 space-y-3">
             <p className="font-bold text-slate-300">მიანიჭეთ მხოლოდ საჭირო მოდულები: {Object.values(staffForm.permissions).filter(Boolean).length} / {STAFF_PERMISSION_OPTIONS.length}</p>
-            <p className="text-xs text-slate-400">როლის არჩევა მოდულების უფლებებს ავტომატურად არ ცვლის.</p>
+            <p className="text-xs text-slate-400">როლის არჩევა უფლებებს ავტომატურად არ ცვლის. გამოიყენეთ შაბლონი ან აირჩიეთ მოდულები ხელით.</p>
+            <StaffRoleSuggestion form={staffForm} setForm={setStaffForm} busy={staffActionBusy || !staffListReady} />
             <div className="admin-staff-permission-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {STAFF_PERMISSION_OPTIONS.map((permission) => (
                 <label key={permission.key} className="flex items-center gap-2 text-slate-300 cursor-pointer">
@@ -979,14 +1071,14 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
               ))}
             </div>
           </div>
-          <button type="submit" disabled={staffActionBusy || !staffListReady} className="admin-staff-create-submit rounded-xl bg-emerald-500 px-5 py-3 font-black text-slate-950 disabled:opacity-50">
+          <button type="submit" disabled={staffActionBusy || !staffListReady || !Object.values(staffForm.permissions).some(Boolean)} className="admin-staff-create-submit rounded-xl bg-emerald-500 px-5 py-3 font-black text-slate-950 disabled:opacity-50">
             <span className="admin-pro-control-caption">{staffActionBusy ? 'მოწვევა იგზავნება…' : 'Supabase Auth-ში მოწვევა და უფლებების მინიჭება'}</span>
           </button>
         </form>
       </section>
 
       {legacyStaffList.length > 0 && (
-        <section className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2">
+        <section id="admin-staff-legacy" tabIndex={-1} className="admin-staff-legacy rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 space-y-2">
           <h3 className="text-sm font-black text-amber-200">ძველი localStorage ჩანაწერები შენარჩუნებულია ({legacyStaffList.length})</h3>
           <p className="text-xs leading-5 text-amber-100/80">ეს ძველი ჩანაწერები არ იშლება, მაგრამ რეალურ წვდომას არ ანიჭებს. აირჩიეთ ჩანაწერი, გადაიტანეთ ფორმაში და გაგზავნეთ მოწვევა, რომ შეიქმნას ან დაუკავშირდეს Auth ანგარიში.</p>
           <div className="space-y-2">
@@ -1008,7 +1100,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         </section>
       )}
 
-      <section className="admin-staff-list-panel min-w-0 border space-y-3">
+      <section id="admin-staff-directory" tabIndex={-1} className="admin-staff-list-panel min-w-0 border space-y-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="font-black text-white text-base">{visualContent.staffListTitle || 'სერვერზე დაკავშირებული თანამშრომლები'} ({staffListReady ? staffList.length : '—'})</h3>
           <button type="button" onClick={() => refreshStaffList()} disabled={staffListLoading || staffActionBusy} className="rounded-xl border border-emerald-500/25 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
@@ -1017,32 +1109,31 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
         </div>
         {staffListLoading && <p role="status" className="text-xs text-slate-400">სერვერული სია იტვირთება…</p>}
         {!staffListLoading && !staffListReady && <p role="status" className="text-xs text-amber-200">სია დაუდასტურებელია. წვდომის შეცვლამდე ხელახლა განაახლეთ.</p>}
-        <div className="admin-unified-staff-summary" role="group" aria-label="თანამშრომლების წვდომის მიმოხილვა">
-          {[['აქტიური წვდომა', staffList.filter(staff => staff.is_active).length], ['გაუქმებული წვდომა', staffList.filter(staff => !staff.is_active).length], ['Auth დასადასტურებელია', staffList.filter(staff => staff.auth_account_missing || !staff.auth_confirmed).length]].map(([label, value]) => <div key={label}><span>{label}</span><strong>{staffListReady ? value : '—'}</strong></div>)}
-        </div>
-        <div className="admin-workspace-staff-filters grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end">
+        <div className="admin-workspace-staff-filters grid gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))] items-end">
           <div className="min-w-0"><label htmlFor="admin-workspace-staff-search" className="block text-xs text-slate-300 mb-1">თანამშრომლის ძიება</label><input id="admin-workspace-staff-search" type="search" value={staffSearch} onChange={e => setStaffSearch(e.target.value)} placeholder="სახელი, ელფოსტა ან როლი" className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 text-white text-xs" /></div>
-          <div className="min-w-0"><label htmlFor="admin-workspace-staff-status" className="block text-xs text-slate-300 mb-1">წვდომის სტატუსი</label><select id="admin-workspace-staff-status" value={staffStatusFilter} onChange={e => setStaffStatusFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 text-white text-xs"><option value="all">ყველა</option><option value="active">აქტიური</option><option value="inactive">წვდომა გაუქმებულია</option><option value="auth">Auth დასადასტურებელია</option></select></div>
-          {(staffSearch || staffStatusFilter !== 'all') && <button type="button" onClick={() => { setStaffSearch(''); setStaffStatusFilter('all'); }} className="rounded-xl bg-slate-800 px-3 text-xs text-slate-200 font-bold">გასუფთავება</button>}
+          <div className="min-w-0"><label htmlFor="admin-workspace-staff-status" className="block text-xs text-slate-300 mb-1">წვდომის სტატუსი</label><select id="admin-workspace-staff-status" value={staffStatusFilter} onChange={e => setStaffStatusFilter(e.target.value)} className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 text-white text-xs"><option value="all">ყველა</option><option value="active">დადასტურებული წვდომა</option><option value="inactive">წვდომა გაუქმებულია</option><option value="auth">Auth დასადასტურებელია</option></select></div>
+          <div className="min-w-0"><label htmlFor="admin-staff-role-filter" className="block text-xs text-slate-300 mb-1">როლი</label><select id="admin-staff-role-filter" value={staffRoleFilter} onChange={event => setStaffRoleFilter(event.target.value)} className="w-full min-w-0 rounded-xl border border-slate-700 bg-slate-950 px-3 text-white text-xs"><option value="all">ყველა როლი</option>{STAFF_ROLE_OPTIONS.map(role => <option key={role.value} value={role.value}>{role.label}</option>)}</select></div>
+          {(staffSearch || staffStatusFilter !== 'all' || staffRoleFilter !== 'all') && <button type="button" onClick={() => { setStaffSearch(''); setStaffStatusFilter('all'); setStaffRoleFilter('all'); }} className="rounded-xl bg-slate-800 px-3 text-xs text-slate-200 font-bold">გასუფთავება</button>}
         </div>
         {staffListReady && <p role="status" className="text-xs text-slate-400">ნაჩვენებია {filteredStaff.length} / {staffList.length} თანამშრომელი</p>}
         {staffListReady && filteredStaff.length === 0 && <p className="text-xs text-slate-400">{staffList.length === 0 ? 'სერვერზე თანამშრომლები ჯერ არ არის დამატებული.' : 'თანამშრომელი ვერ მოიძებნა.'}</p>}
         <div className="space-y-3">
           {filteredStaff.map((staff) => {
             const editing = editingStaffId === staff.id;
+            const grantedCount = STAFF_PERMISSION_OPTIONS.filter(({ key }) => staff.permissions?.[key] === true).length;
             return (
               <article key={staff.id} data-admin-pro-staff-card className="rounded-2xl border border-emerald-500/15 bg-slate-950/60 p-4 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="min-w-0">
+                  <div className="admin-staff-profile min-w-0"><span className="admin-staff-profile-avatar" aria-hidden="true"><UserCog /></span><div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <strong className="text-sm text-white">{staff.display_name || staff.email}</strong>
                       <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-200">{STAFF_ROLE_LABELS[staff.role] || staff.role}</span>
-                      <span data-admin-pro-staff-state={staff.is_active ? "active" : "inactive"} className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${staff.is_active ? 'border-emerald-500/25 text-emerald-200' : 'border-rose-500/25 text-rose-200'}`}>{staff.is_active ? 'აქტიური' : 'წვდომა გაუქმებულია'}</span>
+                      <span data-admin-pro-staff-state={staff.is_active ? "active" : "inactive"} className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${staff.is_active ? 'border-emerald-500/25 text-emerald-200' : 'border-rose-500/25 text-rose-200'}`}>{!staff.is_active ? 'წვდომა გაუქმებულია' : staff.auth_confirmed === true && !staff.auth_account_missing ? 'აქტიური' : 'Auth დასადასტურებელია'}</span>
                     </div>
                     <p className="admin-unified-staff-email mt-1 text-xs text-slate-400">{staff.email}</p>
                     <span className="admin-unified-staff-auth" data-admin-staff-auth={staff.auth_account_missing ? "missing" : staff.auth_confirmed ? "confirmed" : "pending"}>Auth: {staff.auth_account_missing ? 'ანგარიში ვერ დადასტურდა' : staff.auth_confirmed ? 'ანგარიში დადასტურებულია' : 'მოწვევა ელოდება დადასტურებას'}</span>
                     {staff.last_sign_in_at && <p className="mt-1 text-[10px] text-slate-500">ბოლო შესვლა: {new Date(staff.last_sign_in_at).toLocaleString('ka-GE')}</p>}
-                  </div>
+                  </div></div>
                   <div className="admin-unified-staff-actions flex flex-wrap gap-2">
                     <button type="button" aria-expanded={editing} disabled={staffActionBusy || !staffListReady} onClick={() => editing ? setEditingStaffId(null) : beginEdit(staff)} className="rounded-xl border border-amber-500/25 px-3 py-2 text-xs font-bold text-amber-200 disabled:opacity-50">
                       {editing ? 'დახურვა' : 'როლის/უფლებების შეცვლა'}
@@ -1055,6 +1146,9 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
                   </div>
                 </div>
 
+                {!editing && (
+                  <div className="admin-staff-permission-meter"><div><span>მინიჭებული მოდულები</span><strong>{grantedCount} / 7</strong></div><div className="admin-staff-permission-track" role="meter" aria-label="მინიჭებული მოდულები" aria-valuemin={0} aria-valuemax={7} aria-valuenow={grantedCount}>{STAFF_PERMISSION_OPTIONS.map(({ key }) => <span key={key} data-granted={staff.permissions?.[key] === true} />)}</div></div>
+                )}
                 {!editing && (
                   <div className="admin-unified-staff-permission-summary flex flex-wrap gap-1.5" aria-label="მოდულების უფლებები" role="group">
                     {STAFF_PERMISSION_OPTIONS.map((permission) => (
@@ -1073,6 +1167,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
                         {STAFF_ROLE_OPTIONS.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
                       </select>
                     </div>
+                    <StaffRoleSuggestion form={editForm} setForm={setEditForm} busy={staffActionBusy || !staffListReady} original={staff} />
                     <p className="text-xs text-slate-300">არჩეული უფლებები: {Object.values(editForm.permissions).filter(Boolean).length} / {STAFF_PERMISSION_OPTIONS.length}</p>
                     <div className="admin-staff-permission-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                       {STAFF_PERMISSION_OPTIONS.map((permission) => (
@@ -1087,7 +1182,7 @@ function AdminStaffManagement({ usersList = [], logActivity, isOwner, visualCont
                     </div>
                     <div className="flex justify-end gap-2">
                       <button type="button" onClick={() => setEditingStaffId(null)} className="rounded-lg bg-slate-950 px-3 py-2 text-xs text-slate-300">გაუქმება</button>
-                      <button type="button" disabled={staffActionBusy || !staffListReady} data-admin-staff-action="save" onClick={() => saveStaff(staff)} className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 disabled:opacity-50">სერვერზე შენახვა</button>
+                      <button type="button" disabled={staffActionBusy || !staffListReady || (staff.is_active && !Object.values(editForm.permissions).some(Boolean)) || (!staffAccessChange(staff, editForm).changed && editForm.display_name.trim() === staff.display_name)} data-admin-staff-action="save" onClick={() => saveStaff(staff)} className="rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 disabled:opacity-50">სერვერზე შენახვა</button>
                     </div>
                   </div>
                 )}

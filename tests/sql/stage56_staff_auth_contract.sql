@@ -117,3 +117,75 @@ RESET ROLE;
 RESET request.jwt.claim.sub;
 RESET request.jwt.claim.jwt;
 \echo 'PASS Stage56 disposable PG17: exact owner+JWT, role spoofing denied, products/finance split, inactive/unverified denial, staff table locked'
+
+
+-- The same simulated signed subject must see a changed role and permissions
+-- on the next statement, without requiring token refresh or changing Auth.
+\echo 'Stage56: role transition and immediate permission revocation'
+BEGIN;
+-- Match hosted Supabase service_role only inside this disposable transaction.
+-- The earlier plain PostgreSQL fixture intentionally creates it without BYPASSRLS.
+ALTER ROLE service_role BYPASSRLS;
+SET LOCAL ROLE service_role;
+DO $write$
+DECLARE affected integer;
+BEGIN
+  UPDATE public.admin_staff_members
+SET role='finance',permissions='{"analytics":true,"expenses":true}'::jsonb
+WHERE user_id='56000000-0000-4000-8000-000000000003';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN RAISE EXCEPTION 'Stage56 role transition expected exactly one membership row, got %', affected; END IF;
+END $write$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','56000000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claim.jwt','{}',true);
+DO $transition$
+DECLARE v_access jsonb := public.get_my_admin_access();
+BEGIN
+  IF v_access->>'role' IS DISTINCT FROM 'finance'
+     OR NOT public.has_staff_permission('expenses')
+     OR NOT public.has_staff_permission('analytics')
+     OR public.has_staff_permission('products')
+     OR public.has_staff_permission('orders')
+  THEN RAISE EXCEPTION 'Stage56 role transition did not change effective access'; END IF;
+END $transition$;
+RESET ROLE;
+SET LOCAL ROLE service_role;
+DO $write$
+DECLARE affected integer;
+BEGIN
+  UPDATE public.admin_staff_members SET is_active=false
+WHERE user_id='56000000-0000-4000-8000-000000000003';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN RAISE EXCEPTION 'Stage56 revocation expected exactly one membership row, got %', affected; END IF;
+END $write$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+DO $revoked$
+BEGIN
+  IF public.has_staff_permission('expenses') OR public.has_staff_permission('analytics')
+     OR (public.get_my_admin_access()->>'is_staff') IS DISTINCT FROM 'false'
+  THEN RAISE EXCEPTION 'Stage56 same subject retained revoked access'; END IF;
+END $revoked$;
+RESET ROLE;
+SET LOCAL ROLE service_role;
+DO $write$
+DECLARE affected integer;
+BEGIN
+  UPDATE public.admin_staff_members SET is_active=true
+WHERE user_id='56000000-0000-4000-8000-000000000003';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> 1 THEN RAISE EXCEPTION 'Stage56 reactivation expected exactly one membership row, got %', affected; END IF;
+END $write$;
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+DO $restored$
+BEGIN
+  IF NOT public.has_staff_permission('expenses') OR public.has_staff_permission('products')
+     OR (public.get_my_admin_access()->>'role') IS DISTINCT FROM 'finance'
+  THEN RAISE EXCEPTION 'Stage56 restore did not retain new role'; END IF;
+END $restored$;
+RESET ROLE;
+ROLLBACK;
+\echo 'PASS Stage56 role change, revoke and reactivate with unchanged subject'

@@ -137,6 +137,31 @@ const invalid = await fetch(API_URL + '/rest/v1/orders?select=id', {
 });
 pass(invalid.status === 401 || invalid.status === 403, 'Tampered JWT rejected by PostgREST gateway');
 
+// Same Auth-issued token and same client across a real role transition.
+const roleClient = authed(products.token);
+const beforeRole = noError(await roleClient.rpc('get_my_admin_access'), 'Read initial effective role');
+pass(beforeRole.is_staff === true && beforeRole.permissions.products === true, 'Initial products permission');
+const transitionRows = noError(await privileged.from('admin_staff_members')
+  .update({role:'finance',permissions:{analytics:true,expenses:true}}).eq('user_id',products.id).select('user_id,role'),
+  'Trusted service changes staff role and permissions');
+pass(transitionRows.length === 1 && transitionRows[0].user_id === products.id && transitionRows[0].role === 'finance', 'Exactly one real membership changed');
+const changedRole = noError(await roleClient.rpc('get_my_admin_access'), 'Read changed role with original signed JWT');
+pass(changedRole.role === 'finance' && changedRole.is_staff === true && changedRole.permissions.expenses === true && changedRole.permissions.analytics === true && changedRole.permissions.products !== true, 'Original JWT resolves new role and permissions');
+pass(noError(await roleClient.rpc('has_staff_permission',{p_permission:'products'}), 'Check revoked products permission') === false, 'Products grant removed immediately');
+pass(noError(await roleClient.rpc('has_staff_permission',{p_permission:'expenses'}), 'Check new finance permission') === true, 'Finance grant effective immediately');
+blocked(await roleClient.rpc('admin_order_image_refs_page',{p_offset:0,p_limit:10}), 'Old products-only RPC access revoked');
+blocked(await page(roleClient), 'Finance without orders cannot access orders ledger');
+const deactivateRows = noError(await privileged.from('admin_staff_members').update({is_active:false}).eq('user_id',products.id).select('user_id'), 'Revoke transitioned staff');
+pass(deactivateRows.length === 1, 'Exactly one membership deactivated');
+const revokedRole = noError(await roleClient.rpc('get_my_admin_access'), 'Read revoked role with original signed JWT');
+pass(revokedRole.is_staff === false && revokedRole.is_admin === false, 'Revoked employee has no staff access');
+pass(noError(await roleClient.rpc('has_staff_permission',{p_permission:'expenses'}), 'Check revoked finance permission') === false, 'Revoked finance denied');
+const activateRows = noError(await privileged.from('admin_staff_members').update({is_active:true}).eq('user_id',products.id).select('user_id'), 'Restore transitioned staff');
+pass(activateRows.length === 1, 'Exactly one membership restored');
+const restoredRole = noError(await roleClient.rpc('get_my_admin_access'), 'Read restored role with original signed JWT');
+pass(restoredRole.role === 'finance' && restoredRole.permissions.expenses === true && restoredRole.permissions.products !== true, 'Restored account retains only changed role permissions');
+pass(noError(await roleClient.rpc('has_staff_permission',{p_permission:'products'}), 'Check old grant after reactivation') === false, 'Old products grant stays revoked');
+
 noError(await privileged.from('admin_staff_members').update({is_active:false}).eq('user_id',orderStaff.id),
   'Trusted role deactivates staff without changing Auth account');
 blocked(await page(authed(orderStaff.token)),
