@@ -4368,7 +4368,6 @@
  background:var(--av-inset)!important;color:var(--av-text)!important;border-color:var(--av-border)!important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-flash-pro-preview-tools > button:focus-visible {outline:2px solid var(--av-focus,#126b59);outline-offset:2px;}
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-preview-column > .gs-visual-preview-frame {width:100%;min-inline-size:0;box-sizing:border-box;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls :is(label,fieldset,details,.gs-flash-pro-group) {min-inline-size:0;max-inline-size:100%;box-sizing:border-box;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls input[type="file"] {min-inline-size:0;max-inline-size:100%;width:100%;box-sizing:border-box;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls :is(button,select,input,textarea) {max-inline-size:100%;box-sizing:border-box;}
