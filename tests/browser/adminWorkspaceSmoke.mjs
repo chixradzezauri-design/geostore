@@ -341,6 +341,32 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(promoIssues,[],engine+' '+targetWidth+'px: promotion controls stay within their regions');
+              if(tab==='banners'){
+                const bannerIssues=await shell.evaluate(root=>{
+                  const scope=root.querySelector('[data-banner-studio-pro="true"]');
+                  if(!scope)return ['banner studio missing'];
+                  const issues=[];
+                  for(const selector of ['.admin-banner-publication-status','.admin-banner-form','.admin-banner-editor-preview','.admin-banner-upload','.admin-banner-directory-controls','.admin-banner-directory-metrics']){
+                    if(!scope.querySelector(selector))issues.push('missing '+selector);
+                  }
+                  for(const group of scope.querySelectorAll('.admin-banner-form,.admin-banner-upload,.admin-banner-editor-preview,.admin-banner-directory-controls,.admin-banner-directory-metrics,.admin-banner-card,.admin-unified-banner-actions')){
+                    const outer=group.getBoundingClientRect();
+                    if(!outer.width||!outer.height)continue;
+                    for(const el of group.querySelectorAll('button,input,select,:scope > label,:scope > img,:scope > div')){
+                      const rect=el.getBoundingClientRect();
+                      if(!rect.width||!rect.height)continue;
+                      if(rect.left<outer.left-2||rect.right>outer.right+2)issues.push('banner control outside '+group.className);
+                      if(el.matches('button,input,select')&&rect.height<43.5)issues.push('banner touch target too small');
+                    }
+                  }
+                  for(const el of scope.querySelectorAll('.admin-banner-directory-metrics span,.admin-banner-position,.admin-banner-publication-status p')){
+                    const rect=el.getBoundingClientRect();
+                    if(rect.width&&rect.height&&parseFloat(getComputedStyle(el).fontSize)<12)issues.push('banner caption too small');
+                  }
+                  return issues;
+                });
+                assert.deepEqual(bannerIssues,[],engine+' '+targetWidth+'px: banner studio geometry and touch targets');
+              }
               if(tab==='discounts'){
                 const captionIssues=await shell.evaluate(root=>{
                   const issues=[];
