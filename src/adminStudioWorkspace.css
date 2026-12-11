@@ -2669,10 +2669,10 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group .text-rose-300 {
   color:#8c2035 !important; -webkit-text-fill-color:currentColor !important;
 }
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary .bg-amber-500\\/10 {
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary [class~="bg-amber-500/10"] {
   background:#fff0cf !important;
 }
-.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary .bg-rose-500\\/10 {
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > summary [class~="bg-rose-500/10"] {
   background:#fce5e8 !important;
 }
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-analytics details.group > div {
