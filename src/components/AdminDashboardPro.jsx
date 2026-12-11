@@ -2427,6 +2427,7 @@ export default function AdminDashboardPro({
 
   const [bannerForm, setBannerForm] = useState({ title: '', subtitle: '', image: '', link: '' });
   const [editingBannerId, setEditingBannerId] = useState(null);
+  const bannerEditorHeadingRef = useRef(null);
   const [broadcastForm, setBroadcastForm] = useState({ title: '', message: '' });
   const [flashSaleForm, setFlashSaleForm] = useState({ discountPercent: '', category: 'ყველა', durationHours: '12' });
   const [flashSalePlannedStart, setFlashSalePlannedStart] = useState('');
@@ -5120,6 +5121,17 @@ export default function AdminDashboardPro({
     setBannerForm({ title: '', subtitle: '', image: '', link: '' });
     logActivity(`${existingBanner ? 'განახლდა' : 'დაემატა'} ბანერის მონახაზი: ${newB.title}`);
     alert('ბანერის მონახაზი შეინახა. საიტზე გამოსაჩენად დააჭირეთ „ცვლილებების გამოქვეყნება“.');
+  };
+
+  const beginBannerEdit = (banner) => {
+    if (!hasSettingsPermission) return;
+    setEditingBannerId(banner.id);
+    setBannerForm({ title: banner.title || "", subtitle: banner.subtitle || "", image: banner.image || "", link: banner.link || "" });
+    const heading = bannerEditorHeadingRef.current;
+    if (heading) {
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
   };
 
   const moveBanner = (id, direction) => {
@@ -8552,7 +8564,7 @@ export default function AdminDashboardPro({
         {(visibleAdminTab === 'banners' || adminContentTab === 'banners') && (
           <div className="admin-banners space-y-4">
             <div className="admin-banners-entry-surface min-w-0 border space-y-4">
-              <h3 className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
+              <h3 ref={bannerEditorHeadingRef} tabIndex={-1} className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <Megaphone className="w-5 h-5 text-emerald-400" /> {editingBannerId !== null ? "ბანერის რედაქტირება" : adminVisualDesign.content.bannersCreateTitle}
               </h3>
               <form onSubmit={handleAddBanner} className="admin-banner-form space-y-4 text-xs">
@@ -8574,18 +8586,19 @@ export default function AdminDashboardPro({
               {!(bannersList || []).length && <p className="text-xs text-slate-400">ბანერები ჯერ არ არის.</p>}
               <div className="admin-banner-list grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {(bannersList || []).map((b, index) => (
-                  <div key={b.id} className="admin-banner-card min-w-0 border flex flex-col items-stretch text-xs gap-3">
+                  <div key={b.id} data-banner-editing={editingBannerId === b.id ? "true" : undefined} className="admin-banner-card min-w-0 border flex flex-col items-stretch text-xs gap-3">
                     <div className="flex items-center gap-3.5">
                       <AdminThumbnail data-admin-pro-banner-image src={b.image} alt="" loading="lazy" decoding="async" className="w-16 h-12 object-cover rounded-2xl border border-emerald-500/20 shrink-0" />
-                      <div>
-                        <h4 className="font-black text-white text-sm break-words">{index + 1}. {b.title}</h4>
-                        <p className="text-slate-400 text-[11px] mt-0.5">{b.subtitle}</p>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-black text-white text-sm break-words [overflow-wrap:anywhere]">{index + 1}. {b.title}</h4>
+                        <p className="text-slate-400 text-[11px] mt-0.5 [overflow-wrap:anywhere]">{b.subtitle}</p>
+                        {editingBannerId === b.id && <span className="mt-1 inline-block font-semibold text-emerald-700">რედაქტირდება</span>}
                       </div>
                     </div>
                     <div className="admin-unified-banner-actions flex flex-wrap gap-2" role="group" aria-label={`ბანერის მართვა: ${b.title}`}>
                       <button type="button" disabled={index === 0} aria-label={`ბანერის ზემოთ აწევა: ${b.title}`} onClick={() => moveBanner(b.id, -1)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 p-2 text-slate-200"><ChevronUp className="w-4 h-4" /></button>
                       <button type="button" disabled={index === (bannersList || []).length - 1} aria-label={`ბანერის ქვემოთ ჩამოწევა: ${b.title}`} onClick={() => moveBanner(b.id, 1)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 p-2 text-slate-200"><ChevronDown className="w-4 h-4" /></button>
-                      <button type="button" onClick={() => { setEditingBannerId(b.id); setBannerForm({ title: b.title || "", subtitle: b.subtitle || "", image: b.image || "", link: b.link || "" }); }} className="admin-workspace-secondary-action rounded-xl bg-slate-800 px-3 text-slate-200">რედაქტირება</button>
+                      <button type="button" onClick={() => beginBannerEdit(b)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 px-3 text-slate-200">რედაქტირება</button>
                     <button type="button" aria-label={`ბანერის წაშლა: ${b.title}`} onClick={() => handleDeleteBanner(b.id)} className="admin-workspace-danger-action text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   </div>
