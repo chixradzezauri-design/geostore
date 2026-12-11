@@ -5176,7 +5176,8 @@ export default function AdminDashboardPro({
   };
 
   const beginBannerEdit = (banner) => {
-    if (!hasSettingsPermission || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy) return;
+    if (!hasSettingsPermission) return;
+    if (bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy) return;
     setBannerFeedback(null);
     setEditingBannerId(banner.id);
     setBannerForm({ title: banner.title || "", subtitle: banner.subtitle || "", image: banner.image || "", link: banner.link || "" });
