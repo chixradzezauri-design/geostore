@@ -65,7 +65,7 @@ import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from '.
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
 import AdminFlashSchedule from './AdminFlashSchedule.jsx';
 import AdminFlashPricePreview from './AdminFlashPricePreview.jsx';
-import {previewFlashPrices,selectedFlashRows} from '../utils/adminFlashPricePreview.js';
+import {previewFlashPrices,selectedFlashRows,isMalformedFlashSelection} from '../utils/adminFlashPricePreview.js';
 import { classifyAdminFlashSales, previewFlashSaleWindow, formatFlashSaleTime, FLASH_SALE_HOURS } from '../utils/adminFlashSalePlanning.js';
 import { compareBusinessPeriods, forecastBusinessSales, georgianBusinessDay } from '../utils/businessPeriodComparison.js';
 import { analyzeBusinessCustomers } from '../utils/businessCustomerAnalytics.js';
@@ -4499,6 +4499,7 @@ export default function AdminDashboardPro({
     const immediateWindow = previewFlashSaleWindow(durationHours, '', Date.now());
     const overlap = classifyAdminFlashSales(products, Date.now()).activeProducts.filter(product => category === 'ყველა' || product.category === category).length;
     const pricePreview = previewFlashPrices(products, flashSaleForm);
+    if (isMalformedFlashSelection(flashSaleForm.selectedIds)) { alert('პროდუქტების არჩევანი არასწორია. თავიდან აირჩიეთ მოქმედების არეალი.'); return; }
     const selectedMode = Array.isArray(flashSaleForm.selectedIds);
     const selectedRows = selectedMode ? selectedFlashRows(pricePreview, flashSaleForm.selectedIds) : null;
     if (selectedMode && !selectedRows) { alert('მონიშნეთ მოქმედი პროდუქტები; ცარიელი არჩევანი არ გაააქტიურებს კატეგორიას.'); return; }
@@ -8381,7 +8382,7 @@ export default function AdminDashboardPro({
                 <p className="text-[11px] leading-relaxed text-slate-400">თარიღის არჩევისას გამოიყენეთ ქვემოთ მოცემული დაგეგმვის ღილაკი. თარიღის გარეშე აქცია დაუყოვნებლივ დაიწყება დადასტურების შემდეგ.</p>
               </div>
               <AdminFlashPricePreview products={products} form={flashSaleForm} scheduled={Boolean(flashSalePlannedStart)} disabled={isApplyingFlashSale} onSelectionChange={ids=>setFlashSaleForm(previous=>({...previous,selectedIds:ids}))} />
-              <button type="submit" disabled={isApplyingFlashSale || Boolean(flashSalePlannedStart) || (Array.isArray(flashSaleForm.selectedIds)&&!selectedFlashRows(previewFlashPrices(products,flashSaleForm),flashSaleForm.selectedIds))} className="admin-flash-sale-submit bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
+              <button type="submit" disabled={isApplyingFlashSale || Boolean(flashSalePlannedStart) || isMalformedFlashSelection(flashSaleForm.selectedIds) || (Array.isArray(flashSaleForm.selectedIds)&&!selectedFlashRows(previewFlashPrices(products,flashSaleForm),flashSaleForm.selectedIds))} className="admin-flash-sale-submit bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
                 <Zap className="w-4 h-4" /> {isApplyingFlashSale ? 'მუშავდება...' : (Array.isArray(flashSaleForm.selectedIds)?'მონიშნული პროდუქტების აქციის გააქტიურება':'ფასდაკლების მასობრივად გააქტიურება')}
               </button>
               <p className="admin-flash-sale-expiry-note text-xs leading-relaxed">

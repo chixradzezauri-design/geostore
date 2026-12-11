@@ -1,11 +1,12 @@
 import {previewFlashSaleWindow} from './adminFlashSalePlanning.js';
-import {previewFlashPrices,selectedFlashRows} from './adminFlashPricePreview.js';
+import {previewFlashPrices,selectedFlashRows,isMalformedFlashSelection} from './adminFlashPricePreview.js';
 const validSelection=ids=>Array.isArray(ids)&&ids.length>=1&&ids.length<=500&&ids.every(id=>typeof id==='string'&&id.trim()&&id.length<=200)&&new Set(ids).size===ids.length;
 export function buildFlashScheduleRequest(form,plannedStart,now=Date.now(),products){
  const percent=Number(form?.discountPercent),category=String(form?.category??'').trim(),duration=Number(form?.durationHours);
  const window=previewFlashSaleWindow(duration,plannedStart,now);
  if(!plannedStart||!window||window.startsAt<now+60000||window.startsAt>now+180*86400000||
  !/^\d+(?:\.\d{1,2})?$/.test(String(form?.discountPercent??'').trim())||!Number.isFinite(percent)||percent<=0||percent>=100||!category||category.length>200)return null;
+ if(isMalformedFlashSelection(form?.selectedIds))return null;
  const selected=Array.isArray(form?.selectedIds);
  if(selected&&(!validSelection(form.selectedIds)||!selectedFlashRows(previewFlashPrices(products,form,true),form.selectedIds)))return null;
  return {p_category:category,p_discount_percent:percent,p_duration_hours:duration,p_starts_at:new Date(window.startsAt).toISOString(),...(selected?{p_product_ids:[...form.selectedIds]}:{})};
