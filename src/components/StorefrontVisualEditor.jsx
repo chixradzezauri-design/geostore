@@ -394,15 +394,13 @@ export default function StorefrontVisualEditor({
   const previewFrameRef = useRef(null);
   const [renderedPreviewWidth, setRenderedPreviewWidth] = useState(null);
   const chosenPreviewWidth = previewWidths[previewMode];
-  const previewWidthCap = campaignOnly
-    ? (previewMode === 'mobile' ? '420px' : previewMode === 'tablet' ? '820px' : '100%')
-    : chosenPreviewWidth === 'auto' ? '100%' : chosenPreviewWidth + 'px';
+  const previewWidthCap = chosenPreviewWidth === 'auto' ? '100%' : chosenPreviewWidth + 'px';
   const changePreviewWidth = value => {
     if (!STUDIO_PREVIEW_WIDTHS[previewMode].includes(value)) return;
     setPreviewWidths(current => ({ ...current, [previewMode]: value }));
   };
   useEffect(() => {
-    if (campaignOnly || !previewFrameRef.current) return;
+    if (!previewFrameRef.current) return;
     const frame = previewFrameRef.current;
     const measure = () => {
       const width = Math.round(frame.getBoundingClientRect().width);
@@ -1869,7 +1867,7 @@ export default function StorefrontVisualEditor({
           .gs-storefront-visual-editor:not([data-gs-flash-editor]) [data-gs-studio-workspace] > .gs-visual-editor-preview-column { order: 1; }
         }
       `}</style>}
-      <div className="grid grid-cols-1 2xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)] gap-5 items-start" data-gs-studio-workspace={campaignOnly ? undefined : 'true'}>
+      <div className="grid grid-cols-1 2xl:grid-cols-[minmax(300px,390px)_minmax(0,1fr)] gap-5 items-start" data-gs-studio-workspace={campaignOnly ? undefined : 'true'} data-gs-flash-studio-workspace={campaignOnly?'true':undefined}>
         <aside data-admin-unified-editor-target="controls" tabIndex={-1} className={`gs-visual-editor-controls min-w-0 space-y-4 2xl:order-1 ${campaignOnly?"order-1":"order-2"}`}>
           {campaignOnly&&campaignControls}
           {!campaignOnly && <div className="gs-studio-local-toolbar" role="group" aria-label="პარამეტრების სამუშაო ხელსაწყოები">
@@ -2342,7 +2340,7 @@ export default function StorefrontVisualEditor({
               </div>
             </div>
           </div>
-          {!campaignOnly && <div className="gs-studio-viewport-panel" aria-label="Preview-ის ეკრანის ზომა">
+          <div className="gs-studio-viewport-panel" aria-label="Preview-ის ეკრანის ზომა">
             <label>მაქს. სიგანე
               <select data-gs-preview-width value={chosenPreviewWidth} onChange={event => changePreviewWidth(event.target.value)}>
                 {STUDIO_PREVIEW_WIDTHS[previewMode].map(width => <option key={width} value={width}>{width === 'auto' ? 'ავტომატური' : width+' px'}</option>)}
@@ -2353,7 +2351,10 @@ export default function StorefrontVisualEditor({
               <strong data-gs-preview-measured-width>{renderedPreviewWidth === null ? '—' : renderedPreviewWidth+' px'}</strong>
               <span className="text-xs">{STUDIO_DEVICE_NAMES[previewMode]}</span>
             </div>
-            <p>{previewMode === 'desktop' ? 'სტილის ცვლილებები საერთო დიზაინზე აისახება.' : 'ფერების, ზომებისა და ელემენტების ინდივიდუალური სტილი ამ მოწყობილობის რეჟიმში იცვლება.'} Preview-ის სიგანის არჩევა მონახაზს არ ცვლის. ვიწრო ეკრანზე ჩვენება ხელმისაწვდომ სივრცეს ერგება.</p>
+            <p>{campaignOnly?'საერთო თემები ყველა მოწყობილობაზე მოქმედებს; ინდივიდუალური სტიკერისა და ელემენტის პარამეტრები მოწყობილობის მიხედვით იცვლება.':previewMode === 'desktop' ? 'სტილის ცვლილებები საერთო დიზაინზე აისახება.' : 'ფერების, ზომებისა და ელემენტების ინდივიდუალური სტილი ამ მოწყობილობის რეჟიმში იცვლება.'} Preview-ის სიგანის არჩევა მონახაზს არ ცვლის. ვიწრო ეკრანზე ჩვენება ხელმისაწვდომ სივრცეს ერგება.</p>
+          </div>
+          {campaignOnly&&<div className="gs-flash-pro-preview-tools" role="group" aria-label="აქციის Preview-ის სწრაფი მართვა">
+            <button type="button" className="min-h-11 rounded-lg border px-3 text-xs font-bold" onClick={event=>jumpToWorkspace(event,'controls')}>პარამეტრებზე გადასვლა</button>
           </div>}
           {!campaignOnly && <div className="gs-studio-local-toolbar gs-studio-preview-tools" role="group" aria-label="Preview-ის სწრაფი მართვა">
             <button type="button" aria-pressed={selectionMode} onClick={() => { setSelectionMode(value => !value); setSelectedElement(null); }}><MousePointer2 aria-hidden="true" className="h-4 w-4 shrink-0"/>{selectionMode ? 'არჩევის დასრულება' : 'ელემენტის არჩევა'}</button>

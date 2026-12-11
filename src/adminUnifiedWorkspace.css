@@ -4345,3 +4345,51 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-campaign-controls] button[data-flash-pro-theme]:not(:disabled):hover,
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-campaign-controls] .gs-flash-option-grid > button:not(:disabled):hover {transform:translateY(-1px);}
 }
+
+/* Flash PRO stage 7 — layout by workspace width, never by device name alone. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] {min-inline-size:0;max-inline-size:100%;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] [data-gs-flash-studio-workspace] {
+ display:grid;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+ min-inline-size:0;max-inline-size:100%;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] [data-gs-flash-studio-workspace] > :is(aside,.gs-visual-editor-preview-column) {min-inline-size:0;max-inline-size:100%;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] [data-gs-flash-studio-workspace] > aside {container:flash-studio-controls / inline-size;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-panel {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ margin-block:8px;padding:10px;min-inline-size:0;
+ border:1px solid var(--av-border);border-radius:10px;background:var(--av-surface);color:var(--av-text);
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-panel > p {grid-column:1 / -1;line-height:1.6;overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-panel :is(label,select,.gs-studio-viewport-reading) {min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-panel select {display:block;width:100%;min-height:44px;box-sizing:border-box;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-reading strong {display:block;font-variant-numeric:tabular-nums;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-flash-pro-preview-tools > button {
+ width:100%;min-height:44px;white-space:normal;overflow-wrap:anywhere;margin-block-end:8px;
+ background:var(--av-inset)!important;color:var(--av-text)!important;border-color:var(--av-border)!important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-flash-pro-preview-tools > button:focus-visible {outline:2px solid var(--av-focus,#126b59);outline-offset:2px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-preview-column > .gs-visual-preview-frame {width:100%;min-inline-size:0;box-sizing:border-box;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls :is(label,fieldset,details,.gs-flash-pro-group) {min-inline-size:0;max-inline-size:100%;box-sizing:border-box;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls input[type="file"] {min-inline-size:0;max-inline-size:100%;width:100%;box-sizing:border-box;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls :is(button,select,input,textarea) {max-inline-size:100%;box-sizing:border-box;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-element-inspector] > div:first-child {flex-wrap:wrap;}
+@container promo-workspace (min-width:960px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] [data-gs-flash-studio-workspace] {grid-template-columns:minmax(280px,360px) minmax(0,1fr)!important;}
+}
+@container promo-workspace (max-width:959px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] > [data-admin-unified-editor-actions="mobile"],
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] > [data-admin-unified-editor-actions="desktop"] {position:static!important;}
+}
+@container promo-workspace (max-width:360px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-panel {grid-template-columns:minmax(0,1fr);}
+}
+@container flash-studio-controls (max-width:290px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls .gs-flash-pro-group .grid,
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-element-inspector] > .grid {grid-template-columns:minmax(0,1fr)!important;}
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls :is(.gs-flash-jumps,.gs-flash-option-grid) {grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))!important;}
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls .gs-visual-color-control {flex-wrap:wrap;}
+}
+@media (max-width:767px) {
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),select,textarea),
+ .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-studio-viewport-panel select {font-size:16px!important;}
+}
