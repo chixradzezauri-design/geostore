@@ -57,3 +57,7 @@
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] [data-banner-feedback] {padding:10px; border:1px solid; border-radius:8px; overflow-wrap:anywhere; line-height:1.5;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] [data-banner-feedback="error"] {background:#fce5e8; color:#9c2538 !important; border-color:#e4b4bf;}
 .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] [data-banner-feedback="success"] {background:#dff3eb; color:#14594a !important; border-color:#abd2be;}
+
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-upload {display:grid;gap:8px;padding:10px;border:1px solid #d8dfe0;border-radius:10px;background:#f0f5f2;min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-upload input[type="file"] {display:block;inline-size:100%;max-inline-size:100%;min-height:44px !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-upload button {min-height:44px;white-space:normal;}
