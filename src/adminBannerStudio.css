@@ -72,3 +72,9 @@
 @container banner-studio (min-width: 560px) {
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-directory-controls {grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;}
 }
+
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-publication-status {display:grid;gap:6px;min-width:0;padding:12px;border:1px solid #d8dfe0;border-inline-start:3px solid #64748b;border-radius:12px;background:linear-gradient(155deg,#fff,#f0f5f2);box-shadow:inset 0 1px 0 #fff,0 3px 6px #15222912;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-publication-status :is(strong,p) {color:#243448 !important;overflow-wrap:anywhere;line-height:1.5;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-publication-status:is([data-banner-publication-status="published"],[data-banner-publication-status="saved"]) {border-inline-start-color:#08765b;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-publication-status:is([data-banner-publication-status="local"],[data-banner-publication-status="form"],[data-banner-publication-status="photo"]) {border-inline-start-color:#b7791f;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-publication-status[data-banner-publication-status="conflict"] {border-inline-start-color:#9c2538;background:#fce5e8;}

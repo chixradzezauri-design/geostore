@@ -35,3 +35,29 @@ export function moveBannerInDirectory(previous,id,direction){
  [rows[index],rows[target]]=[rows[target],rows[index]];
  return rows;
 }
+
+export function validateBannerDestination(value){
+ const link=String(value||'').trim();
+ if(!link)return {ok:true,link};
+ try{
+  const url=new URL(link);
+  if(link.length>2048||!['http:','https:'].includes(url.protocol)||url.username||url.password)return {ok:false};
+  return {ok:true,link};
+ }catch{return {ok:false};}
+}
+
+export function bannerEditMatches(expected,current){
+ return typeof expected==='string' && Boolean(current) && JSON.stringify(current)===expected;
+}
+
+export function bannerDraftStatus({photoBusy,formDirty,saving,publishing,conflict,revision,matches,published}={}){
+ if(conflict)return {key:'conflict',title:'სხვა მოწყობილობაზე მონახაზი შეიცვალა',message:'თქვენი ცვლილებები არ გადაწერილა. შეადარეთ ახალი საერთო მონახაზი; ავტომატური გამოქვეყნება არ ხდება.'};
+ if(publishing)return {key:'publishing',title:'გამოქვეყნება მიმდინარეობს…',message:'დაელოდეთ სერვერის დადასტურებას.'};
+ if(saving)return {key:'saving',title:'მონახაზი ინახება…',message:'დაელოდეთ სერვერის დადასტურებას.'};
+ if(photoBusy)return {key:'photo',title:'ფოტო მუშავდება…',message:'შენახვა დროებით შეჩერებულია.'};
+ if(formDirty)return {key:'form',title:'ფორმაში შეუნახავი ცვლილებებია',message:'დაამატეთ ცვლილებები ადგილობრივ მონახაზში ან გააუქმეთ ფორმა.'};
+ if(typeof revision!=='string'||!Number.isFinite(Date.parse(revision)))return {key:'unknown',title:'სერვერის მონახაზი დაუდასტურებელია',message:'სერვერზე შენახვის ან გამოქვეყნების წარმატება ჯერ არ დადასტურებულა.'};
+ if(!matches)return {key:'local',title:'ადგილობრივი ცვლილებებია',message:'საერთო მონახაზი განსხვავდება ბოლო დადასტურებული ვერსიისგან.'};
+ if(published)return {key:'published',title:'გამოქვეყნება დადასტურებულია',message:'ამ სესიაში სერვერმა დაადასტურა მიმდინარე საერთო ვერსიის გამოქვეყნება.'};
+ return {key:'saved',title:'საერთო მონახაზი დადასტურებულია',message:'ადგილობრივი მონაცემები ემთხვევა ბოლო მიღებულ სერვერის მონახაზს. გამოქვეყნების სტატუსი ცალკე დასადასტურებელია.'};
+}

@@ -814,6 +814,7 @@ export default function App() {
   const storefrontPublishLock = useRef(false);
   const storefrontDraftUpdatedAtRef = useRef(null);
   const storefrontDraftBaselineRef = useRef(null);
+  const storefrontVerifiedPublishRevisionRef = useRef(null);
   const storefrontDraftLocalDirtyRef = useRef(false);
   const storefrontRemoteConflictRef = useRef('');
   const [storefrontRemoteConflict, setStorefrontRemoteConflict] = useState(false);
@@ -1931,6 +1932,7 @@ export default function App() {
         throw new Error('საიტი გამოქვეყნდა, თუმცა ახალი საერთო ვერსიის დრო ვერ დადასტურდა. ატვირთული ფაილები უსაფრთხოდ დავტოვეთ; განაახლეთ გვერდი.');
       }
       storefrontDraftUpdatedAtRef.current = publishResult.draft_updated_at;
+      storefrontVerifiedPublishRevisionRef.current = publishResult.draft_updated_at;
       storefrontRemoteConflictRef.current = '';
       setStorefrontRemoteConflict(false);
       // Publishing also advances the shared draft version; keep the local baseline in sync.
@@ -4203,6 +4205,10 @@ export default function App() {
             storefrontDraftBusy={storefrontDraftBusy}
             onPublishStorefront={handlePublishStorefront}
             storefrontPublishBusy={storefrontPublishBusy}
+            storefrontDraftRevision={storefrontDraftUpdatedAtRef.current}
+            storefrontDraftMatchesServer={Boolean(storefrontDraftBaselineRef.current && storefrontCurrentSnapshotRef.current === storefrontDraftBaselineRef.current)}
+            storefrontDraftConflict={storefrontRemoteConflict}
+            storefrontPublishConfirmed={Boolean(storefrontDraftUpdatedAtRef.current && storefrontVerifiedPublishRevisionRef.current === storefrontDraftUpdatedAtRef.current)}
             publishedShoppingModeSettings={publishedShoppingModeSettings}
             publishedCharacterSettings={publishedCharacterSettings}
             onTestPublishedCharacter={testPublishedCharacter}
