@@ -1205,7 +1205,7 @@ export default function StorefrontVisualEditor({
   };
   const campaignControls=(<details data-gs-campaign-controls="true" open={campaignOnly?true:undefined} hidden={!isControlGroupVisible('campaigns')} className="rounded-2xl border border-amber-400/30 bg-slate-900/90 p-3 sm:p-4">
             <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-black text-white"><span aria-hidden="true">⚡</span> აქციის სახელი, ბანერი და დიზაინი</summary>
-            <div className="mt-3 space-y-3">
+            <div className="mt-3 space-y-3 gs-flash-pro-groups">
               <style>{`
                 [data-gs-campaign-controls] .gs-flash-overview {
                   padding:9px; min-inline-size:0; border:1px solid var(--av-border,#cbd5e1);
@@ -1274,6 +1274,12 @@ export default function StorefrontVisualEditor({
                 [data-gs-campaign-controls] [data-sample-variant="digital"] > span {font-family:monospace; background:#243a49; color:#fff !important; letter-spacing:.07em;}
               `}</style>
               <StudioFlashOverview design={design} viewport={previewMode} onJump={jumpToFlashGroup}/>
+              {campaignOnly&&<button type="button" className="gs-flash-pro-preview-jump min-h-11 w-full rounded-lg border px-3 text-xs font-bold" onClick={event=>{
+                const target=event.currentTarget.closest('[data-gs-flash-editor]')?.querySelector('[data-admin-unified-editor-target="preview"]');
+                target?.scrollIntoView({block:'start',behavior:'auto'});
+                target?.focus({preventScroll:true});
+              }}>ცოცხალ Preview-ზე გადასვლა</button>}
+              <section className="gs-flash-pro-group" aria-label="აქციის ტექსტები">
               <h4 data-gs-flash-group="copy" tabIndex={-1} className="text-xs font-bold text-white">აქციის ტექსტები</h4>
               {campaignOnly&&<button type="button" onClick={()=>commitDesign(moveFlashSaleAfterHero(designRef.current))} className="min-h-11 w-full rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs font-bold text-amber-100">აქცია მთავარი ბანერის შემდეგ — ყველა მოწყობილობაზე</button>}
               <p className="text-xs leading-5 text-slate-400">აირჩიეთ მზა სახელწოდება ან შექმენით საკუთარი. აქ იცვლება მხოლოდ სარეკლამო ტექსტი, არა პროდუქტის ფასი, ფასდაკლება ან ვადა.</p>
@@ -1292,13 +1298,14 @@ export default function StorefrontVisualEditor({
                   <span className="block text-right text-[10px] font-normal text-slate-400">{design.copy[key].length}/{maxLength}</span>
                 </label>
               ))}
-              <div className="border-t border-slate-700 pt-3">
+              </section>
+              <div className="border-t border-slate-700 pt-3 gs-flash-pro-group">
                 <h4 data-gs-flash-group="theme" tabIndex={-1} className="mb-2 text-xs font-bold text-white">აქციის ვიზუალური თემა</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {FLASH_CAMPAIGN_THEMES.map(theme=>(
-                    <button key={theme.id} type="button" aria-pressed={(design.flashCampaignTheme || 'inherit')===theme.id} onClick={()=>commitDesign({...designRef.current,flashCampaignTheme:theme.id})}
+                    <button key={theme.id} data-flash-pro-theme={theme.id} type="button" aria-pressed={(design.flashCampaignTheme || 'inherit')===theme.id} onClick={()=>commitDesign({...designRef.current,flashCampaignTheme:theme.id})}
                       className="flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 aria-pressed:ring-2 aria-pressed:ring-amber-300"
-                      style={{backgroundColor:theme.background,color:theme.ink,borderColor:theme.accent}}>
+                      style={{backgroundColor:theme.background,color:theme.ink,borderColor:theme.accent,'--flash-theme-bg':theme.background,'--flash-theme-ink':theme.ink,'--flash-theme-accent':theme.accent}}>
                       <span aria-hidden="true" className="h-4 w-4 shrink-0 rounded-full" style={{backgroundColor:theme.accent}}/>{theme.label}
                       {(design.flashCampaignTheme || 'inherit')===theme.id && <span className="ml-auto" aria-hidden="true">✓</span>}
                     </button>
@@ -1306,16 +1313,17 @@ export default function StorefrontVisualEditor({
                 </div>
                 <p className="mt-2 text-[11px] leading-5 text-slate-400">თემა არ ცვლის ფასებს, ვადებს, სათაურსა და ინდივიდუალურად დაყენებულ ფერებს. მოქმედებს ყველა მოწყობილობაზე გამოქვეყნების შემდეგ.</p>
               </div>
-              <div className="border-t border-slate-700 pt-3">
+              <div className="border-t border-slate-700 pt-3 gs-flash-pro-group">
                 <h4 data-gs-flash-group="banner" tabIndex={-1} className="mb-2 text-xs font-bold text-white">სარეკლამო ბანერი და განლაგება</h4>
                 <label className="block space-y-1 text-xs font-semibold text-slate-300">აქციის ფოტოს HTTPS ბმული
-                  <input key={design.flashCampaignBanner || 'empty-banner'} disabled={heroImagePending} type="url" maxLength={2048} defaultValue={design.flashCampaignBanner?.startsWith('https:')?design.flashCampaignBanner:''} placeholder="https://…" onBlur={event=>{
+                  <input key={design.flashCampaignBanner || 'empty-banner'} disabled={heroImagePending} type="url" maxLength={2048} defaultValue={design.flashCampaignBanner?.startsWith('https:')?design.flashCampaignBanner:''} placeholder="https://…" onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();event.currentTarget.blur();}}} onBlur={event=>{
                     const raw=event.currentTarget.value.trim();
                     const value=normalizeFlashCampaignBanner(raw);
-                    if(raw && !value){setSaveMessage('ფოტოსთვის გამოიყენეთ უსაფრთხო HTTPS ბმული.');event.currentTarget.value=designRef.current.flashCampaignBanner || '';return;}
+                    if(raw && (!value||!value.startsWith('https:'))){setSaveMessage('ფოტოს ბმული ვერ დადასტურდა — გამოიყენეთ უსაფრთხო HTTPS ბმული.');const previous=designRef.current.flashCampaignBanner||'';event.currentTarget.value=previous.startsWith('https:')?previous:'';return;}
                     if(value&&value!==(designRef.current.flashCampaignBanner || ''))commitDesign({...designRef.current,flashCampaignBanner:value});
                   }} className="min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-white" />
                 </label>
+                <p className="text-xs text-slate-400">ბმულის მისაღებად დააჭირეთ Enter-ს ან გადადით სხვა ველზე. ფოტოს მოსაცილებლად გამოიყენეთ ცალკე ღილაკი.</p>
                 <button type="button" disabled={heroImagePending||!design.flashCampaignBanner} onClick={()=>commitDesign({...designRef.current,flashCampaignBanner:''})} className="mt-2 min-h-11 rounded-lg border border-slate-600 px-3 text-xs text-slate-200 disabled:opacity-40">ბანერის მოცილება</button>
                 <label className="mt-2 block text-xs font-semibold text-slate-300">ფოტოს ატვირთვა (JPG, PNG, WEBP · მაქს. 1 MB)
                   <input type="file" accept="image/jpeg,image/png,image/webp" disabled={heroImagePending||storefrontDraftBusy||storefrontPublishBusy||versionRestoreBusy} onChange={handleFlashBannerFileChange} className="mt-1 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 p-2 text-xs text-slate-300"/>
@@ -1334,7 +1342,7 @@ export default function StorefrontVisualEditor({
                 </div>
                 <p className="mt-2 text-[11px] text-slate-400">ბანერი მხოლოდ აქტიური აქციის დროს გამოჩნდება. განლაგება პროდუქტებს არ ცვლის.</p>
               </div>
-              <div className="border-t border-slate-700 pt-3">
+              <div className="border-t border-slate-700 pt-3 gs-flash-pro-group">
                 <h4 data-gs-flash-group="timer" tabIndex={-1} className="mb-2 text-xs font-bold text-white">უკუთვლის დიზაინი</h4>
                 <div className="gs-flash-option-grid grid grid-cols-2 gap-2">
                   {FLASH_TIMER_STYLES.map(option=><button key={option.id} type="button" aria-pressed={(design.flashTimerStyle||'inherit')===option.id} onClick={()=>commitDesign({...designRef.current,flashTimerStyle:option.id})} className="min-w-0 min-h-16 rounded-xl border border-slate-600 px-2 py-2 text-xs text-slate-200 aria-pressed:border-amber-300 aria-pressed:text-amber-200">
@@ -1345,7 +1353,7 @@ export default function StorefrontVisualEditor({
                 <label className="mt-2 flex min-h-11 items-center gap-2 text-xs font-semibold text-slate-300"><input type="checkbox" checked={design.flashTimerMotion==='reveal'} onChange={event=>commitDesign({...designRef.current,flashTimerMotion:event.target.checked?'reveal':'none'})}/> მსუბუქი გამოჩენის ანიმაცია</label>
                 <p className="text-[11px] leading-5 text-slate-400">ანიმაცია მხოლოდ გამოჩენისას სრულდება; მოძრაობის შემცირების სისტემურ პარამეტრს პატივს სცემს. ვადა და უკუთვლის გამოთვლა უცვლელია.</p>
               </div>
-              <div className="border-t border-slate-700 pt-3">
+              <div className="border-t border-slate-700 pt-3 gs-flash-pro-group">
                 <h4 data-gs-flash-group="product" tabIndex={-1} className="mb-2 text-xs font-bold text-white">პროდუქტის პრემიუმ დიზაინი</h4>
                 {FLASH_PRODUCT_APPEARANCE.map(group=><fieldset key={group.key} className="mb-3 min-w-0 space-y-2">
                   <legend className="mb-1 text-xs font-semibold text-slate-300">{group.label}</legend>
@@ -1368,7 +1376,7 @@ export default function StorefrontVisualEditor({
                 </fieldset>
                 <p className="text-[11px] leading-5 text-slate-400">სამივე ელემენტის სტილი დამოუკიდებელია. ინდივიდუალურად დაყენებული ფერები და ზომები უპირატესია. ფასები, მარაგი და კალათის მოქმედებები უცვლელია.</p>
               </div>
-              <div className="border-t border-slate-700 pt-3">
+              <div className="border-t border-slate-700 pt-3 gs-flash-pro-group">
                 <h4 data-gs-flash-group="elements" tabIndex={-1} className="mb-2 text-xs font-bold text-white">აქციის ელემენტების დეტალური გაფორმება</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {['flashSale','flashSale.title','flashSale.badge','flashSale.description','flashSale.card','flashSale.image','flashSale.timer','flashSale.discount','flashSale.button'].map(id=>(
