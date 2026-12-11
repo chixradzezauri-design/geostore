@@ -21,7 +21,16 @@ test('local apply acknowledgement is required before clearing the banner editor'
  assert.ok(add.includes('bannerApplyPendingRef.current = {banner:newB'));
  assert.doesNotMatch(add,/setBannerForm\(|setEditingBannerId\(null\)|logActivity\(/);
  const ack=app.split('const pending = bannerApplyPendingRef.current;')[1].split('const [broadcastForm')[0];
- assert.ok(ack.indexOf('if (!bannerEditMatches(JSON.stringify(pending.banner),applied))')<ack.indexOf("setBannerForm({title:''"));
+ const apply=ack.slice(ack.indexOf('const applied ='));
+ const applyGuard=apply.indexOf('if (!bannerEditMatches(JSON.stringify(pending.banner),applied))');
+ const applyReset=apply.indexOf("setBannerForm({title:''");
+ assert.ok(applyGuard>=0&&applyReset>applyGuard);
+ assert.match(apply.slice(applyGuard,applyReset),/setBannerFeedback\(\{type:'error'[\s\S]*?return;/);
+ const deletion=ack.slice(ack.indexOf("if (pending.operation === 'delete')"),ack.indexOf('const applied ='));
+ const deleteGuard=deletion.indexOf('if ((bannersList || []).some(b=>b.id===pending.id))');
+ const deleteReset=deletion.indexOf("setBannerForm({title:''");
+ assert.ok(deleteGuard>=0&&deleteReset>deleteGuard);
+ assert.match(deletion.slice(deleteGuard,deleteReset),/setBannerFeedback\(\{type:'error'[\s\S]*?return;/);
  assert.ok(ack.includes('if (!hasSettingsPermission || !isCurrentAdminSession(pending.session)) return;'));
  assert.ok(app.includes('const bannerHasUnappliedEdits = bannerApplyPending ||'));
 });
