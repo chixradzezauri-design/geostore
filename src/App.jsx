@@ -4372,7 +4372,7 @@ export default function App() {
                         )}
                         <div className="gs-cart-line-pricing">
                           <p className="gs-cart-item-price text-emerald-400 font-bold">{formatPrice(item.priceGEL)} × {item.quantity}</p>
-                          <strong className="gs-cart-line-total" aria-label={currentLang === 'en' ? 'Item total' : currentLang === 'ru' ? 'Сумма позиции' : 'პროდუქტის ჯამი'}>{formatPrice(calculateCartSubtotalGEL([item]))}</strong>
+                          <strong className="gs-cart-line-total" aria-label={currentLang === 'en' ? 'Item total' : currentLang === 'ru' ? 'Сумма позиции' : 'პროდუქტის ჯამი'}>{storefrontThemeScope(siteSettings?.visualDesign, activeTab)==='ultra-3d' && <span className="gs-cart-line-total-label" aria-hidden="true">{currentLang === 'en' ? 'Total:' : currentLang === 'ru' ? 'Итого:' : 'ჯამი:'}</span>}{formatPrice(calculateCartSubtotalGEL([item]))}</strong>
                         </div>
                         <div role="group" className="gs-cart-quantity-controls flex items-center gap-2 pt-1" aria-label={currentLang === 'en' ? `Quantity for ${item.name}` : currentLang === 'ru' ? `Количество: ${item.name}` : `რაოდენობა: ${item.name}`}>
                           <button type="button" onClick={() => changeCartQuantity(item, Number(item.quantity) - 1)} disabled={Number(item.quantity) <= 1} aria-label={currentLang === 'en' ? `Decrease quantity: ${item.name}` : currentLang === 'ru' ? `Уменьшить количество: ${item.name}` : `რაოდენობის შემცირება: ${item.name}`} className="w-8 h-8 rounded-lg border border-slate-700 text-white disabled:opacity-40 disabled:cursor-not-allowed">−</button>

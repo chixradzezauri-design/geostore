@@ -191,6 +191,8 @@ async function review(browser,engine,width){
    if(width<=640){assert.ok(Math.abs(g.media.top-g.details.top)<=3&&g.media.right<=g.details.left+1,'Cart media and details alignment '+prefix);assert.ok(g.remove.top>=g.details.bottom-1,'Cart remove overlaps details '+prefix);}
   }
   await writeFile(join(dir,prefix+'-cart-geometry.json'),JSON.stringify(cartGeometry,null,2));
+  for(const label of await root.locator('.gs-cart-line-total-label').all())assert.ok(await label.isVisible(),'Cart line total label '+prefix);
+  assert.equal(await root.locator('.gs-cart-line-total-label').count(),await root.locator('.gs-cart-item').count());
   await capture('cart',true);
   await root.locator('.gs-cart-checkout').click();await page.locator('.gs-checkout-dialog').waitFor({state:'visible'});
   assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');
