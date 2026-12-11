@@ -3721,3 +3721,55 @@
   .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-vendors-panel .admin-supplier-workspace .admin-video05-directory-controls > label:first-child {grid-column:auto;}
 }
 
+
+
+/* Banner PRO — isolated studio depth, responsive media and accessible controls. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] {container: banner-studio / inline-size; min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] > :is(.admin-banners-entry-surface,.admin-banners-list-surface) {
+  border-radius:16px !important; padding:clamp(10px,2.5cqi,18px) !important;
+  background-image:linear-gradient(155deg,#fff,#f6f9f8) !important;
+  box-shadow:inset 0 1px 0 #fff,0 3px 5px #1522290c,0 12px 25px -16px #15222940 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-form {min-width:0;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-form input {box-sizing:border-box; min-inline-size:0; max-inline-size:100%; min-height:44px !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-form > div:last-child > button {min-height:44px !important; flex:1 1 120px; min-width:0; white-space:normal;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-list {grid-template-columns:minmax(0,1fr) !important; gap:12px !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-list > .admin-banner-card {
+  background:linear-gradient(150deg,#fff 30%,#f0f5f2) !important;
+  box-shadow:inset 0 1px 0 #fff,0 2px 3px #15222912,0 8px 18px -10px #15222948 !important;
+  border-radius:14px !important; min-width:0; padding:10px !important; gap:10px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card[data-banner-editing="true"] {border-color:#08765b !important; outline:2px solid #08765b; outline-offset:1px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card [data-banner-editing-label] {color:#075640 !important; background:#e4f3ec; padding:3px 7px; border-radius:6px; font-size:12px;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card > .admin-banner-media:first-child {
+  display:grid !important; grid-template-columns:minmax(0,1fr); align-items:start; gap:8px !important; min-width:0;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card [data-admin-pro-banner-image] {
+  display:block; width:100% !important; height:auto !important; aspect-ratio:16/9;
+  object-fit:contain !important; min-width:0; max-width:100%; border-radius:10px !important;
+  background:linear-gradient(145deg,#e6ece8,#f4f7f5) !important; box-shadow:inset 0 2px 5px #15222912 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card .admin-banner-media > div {min-width:0; overflow-wrap:anywhere;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card h4 {line-height:1.45; overflow-wrap:anywhere; word-break:normal;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card .admin-unified-banner-actions {
+  display:grid !important; grid-template-columns:44px 44px minmax(0,1fr) 44px !important; gap:6px !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card .admin-unified-banner-actions > button {grid-column:auto; min-inline-size:0; min-height:44px !important; border-radius:10px !important; box-shadow:inset 0 1px 0 #ffffff90,0 2px 3px #15222916 !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card .admin-unified-banner-actions > button:not(:disabled):active {transform:translateY(1px); box-shadow:inset 0 2px 4px #15222925 !important;}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] :is(button,input,h3[tabindex]):focus-visible {outline:2px solid #08765b !important; outline-offset:2px;}
+@container banner-studio (min-width: 560px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-list {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@container banner-studio (min-width: 1050px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-list {grid-template-columns:repeat(3,minmax(0,1fr)) !important;}
+}
+@container banner-card (max-width: 275px) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card .admin-unified-banner-actions {grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card {transition:transform 160ms ease,box-shadow 160ms ease;}
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card:hover {transform:translateY(-2px); box-shadow:inset 0 1px 0 #fff,0 10px 20px -10px #15222950 !important;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card,.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"][data-admin-appearance="studio"] .admin-banners[data-banner-studio-pro="true"] .admin-banner-card .admin-unified-banner-actions > button {transform:none !important; transition:none !important; animation:none !important;}
+}

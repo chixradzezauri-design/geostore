@@ -8562,7 +8562,7 @@ export default function AdminDashboardPro({
         )}
 
         {(visibleAdminTab === 'banners' || adminContentTab === 'banners') && (
-          <div className="admin-banners space-y-4">
+          <div className="admin-banners space-y-4" data-banner-studio-pro="true">
             <div className="admin-banners-entry-surface min-w-0 border space-y-4">
               <h3 ref={bannerEditorHeadingRef} tabIndex={-1} className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <Megaphone className="w-5 h-5 text-emerald-400" /> {editingBannerId !== null ? "ბანერის რედაქტირება" : adminVisualDesign.content.bannersCreateTitle}
@@ -8587,12 +8587,12 @@ export default function AdminDashboardPro({
               <div className="admin-banner-list grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {(bannersList || []).map((b, index) => (
                   <div key={b.id} data-banner-editing={editingBannerId === b.id ? "true" : undefined} className="admin-banner-card min-w-0 border flex flex-col items-stretch text-xs gap-3">
-                    <div className="flex items-center gap-3.5">
+                    <div className="admin-banner-media flex items-center gap-3.5">
                       <AdminThumbnail data-admin-pro-banner-image src={b.image} alt="" loading="lazy" decoding="async" className="w-16 h-12 object-cover rounded-2xl border border-emerald-500/20 shrink-0" />
                       <div className="min-w-0 flex-1">
                         <h4 className="font-black text-white text-sm break-words [overflow-wrap:anywhere]">{index + 1}. {b.title}</h4>
                         <p className="text-slate-400 text-[11px] mt-0.5 [overflow-wrap:anywhere]">{b.subtitle}</p>
-                        {editingBannerId === b.id && <span className="mt-1 inline-block font-semibold text-emerald-700">რედაქტირდება</span>}
+                        {editingBannerId === b.id && <span data-banner-editing-label="true" className="mt-1 inline-block font-semibold text-emerald-700">რედაქტირდება</span>}
                       </div>
                     </div>
                     <div className="admin-unified-banner-actions flex flex-wrap gap-2" role="group" aria-label={`ბანერის მართვა: ${b.title}`}>
