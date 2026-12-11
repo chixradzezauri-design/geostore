@@ -24,10 +24,11 @@ test('batch branch disables automatic preview deployment',()=>{
  assert.equal(config.git.deploymentEnabled['fix/storefront-video-audit-2026-12-08'],false);
 });
 
-test('first two main category photos retain eager priority regardless of section order',()=>{
+test('first two main category photos remain eager, while ULTRA high fetch priority respects section order',()=>{
  assert.ok(view.includes('priority={categoryIndex<2}'));
- assert.ok(view.includes("loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding=\"async\""));
+ assert.ok(view.includes("loading={priority?'eager':'lazy'} fetchPriority={highPriority?'high':'auto'} decoding=\"async\""));
  assert.ok(!view.includes('priority={categoryIndex<2 &&'));
+ assert.ok(view.includes("highPriority={categoryIndex<2&&(!ultraHero||(!visualEditorViewport&&sectionOrder[0]==='categories'&&!selectedProduct))}"));
 });
 
 test('long subcategory labels do not stretch neighbouring short tiles',()=>{
