@@ -11,3 +11,16 @@ test('later local or cross-tab changes never clear cart',()=>{assert.equal(check
 test('mismatched receipt or missing confirmation never clears',()=>{for(const r of [{...receipt,stock_deducted:false},{...receipt,items:[{...items[0],id:'q'}]},{...receipt,order_id:'ORD-'+'B'.repeat(32)}])assert.equal(planConfirmedLocalCartCleanup({...base,receipt:r}).status,'review');});
 
 test('normal checkout accepts the existing sanitized persistence shape only',()=>{const normalized=sanitizeCartSnapshot(cart);assert.notDeepEqual(normalized,cart);assert.equal(planConfirmedLocalCartCleanup({...base,persisted:normalized}).status,'clear');assert.equal(planConfirmedLocalCartCleanup({...base,persisted:cart}).status,'review');assert.equal(planConfirmedLocalCartCleanup({...base,persisted:[...normalized,{id:'q',name:'Q',quantity:1,priceGEL:10}]}).status,'review');});
+
+test('matching request and receipt cannot erase an omitted cart line or wrong variant',()=>{
+ const two=[...cart,{id:'q',name:'Q',quantity:1,priceGEL:10}];
+ assert.equal(planConfirmedLocalCartCleanup({...base,submitted:captureCheckoutCart(two),current:two,persisted:sanitizeCartSnapshot(two)}).status,'review');
+ const sized=[{...cart[0],selectedSize:'M',selectedColor:'black',customVariantId:'v1',giftWrap:true,giftMessage:'Hello',vipWarranty:true}];
+ const requested=[{id:'p',quantity:1,price:40,selected_size:'M',selected_color:'black',custom_variant_id:'v1',gift_wrap:true,gift_message:'Hello',vip_warranty:true}];
+ const valid={...base,submitted:captureCheckoutCart(sized),current:sized,persisted:sanitizeCartSnapshot(sized),requestedItems:requested,receipt:{...receipt,items:requested,subtotal_gel:40,total_gel:45}};
+ assert.equal(planConfirmedLocalCartCleanup(valid).status,'clear');
+ for(const changed of [{selected_size:'L'},{selected_color:'white'},{custom_variant_id:'v2'},{gift_message:'Other'},{vip_warranty:false}]){
+  const mismatched=[{...requested[0],...changed}];
+  assert.equal(planConfirmedLocalCartCleanup({...valid,requestedItems:mismatched,receipt:{...valid.receipt,items:mismatched}}).status,'review');
+ }
+});

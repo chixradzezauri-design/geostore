@@ -37,9 +37,14 @@ function categoryPhotoDeliveryUrl(source, width=640) {
 }
 // Keep the category usable when an image is slow, missing or cannot decode.
 function CategoryCardPhoto({src,fallback='',priority=false,highPriority=priority,width=640,className='gs-category-photo'}) {
+  const candidates=[...new Set([categoryPhotoDeliveryUrl(src,width),src,fallback].filter(Boolean))];
+  // Reset the fallback chain when a viewport/mode change produces a new URL.
+  // An old decode failure must not hide a new valid thumbnail.
+  return <CategoryPhotoAttempt key={JSON.stringify(candidates)} candidates={candidates} priority={priority} highPriority={highPriority} className={className}/>;
+}
+function CategoryPhotoAttempt({candidates,priority,highPriority,className}) {
   const [failed,setFailed]=useState(0);
   const [ready,setReady]=useState(false);
-  const candidates=[...new Set([categoryPhotoDeliveryUrl(src,width),src,fallback].filter(Boolean))];
   const active=candidates[failed];
   if(!active)return null;
   return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={highPriority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{visibility:ready?undefined:'hidden'}}/>;
