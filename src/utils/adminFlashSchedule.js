@@ -1,11 +1,12 @@
 import {previewFlashSaleWindow} from './adminFlashSalePlanning.js';
-import {previewFlashPrices,selectedFlashRows} from './adminFlashPricePreview.js';
+import {previewFlashPrices,selectedFlashRows,isMalformedFlashSelection} from './adminFlashPricePreview.js';
 const validSelection=ids=>Array.isArray(ids)&&ids.length>=1&&ids.length<=500&&ids.every(id=>typeof id==='string'&&id.trim()&&id.length<=200)&&new Set(ids).size===ids.length;
 export function buildFlashScheduleRequest(form,plannedStart,now=Date.now(),products){
  const percent=Number(form?.discountPercent),category=String(form?.category??'').trim(),duration=Number(form?.durationHours);
  const window=previewFlashSaleWindow(duration,plannedStart,now);
  if(!plannedStart||!window||window.startsAt<now+60000||window.startsAt>now+180*86400000||
  !/^\d+(?:\.\d{1,2})?$/.test(String(form?.discountPercent??'').trim())||!Number.isFinite(percent)||percent<=0||percent>=100||!category||category.length>200)return null;
+ if(isMalformedFlashSelection(form?.selectedIds))return null;
  const selected=Array.isArray(form?.selectedIds);
  if(selected&&(!validSelection(form.selectedIds)||!selectedFlashRows(previewFlashPrices(products,form,true),form.selectedIds)))return null;
  return {p_category:category,p_discount_percent:percent,p_duration_hours:duration,p_starts_at:new Date(window.startsAt).toISOString(),...(selected?{p_product_ids:[...form.selectedIds]}:{})};
@@ -63,4 +64,31 @@ export function buildFlashScheduleDraftRequest(draft,now,products){
  if(draft.mode==='copy')return {rpc:payload.p_product_ids?'admin_schedule_selected_flash_sale':'admin_schedule_flash_sale',payload};
  if(draft.mode!=='edit'||!draft.id||!Number.isInteger(draft.revision)||draft.revision<0)return null;
  return {rpc:'admin_edit_flash_sale_schedule',payload:{p_id:draft.id,p_revision:draft.revision,p_discount_percent:payload.p_discount_percent,p_duration_hours:payload.p_duration_hours,p_starts_at:payload.p_starts_at}};
+}
+
+// Mirrors the pending-schedule overlap rule for an advisory, never a server substitute.
+export function findFlashScheduleConflicts(rows,payload,excludeId=null){
+ if(!payload||!Array.isArray(rows))return [];
+ const start=Date.parse(payload.p_starts_at),end=start+Number(payload.p_duration_hours)*3600000;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return [];
+ const ids=payload.p_product_ids;
+ const chosen=Array.isArray(ids)?new Set(ids):null;
+ return rows.filter(row=>row.id!==excludeId&&row.status==='pending'&&Date.parse(row.starts_at)<end&&Date.parse(row.ends_at)>start&&
+  (chosen&&Array.isArray(row.product_ids)?row.product_ids.some(id=>chosen.has(id)):
+   row.category===payload.p_category||row.category==='ყველა'||payload.p_category==='ყველა'));
+}
+
+// A successful HTTP response is not sufficient: the persisted scope, terms and
+// time window must agree with the request. Compare timestamps by instant.
+export function confirmFlashScheduleResult(row,payload,{editId=null,revision=null,previousId=null}={}){
+ try{validateFlashScheduleRows([row]);}catch{return false;}
+ if(!payload||row.status!=='pending'||row.category!==payload.p_category||
+    Number(row.discount_percent)!==Number(payload.p_discount_percent)||row.updated_count!==0)return false;
+ const start=Date.parse(payload.p_starts_at);
+ if(!Number.isFinite(start)||Date.parse(row.starts_at)!==start||
+    Date.parse(row.ends_at)!==start+Number(payload.p_duration_hours)*3600000)return false;
+ const ids=payload.p_product_ids;
+ if(ids!=null?(!validSelection(ids)||!Array.isArray(row.product_ids)||row.product_ids.length!==ids.length||!ids.every(id=>row.product_ids.includes(id))):row.product_ids!=null)return false;
+ if(editId!==null)return row.id===editId&&Number.isInteger(revision)&&row.revision===revision+1;
+ return previousId===null||row.id!==previousId;
 }

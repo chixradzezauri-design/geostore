@@ -37,3 +37,28 @@ export function selectedFlashRows(preview, ids){
  const rows=preview.rows.filter(row=>chosen.has(row.id));
  return rows.length===ids.length?rows:null;
 }
+
+// Only explicit IDs from the displayed eligible rows can be added. Never silently
+// truncate a batch at the server limit or discard selections hidden by a filter.
+export function mergeFlashVisibleSelection(preview, ids, visibleIds, remove=false){
+ const valid=id=>typeof id==='string'&&id.trim()&&id.length<=200;
+ if(!Array.isArray(ids)||ids.length>MAX_FLASH_SELECTION||ids.some(id=>!valid(id))||new Set(ids).size!==ids.length||
+    !Array.isArray(visibleIds)||!visibleIds.length||visibleIds.some(id=>!valid(id))||new Set(visibleIds).size!==visibleIds.length||!Array.isArray(preview?.rows))return null;
+ const eligible=new Set(preview.rows.map(row=>row.id));
+ if(visibleIds.some(id=>!eligible.has(id)))return null;
+ const visible=new Set(visibleIds);
+ const next=remove?ids.filter(id=>!visible.has(id)):[...new Set([...ids,...visibleIds])];
+ return next.length<=MAX_FLASH_SELECTION?next:null;
+}
+
+// Null/undefined are the only permitted category scope sentinels.
+export function isMalformedFlashSelection(ids){
+ return ids!=null&&!Array.isArray(ids);
+}
+export function summarizeFlashPreviewScope(preview,ids){
+ if(!preview||isMalformedFlashSelection(ids))return null;
+ const selected=Array.isArray(ids);
+ const rows=selected?(ids.length?selectedFlashRows(preview,ids):[]):preview.rows;
+ if(!rows)return null;
+ return {count:rows.length,raisesPrice:rows.filter(row=>row.raisesPrice).length,existing:rows.filter(row=>row.existing).length};
+}

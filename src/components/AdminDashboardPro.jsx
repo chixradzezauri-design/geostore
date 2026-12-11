@@ -65,7 +65,8 @@ import AdminEmeraldToolbar, { AdminEmeraldBrand, AdminEmeraldMobileNav } from '.
 import AdminEmeraldOverview from './AdminEmeraldOverview.jsx';
 import AdminFlashSchedule from './AdminFlashSchedule.jsx';
 import AdminFlashPricePreview from './AdminFlashPricePreview.jsx';
-import {previewFlashPrices,selectedFlashRows} from '../utils/adminFlashPricePreview.js';
+import {previewFlashPrices,selectedFlashRows,isMalformedFlashSelection} from '../utils/adminFlashPricePreview.js';
+import {getFlashMutationHeaders,parseFlashUpdatedCount} from '../utils/adminFlashMutationSafety.js';
 import { classifyAdminFlashSales, previewFlashSaleWindow, formatFlashSaleTime, FLASH_SALE_HOURS } from '../utils/adminFlashSalePlanning.js';
 import { compareBusinessPeriods, forecastBusinessSales, georgianBusinessDay } from '../utils/businessPeriodComparison.js';
 import { analyzeBusinessCustomers } from '../utils/businessCustomerAnalytics.js';
@@ -4465,7 +4466,7 @@ export default function AdminDashboardPro({
     e.preventDefault();
 
     const percent = Number(flashSaleForm.discountPercent);
-    const category = String(flashSaleForm.category || 'ყველა').trim();
+    const category = typeof flashSaleForm.category === 'string' ? flashSaleForm.category.trim() : '';
     const durationHours = Number(flashSaleForm.durationHours);
     const allowedDurations = FLASH_SALE_HOURS;
 
@@ -4479,7 +4480,7 @@ export default function AdminDashboardPro({
       return;
     }
 
-    if (!category) {
+    if (!category || category.length > 200) {
       alert('აირჩიეთ პროდუქტის კატეგორია.');
       return;
     }
@@ -4499,6 +4500,7 @@ export default function AdminDashboardPro({
     const immediateWindow = previewFlashSaleWindow(durationHours, '', Date.now());
     const overlap = classifyAdminFlashSales(products, Date.now()).activeProducts.filter(product => category === 'ყველა' || product.category === category).length;
     const pricePreview = previewFlashPrices(products, flashSaleForm);
+    if (isMalformedFlashSelection(flashSaleForm.selectedIds)) { alert('პროდუქტების არჩევანი არასწორია. თავიდან აირჩიეთ მოქმედების არეალი.'); return; }
     const selectedMode = Array.isArray(flashSaleForm.selectedIds);
     const selectedRows = selectedMode ? selectedFlashRows(pricePreview, flashSaleForm.selectedIds) : null;
     if (selectedMode && !selectedRows) { alert('მონიშნეთ მოქმედი პროდუქტები; ცარიელი არჩევანი არ გაააქტიურებს კატეგორიას.'); return; }
@@ -4508,10 +4510,14 @@ export default function AdminDashboardPro({
     flashSaleMutationRef.current = sessionVersion;
     setIsApplyingFlashSale(true);
 
+    let requestSent = false;
     try {
+      const headers = await getFlashMutationHeaders({loadSession:()=>supabase.auth.getSession(),apiKey:SUPABASE_ANON_KEY,expectedUserId:adminUserId});
+      if (!isCurrentAdminSession(sessionVersion)) return;
+      requestSent = true;
       const response = await fetch(SUPABASE_URL + (selectedMode ? '/rest/v1/rpc/admin_apply_selected_flash_sale' : '/rest/v1/rpc/admin_apply_flash_sale'), {
         method: 'POST',
-        headers: await getSupabaseHeaders(),
+        headers,
         body: JSON.stringify({
           p_discount_percent: percent,
           p_category: category,
@@ -4528,8 +4534,8 @@ export default function AdminDashboardPro({
 
       const rawCount = await response.json();
       if (!isCurrentAdminSession(sessionVersion)) return;
-      const updatedCount = rawCount === null || rawCount === '' || typeof rawCount === 'boolean' ? NaN : Number(rawCount);
-      if (!Number.isInteger(updatedCount) || updatedCount < 0 || (selectedMode && updatedCount > selectedRows.length)) {
+      const updatedCount = parseFlashUpdatedCount(rawCount,selectedMode?selectedRows.length:null);
+      if (updatedCount === null) {
         throw new Error('სერვერისგან მიღებულია არასწორი განახლების პასუხი.');
       }
 
@@ -4545,7 +4551,7 @@ export default function AdminDashboardPro({
         const refreshResponse = await fetch(
           SUPABASE_URL + '/rest/v1/products?select=id,price_gel,old_price_gel,flash_sale_started_at,flash_sale_ends_at,flash_sale_percent,stock&' +
           (category === 'ყველა' ? 'order=id.asc' : 'category=eq.' + encodeURIComponent(category) + '&order=id.asc'),
-          { headers: await getSupabaseHeaders() }
+          { headers }
         );
         if (refreshResponse.ok) {
           const rows = await refreshResponse.json();
@@ -4582,7 +4588,7 @@ export default function AdminDashboardPro({
       setFlashSaleForm({ discountPercent: '', category: 'ყველა', durationHours: '12' });
     } catch (error) {
       console.error('Flash sale update failed:', error);
-      if (isCurrentAdminSession(sessionVersion)) alert('ფასდაკლების შენახვა ვერ მოხერხდა: ' + (error?.message || 'ქსელის შეცდომა'));
+      if (isCurrentAdminSession(sessionVersion)) alert(requestSent ? 'ფასდაკლების შედეგი ვერ დადასტურდა. განაახლეთ პროდუქტების სია და გადაამოწმეთ ფასები ხელახლა გააქტიურებამდე.' : 'ფასდაკლება არ გაგზავნილა: ' + (error?.message || 'სესია ვერ დადასტურდა'));
     } finally {
       if (flashSaleMutationRef.current === sessionVersion) flashSaleMutationRef.current = null;
       if (isCurrentAdminSession(sessionVersion)) setIsApplyingFlashSale(false);
@@ -8381,7 +8387,7 @@ export default function AdminDashboardPro({
                 <p className="text-[11px] leading-relaxed text-slate-400">თარიღის არჩევისას გამოიყენეთ ქვემოთ მოცემული დაგეგმვის ღილაკი. თარიღის გარეშე აქცია დაუყოვნებლივ დაიწყება დადასტურების შემდეგ.</p>
               </div>
               <AdminFlashPricePreview products={products} form={flashSaleForm} scheduled={Boolean(flashSalePlannedStart)} disabled={isApplyingFlashSale} onSelectionChange={ids=>setFlashSaleForm(previous=>({...previous,selectedIds:ids}))} />
-              <button type="submit" disabled={isApplyingFlashSale || Boolean(flashSalePlannedStart) || (Array.isArray(flashSaleForm.selectedIds)&&!selectedFlashRows(previewFlashPrices(products,flashSaleForm),flashSaleForm.selectedIds))} className="admin-flash-sale-submit bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
+              <button type="submit" disabled={isApplyingFlashSale || Boolean(flashSalePlannedStart) || isMalformedFlashSelection(flashSaleForm.selectedIds) || (Array.isArray(flashSaleForm.selectedIds)&&!selectedFlashRows(previewFlashPrices(products,flashSaleForm),flashSaleForm.selectedIds))} className="admin-flash-sale-submit bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition flex items-center gap-2 cursor-pointer">
                 <Zap className="w-4 h-4" /> {isApplyingFlashSale ? 'მუშავდება...' : (Array.isArray(flashSaleForm.selectedIds)?'მონიშნული პროდუქტების აქციის გააქტიურება':'ფასდაკლების მასობრივად გააქტიურება')}
               </button>
               <p className="admin-flash-sale-expiry-note text-xs leading-relaxed">
