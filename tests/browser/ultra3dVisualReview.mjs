@@ -79,6 +79,14 @@ async function review(browser,engine,width){
   assert.equal(await root.locator('[data-chroma-header="true"],[data-luxury-header="true"]').count(),0);
   assert.equal(await hero.getAttribute('data-ultra-generated'),'true');
   assert.match(await hero.locator('.gs-ultra-hero-art').getAttribute('src'),/hero-fashion|data:image\/avif/);
+  assert.equal(await root.locator('.geostore-storefront').getAttribute('data-gs-first-section'),'hero','ULTRA reference order '+prefix);
+  assert.equal(await hero.locator('.gs-ultra-hero-art').getAttribute('fetchpriority'),'high','Hero request priority '+prefix);
+  const categoryRequests=await root.locator('[data-ultra-categories] .gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map((card,index)=>{const image=card.querySelector('img.gs-category-photo');return image?{index,priority:image.getAttribute('fetchpriority'),loading:image.getAttribute('loading')}:null;}).filter(Boolean));
+  assert.ok(categoryRequests.length>0,'Category artwork is present '+prefix);
+  for(const image of categoryRequests){
+   assert.equal(image.priority,'auto','Hero-first category must not compete '+prefix);
+   assert.equal(image.loading,image.index<2?'eager':'lazy','Category loading policy '+prefix);
+  }
   assert.equal(await hero.getAttribute('data-gs-section-width'),null);
   assert.deepEqual(legacyRequests,[]);
   const layout=await root.evaluate(el=>{
