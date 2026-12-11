@@ -55,7 +55,7 @@ import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
 import '../adminBannerStudio.css';
-import { validateBannerEditorFields, bannerDirectory, moveBannerInDirectory, bannerDraftStatus, bannerEditMatches, validateBannerDestination } from '../utils/adminBannerEditor.js';
+import { validateBannerEditorFields, bannerDirectory, moveBannerInDirectory, bannerDraftStatus, bannerEditMatches, validateBannerDestination, removeBannerFromDirectory, bannerOrderMatches } from '../utils/adminBannerEditor.js';
 import '../adminProductsStudio.css';
 import '../adminCommandDisclosure.css';
 import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
@@ -2483,6 +2483,20 @@ export default function AdminDashboardPro({
     bannerApplyPendingRef.current = null;
     setBannerApplyPending(false);
     if (!hasSettingsPermission || !isCurrentAdminSession(pending.session)) return;
+    if (pending.operation === 'delete') {
+      if ((bannersList || []).some(b=>b.id===pending.id)) {
+        setBannerFeedback({type:'error',message:'ბანერის წაშლა ვერ დადასტურდა. შესაძლოა ჩანაწერი შეიცვალა; გადაამოწმეთ სია.'});
+        return;
+      }
+      if (editingBannerId === pending.id) {
+        setEditingBannerId(null);
+        bannerEditSnapshotRef.current = null;
+        setBannerForm({title:'',subtitle:'',image:'',link:''});
+      }
+      logActivity(`წაიშალა ბანერი (ID: ${pending.id})`);
+      setBannerFeedback({type:'success',message:'ბანერი წაიშალა ადგილობრივი მონახაზიდან. სერვერზე შესანახად გამოიყენეთ „მონახაზის შენახვა“.'});
+      return;
+    }
     const applied = (bannersList || []).find(b => b.id === pending.banner.id);
     if (!bannerEditMatches(JSON.stringify(pending.banner),applied)) {
       setBannerFeedback({type:'error',message:'ცვლილება ადგილობრივ მონახაზში ვერ დადასტურდა. ფორმა შენარჩუნებულია; გადაამოწმეთ სია.'});
@@ -5210,7 +5224,7 @@ export default function AdminDashboardPro({
 
   const beginBannerEdit = (banner) => {
     if (!hasSettingsPermission) return;
-    if (bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy) return;
+    if (bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || !isCurrentAdminSession(adminSessionVersion.current)) return;
     if (bannerHasUnappliedEdits && !window.confirm('მიმდინარე ფორმის შეუნახავი ცვლილებები გაუქმდება. გსურთ გაგრძელება?')) return;
     setBannerFeedback(null);
     setEditingBannerId(banner.id);
@@ -5224,7 +5238,7 @@ export default function AdminDashboardPro({
   };
 
   const duplicateBannerToForm = (banner) => {
-    if (!hasSettingsPermission || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || (bannersList || []).length >= 20) return;
+    if (!hasSettingsPermission || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || (bannersList || []).length >= 20 || !isCurrentAdminSession(adminSessionVersion.current)) return;
     if (bannerHasUnappliedEdits && !window.confirm('მიმდინარე ფორმის შეუნახავი ცვლილებები გაუქმდება. გსურთ გაგრძელება?')) return;
     setEditingBannerId(null);
     bannerEditSnapshotRef.current = null;
@@ -5235,21 +5249,23 @@ export default function AdminDashboardPro({
   };
 
   const moveBanner = (id, direction) => {
-    if (!hasSettingsPermission || typeof setBannersList !== 'function' || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || bannerDirectoryView.filtered || bannerHasUnappliedEdits) return;
-    setBannersList(previous => moveBannerInDirectory(previous,id,direction));
+    if (!hasSettingsPermission || typeof setBannersList !== 'function' || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || bannerDirectoryView.filtered || bannerHasUnappliedEdits || !isCurrentAdminSession(adminSessionVersion.current)) return;
+    const expectedOrder = (bannersList || []).map(b=>b.id);
+    setBannersList(previous => bannerOrderMatches(previous,expectedOrder) ? moveBannerInDirectory(previous,id,direction) : previous);
   };
 
   const handleDeleteBanner = (id) => {
-    if (!hasSettingsPermission || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || typeof setBannersList !== 'function') return;
+    const session = adminSessionVersion.current;
+    if (!hasSettingsPermission || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || typeof setBannersList !== 'function' || !isCurrentAdminSession(session)) return;
     const target = (bannersList || []).find(b=>b.id===id);
     if (!target) return;
     const expected = JSON.stringify(target);
     if (window.confirm('ნამდვილად გსურთ ამ ბანერის წაშლა?')) {
-      if (typeof setBannersList === 'function') {
-        setBannersList(prev => (prev || []).filter(b => b.id !== id || !bannerEditMatches(expected,b)));
-      }
-      if (editingBannerId === id) { setEditingBannerId(null); bannerEditSnapshotRef.current = null; setBannerForm({ title: '', subtitle: '', image: '', link: '' }); }
-      logActivity(`წაიშალა ბანერი (ID: ${id})`);
+      if (!isCurrentAdminSession(session)) return;
+      bannerApplyPendingRef.current = {operation:'delete',id,session};
+      setBannerApplyPending(true);
+      setBannerFeedback(null);
+      setBannersList(prev => removeBannerFromDirectory(prev,id,expected));
     }
   };
 

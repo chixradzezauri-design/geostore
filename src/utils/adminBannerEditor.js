@@ -61,3 +61,15 @@ export function bannerDraftStatus({photoBusy,formDirty,saving,publishing,conflic
  if(published)return {key:'published',title:'გამოქვეყნება დადასტურებულია',message:'ამ სესიაში სერვერმა დაადასტურა მიმდინარე საერთო ვერსიის გამოქვეყნება.'};
  return {key:'saved',title:'საერთო მონახაზი დადასტურებულია',message:'ადგილობრივი მონაცემები ემთხვევა ბოლო მიღებულ სერვერის მონახაზს. გამოქვეყნების სტატუსი ცალკე დასადასტურებელია.'};
 }
+
+export function bannerOrderMatches(rows,expected){
+ if(!Array.isArray(rows)||!Array.isArray(expected)||rows.length!==expected.length)return false;
+ return new Set(expected).size===expected.length && rows.every((row,i)=>row && typeof row.id==='string' && row.id===expected[i]);
+}
+
+export function removeBannerFromDirectory(rows,id,expected){
+ if(!Array.isArray(rows))return rows;
+ const matches=rows.filter(row=>row?.id===id);
+ if(matches.length!==1||!bannerEditMatches(expected,matches[0]))return rows;
+ return rows.filter(row=>row?.id!==id);
+}
