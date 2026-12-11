@@ -341,6 +341,32 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
                 return issues;
               },tab);
               assert.deepEqual(promoIssues,[],engine+' '+targetWidth+'px: promotion controls stay within their regions');
+              if(tab==='banners'){
+                const bannerIssues=await shell.evaluate(root=>{
+                  const scope=root.querySelector('[data-banner-studio-pro="true"]');
+                  if(!scope)return ['banner studio missing'];
+                  const issues=[];
+                  for(const selector of ['.admin-banner-publication-status','.admin-banner-form','.admin-banner-editor-preview','.admin-banner-upload','.admin-banner-directory-controls','.admin-banner-directory-metrics']){
+                    if(!scope.querySelector(selector))issues.push('missing '+selector);
+                  }
+                  for(const group of scope.querySelectorAll('.admin-banner-form,.admin-banner-upload,.admin-banner-editor-preview,.admin-banner-directory-controls,.admin-banner-directory-metrics,.admin-banner-card,.admin-unified-banner-actions')){
+                    const outer=group.getBoundingClientRect();
+                    if(!outer.width||!outer.height)continue;
+                    for(const el of group.querySelectorAll('button,input,select,:scope > label,:scope > img,:scope > div')){
+                      const rect=el.getBoundingClientRect();
+                      if(!rect.width||!rect.height)continue;
+                      if(rect.left<outer.left-2||rect.right>outer.right+2)issues.push('banner control outside '+group.className);
+                      if(el.matches('button,input,select')&&rect.height<43.5)issues.push('banner touch target too small');
+                    }
+                  }
+                  for(const el of scope.querySelectorAll('.admin-banner-directory-metrics span,.admin-banner-position,.admin-banner-publication-status p')){
+                    const rect=el.getBoundingClientRect();
+                    if(rect.width&&rect.height&&parseFloat(getComputedStyle(el).fontSize)<12)issues.push('banner caption too small');
+                  }
+                  return issues;
+                });
+                assert.deepEqual(bannerIssues,[],engine+' '+targetWidth+'px: banner studio geometry and touch targets');
+              }
               if(tab==='discounts'){
                 const captionIssues=await shell.evaluate(root=>{
                   const issues=[];
@@ -1208,6 +1234,32 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await previewStatus.getAttribute('data-admin-pro-ticket-status'),beforeStatus,'Preview cannot change ticket status');
           assert.deepEqual(writes,[],'Preview actions cannot call a mutation endpoint');
           await previewModule.selectOption(initialModule);
+        }
+        if(tab==='banners'){
+          const studio=shell.locator('[data-banner-studio-pro="true"]');
+          const title=studio.getByRole('textbox',{name:'ბანერის სათაური',exact:true});
+          const photo=studio.getByLabel('ბანერის ფოტოს არჩევა',{exact:true});
+          const headerActions=shell.locator('.admin-pro-header-actions > button');
+          await title.fill('იზოლირებული ტესტური ბანერი');
+          for(const action of await headerActions.all())assert.ok(await action.isDisabled(),'Unapplied banner form blocks shared header actions');
+          await photo.setInputFiles({name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('not a photo')});
+          await studio.locator('[data-banner-feedback="error"]').waitFor({state:'visible'});
+          assert.equal(await title.inputValue(),'იზოლირებული ტესტური ბანერი','Invalid file preserves entered title');
+          const image=Buffer.from(await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=1;canvas.height=1;return canvas.toDataURL('image/png').split(',')[1];}),'base64');
+          await photo.setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:image});
+          await studio.getByRole('button',{name:'ფოტოს წინასწარი ნახვა',exact:true}).waitFor({state:'visible'});
+          await studio.getByRole('button',{name:'ფოტოს წინასწარი ნახვა',exact:true}).click();
+          await studio.locator('.admin-banner-editor-preview img').waitFor({state:'visible'});
+          await studio.locator('.admin-banner-editor-preview').getByText('ფოტოს ზომა: 1 × 1 px',{exact:true}).waitFor({state:'visible'});
+          await studio.getByRole('button',{name:'გაუქმება',exact:true}).click();
+          assert.equal(await title.inputValue(),'','Cancel clears only the unapplied form');
+          const query=studio.getByRole('searchbox');
+          await query.fill('fixture-no-match-banner-7c1');
+          assert.equal(await studio.locator('.admin-banner-card').count(),0,'Unmatched search hides all banner cards');
+          await studio.getByRole('button',{name:'გასუფთავება',exact:true}).click();
+          assert.equal(await query.inputValue(),'');
+          assert.deepEqual(writes,[],'Banner preview and search never call mutation endpoints');
+          console.log('PASS isolated banner file validation, preview, cancellation and search at '+width+'px');
         }
         if(tab==='products'){
           const productSearch=shell.getByRole('searchbox',{name:'პროდუქტის ძებნა'});
