@@ -21,6 +21,13 @@ DO $$ BEGIN
   BEGIN PERFORM public.admin_schedule_flash_sale('bags',20,1,now()+interval '2 hours'); RAISE EXCEPTION 'non-owner allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 SELECT set_config('request.jwt.claim.sub','1060de3d-d28a-45f8-9a64-5e0368cffc4b',false);
+-- User-editable metadata cannot grant administrator rights, even for the owner identity.
+SELECT set_config('request.jwt.claims','{"app_metadata":{"role":"customer"},"user_metadata":{"role":"admin"}}',false);
+DO $$ BEGIN
+ BEGIN PERFORM public.admin_schedule_flash_sale('bags',20,1,now()+interval '2 hours'); RAISE EXCEPTION 'user metadata allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN PERFORM public.admin_list_flash_sale_schedule(); RAISE EXCEPTION 'user metadata list allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+SELECT set_config('request.jwt.claims','{"app_metadata":{"role":"admin"}}',false);
 SELECT public.admin_schedule_flash_sale('bags',20,1,now()+interval '2 hours');
 DO $$ BEGIN
  IF jsonb_array_length(public.admin_list_flash_sale_schedule())<>1 THEN RAISE EXCEPTION 'list failed'; END IF;

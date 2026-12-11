@@ -1458,6 +1458,22 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await editor.getByRole('button',{name:'Desktop',exact:true}).click();
           await editor.getByRole('button',{name:'პარამეტრებზე გადასვლა',exact:true}).click();
           assert.equal(await name.inputValue(),'შავი პარასკევი','Preview resizing does not edit the campaign draft');
+          // Exercise each new opt-in depth control against the actual campaign DOM.
+          for(const [kind,attribute] of [['timer','data-flash-timer-style'],['flashCardStyle','data-flash-card-style'],['flashDiscountStyle','data-flash-discount-style'],['flashButtonStyle','data-flash-button-style']]){
+            const selector='[data-sample-kind="'+kind+'"][data-sample-variant="depth"]';
+            const choice=controls.locator('button:has('+selector+')');
+            assert.equal(await choice.count(),1,'Each depth style has exactly one selectable button');
+            const target=preview.locator('['+attribute+']');
+            const previous=await target.getAttribute(attribute);
+            if(previous!=='depth')await choice.click();
+            assert.equal(await target.getAttribute(attribute),'depth','Depth style applied to actual preview');
+            assert.equal(await choice.getAttribute('aria-pressed'),'true');
+            if(previous!=='depth'){
+              await editor.getByRole('button',{name:'გაუქმება',exact:true}).click();
+              assert.equal(await target.getAttribute(attribute),previous,'Undo restores only the previous visual choice');
+            }
+          }
+          assert.deepEqual(writes,[],'Depth controls and Undo are local draft changes');
           assert.equal(await editor.locator('input[type="file"][accept="image/jpeg,image/png,image/webp"]').isVisible(),true);
           await workspace.getByRole('button',{name:'ფასები და განრიგი',exact:true}).click();
           assert.equal(await pricing.isVisible(),true);
