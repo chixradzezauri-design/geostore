@@ -98,7 +98,7 @@ function AdminThumbnail({ src, ...props }) {
 // Banner preview never mutates the draft and only requests an image after explicit action.
 function BannerEditorPreview({image,title,subtitle}) {
   const [phase,setPhase] = useState('idle');
-  const valid = validateBannerEditorFields({title:'preview',subtitle:'',image});
+  const valid = useMemo(() => validateBannerEditorFields({title:'preview',subtitle:'',image}),[image]);
   const canLoad = valid.ok && image && (image.startsWith('data:') || new URL(image).protocol === 'https:');
   const [dimensions,setDimensions] = useState(null);
   return <section className="admin-banner-editor-preview" aria-label="ბანერის წინასწარი ნახვა">
@@ -2453,6 +2453,9 @@ export default function AdminDashboardPro({
   const [bannerFeedback, setBannerFeedback] = useState(null);
   const [bannerSearch, setBannerSearch] = useState('');
   const [bannerFilter, setBannerFilter] = useState('all');
+  const bannerDirectoryView = useMemo(() => bannerDirectory(bannersList,bannerSearch,bannerFilter),[bannersList,bannerSearch,bannerFilter]);
+  const bannerApplyPendingRef = useRef(null);
+  const [bannerApplyPending,setBannerApplyPending] = useState(false);
   const [bannerPhotoBusy, setBannerPhotoBusy] = useState(false);
   const bannerPhotoRequest = useRef(0);
   const bannerPhotoLock = useRef(false);
@@ -2467,11 +2470,30 @@ export default function AdminDashboardPro({
       setBannerForm({title:'',subtitle:'',image:'',link:''});
       setEditingBannerId(null);
       bannerEditSnapshotRef.current = null;
+      bannerApplyPendingRef.current = null;
+      setBannerApplyPending(false);
       setBannerFeedback(null);
       setBannerSearch('');
       setBannerFilter('all');
     }
   }, [hasSettingsPermission, adminLoggedIn]);
+  useEffect(() => {
+    const pending = bannerApplyPendingRef.current;
+    if (!pending || !bannerApplyPending) return;
+    bannerApplyPendingRef.current = null;
+    setBannerApplyPending(false);
+    if (!hasSettingsPermission || !isCurrentAdminSession(pending.session)) return;
+    const applied = (bannersList || []).find(b => b.id === pending.banner.id);
+    if (!bannerEditMatches(JSON.stringify(pending.banner),applied)) {
+      setBannerFeedback({type:'error',message:'ცვლილება ადგილობრივ მონახაზში ვერ დადასტურდა. ფორმა შენარჩუნებულია; გადაამოწმეთ სია.'});
+      return;
+    }
+    setEditingBannerId(null);
+    bannerEditSnapshotRef.current = null;
+    setBannerForm({title:'',subtitle:'',image:'',link:''});
+    logActivity(`${pending.editing ? 'განახლდა' : 'დაემატა'} ბანერის მონახაზი: ${pending.banner.title}`);
+    setBannerFeedback({type:'success',message:'ცვლილება დადასტურდა ადგილობრივ მონახაზში. სერვერზე შესანახად გამოიყენეთ „მონახაზის შენახვა“, საიტზე გამოსაჩენად — „ცვლილებების გამოქვეყნება“.'});
+  }, [bannerApplyPending,bannersList,hasSettingsPermission]);
   const [broadcastForm, setBroadcastForm] = useState({ title: '', message: '' });
   const [flashSaleForm, setFlashSaleForm] = useState({ discountPercent: '', category: 'ყველა', durationHours: '12' });
   const [flashSalePlannedStart, setFlashSalePlannedStart] = useState('');
@@ -5128,7 +5150,7 @@ export default function AdminDashboardPro({
     const file = input.files?.[0];
     input.value = '';
     const session = adminSessionVersion.current;
-    if (!file || bannerPhotoLock.current || !hasSettingsPermission || storefrontDraftBusy || storefrontPublishBusy || !isCurrentAdminSession(session)) return;
+    if (!file || bannerApplyPendingRef.current || bannerPhotoLock.current || !hasSettingsPermission || storefrontDraftBusy || storefrontPublishBusy || !isCurrentAdminSession(session)) return;
     const request = ++bannerPhotoRequest.current;
     const current = () => request === bannerPhotoRequest.current && isCurrentAdminSession(session);
     bannerPhotoLock.current = true;
@@ -5153,7 +5175,7 @@ export default function AdminDashboardPro({
 
   const handleAddBanner = (e) => {
     e.preventDefault();
-    if (!hasSettingsPermission || typeof setBannersList !== 'function' || storefrontDraftBusy || storefrontPublishBusy || bannerPhotoLock.current) return;
+    if (!hasSettingsPermission || typeof setBannersList !== 'function' || storefrontDraftBusy || storefrontPublishBusy || bannerPhotoLock.current || bannerApplyPendingRef.current || !isCurrentAdminSession(adminSessionVersion.current)) return;
     const validated = validateBannerEditorFields(bannerForm);
     if (!validated.ok) {
       setBannerFeedback({ type: 'error', message: validated.message });
@@ -5179,20 +5201,16 @@ export default function AdminDashboardPro({
       image: image || 'https://images.unsplash.com/photo-1607083206869-4c7672e72a8a?auto=format&fit=crop&q=80&w=1200',
       link: destination.link
     };
-    if (typeof setBannersList === 'function') {
-      const expectedBanner = bannerEditSnapshotRef.current;
-      setBannersList(prev => existingBanner ? (prev || []).map(b => b.id === bannerId && bannerEditMatches(expectedBanner,b) ? newB : b) : (prev || []).length < 20 && !(prev || []).some(b=>b.id===bannerId) ? [...(prev || []), newB] : prev);
-    }
-    setEditingBannerId(null);
-    bannerEditSnapshotRef.current = null;
-    setBannerForm({ title: '', subtitle: '', image: '', link: '' });
-    logActivity(`${existingBanner ? 'განახლდა' : 'დაემატა'} ბანერის მონახაზი: ${newB.title}`);
-    setBannerFeedback({type:'success',message:'ბანერი დაემატა მიმდინარე ადგილობრივ მონახაზს. სერვერზე შესანახად გამოიყენეთ „მონახაზის შენახვა“, საიტზე გამოსაჩენად — „ცვლილებების გამოქვეყნება“.'});
+    const expectedBanner = bannerEditSnapshotRef.current;
+    bannerApplyPendingRef.current = {banner:newB,editing:Boolean(existingBanner),session:adminSessionVersion.current};
+    setBannerApplyPending(true);
+    setBannerFeedback(null);
+    setBannersList(prev => existingBanner ? (prev || []).map(b => b.id === bannerId && bannerEditMatches(expectedBanner,b) ? newB : b) : (prev || []).length < 20 && !(prev || []).some(b=>b.id===bannerId) ? [...(prev || []), newB] : prev);
   };
 
   const beginBannerEdit = (banner) => {
     if (!hasSettingsPermission) return;
-    if (bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy) return;
+    if (bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy) return;
     if (bannerHasUnappliedEdits && !window.confirm('მიმდინარე ფორმის შეუნახავი ცვლილებები გაუქმდება. გსურთ გაგრძელება?')) return;
     setBannerFeedback(null);
     setEditingBannerId(banner.id);
@@ -5206,7 +5224,7 @@ export default function AdminDashboardPro({
   };
 
   const duplicateBannerToForm = (banner) => {
-    if (!hasSettingsPermission || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || (bannersList || []).length >= 20) return;
+    if (!hasSettingsPermission || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || (bannersList || []).length >= 20) return;
     if (bannerHasUnappliedEdits && !window.confirm('მიმდინარე ფორმის შეუნახავი ცვლილებები გაუქმდება. გსურთ გაგრძელება?')) return;
     setEditingBannerId(null);
     bannerEditSnapshotRef.current = null;
@@ -5222,10 +5240,13 @@ export default function AdminDashboardPro({
   };
 
   const handleDeleteBanner = (id) => {
-    if (!hasSettingsPermission || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy) return;
+    if (!hasSettingsPermission || bannerApplyPendingRef.current || bannerPhotoLock.current || storefrontDraftBusy || storefrontPublishBusy || typeof setBannersList !== 'function') return;
+    const target = (bannersList || []).find(b=>b.id===id);
+    if (!target) return;
+    const expected = JSON.stringify(target);
     if (window.confirm('ნამდვილად გსურთ ამ ბანერის წაშლა?')) {
       if (typeof setBannersList === 'function') {
-        setBannersList(prev => (prev || []).filter(b => b.id !== id));
+        setBannersList(prev => (prev || []).filter(b => b.id !== id || !bannerEditMatches(expected,b)));
       }
       if (editingBannerId === id) { setEditingBannerId(null); bannerEditSnapshotRef.current = null; setBannerForm({ title: '', subtitle: '', image: '', link: '' }); }
       logActivity(`წაიშალა ბანერი (ID: ${id})`);
@@ -6119,8 +6140,7 @@ export default function AdminDashboardPro({
   const currentAdminNavigationGroup = adminNavigationGroups.find(group => group.items.some(tab => tab.id === visibleAdminTab));
   const categoryWorkspaceActive = visibleAdminTab === 'categories' || adminContentTab === 'categories';
   const categoryHasUnappliedEdits = categoryWorkspaceActive && (Boolean(editingCatId) || Boolean(newCatName.trim()) || Boolean(newCatImage) || categoryPhotoPending.create || categoryPhotoPending.edit);
-  const bannerHasUnappliedEdits = bannerPhotoBusy || editingBannerId !== null || Boolean(bannerForm.title.trim() || bannerForm.subtitle.trim() || bannerForm.image.trim() || bannerForm.link.trim());
-  const bannerDirectoryView = bannerDirectory(bannersList,bannerSearch,bannerFilter);
+  const bannerHasUnappliedEdits = bannerApplyPending || bannerPhotoBusy || editingBannerId !== null || Boolean(bannerForm.title.trim() || bannerForm.subtitle.trim() || bannerForm.image.trim() || bannerForm.link.trim());
   const bannerPublicationStatus = bannerDraftStatus({photoBusy:bannerPhotoBusy,formDirty:bannerHasUnappliedEdits,saving:storefrontDraftBusy,publishing:storefrontPublishBusy,conflict:storefrontDraftConflict,revision:storefrontDraftRevision,matches:storefrontDraftMatchesServer,published:storefrontPublishConfirmed});
   const bannerReorderLocked = !hasSettingsPermission || bannerDirectoryView.filtered || bannerHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy;
   const showStorefrontActions = hasSettingsPermission && (categoryWorkspaceActive || ['banners', 'settings', 'visual_editor', 'discounts'].includes(visibleAdminTab));
@@ -8653,24 +8673,25 @@ export default function AdminDashboardPro({
               </h3>
               <form onSubmit={handleAddBanner} onChange={e => {if(e.target.type !== "file")setBannerFeedback(null);}} className="admin-banner-form space-y-4 text-xs">
                 <div className="admin-banner-fields grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <label className="admin-unified-promo-field"><span>სათაური *</span><input type="text" aria-label="ბანერის სათაური" placeholder="სათაური" required maxLength={120} disabled={storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.title} onChange={e => setBannerForm({...bannerForm, title: e.target.value})} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
-                  <label className="admin-unified-promo-field"><span>აღწერა</span><input type="text" aria-label="ბანერის აღწერა" placeholder="ქვესათაური / აღწერა" maxLength={240} disabled={storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.subtitle} onChange={e => setBannerForm({...bannerForm, subtitle: e.target.value})} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
+                  <label className="admin-unified-promo-field"><span>სათაური *</span><input type="text" aria-label="ბანერის სათაური" placeholder="სათაური" required maxLength={120} disabled={bannerApplyPending || storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.title} onChange={e => setBannerForm(previous=>({...previous, title: e.target.value}))} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
+                  <label className="admin-unified-promo-field"><span>აღწერა</span><input type="text" aria-label="ბანერის აღწერა" placeholder="ქვესათაური / აღწერა" maxLength={240} disabled={bannerApplyPending || storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.subtitle} onChange={e => setBannerForm(previous=>({...previous, subtitle: e.target.value}))} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
                 </div>
-                <label className="admin-unified-promo-field admin-banner-photo-url"><span>ფოტოს ბმული</span><input type="text" aria-label="ბანერის ფოტოს ბმული" placeholder="ბანერის ფოტოს URL (HTTP/HTTPS)" maxLength={2048} disabled={bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.image.startsWith('data:') ? '' : bannerForm.image} onChange={e => setBannerForm({...bannerForm, image: e.target.value})} className="w-full bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
-                <label className="admin-unified-promo-field admin-banner-destination"><span>გადასასვლელი ბმული (არასავალდებულო)</span><input type="text" aria-label="ბანერის გადასასვლელი ბმული" maxLength={2048} disabled={storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.link} onChange={e=>setBannerForm(previous=>({...previous,link:e.target.value}))} placeholder="https://..." /></label>
+                <label className="admin-unified-promo-field admin-banner-photo-url"><span>ფოტოს ბმული</span><input type="text" aria-label="ბანერის ფოტოს ბმული" placeholder="ბანერის ფოტოს URL (HTTP/HTTPS)" maxLength={2048} disabled={bannerApplyPending || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.image.startsWith('data:') ? '' : bannerForm.image} onChange={e => setBannerForm(previous=>({...previous, image: e.target.value}))} className="w-full bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
+                <label className="admin-unified-promo-field admin-banner-destination"><span>გადასასვლელი ბმული (არასავალდებულო)</span><input type="text" aria-label="ბანერის გადასასვლელი ბმული" maxLength={2048} disabled={bannerApplyPending || storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.link} onChange={e=>setBannerForm(previous=>({...previous,link:e.target.value}))} placeholder="https://..." /></label>
                 <div className="admin-banner-upload">
-                  <label className="admin-unified-promo-field"><span>ფოტო მოწყობილობიდან · მაქს. 5 MB</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={!hasSettingsPermission || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} onChange={handleBannerPhoto} aria-label="ბანერის ფოტოს არჩევა" /></label>
+                  <label className="admin-unified-promo-field"><span>ფოტო მოწყობილობიდან · მაქს. 5 MB</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" disabled={bannerApplyPending || !hasSettingsPermission || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} onChange={handleBannerPhoto} aria-label="ბანერის ფოტოს არჩევა" /></label>
                   {bannerPhotoBusy && <p role="status">ფოტო მუშავდება…</p>}
                   {bannerForm.image.startsWith('data:') && <p>არჩეულია ადგილობრივი ფოტო; სერვერზე ჯერ არ ატვირთულა.</p>}
-                  {bannerForm.image && <button type="button" disabled={bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} className="admin-workspace-secondary-action" onClick={()=>{setBannerForm(previous=>({...previous,image:''}));setBannerFeedback(null);}}>ფოტოს მოცილება ფორმიდან</button>}
+                  {bannerForm.image && <button type="button" disabled={bannerApplyPending || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} className="admin-workspace-secondary-action" onClick={()=>{setBannerForm(previous=>({...previous,image:''}));setBannerFeedback(null);}}>ფოტოს მოცილება ფორმიდან</button>}
                 </div>
                 <div className="admin-banner-field-counts" aria-label="სიმბოლოების რაოდენობა"><span>სათაური: {bannerForm.title.length}/120</span><span>აღწერა: {bannerForm.subtitle.length}/240</span></div>
                 <BannerEditorPreview key={bannerForm.image.trim()} image={bannerForm.image.trim()} title={bannerForm.title} subtitle={bannerForm.subtitle} />
+                {bannerApplyPending && <p role="status">ცვლილება მოწმდება ადგილობრივ მონახაზში…</p>}
                 <p className="admin-unified-promo-note text-xs text-slate-300">მაქსიმუმ 20 ბანერი. ფოტო: ფაილი ან HTTP/HTTPS ბმული. ჯერ დაამატეთ ფორმის ცვლილებები მონახაზში, შემდეგ შეინახეთ ან გამოაქვეყნეთ.</p>
                 {bannerFeedback && <p data-banner-feedback={bannerFeedback.type} role={bannerFeedback.type === 'error' ? 'alert' : 'status'}>{bannerFeedback.message}</p>}
                 <div className="admin-banner-form-actions flex flex-wrap gap-2">
-                {bannerHasUnappliedEdits && <button type="button" disabled={storefrontDraftBusy || storefrontPublishBusy} onClick={() => { cancelBannerPhoto(); setEditingBannerId(null); bannerEditSnapshotRef.current = null; setBannerForm({ title: '', subtitle: '', image: '', link: '' }); setBannerFeedback(null); }} className="rounded-xl bg-slate-800 px-4 text-xs text-slate-200">გაუქმება</button>}
-                <button type="submit" disabled={!hasSettingsPermission || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer">{editingBannerId !== null ? "მონახაზის განახლება" : adminVisualDesign.content.bannersSubmitLabel}</button>
+                {bannerHasUnappliedEdits && <button type="button" disabled={bannerApplyPending || storefrontDraftBusy || storefrontPublishBusy} onClick={() => { cancelBannerPhoto(); setEditingBannerId(null); bannerEditSnapshotRef.current = null; setBannerForm({ title: '', subtitle: '', image: '', link: '' }); setBannerFeedback(null); }} className="rounded-xl bg-slate-800 px-4 text-xs text-slate-200">გაუქმება</button>}
+                <button type="submit" disabled={bannerApplyPending || !hasSettingsPermission || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer">{editingBannerId !== null ? "მონახაზის განახლება" : adminVisualDesign.content.bannersSubmitLabel}</button>
                 </div>
               </form>
             </div>
@@ -8703,12 +8724,12 @@ export default function AdminDashboardPro({
                       </div>
                     </div>
                     <div className="admin-unified-banner-actions flex flex-wrap gap-2" role="group" aria-label={`ბანერის მართვა: ${b.title}`}>
-                      <button type="button" disabled={bannerReorderLocked || index === 0} aria-label={`ბანერის ზემოთ აწევა: ${b.title}`} onClick={() => moveBanner(b.id, -1)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 p-2 text-slate-200"><ChevronUp className="w-4 h-4" /></button>
-                      <button type="button" disabled={bannerReorderLocked || index === bannerDirectoryView.total - 1} aria-label={`ბანერის ქვემოთ ჩამოწევა: ${b.title}`} onClick={() => moveBanner(b.id, 1)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 p-2 text-slate-200"><ChevronDown className="w-4 h-4" /></button>
-                      <button type="button" disabled={bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} onClick={() => beginBannerEdit(b)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 px-3 text-slate-200">რედაქტირება</button>
-                    <button type="button" aria-label={`ბანერის წაშლა: ${b.title}`} disabled={bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} onClick={() => handleDeleteBanner(b.id)} className="admin-workspace-danger-action text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4" /></button>
+                      <button type="button" disabled={bannerApplyPending || bannerReorderLocked || index === 0} aria-label={`ბანერის ზემოთ აწევა: ${b.title}`} onClick={() => moveBanner(b.id, -1)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 p-2 text-slate-200"><ChevronUp className="w-4 h-4" /></button>
+                      <button type="button" disabled={bannerApplyPending || bannerReorderLocked || index === bannerDirectoryView.total - 1} aria-label={`ბანერის ქვემოთ ჩამოწევა: ${b.title}`} onClick={() => moveBanner(b.id, 1)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 p-2 text-slate-200"><ChevronDown className="w-4 h-4" /></button>
+                      <button type="button" disabled={bannerApplyPending || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} onClick={() => beginBannerEdit(b)} className="admin-workspace-secondary-action rounded-xl bg-slate-800 px-3 text-slate-200">რედაქტირება</button>
+                    <button type="button" aria-label={`ბანერის წაშლა: ${b.title}`} disabled={bannerApplyPending || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy} onClick={() => handleDeleteBanner(b.id)} className="admin-workspace-danger-action text-rose-400 hover:text-rose-300 p-2.5 bg-rose-500/10 rounded-2xl cursor-pointer transition"><Trash2 className="w-4 h-4" /></button>
                     </div>
-                    <button type="button" className="admin-workspace-secondary-action admin-banner-duplicate" aria-label={`ბანერის ასლის შექმნა: ${b.title}`} disabled={!hasSettingsPermission || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy || bannerDirectoryView.total >= 20} onClick={()=>duplicateBannerToForm(b)}>ასლის შექმნა</button>
+                    <button type="button" className="admin-workspace-secondary-action admin-banner-duplicate" aria-label={`ბანერის ასლის შექმნა: ${b.title}`} disabled={bannerApplyPending || !hasSettingsPermission || bannerPhotoBusy || storefrontDraftBusy || storefrontPublishBusy || bannerDirectoryView.total >= 20} onClick={()=>duplicateBannerToForm(b)}>ასლის შექმნა</button>
                   </div>
                 ))}
               </div>

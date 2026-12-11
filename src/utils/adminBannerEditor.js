@@ -6,7 +6,7 @@ export function validateBannerEditorFields(form = {}) {
   const image=String(form.image || '').trim();
   if(!title || title.length>120 || subtitle.length>240) return {ok:false,message:'ბანერის სათაური სავალდებულოა (მაქსიმუმ 120 სიმბოლო), აღწერა კი მაქსიმუმ 240 სიმბოლო.'};
   if(image.startsWith('data:')) {
-    if(!isValidImageDataUrl(image)) return {ok:false,message:'ფოტოს ფორმატი ან ზომა არასწორია (მაქს. 5 MB).'};
+    if(image.length > 64 + 4 * Math.ceil((5 * 1024 * 1024) / 3) || !isValidImageDataUrl(image)) return {ok:false,message:'ფოტოს ფორმატი ან ზომა არასწორია (მაქს. 5 MB).'};
     return {ok:true,title,subtitle,image};
   }
   if(image){
