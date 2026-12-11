@@ -168,6 +168,11 @@ async function review(browser,engine,width){
   const filters=root.locator('[data-ultra-filters]');await filters.scrollIntoViewIfNeeded();
   if(width<=640){const d=filters.locator('.gs-ultra-filter-disclosure');assert.equal(await d.evaluate(el=>el.open),false);await d.locator('summary').click();}
   const min=filters.locator('.gs-price-input').first(),max=filters.locator('.gs-price-input').last(),sort=filters.locator('.gs-sort-select');
+  const stockInput=filters.locator(':is(.gs-luxury-stock-filter,.gs-fast-stock-filter) input[type="checkbox"]');
+  if(await stockInput.count()){
+   const stockStyle=await stockInput.evaluate(el=>{const s=getComputedStyle(el);return {scheme:s.colorScheme,appearance:s.appearance,width:el.getBoundingClientRect().width};});
+   assert.ok(stockStyle.scheme.includes('dark')&&stockStyle.appearance!=='none'&&stockStyle.width>=19,'Native stock checkbox styling '+prefix+' '+JSON.stringify(stockStyle));
+  }
   await sort.selectOption('price-desc');await min.fill('120');await max.fill('20');
   await root.locator('#gs-price-range-error').waitFor({state:'visible'});assert.equal(await min.getAttribute('aria-invalid'),'true');await capture('filters');
   await filters.locator('.gs-filter-reset-all').click();assert.equal(await min.inputValue(),'');assert.equal(await max.inputValue(),'');assert.equal(await sort.inputValue(),'default');
