@@ -1272,6 +1272,8 @@ export default function StorefrontVisualEditor({
                 [data-gs-campaign-controls] [data-sample-variant="gold"] > span {background:linear-gradient(135deg,#f5e6bd,#bc9551); color:#382a16 !important;}
                 [data-gs-campaign-controls] [data-sample-variant="outline"] > span {border:1px solid #506b64; background:transparent;}
                 [data-gs-campaign-controls] [data-sample-variant="digital"] > span {font-family:monospace; background:#243a49; color:#fff !important; letter-spacing:.07em;}
+                [data-gs-campaign-controls] [data-sample-variant="depth"] > span {border:1px solid #78958c; border-radius:8px; background:#c6d8d4; color:#243a49 !important; box-shadow:inset 0 1px 0 #fff,0 2px 0 #78958c,0 4px 6px rgba(15,23,42,.16);}
+                [data-gs-campaign-controls] [data-sample-variant="depth"] .gs-flash-sample-product {background:#fff;}
               `}</style>
               <StudioFlashOverview design={design} viewport={previewMode} onJump={jumpToFlashGroup}/>
               {campaignOnly&&<button type="button" className="gs-flash-pro-preview-jump min-h-11 w-full rounded-lg border px-3 text-xs font-bold" onClick={event=>{

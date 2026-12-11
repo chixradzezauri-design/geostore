@@ -26,7 +26,8 @@ export const FLASH_TIMER_STYLES=Object.freeze([
  {id:'inherit',label:'არსებული',sample:'08 : 42 : 19'},
  {id:'outline',label:'თხელი ჩარჩო',sample:'08 : 42 : 19'},
  {id:'pills',label:'მომრგვალებული',sample:'08 : 42 : 19'},
- {id:'digital',label:'ციფრული',sample:'08 : 42 : 19'}
+ {id:'digital',label:'ციფრული',sample:'08 : 42 : 19'},
+ {id:'depth',label:'3D მოცულობითი',sample:'08 : 42 : 19'}
 ].map(Object.freeze));
 export function normalizeFlashTimerStyle(value){
  return FLASH_TIMER_STYLES.some(style=>style.id===value)?value:'inherit';
@@ -36,9 +37,9 @@ export function normalizeFlashTimerMotion(value){
 }
 
 export const FLASH_PRODUCT_APPEARANCE=Object.freeze([
- {key:'flashCardStyle',label:'პროდუქტის ბარათი',options:[['inherit','არსებული'],['editorial','ელეგანტური'],['soft','რბილი'],['minimal','მინიმალური']]},
- {key:'flashDiscountStyle',label:'ფასდაკლების ნიშანი',options:[['inherit','არსებული'],['pill','მომრგვალებული'],['ticket','ბილეთი'],['gold','ოქროსფერი']]},
- {key:'flashButtonStyle',label:'შესაძენი ღილაკი',options:[['inherit','არსებული'],['outline','ჩარჩო'],['rounded','მომრგვალებული'],['gold','ოქროსფერი']]}
+ {key:'flashCardStyle',label:'პროდუქტის ბარათი',options:[['inherit','არსებული'],['editorial','ელეგანტური'],['soft','რბილი'],['minimal','მინიმალური'],['depth','3D მოცულობითი']]},
+ {key:'flashDiscountStyle',label:'ფასდაკლების ნიშანი',options:[['inherit','არსებული'],['pill','მომრგვალებული'],['ticket','ბილეთი'],['gold','ოქროსფერი'],['depth','3D რელიეფური']]},
+ {key:'flashButtonStyle',label:'შესაძენი ღილაკი',options:[['inherit','არსებული'],['outline','ჩარჩო'],['rounded','მომრგვალებული'],['gold','ოქროსფერი'],['depth','3D ამობურცული']]}
 ].map(group=>Object.freeze({...group,options:Object.freeze(group.options.map(Object.freeze))})));
 export function normalizeFlashProductAppearance(key,value){
  const group=FLASH_PRODUCT_APPEARANCE.find(group=>group.key===key);
