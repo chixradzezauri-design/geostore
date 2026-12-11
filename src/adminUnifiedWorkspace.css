@@ -4119,3 +4119,33 @@
 @media(prefers-reduced-motion:reduce) {
  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-staff[data-admin-pro-staff] :is(.admin-staff-studio-kpis,.admin-staff-studio-jumps) button {animation:none !important;transition:none !important;}
 }
+
+
+/* Flash PRO / Dec 11 — isolated campaign editor controls, never storefront art. */
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-campaign-controls] button.text-amber-100 {
+  background: #fffaf0 !important;
+  color: #754300 !important;
+  border-color: #b99a62 !important;
+  -webkit-text-fill-color: currentColor !important;
+  min-height: 44px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 0 #d8c7a8, 0 4px 8px rgba(57,41,15,.08) !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-workspace] > [role="group"] > button[aria-pressed="true"] {
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #82b7a1 !important;
+}
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-campaign-controls] button.text-amber-100:focus-visible,
+.admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-workspace] > [role="group"] > button:focus-visible {
+  outline: 2px solid #126b59 !important;
+  outline-offset: 2px;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-campaign-controls] button.text-amber-100:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+  .admin-dashboard-pro.admin-dashboard-shell[data-admin-video-layout="v1"] .admin-discounts-panel [data-gs-flash-editor] .gs-visual-editor-controls [data-gs-campaign-controls] button.text-amber-100:not(:disabled):active {
+    transform: translateY(0);
+  }
+}
