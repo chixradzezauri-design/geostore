@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {CalendarDays,RefreshCw} from 'lucide-react';
 import {formatFlashSaleTime} from '../utils/adminFlashSalePlanning.js';
-import {buildFlashScheduleRequest,validateFlashScheduleRows,flashScheduleStatus,summarizeFlashSchedule,filterFlashSchedule,makeFlashScheduleDraft,buildFlashScheduleDraftRequest} from '../utils/adminFlashSchedule.js';
+import {buildFlashScheduleRequest,validateFlashScheduleRows,flashScheduleStatus,summarizeFlashSchedule,filterFlashSchedule,makeFlashScheduleDraft,buildFlashScheduleDraftRequest,findFlashScheduleConflicts,confirmFlashScheduleResult} from '../utils/adminFlashSchedule.js';
 import './adminFlashSchedule.css';
 
 export default function AdminFlashSchedule({client,form,products,plannedStart,immediateBusy,sessionVersion,isCurrentSession,onScheduled}){
@@ -33,10 +33,14 @@ export default function AdminFlashSchedule({client,form,products,plannedStart,im
   };
   refreshRef.current=refresh;void refresh();
   const timer=setInterval(()=>{setClock(Date.now());void refresh();},60000);
-  return ()=>{generation.current++;clearInterval(timer);refreshRef.current=null;};
+  const clockTimer=setInterval(()=>setClock(Date.now()),1000);
+  return ()=>{generation.current++;clearInterval(timer);clearInterval(clockTimer);refreshRef.current=null;};
  },[client,sessionVersion]);
  const request=buildFlashScheduleRequest(form,plannedStart,clock,products);
  const draftRequest=buildFlashScheduleDraftRequest(draft,clock,products);
+ const draftTerms=draftRequest?{...draftRequest.payload,p_category:draft.form.category,p_product_ids:draft.form.selectedIds}:null;
+ const conflicts=ready?findFlashScheduleConflicts(rows,request):[];
+ const draftConflicts=ready?findFlashScheduleConflicts(rows,draftTerms,draft?.mode==='edit'?draft.id:null):[];
  const mutate=async(kind,row)=>{
   if(!ready||lock.current||immediateBusy||!current.current(sessionVersion))return;
   const payload=kind==='create'?buildFlashScheduleRequest(form,plannedStart,Date.now(),products):null;
@@ -51,13 +55,12 @@ export default function AdminFlashSchedule({client,form,products,plannedStart,im
   try{
    const {data,error:rpcError}=await client.rpc(kind==='draft'?operation.rpc:kind==='create'?(payload.p_product_ids?'admin_schedule_selected_flash_sale':'admin_schedule_flash_sale'):'admin_cancel_flash_sale_schedule',kind==='draft'?operation.payload:kind==='create'?payload:{p_id:row.id});
    if(rpcError)throw rpcError;
-   if(kind==='create'){validateFlashScheduleRows([data]);if(data.status!=='pending'||(payload.p_product_ids?(data.product_ids?.length!==payload.p_product_ids.length||!payload.p_product_ids.every(id=>data.product_ids.includes(id))):data.product_ids!=null))throw Error('unexpected scope or status');}
-   else if(kind==='draft'){
-    validateFlashScheduleRows([data]);
-    const ids=draft.form.selectedIds;
-    if(data.status!=='pending'||data.category!==draft.form.category||
-       (ids?(data.product_ids?.length!==ids.length||!ids.every(id=>data.product_ids.includes(id))):data.product_ids!=null)||
-       (draft.mode==='edit'?(data.id!==draft.id||data.revision!==draft.revision+1):data.id===draft.id))throw Error('draft scope not confirmed');
+   if(kind==='create'){
+    if(!confirmFlashScheduleResult(data,payload))throw Error('schedule terms not confirmed');
+   }else if(kind==='draft'){
+    const terms={...operation.payload,p_category:draft.form.category,p_product_ids:draft.form.selectedIds};
+    const options=draft.mode==='edit'?{editId:draft.id,revision:draft.revision}:{previousId:draft.id};
+    if(!confirmFlashScheduleResult(data,terms,options))throw Error('draft terms not confirmed');
    }else if(data!==true)throw Error('cancel not confirmed');
    acknowledged=true;
    if(valid()){setMessage(kind==='draft'?'განრიგის ცვლილება სერვერზე დადასტურდა.':kind==='create'?'განრიგი სერვერზე შენახულია.':'დაგეგმილი აქცია გაუქმებულია.');if(kind==='create')onScheduled();if(kind==='draft')setDraft(null);}
@@ -78,6 +81,7 @@ export default function AdminFlashSchedule({client,form,products,plannedStart,im
  return <section className="gs-admin-flash-schedule" aria-label="აქციების განრიგი">
   <header><div><h4><CalendarDays size={17} aria-hidden="true"/> აქციების განრიგი</h4><p>თბილისის დრო · სერვერზე შენახული ჩანაწერები</p></div><button type="button" disabled={busy} onClick={()=>void refreshRef.current?.()} aria-label="განრიგის განახლება"><RefreshCw size={16} aria-hidden="true"/> განახლება</button></header>
   <div className="gs-admin-flash-schedule-summary"><span>დაგეგმილი <strong>{ready?pending.length:'—'}</strong></span><span>უახლოესი დაწყება <strong>{pending.length?formatFlashSaleTime(Date.parse(pending[0].starts_at)):'—'}</strong></span></div>
+  {conflicts.length>0&&<p role="alert">არჩეული დრო და პროდუქტები შესაძლოა გადაიფაროს {conflicts.length} დაგეგმილ აქციასთან. გადაამოწმეთ განრიგი; საბოლოო შემოწმებას სერვერი აკეთებს.</p>}
   <button type="button" className="gs-admin-flash-schedule-create" disabled={!ready||!request||busy||immediateBusy} onClick={()=>void mutate('create')}>არჩეული აქციის დაგეგმვა</button>
   {Array.isArray(form.selectedIds)&&<p role="status">განრიგი შეეხება მხოლოდ {form.selectedIds.length} მონიშნულ პროდუქტს. დაწყებისას შეუსაბამო პროდუქტები გამოტოვდება.</p>}
   <p className="gs-admin-flash-schedule-note">აირჩიეთ ზემოთ პროცენტი, კატეგორია, ხანგრძლივობა და დაწყების დრო (მინიმუმ 1 წუთით ადრე). ფასები იცვლება მხოლოდ გაშვების სერვერული პროცესის მოქმედებისას.</p>
@@ -89,6 +93,7 @@ export default function AdminFlashSchedule({client,form,products,plannedStart,im
     <label>ხანგრძლივობა<select disabled={busy} value={draft.form.durationHours} onChange={e=>setDraft(d=>({...d,form:{...d.form,durationHours:e.target.value}}))}>{[1,3,6,12,24,48].map(n=><option key={n} value={n}>{n} საათი</option>)}</select></label>
     <label>დაწყება (თბილისი)<input type="datetime-local" disabled={busy} value={draft.plannedStart} onChange={e=>setDraft(d=>({...d,plannedStart:e.target.value}))}/></label>
    </div>
+   {draftConflicts.length>0&&<p role="alert">შეცვლილი დრო შესაძლოა გადაიფაროს {draftConflicts.length} სხვა აქციასთან. გადაამოწმეთ განრიგი.</p>}
    {!draftRequest&&<p>აირჩიეთ მომავალი დრო და სწორი პროცენტი. მონიშნული პროდუქტები უნდა შეესაბამებოდეს აქციის პირობებს.</p>}
    <div className="gs-admin-flash-edit-actions"><button type="button" disabled={!ready||!draftRequest||busy||immediateBusy} onClick={()=>void mutate('draft')}>შენახვა</button><button type="button" disabled={busy} onClick={()=>setDraft(null)}>დახურვა</button></div>
   </section>}

@@ -65,3 +65,30 @@ export function buildFlashScheduleDraftRequest(draft,now,products){
  if(draft.mode!=='edit'||!draft.id||!Number.isInteger(draft.revision)||draft.revision<0)return null;
  return {rpc:'admin_edit_flash_sale_schedule',payload:{p_id:draft.id,p_revision:draft.revision,p_discount_percent:payload.p_discount_percent,p_duration_hours:payload.p_duration_hours,p_starts_at:payload.p_starts_at}};
 }
+
+// Mirrors the pending-schedule overlap rule for an advisory, never a server substitute.
+export function findFlashScheduleConflicts(rows,payload,excludeId=null){
+ if(!payload||!Array.isArray(rows))return [];
+ const start=Date.parse(payload.p_starts_at),end=start+Number(payload.p_duration_hours)*3600000;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return [];
+ const ids=payload.p_product_ids;
+ const chosen=Array.isArray(ids)?new Set(ids):null;
+ return rows.filter(row=>row.id!==excludeId&&row.status==='pending'&&Date.parse(row.starts_at)<end&&Date.parse(row.ends_at)>start&&
+  (chosen&&Array.isArray(row.product_ids)?row.product_ids.some(id=>chosen.has(id)):
+   row.category===payload.p_category||row.category==='ყველა'||payload.p_category==='ყველა'));
+}
+
+// A successful HTTP response is not sufficient: the persisted scope, terms and
+// time window must agree with the request. Compare timestamps by instant.
+export function confirmFlashScheduleResult(row,payload,{editId=null,revision=null,previousId=null}={}){
+ try{validateFlashScheduleRows([row]);}catch{return false;}
+ if(!payload||row.status!=='pending'||row.category!==payload.p_category||
+    Number(row.discount_percent)!==Number(payload.p_discount_percent)||row.updated_count!==0)return false;
+ const start=Date.parse(payload.p_starts_at);
+ if(!Number.isFinite(start)||Date.parse(row.starts_at)!==start||
+    Date.parse(row.ends_at)!==start+Number(payload.p_duration_hours)*3600000)return false;
+ const ids=payload.p_product_ids;
+ if(ids!=null?(!validSelection(ids)||!Array.isArray(row.product_ids)||row.product_ids.length!==ids.length||!ids.every(id=>row.product_ids.includes(id))):row.product_ids!=null)return false;
+ if(editId!==null)return row.id===editId&&Number.isInteger(revision)&&row.revision===revision+1;
+ return previousId===null||row.id!==previousId;
+}
