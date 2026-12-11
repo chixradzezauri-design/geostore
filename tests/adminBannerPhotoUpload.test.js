@@ -12,6 +12,6 @@ test('photo selection uses existing validation and optimizer, cancellation and s
  const app=read('src/components/AdminDashboardPro.jsx');const handler=app.split('const handleBannerPhoto =')[1].split('const handleAddBanner =')[0];
  for(const token of ['validateImageFile(file','optimizeProductImage(file)','readImageDataUrl(optimized)','isCurrentAdminSession(session)','bannerPhotoRequest.current','if (!current()) return','setBannerForm(previous'])assert.ok(handler.includes(token),token);
  assert.doesNotMatch(handler,/fetch\(|\.storage\.|uploadStorefrontImage/);
- assert.ok(app.includes('categoryHasUnappliedEdits || bannerHasUnappliedEdits || storefrontDraftBusy'));
+ assert.ok(app.includes('categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || bannerHasUnappliedEdits'));
  assert.ok(read('src/App.jsx').includes("uploadStorefrontImage(banner.image || '', 'banners'"));
 });
