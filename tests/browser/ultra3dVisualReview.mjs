@@ -136,6 +136,14 @@ async function review(browser,engine,width){
    const nav=root.locator('.gs-signature-mobile-nav[data-ultra-nav]');
    await nav.waitFor({state:'visible'});assert.equal(await nav.locator('button').count(),4);
    assert.ok(await nav.locator('button').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
+   const categoryNav=nav.getByRole('button',{name:'კატეგორიები'});
+   await categoryNav.click();
+   const mainMenu=root.locator('#geostore-main-menu');await mainMenu.waitFor({state:'visible'});
+   const languageGroup=mainMenu.locator('.gs-menu-languages');await languageGroup.scrollIntoViewIfNeeded();
+   const languageStyle=await languageGroup.evaluate(el=>({background:getComputedStyle(el).backgroundColor,buttons:[...el.querySelectorAll('button')].map(b=>({height:b.getBoundingClientRect().height,width:b.getBoundingClientRect().width})),selected:el.querySelectorAll('[aria-pressed="true"]').length}));
+   assert.equal(languageStyle.background,'rgb(32, 27, 45)','ULTRA language capsule '+prefix);
+   assert.ok(languageStyle.buttons.length===3&&languageStyle.buttons.every(b=>b.width>=43&&b.height>=43)&&languageStyle.selected===1,'Language control geometry '+prefix);
+   await page.keyboard.press('Escape');await mainMenu.waitFor({state:'detached'});
    await root.locator('.gs-signature-wishlist-action').waitFor({state:'visible'});
    await root.locator('.gs-signature-wishlist-action').click();
    await root.locator('.gs-wishlist-page').waitFor({state:'visible'});
