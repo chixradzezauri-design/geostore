@@ -54,6 +54,8 @@ import { suggestedStaffPermissions, staffAccessChange } from '../utils/adminStaf
 import {resolveAdminWorkspaceAppearance} from '../utils/adminProfessionalDesign.js';
 import {resolveAdminStudioAppearance} from '../utils/adminStudioDesign.js';
 import '../adminStudioWorkspace.css';
+import '../adminBannerStudio.css';
+import { validateBannerEditorFields } from '../utils/adminBannerEditor.js';
 import '../adminProductsStudio.css';
 import '../adminCommandDisclosure.css';
 import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
@@ -91,6 +93,19 @@ function AdminThumbnailImage({ src, alt = '', ...props }) {
 }
 function AdminThumbnail({ src, ...props }) {
   return <AdminThumbnailImage key={src} src={src} {...props} />;
+}
+
+// Banner preview never mutates the draft and only requests an image after explicit action.
+function BannerEditorPreview({image,title,subtitle}) {
+  const [phase,setPhase] = useState('idle');
+  const valid = validateBannerEditorFields({title:'preview',subtitle:'',image});
+  const canLoad = valid.ok && image && new URL(image).protocol === 'https:';
+  return <section className="admin-banner-editor-preview" aria-label="ბანერის წინასწარი ნახვა">
+    <div className="admin-banner-preview-copy"><strong>{title.trim() || 'ბანერის სათაური'}</strong>{subtitle.trim() && <p>{subtitle}</p>}</div>
+    {canLoad && (phase === 'idle' || phase === 'error') && <button type="button" className="admin-workspace-secondary-action" onClick={() => setPhase('loading')}>ფოტოს წინასწარი ნახვა</button>}
+    {canLoad && (phase === 'loading' || phase === 'ready') && <img src={image} alt="ბანერის წინასწარი ნახვა" referrerPolicy="no-referrer" decoding="async" onLoad={() => setPhase('ready')} onError={() => setPhase('error')} />}
+    <p role="status">{!image ? 'ფოტოს ბმული არ არის მითითებული — დამატებისას გამოიყენება არსებული ნაგულისხმევი ფოტო.' : !valid.ok ? valid.message : !canLoad ? 'HTTP ფოტოს წინასწარი ნახვა არ არის ხელმისაწვდომი უსაფრთხო კავშირზე. გამოიყენეთ HTTPS.' : phase === 'loading' ? 'ფოტო იტვირთება…' : phase === 'error' ? 'ფოტო ვერ ჩაიტვირთა. შეამოწმეთ ბმული.' : phase === 'ready' ? 'ფოტო ჩაიტვირთა. ეს მხოლოდ წინასწარი ნახვაა.' : 'ფოტო ჩაიტვირთება მხოლოდ ღილაკზე დაჭერის შემდეგ.'}</p>
+  </section>;
 }
 
 // Preview state is isolated from the category draft and the existing upload pipeline.
@@ -2428,6 +2443,7 @@ export default function AdminDashboardPro({
   const [bannerForm, setBannerForm] = useState({ title: '', subtitle: '', image: '', link: '' });
   const [editingBannerId, setEditingBannerId] = useState(null);
   const bannerEditorHeadingRef = useRef(null);
+  const [bannerFeedback, setBannerFeedback] = useState(null);
   const [broadcastForm, setBroadcastForm] = useState({ title: '', message: '' });
   const [flashSaleForm, setFlashSaleForm] = useState({ discountPercent: '', category: 'ყველა', durationHours: '12' });
   const [flashSalePlannedStart, setFlashSalePlannedStart] = useState('');
@@ -5081,31 +5097,21 @@ export default function AdminDashboardPro({
 
   const handleAddBanner = (e) => {
     e.preventDefault();
-    if (!hasSettingsPermission || typeof setBannersList !== 'function') return;
-    const title = String(bannerForm.title || '').trim();
-    const subtitle = String(bannerForm.subtitle || '').trim();
-    const image = String(bannerForm.image || '').trim();
-    if (!title || title.length > 120 || subtitle.length > 240) {
-      alert('ბანერის სათაური სავალდებულოა (მაქსიმუმ 120 სიმბოლო), აღწერა კი მაქსიმუმ 240 სიმბოლო.');
+    if (!hasSettingsPermission || typeof setBannersList !== 'function' || storefrontDraftBusy || storefrontPublishBusy) return;
+    const validated = validateBannerEditorFields(bannerForm);
+    if (!validated.ok) {
+      setBannerFeedback({ type: 'error', message: validated.message });
       return;
     }
-    if (image) {
-      try {
-        const parsedImageUrl = new URL(image);
-        if (!['http:', 'https:'].includes(parsedImageUrl.protocol)) throw new Error('Unsupported image URL protocol');
-      } catch {
-        alert('ბანერის ფოტოსთვის მიუთითეთ სწორი HTTPS ან HTTP ბმული.');
-        return;
-      }
-    }
+    const {title, subtitle, image} = validated;
     const existingBanner = editingBannerId === null ? null : (bannersList || []).find(b => b.id === editingBannerId);
-    if (editingBannerId !== null && !existingBanner) return alert('ბანერი აღარ მოიძებნა. განაახლეთ სია.');
+    if (editingBannerId !== null && !existingBanner) return setBannerFeedback({type:'error',message:'ბანერი აღარ მოიძებნა. განაახლეთ სია.'});
     if (!existingBanner && (Array.isArray(bannersList) ? bannersList.length : 0) >= 20) {
-      alert('ერთდროულად მაქსიმუმ 20 აქტიური ბანერის შენახვა შეიძლება.');
+      setBannerFeedback({type:'error',message:'ერთდროულად მაქსიმუმ 20 ბანერის შენახვა შეიძლება.'});
       return;
     }
     const bannerId = existingBanner?.id || createAdminId('b');
-    if (!bannerId) return alert(secureIdError);
+    if (!bannerId) return setBannerFeedback({type:'error',message:secureIdError});
     const newB = {
       ...existingBanner,
       id: bannerId,
@@ -5120,11 +5126,12 @@ export default function AdminDashboardPro({
     setEditingBannerId(null);
     setBannerForm({ title: '', subtitle: '', image: '', link: '' });
     logActivity(`${existingBanner ? 'განახლდა' : 'დაემატა'} ბანერის მონახაზი: ${newB.title}`);
-    alert('ბანერის მონახაზი შეინახა. საიტზე გამოსაჩენად დააჭირეთ „ცვლილებების გამოქვეყნება“.');
+    setBannerFeedback({type:'success',message:'ბანერი დაემატა მიმდინარე ადგილობრივ მონახაზს. სერვერზე შესანახად გამოიყენეთ „მონახაზის შენახვა“, საიტზე გამოსაჩენად — „ცვლილებების გამოქვეყნება“.'});
   };
 
   const beginBannerEdit = (banner) => {
     if (!hasSettingsPermission) return;
+    setBannerFeedback(null);
     setEditingBannerId(banner.id);
     setBannerForm({ title: banner.title || "", subtitle: banner.subtitle || "", image: banner.image || "", link: banner.link || "" });
     const heading = bannerEditorHeadingRef.current;
@@ -8567,16 +8574,19 @@ export default function AdminDashboardPro({
               <h3 ref={bannerEditorHeadingRef} tabIndex={-1} className="font-black text-white text-base flex items-center gap-2.5 border-b border-emerald-500/20 pb-4">
                 <Megaphone className="w-5 h-5 text-emerald-400" /> {editingBannerId !== null ? "ბანერის რედაქტირება" : adminVisualDesign.content.bannersCreateTitle}
               </h3>
-              <form onSubmit={handleAddBanner} className="admin-banner-form space-y-4 text-xs">
+              <form onSubmit={handleAddBanner} onChange={() => setBannerFeedback(null)} className="admin-banner-form space-y-4 text-xs">
                 <div className="admin-banner-fields grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <label className="admin-unified-promo-field"><span>სათაური *</span><input type="text" aria-label="ბანერის სათაური" placeholder="სათაური" required maxLength={120} value={bannerForm.title} onChange={e => setBannerForm({...bannerForm, title: e.target.value})} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
-                  <label className="admin-unified-promo-field"><span>აღწერა</span><input type="text" aria-label="ბანერის აღწერა" placeholder="ქვესათაური / აღწერა" maxLength={240} value={bannerForm.subtitle} onChange={e => setBannerForm({...bannerForm, subtitle: e.target.value})} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
+                  <label className="admin-unified-promo-field"><span>სათაური *</span><input type="text" aria-label="ბანერის სათაური" placeholder="სათაური" required maxLength={120} disabled={storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.title} onChange={e => setBannerForm({...bannerForm, title: e.target.value})} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
+                  <label className="admin-unified-promo-field"><span>აღწერა</span><input type="text" aria-label="ბანერის აღწერა" placeholder="ქვესათაური / აღწერა" maxLength={240} disabled={storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.subtitle} onChange={e => setBannerForm({...bannerForm, subtitle: e.target.value})} className="bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
                 </div>
-                <label className="admin-unified-promo-field"><span>ფოტოს ბმული</span><input type="text" aria-label="ბანერის ფოტოს ბმული" placeholder="ბანერის ფოტოს URL (HTTP/HTTPS)" maxLength={2048} value={bannerForm.image} onChange={e => setBannerForm({...bannerForm, image: e.target.value})} className="w-full bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
-                <p className="admin-unified-promo-note text-xs text-slate-300">მაქსიმუმ 20 ბანერი. ფოტო: HTTP/HTTPS ბმული. ცვლილებები ჯერ მონახაზშია.</p>
+                <label className="admin-unified-promo-field"><span>ფოტოს ბმული</span><input type="text" aria-label="ბანერის ფოტოს ბმული" placeholder="ბანერის ფოტოს URL (HTTP/HTTPS)" maxLength={2048} disabled={storefrontDraftBusy || storefrontPublishBusy} value={bannerForm.image} onChange={e => setBannerForm({...bannerForm, image: e.target.value})} className="w-full bg-slate-950 border border-emerald-500/20 p-3.5 rounded-2xl text-white outline-none focus:border-emerald-400 shadow-inner" /></label>
+                <div className="admin-banner-field-counts" aria-label="სიმბოლოების რაოდენობა"><span>სათაური: {bannerForm.title.length}/120</span><span>აღწერა: {bannerForm.subtitle.length}/240</span></div>
+                <BannerEditorPreview key={bannerForm.image.trim()} image={bannerForm.image.trim()} title={bannerForm.title} subtitle={bannerForm.subtitle} />
+                <p className="admin-unified-promo-note text-xs text-slate-300">მაქსიმუმ 20 ბანერი. ფოტო: HTTP/HTTPS ბმული. ფორმის დამატება სერვერზე შენახვა არ არის.</p>
+                {bannerFeedback && <p data-banner-feedback={bannerFeedback.type} role={bannerFeedback.type === 'error' ? 'alert' : 'status'}>{bannerFeedback.message}</p>}
                 <div className="flex flex-wrap gap-2">
-                {editingBannerId !== null && <button type="button" onClick={() => { setEditingBannerId(null); setBannerForm({ title: '', subtitle: '', image: '', link: '' }); }} className="rounded-xl bg-slate-800 px-4 text-xs text-slate-200">გაუქმება</button>}
-                <button type="submit" className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer">{editingBannerId !== null ? "მონახაზის განახლება" : adminVisualDesign.content.bannersSubmitLabel}</button>
+                {editingBannerId !== null && <button type="button" onClick={() => { setEditingBannerId(null); setBannerForm({ title: '', subtitle: '', image: '', link: '' }); setBannerFeedback(null); }} className="rounded-xl bg-slate-800 px-4 text-xs text-slate-200">გაუქმება</button>}
+                <button type="submit" disabled={!hasSettingsPermission || storefrontDraftBusy || storefrontPublishBusy} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-6 py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition cursor-pointer">{editingBannerId !== null ? "მონახაზის განახლება" : adminVisualDesign.content.bannersSubmitLabel}</button>
                 </div>
               </form>
             </div>

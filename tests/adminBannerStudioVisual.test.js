@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../src/components/AdminDashboardPro.jsx',import.meta.url),'utf8');
-const css=readFileSync(new URL('../src/adminStudioWorkspace.css',import.meta.url),'utf8').split('/* Banner PRO — isolated studio depth')[1];
+const css=readFileSync(new URL('../src/adminBannerStudio.css',import.meta.url),'utf8').split('/* Banner PRO — isolated studio depth')[1];
 test('banner studio depth stays scoped and keeps responsive media and action controls',()=>{
   assert.ok(css);
   assert.match(source,/className="admin-banners space-y-4" data-banner-studio-pro="true"/);
