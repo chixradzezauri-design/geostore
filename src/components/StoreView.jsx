@@ -36,13 +36,18 @@ function categoryPhotoDeliveryUrl(source, width=640) {
   return '/_vercel/image?url='+encodeURIComponent(source)+'&w='+(width===320?320:640)+'&q=80';
 }
 // Keep the category usable when an image is slow, missing or cannot decode.
-function CategoryCardPhoto({src,fallback='',priority=false,width=640,className='gs-category-photo'}) {
+function CategoryCardPhoto({src,fallback='',priority=false,highPriority=priority,width=640,className='gs-category-photo'}) {
+  const candidates=[...new Set([categoryPhotoDeliveryUrl(src,width),src,fallback].filter(Boolean))];
+  // Reset the fallback chain when a viewport/mode change produces a new URL.
+  // An old decode failure must not hide a new valid thumbnail.
+  return <CategoryPhotoAttempt key={JSON.stringify(candidates)} candidates={candidates} priority={priority} highPriority={highPriority} className={className}/>;
+}
+function CategoryPhotoAttempt({candidates,priority,highPriority,className}) {
   const [failed,setFailed]=useState(0);
   const [ready,setReady]=useState(false);
-  const candidates=[...new Set([categoryPhotoDeliveryUrl(src,width),src,fallback].filter(Boolean))];
   const active=candidates[failed];
   if(!active)return null;
-  return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{visibility:ready?undefined:'hidden'}}/>;
+  return <img key={active} className={className} data-category-photo-ready={ready?'true':'false'} src={active} alt="" aria-hidden="true" loading={priority?'eager':'lazy'} fetchPriority={highPriority?'high':'auto'} decoding="async" onLoad={()=>setReady(true)} onError={()=>{setReady(false);setFailed(value=>value+1);}} style={{visibility:ready?undefined:'hidden'}}/>;
 }
 
 const CharacterContextCard = React.lazy(()=>import('./CharacterMascot.jsx').then(module=>({default:module.CharacterContextCard})));
@@ -542,8 +547,8 @@ export default function StoreView({
       const matchedParent = mainCategories.find(c => (typeof c === 'object' ? c.name : c) === selectedCategory);
       if (matchedParent) {
         const pId = matchedParent.id || matchedParent.name;
-        const subNames = getSubCategories(pId).map(s => s.name);
-        result = result.filter(p => p.category === selectedCategory || subNames.includes(p.category));
+        const subNames = new Set(getSubCategories(pId).map(s => s.name));
+        result = result.filter(p => p.category === selectedCategory || subNames.has(p.category));
       } else {
         result = result.filter(p => p.category === selectedCategory);
       }
@@ -1143,7 +1148,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2} width={ultraHero&&!fastShopping?320:640}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2} highPriority={categoryIndex<2&&(!ultraHero||(!visualEditorViewport&&sectionOrder[0]==='categories'&&!selectedProduct))} width={ultraHero&&!fastShopping?320:640}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
@@ -1425,7 +1430,7 @@ export default function StoreView({
   };
 
   return (
-    <div data-gs-dom-order="true" data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
+    <div data-gs-dom-order="true" data-gs-first-section={sectionOrder[0]} data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
       {campaignPreviewOnly ? sectionGroups.flashSale : <>
         {!sectionOrder.includes('hero')&&mobilePerformer}
         {sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}{id==='hero'&&mobilePerformer}</React.Fragment>)}

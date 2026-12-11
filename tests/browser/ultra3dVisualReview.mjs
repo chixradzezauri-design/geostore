@@ -79,6 +79,14 @@ async function review(browser,engine,width){
   assert.equal(await root.locator('[data-chroma-header="true"],[data-luxury-header="true"]').count(),0);
   assert.equal(await hero.getAttribute('data-ultra-generated'),'true');
   assert.match(await hero.locator('.gs-ultra-hero-art').getAttribute('src'),/hero-fashion|data:image\/avif/);
+  assert.equal(await root.locator('.geostore-storefront').getAttribute('data-gs-first-section'),'hero','ULTRA reference order '+prefix);
+  assert.equal(await hero.locator('.gs-ultra-hero-art').getAttribute('fetchpriority'),'high','Hero request priority '+prefix);
+  const categoryRequests=await root.locator('[data-ultra-categories] .gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map((card,index)=>{const image=card.querySelector('img.gs-category-photo');return image?{index,priority:image.getAttribute('fetchpriority'),loading:image.getAttribute('loading')}:null;}).filter(Boolean));
+  assert.ok(categoryRequests.length>0,'Category artwork is present '+prefix);
+  for(const image of categoryRequests){
+   assert.equal(image.priority,'auto','Hero-first category must not compete '+prefix);
+   assert.equal(image.loading,image.index<2?'eager':'lazy','Category loading policy '+prefix);
+  }
   assert.equal(await hero.getAttribute('data-gs-section-width'),null);
   assert.deepEqual(legacyRequests,[]);
   const layout=await root.evaluate(el=>{
@@ -136,6 +144,14 @@ async function review(browser,engine,width){
    const nav=root.locator('.gs-signature-mobile-nav[data-ultra-nav]');
    await nav.waitFor({state:'visible'});assert.equal(await nav.locator('button').count(),4);
    assert.ok(await nav.locator('button').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
+   const categoryNav=nav.getByRole('button',{name:'კატეგორიები'});
+   await categoryNav.click();
+   const mainMenu=root.locator('#geostore-main-menu');await mainMenu.waitFor({state:'visible'});
+   const languageGroup=mainMenu.locator('.gs-menu-languages');await languageGroup.scrollIntoViewIfNeeded();
+   const languageStyle=await languageGroup.evaluate(el=>({background:getComputedStyle(el).backgroundColor,buttons:[...el.querySelectorAll('button')].map(b=>({height:b.getBoundingClientRect().height,width:b.getBoundingClientRect().width})),selected:el.querySelectorAll('[aria-pressed="true"]').length}));
+   assert.equal(languageStyle.background,'rgb(32, 27, 45)','ULTRA language capsule '+prefix);
+   assert.ok(languageStyle.buttons.length===3&&languageStyle.buttons.every(b=>b.width>=43&&b.height>=43)&&languageStyle.selected===1,'Language control geometry '+prefix);
+   await page.keyboard.press('Escape');await mainMenu.waitFor({state:'detached'});
    await root.locator('.gs-signature-wishlist-action').waitFor({state:'visible'});
    await root.locator('.gs-signature-wishlist-action').click();
    await root.locator('.gs-wishlist-page').waitFor({state:'visible'});
@@ -168,6 +184,11 @@ async function review(browser,engine,width){
   const filters=root.locator('[data-ultra-filters]');await filters.scrollIntoViewIfNeeded();
   if(width<=640){const d=filters.locator('.gs-ultra-filter-disclosure');assert.equal(await d.evaluate(el=>el.open),false);await d.locator('summary').click();}
   const min=filters.locator('.gs-price-input').first(),max=filters.locator('.gs-price-input').last(),sort=filters.locator('.gs-sort-select');
+  const stockInput=filters.locator(':is(.gs-luxury-stock-filter,.gs-fast-stock-filter) input[type="checkbox"]');
+  if(await stockInput.count()){
+   const stockStyle=await stockInput.evaluate(el=>{const s=getComputedStyle(el);return {scheme:s.colorScheme,appearance:s.appearance,width:el.getBoundingClientRect().width};});
+   assert.ok(stockStyle.scheme.includes('dark')&&stockStyle.appearance!=='none'&&stockStyle.width>=19,'Native stock checkbox styling '+prefix+' '+JSON.stringify(stockStyle));
+  }
   await sort.selectOption('price-desc');await min.fill('120');await max.fill('20');
   await root.locator('#gs-price-range-error').waitFor({state:'visible'});assert.equal(await min.getAttribute('aria-invalid'),'true');await capture('filters');
   await filters.locator('.gs-filter-reset-all').click();assert.equal(await min.inputValue(),'');assert.equal(await max.inputValue(),'');assert.equal(await sort.inputValue(),'default');
@@ -186,6 +207,8 @@ async function review(browser,engine,width){
    if(width<=640){assert.ok(Math.abs(g.media.top-g.details.top)<=3&&g.media.right<=g.details.left+1,'Cart media and details alignment '+prefix);assert.ok(g.remove.top>=g.details.bottom-1,'Cart remove overlaps details '+prefix);}
   }
   await writeFile(join(dir,prefix+'-cart-geometry.json'),JSON.stringify(cartGeometry,null,2));
+  for(const label of await root.locator('.gs-cart-line-total-label').all())assert.ok(await label.isVisible(),'Cart line total label '+prefix);
+  assert.equal(await root.locator('.gs-cart-line-total-label').count(),await root.locator('.gs-cart-item').count());
   await capture('cart',true);
   await root.locator('.gs-cart-checkout').click();await page.locator('.gs-checkout-dialog').waitFor({state:'visible'});
   assert.equal(await page.locator('.gs-commerce-overlay--checkout').getAttribute('data-gs-storefront-theme'),'ultra-3d');

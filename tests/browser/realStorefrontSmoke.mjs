@@ -169,15 +169,23 @@ try {
        }
        const artwork = page.locator('.gs-category-card img.gs-category-photo').first();
       assert.ok(await artwork.count() > 0, 'Category artwork is a real image at ' + width + 'px');
-      // Only the first two main category images may compete for initial loading.
+      // Read the published section order and rendered theme in the same browser snapshot.
+      // ULTRA gives high fetch priority to categories only when categories lead the page.
+      // The first two images remain eager in every theme.
       const categoryLoading=await page.locator('.gs-category-card:not(.gs-category-card--all)').evaluateAll(cards=>cards.map((card,index)=>{
         const image=card.querySelector('img.gs-category-photo');
-        return image?{index,loading:image.getAttribute('loading'),priority:image.getAttribute('fetchpriority'),decoding:image.getAttribute('decoding')}:null;
+        const storefront=card.closest('.geostore-storefront');
+        const ultra=card.closest('[data-ultra-categories="true"]')!==null;
+        const firstSection=storefront?.getAttribute('data-gs-first-section');
+        const detailOpen=Boolean(storefront?.querySelector('.gs-product-modal'));
+        return image?{index,ultra,firstSection,detailOpen,loading:image.getAttribute('loading'),priority:image.getAttribute('fetchpriority'),decoding:image.getAttribute('decoding')}:null;
       }).filter(Boolean));
       assert.ok(categoryLoading.length>0,'Main category artwork exists at '+width+'px');
       for(const image of categoryLoading){
         assert.equal(image.loading,image.index<2?'eager':'lazy','Category loading policy at '+width+'px, index '+image.index);
-        assert.equal(image.priority,image.index<2?'high':'auto','Category request priority at '+width+'px, index '+image.index);
+        if(image.ultra)assert.ok(image.firstSection,'Published section order is available at '+width+'px');
+        const expectedPriority=image.index<2&&(!image.ultra||(image.firstSection==='categories'&&!image.detailOpen))?'high':'auto';
+        assert.equal(image.priority,expectedPriority,'Category request priority at '+width+'px, index '+image.index+' '+JSON.stringify(image));
         assert.equal(image.decoding,'async','Category async decoding at '+width+'px');
       }
       const categoryOverflow=await page.locator('.gs-category-grid').evaluateAll(grids=>grids.filter(grid=>grid.getClientRects().length).map(grid=>grid.scrollWidth-grid.clientWidth));
