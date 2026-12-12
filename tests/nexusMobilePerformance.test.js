@@ -15,7 +15,7 @@ test('optional scene is isolated and media has explicit light mode and loading f
  assert.ok(scene.includes('inspectorOpen?catalogueProducts:[]'));
  assert.ok(scene.includes('data-nexus-light-toggle'));
  assert.ok(scene.indexOf('className="gs-nexus-action-bar"')<scene.indexOf('className="gs-nexus-scene"'));
- assert.ok(media.includes('if(light||!src||failed)return fallback'));
+ assert.ok(media.includes('if(light||!src)return fallback'));assert.ok(media.includes('if(failed)return fallback'));
  assert.ok(media.includes('{!loaded&&fallback}'));
  for(const source of [store,admin])assert.ok(source.includes('<NexusErrorBoundary><React.Suspense'));
  assert.ok(read('src/components/NexusErrorBoundary.jsx').includes('this.state.failed?null:this.props.children'));

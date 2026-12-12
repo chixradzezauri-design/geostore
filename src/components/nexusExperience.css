@@ -155,3 +155,18 @@
  [data-gs-nexus="demo"] button[aria-pressed="true"]{outline:2px solid Highlight!important}
  [data-gs-nexus="demo"] [data-nexus-locked="true"]{border:2px solid Highlight!important}
 }
+
+/* Stage 09: distinct assembled composition; no overlap of interactive hit targets. */
+@container nexus (min-width:560px){
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-scene{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:center}
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-piece{grid-column:span 2}
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] [data-nexus-slot="outer"] .gs-nexus-piece-art{background:radial-gradient(ellipse at 50% 32%,#ffffff24,transparent 72%)}
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] [data-nexus-slot="outer"] .gs-nexus-artwork{max-width:200px}
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] [data-nexus-slot="accessory"] .gs-nexus-artwork{max-width:135px}
+}
+@container nexus (min-width:900px){
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-scene{grid-template-columns:repeat(6,minmax(0,1fr));max-width:100%}
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-piece{grid-column:span 1}
+}
+[data-gs-nexus="demo"] .gs-nexus-media-stack{max-width:200px}
+[data-gs-nexus="demo"] .gs-nexus-inspector-image .gs-nexus-media-stack{max-width:290px}

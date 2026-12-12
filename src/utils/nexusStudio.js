@@ -10,6 +10,10 @@ export function normalizeNexusImage(value){
  try{
   const url=new URL(value.trim());
   if(url.protocol!=='https:'||url.username||url.password||url.hash||url.port)return '';
+  // Avoid direct requests to literal IP addresses and common local network names.
+  // DNS resolution is controlled by the browser; this is not an SSRF firewall.
+  const host=url.hostname.toLowerCase().replace(/\.$/,'');
+  if(!host.includes('.')||host.startsWith('[')||/^[0-9.]+$/.test(host)||/\.(?:localhost|local|internal|lan|home|test|invalid|onion|arpa)$/.test(host))return '';
   return url.href.length<=1024?url.href:'';
  }catch{return '';}
 }
@@ -27,7 +31,8 @@ export function normalizeNexusPieceOverride(value){
  return result;
 }
 export function nexusDisplayPiece(item,settings){
- const override=settings?.pieces?.[item?.demoKey];
+ const key=item?.demoKey;
+ const override=validKeys.has(key)&&record(settings?.pieces)&&Object.hasOwn(settings.pieces,key)?normalizeNexusPieceOverride(settings.pieces[key]):null;
  return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||''}:item;
 }
 export function normalizeNexusProductId(value){

@@ -14,8 +14,8 @@
 [data-admin-nexus-entry="true"] .gs-nexus-admin-toggle input{width:20px;height:20px;flex:0 0 20px}
 [data-admin-nexus-entry="true"] input:not([type=checkbox]),[data-admin-nexus-entry="true"] select{width:100%;min-height:44px;border-radius:8px;border:1px solid #718393;background:#101d29;color:#fff!important;padding:8px;font-size:16px}
 [data-admin-nexus-entry="true"] input[type=color]{padding:4px}
-[data-admin-nexus-entry="true"] button:not(.gs-nexus-inspect-button){min-height:44px;white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important;line-height:1.5;color:#f6f1e9!important;background:#25394a;border:1px solid #7b8d9c;border-radius:8px;padding:8px;cursor:pointer}
-[data-admin-nexus-entry="true"] button:disabled,[data-admin-nexus-entry="true"] input:disabled,[data-admin-nexus-entry="true"] select:disabled{opacity:.6;cursor:not-allowed}
+[data-admin-nexus-entry="true"] button:not(:where([data-gs-nexus] *)){min-height:44px;white-space:normal!important;overflow-wrap:anywhere;font-size:12px!important;line-height:1.5;color:#f6f1e9!important;background:#25394a;border:1px solid #7b8d9c;border-radius:8px;padding:8px;cursor:pointer}
+[data-admin-nexus-entry="true"] button:not(:where([data-gs-nexus] *)):disabled,[data-admin-nexus-entry="true"] input:disabled,[data-admin-nexus-entry="true"] select:disabled{opacity:.6;cursor:not-allowed}
 [data-admin-nexus-entry="true"] :focus-visible{outline:2px solid #e9d0a5!important;outline-offset:2px}
 [data-admin-nexus-entry="true"] .gs-nexus-admin-actions{display:flex;flex-wrap:wrap;gap:6px}
 [data-admin-nexus-entry="true"] .gs-nexus-admin-actions button{flex:1 1 120px}

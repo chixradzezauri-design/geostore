@@ -1046,6 +1046,17 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await nexusScene.locator('.gs-nexus-inspector h3').waitFor({state:'visible'});
           await nexusScene.getByRole('button',{name:'გადიდება',exact:true}).click();
           assert.equal(await nexusScene.locator('.gs-nexus-inspector-controls output').innerText(),'125%');
+          const shoe=nexusScene.locator('[data-nexus-slot="shoes"]');
+          const shoeKey=await shoe.getAttribute('data-nexus-demo-key');
+          await nexusScene.locator('.gs-nexus-inspector>.gs-nexus-anchor-button').click();
+          await nexusScene.locator('.gs-nexus-style-controls button').nth(1).click();
+          assert.equal(await shoe.getAttribute('data-nexus-demo-key'),shoeKey,'Pinned identity survives style morph');
+          assert.equal(await shoe.getAttribute('data-nexus-locked'),'true');
+          await nexusScene.locator('.gs-nexus-morph-actions button').first().click();
+          assert.equal(await nexusScene.locator('[data-nexus-world]').getAttribute('data-nexus-world'),'classic','Undo restores previous style');
+          await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          assert.equal(await nexusScene.locator('.gs-nexus-inspector').count(),0);
+
           const overflow=await nexusScene.evaluate(root=>{const outer=root.getBoundingClientRect();return [...root.querySelectorAll('button,a')].filter(el=>{const box=el.getBoundingClientRect();return box.width&&box.height&&(box.left<outer.left-2||box.right>outer.right+2||box.height<43.5);}).map(el=>el.textContent);});
           assert.deepEqual(overflow,[],'NEXUS controls stay bounded with accessible tap targets');
           await nexus.getByRole('button',{name:'ნახვის დახურვა',exact:true}).click();
