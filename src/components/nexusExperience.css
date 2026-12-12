@@ -123,3 +123,35 @@
 [data-gs-nexus="demo"] .gs-nexus-linked-product strong{color:#bce4ca!important;font-size:12px!important}
 [data-gs-nexus="demo"] .gs-nexus-linked-product a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#d9ebdf;color:#142b24!important;font-weight:700;text-decoration:none;padding:8px;text-align:center}
 [data-gs-nexus="demo"] .gs-nexus-linked-product a:focus-visible{outline:2px solid #f0d8b3;outline-offset:3px}
+
+/* Stage 08: mobile-first controls, stable image geometry, lightweight rendering. */
+[data-gs-nexus="demo"] .gs-nexus-light-control{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+[data-gs-nexus="demo"] .gs-nexus-light-control p{margin:0;font-size:12px;line-height:1.5;color:#e0e4ea!important;flex:1 1 160px}
+[data-gs-nexus="demo"] .gs-nexus-media-stack{display:grid;width:100%;min-width:0;place-items:center;position:relative;aspect-ratio:10/9}
+[data-gs-nexus="demo"] .gs-nexus-media-stack>.gs-nexus-artwork{grid-area:1/1}
+[data-gs-nexus="demo"] .gs-nexus-media-stack img[data-nexus-photo-ready="false"]{visibility:hidden}
+[data-gs-nexus="demo"] .gs-nexus-inspector-image .gs-nexus-media-stack{width:min(100%,290px)}
+[data-gs-nexus="demo"] .gs-nexus-inspector-heading h3:focus-visible{outline:2px solid #f4d6a6;outline-offset:3px}
+[data-gs-nexus="demo"] .gs-nexus-style-controls button small{flex-shrink:0}
+[data-gs-nexus="demo"] .gs-nexus-inspect-hint{font-size:12px}
+[data-gs-nexus="demo"] .gs-nexus-inspector-controls output{min-width:0;overflow-wrap:normal}
+[data-gs-nexus="demo"][data-nexus-light="true"] .gs-nexus-artwork{filter:none}
+[data-gs-nexus="demo"][data-nexus-light="true"] .gs-nexus-platform{box-shadow:none}
+@container nexus (max-width:360px){
+ [data-gs-nexus="demo"] .gs-nexus-world{padding:8px;gap:8px}
+ [data-gs-nexus="demo"] .gs-nexus-piece{padding:3px}
+ [data-gs-nexus="demo"] .gs-nexus-inspect-button{padding:2px}
+ [data-gs-nexus="demo"] .gs-nexus-inspector{padding:8px}
+ [data-gs-nexus="demo"] .gs-nexus-inspector-controls{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ [data-gs-nexus="demo"] .gs-nexus-inspector-controls button{padding:2px}
+ [data-gs-nexus="demo"] .gs-nexus-style-controls button small{display:none}
+ [data-gs-nexus="demo"] .gs-nexus-anchor-button{flex-wrap:wrap}
+}
+@media(pointer:coarse){
+ [data-gs-nexus="demo"] .gs-nexus-artwork{filter:none}
+ [data-gs-nexus="demo"] .gs-nexus-platform{box-shadow:0 9px 0 #0e1723}
+}
+@media(forced-colors:active){
+ [data-gs-nexus="demo"] button[aria-pressed="true"]{outline:2px solid Highlight!important}
+ [data-gs-nexus="demo"] [data-nexus-locked="true"]{border:2px solid Highlight!important}
+}

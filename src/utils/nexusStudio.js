@@ -66,6 +66,7 @@ export function normalizeNexusSettings(value){
  return result;
 }
 export function canShowNexus({settings,shoppingMode,route,search,selectedCategory,preview=false}={}){
- return normalizeNexusSettings(settings).enabled&&preview===false&&shoppingMode!=='fast'&&route?.kind==='home'&&!String(search||'').trim()&&selectedCategory==='ყველა';
+ if(preview!==false||shoppingMode==='fast'||route?.kind!=='home'||String(search||'').trim()||selectedCategory!=='ყველა')return false;
+ return Boolean(record(settings)&&Object.hasOwn(settings,'version')&&settings.version===1&&Object.hasOwn(settings,'mode')&&settings.mode==='demo'&&Object.hasOwn(settings,'enabled')&&settings.enabled===true);
 }
 export function nexusLanguage(lang){return ['ka','en','ru'].includes(lang)?lang:'ka';}

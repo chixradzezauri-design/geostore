@@ -5,6 +5,7 @@ import {indexNexusPublishedProducts,resolveNexusProduct,searchNexusPublishedProd
 import NexusArtwork from './NexusArtwork.jsx';
 import NexusPieceMedia from './NexusPieceMedia.jsx';
 import './nexusAdminEntry.css';
+import NexusErrorBoundary from './NexusErrorBoundary.jsx';
 const NexusExperience=React.lazy(()=>import('./NexusExperience.jsx'));
 const copy={
  ka:{title:'NEXUS • მართვის სტუდია',draft:'საერთო მონახაზი',live:'გამოქვეყნებული',on:'ჩართული',off:'გამორთული',enable:'დემო რეჟიმის ჩართვა',style:'საწყისი სტილი',audience:'საწყისი კოლექცია',motion:'მსუბუქი ანიმაციები',note:'სატესტო ნივთები არ იყიდება. ცვლილებები მომხმარებლებთან გამოჩნდება მხოლოდ საერთო მონახაზის გამოქვეყნების შემდეგ.',show:'წინასწარი ნახვა',hide:'ნახვის დახურვა',editor:'კოლექციის რედაქტორი',collection:'კოლექცია',chooseStyle:'სტილი',piece:'ნივთი',color:'ნივთის ფერი',accent:'სტილის აქცენტის ფერი',image:'ფოტოს HTTPS ბმული',imageNote:'გამოიყენე სანდო საჯარო ფოტო; გარე მისამართი ჩაიტვირთება მომხმარებლის ბრაუზერში. ცარიელი ველი აბრუნებს ილუსტრაციას.',apply:'მონახაზში დამატება',cancel:'გაუქმება',restore:'ნივთის საწყისი ვერსია',restoreAccent:'აქცენტის აღდგენა',pending:'ჯერ გამოიყენე ან გააუქმე ნივთის ცვლილება.',invalid:'შეამოწმე დასახელებები (1–90 სიმბოლო), ფერი და HTTPS ბმული.',applied:'ცვლილება დაემატა საერთო ადგილობრივ მონახაზს.',labels:'დასახელებები',custom:'შეცვლილი ნივთები',linked:'კატალოგთან დაკავშირებული',linkTitle:'რეალური პროდუქტის დაკავშირება',linkSearch:'პროდუქტის ძიება (სახელი, SKU ან ID)',linkSelect:'გამოქვეყნებული პროდუქტი',linkNone:'კავშირის გარეშე',linkMissing:'დაკავშირებული პროდუქტი ამჟამად არ არის დადასტურებული',linkWait:'კატალოგის დადასტურებას ელოდება',linkNote:'დემო ნივთი დამოუკიდებელია. აირჩიე შესაბამისი რეალური პროდუქტი; მომხმარებელი მის ჩვეულებრივ გვერდზე გადავა. გადაამოწმე შესაბამისობა.'},
@@ -95,6 +96,6 @@ export default function NexusAdminEntry({settings,published,busy,lang,onChange,o
  <ProductLinkEditor key={base.demoKey} demoKey={base.demoKey} cfg={cfg} index={catalogueIndex} ready={catalogueReady===true} busy={busy||dirty} t={t} onChange={update}/>
  </div>
  <button type="button" aria-expanded={preview} onClick={()=>setPreview(value=>!value)}>{preview?t.hide:t.show}</button>
- {preview&&<React.Suspense fallback={null}><NexusExperience key={cfg.initialStyle+':'+(cfg.initialAudience||'men')} settings={cfg} lang={lang}/></React.Suspense>}
+ {preview&&<NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience key={cfg.initialStyle+':'+(cfg.initialAudience||'men')} settings={cfg} lang={lang}/></React.Suspense></NexusErrorBoundary>}
  </section>;
 }

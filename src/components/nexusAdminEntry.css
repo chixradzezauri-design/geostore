@@ -25,3 +25,9 @@
 
 [data-admin-nexus-entry="true"] .gs-nexus-admin-link{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid #718393;border-radius:10px;background:#101d29}
 [data-admin-nexus-entry="true"] .gs-nexus-admin-link label{display:grid;gap:4px}
+
+[data-admin-nexus-entry="true"] .gs-nexus-admin-art .gs-nexus-media-stack{display:grid;place-items:center;width:100%;max-width:170px;aspect-ratio:10/9}
+[data-admin-nexus-entry="true"] .gs-nexus-admin-art .gs-nexus-media-stack>*{grid-area:1/1}
+[data-admin-nexus-entry="true"] .gs-nexus-admin-art img[data-nexus-photo-ready="false"]{visibility:hidden}
+[data-admin-nexus-entry="true"] .gs-nexus-admin-fields :is(input:not([type=checkbox]),select){max-width:100%;min-width:0}
+[data-admin-nexus-entry="true"] .gs-nexus-admin-actions button{min-width:0;max-width:100%}
