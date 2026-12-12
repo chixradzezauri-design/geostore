@@ -1,10 +1,11 @@
-import React,{useId,useRef,useState,useReducer} from 'react';
-import {normalizeNexusSettings,nexusLanguage} from '../utils/nexusStudio.js';
+import React,{useId,useRef,useState,useReducer,useMemo} from 'react';
+import {normalizeNexusSettings,nexusLanguage,nexusDisplayPiece} from '../utils/nexusStudio.js';
 import {NEXUS_DEMO_LOOKS,nexusLabel,NEXUS_AUDIENCES,NEXUS_AUDIENCE_LABELS} from '../utils/nexusDemoData.js';
 import {Layers,Sparkles,ChevronLeft,ChevronRight,ZoomIn,ZoomOut,X,Lock,Unlock,Undo2,Redo2} from 'lucide-react';
 import {NEXUS_ZOOM_LEVELS,stepNexusZoom,stepNexusSlot,getNexusInspectedPiece} from '../utils/nexusExplode.js';
 import {createNexusMorph,nexusMorphReducer,resolveNexusMorph,nexusAlternatives} from '../utils/nexusMorph.js';
 import NexusArtwork from './NexusArtwork.jsx';
+import NexusPieceMedia from './NexusPieceMedia.jsx';
 import './nexusExperience.css';
 const copy={
  ka:{title:'შექმენი შენი სტილი',audience:'კოლექცია',audienceHint:'კოლექციის შეცვლა იწყებს ახალ ლუქს. წინა ლუქის დაბრუნება შესაძლებელია გაუქმებით.',demo:'სატესტო კოლექცია • არ იყიდება',intro:'შეცვალე სამყარო. დაშალე ლუქი. შეინარჩუნე საყვარელი ნივთი.',explode:'ლუქის დაშლა',assemble:'ლუქის გაერთიანება',lock:'შეინარჩუნე ნივთი სტილის შეცვლისას',unlock:'გაათავისუფლე ნივთი',reset:'თავიდან დაწყება',inspect:'ნივთის დათვალიერება',close:'დახურვა',previous:'წინა ნივთი',next:'შემდეგი ნივთი',zoomIn:'გადიდება',zoomOut:'დაპატარავება',detail:'სატესტო ილუსტრაცია — რეალური პროდუქტის ფოტო არ არის.',pieces:'ლუქის 6 კომპონენტი',pinned:'დაფიქსირებული ნივთები',releaseAll:'ყველას გათავისუფლება',undo:'გაუქმება',redo:'აღდგენა',resetLook:'სტილის საწყისი ლუქი',alternatives:'ალტერნატიული ნივთები',pinnedNote:'შეცვლამდე გაათავისუფლე დაფიქსირებული ნივთი.',choose:'ნივთის არჩევა',morphHint:'შეინარჩუნე რამდენიმე ნივთი და გარდაქმენი დანარჩენი.',guide:'აირჩიე ნებისმიერი ნივთი დეტალურად სანახავად.',slots:{outer:'გარე ტანსაცმელი',top:'ზედა',bottom:'შარვალი',shoes:'ფეხსაცმელი',bag:'ჩანთა',accessory:'აქსესუარი'}},
@@ -12,11 +13,12 @@ const copy={
  ru:{title:'Создай свой стиль',audience:'Коллекция',audienceHint:'Смена коллекции создаёт новый образ. Отмена возвращает предыдущий. ',demo:'Демо-коллекция • не продаётся',intro:'Меняй сцену, разбирай образ и сохраняй любимую вещь.',explode:'Разобрать образ',assemble:'Собрать образ',lock:'Сохранить вещь при смене стиля',unlock:'Отпустить вещь',reset:'Сбросить',inspect:'Рассмотреть вещь',close:'Закрыть',previous:'Предыдущая вещь',next:'Следующая вещь',zoomIn:'Увеличить',zoomOut:'Уменьшить',detail:'Демо-иллюстрация — не фотография реального товара.',pieces:'6 элементов образа',pinned:'Закреплённые вещи',releaseAll:'Освободить все',undo:'Отменить',redo:'Повторить',resetLook:'Исходный образ стиля',alternatives:'Альтернативные вещи',pinnedNote:'Освободите закреплённую вещь перед заменой.',choose:'Выбрать вещь',morphHint:'Сохраняйте несколько вещей и меняйте остальные.',guide:'Выберите любую вещь для детального просмотра.',slots:{outer:'Верхняя одежда',top:'Верх',bottom:'Брюки',shoes:'Обувь',bag:'Сумка',accessory:'Аксессуар'}}
 };
 export default function NexusExperience({settings,lang='ka'}){
- const cfg=normalizeNexusSettings(settings),t=copy[nexusLanguage(lang)];
- const [morph,dispatch]=useReducer(nexusMorphReducer,cfg.initialStyle,createNexusMorph);
+ const cfg=useMemo(()=>normalizeNexusSettings(settings),[settings]),t=copy[nexusLanguage(lang)];
+ const [morph,dispatch]=useReducer(nexusMorphReducer,cfg,initial=>createNexusMorph(initial.initialStyle,initial.initialAudience));
  const [exploded,setExploded]=useState(false);
  const {style,pins,audience}=morph.present;
- const {look,items}=resolveNexusMorph(morph.present);
+ const {look,items:baseItems}=useMemo(()=>resolveNexusMorph(morph.present),[morph.present]);
+ const items=useMemo(()=>baseItems.map(item=>nexusDisplayPiece(item,cfg)),[baseItems,cfg]);
  const [selectedSlot,setSelectedSlot]=useState(null),[zoom,setZoom]=useState(1);
  const inspectorId=useId(),pieceButtons=useRef(new Map());
  const selected=getNexusInspectedPiece(items,selectedSlot);
@@ -24,14 +26,14 @@ export default function NexusExperience({settings,lang='ka'}){
  const closeInspector=()=>{const slot=selectedSlot;setSelectedSlot(null);setZoom(1);pieceButtons.current.get(slot)?.focus({preventScroll:true});};
  const shiftStyle=key=>{dispatch({type:'shift',style:key});setZoom(1);};
  const shiftAudience=key=>{dispatch({type:'audience',audience:key});setSelectedSlot(null);setZoom(1);};
- const reset=()=>{dispatch({type:'resetAll',style:cfg.initialStyle});setExploded(false);setSelectedSlot(null);setZoom(1);};
+ const reset=()=>{dispatch({type:'resetAll',style:cfg.initialStyle,audience:cfg.initialAudience});setExploded(false);setSelectedSlot(null);setZoom(1);};
  const togglePin=slot=>dispatch({type:'togglePin',slot});
  const replacePiece=(slot,key)=>{dispatch({type:'replace',slot,key});setZoom(1);};
  const historyStep=type=>{dispatch({type});setZoom(1);};
- return <section data-gs-nexus="demo" aria-label="GEOSTORE NEXUS" className="gs-nexus-root" style={{'--nexus-accent':look.accent}}>
+ return <section data-gs-nexus="demo" data-nexus-motion={cfg.motion||"full"} aria-label="GEOSTORE NEXUS" className="gs-nexus-root" style={{'--nexus-accent':cfg.accents?.[look.key]||look.accent}}>
   <header className="gs-nexus-heading"><div><p className="gs-nexus-wordmark">GEOSTORE <b>NEXUS</b></p><h2>{t.title}</h2><p>{t.intro}</p></div><span className="gs-nexus-demo-label">{t.demo}</span></header>
   <div className="gs-nexus-collection"><div role="group" aria-label={t.audience} className="gs-nexus-audience-controls">{NEXUS_AUDIENCES.map(key=><button key={key} type="button" data-nexus-audience={key} aria-pressed={audience===key} onClick={()=>shiftAudience(key)}>{NEXUS_AUDIENCE_LABELS[key][nexusLanguage(lang)]}</button>)}</div><p>{t.audienceHint}</p></div>
-  <div role="group" aria-label="Reality Shift" className="gs-nexus-style-controls">{NEXUS_DEMO_LOOKS.map((row,index)=><button key={row.key} type="button" aria-pressed={style===row.key} onClick={()=>shiftStyle(row.key)}><span className="gs-nexus-swatch" style={{background:row.accent}} aria-hidden="true"/><span>{nexusLabel(row,lang)}</span><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small></button>)}</div>
+  <div role="group" aria-label="Reality Shift" className="gs-nexus-style-controls">{NEXUS_DEMO_LOOKS.map((row,index)=><button key={row.key} type="button" aria-pressed={style===row.key} onClick={()=>shiftStyle(row.key)}><span className="gs-nexus-swatch" style={{background:cfg.accents?.[row.key]||row.accent}} aria-hidden="true"/><span>{nexusLabel(row,lang)}</span><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small></button>)}</div>
   <div className="gs-nexus-world" data-nexus-world={look.key} data-nexus-collection={audience} data-nexus-exploded={String(exploded)}>
    <div className="gs-nexus-world-backdrop" aria-hidden="true"><div className="gs-nexus-arch"/><div className="gs-nexus-platform"/></div>
    <div className="gs-nexus-world-title"><span>REALITY SHIFT</span><strong>{nexusLabel(look,lang)}</strong><small>0{NEXUS_DEMO_LOOKS.findIndex(row=>row.key===look.key)+1} / 06</small></div>
@@ -44,15 +46,15 @@ export default function NexusExperience({settings,lang='ka'}){
    <div className="gs-nexus-scene">
     {items.map((item,index)=><article key={item.slot} data-nexus-slot={item.slot} data-nexus-locked={String(pins.includes(item.slot))} data-nexus-demo-key={item.demoKey} data-nexus-selected={String(selectedSlot===item.slot)} className="gs-nexus-piece">
      <button ref={node=>{if(node)pieceButtons.current.set(item.slot,node);else pieceButtons.current.delete(item.slot);}} type="button" className="gs-nexus-inspect-button" aria-label={t.inspect+': '+nexusLabel(item,lang)} aria-expanded={selectedSlot===item.slot} aria-controls={selectedSlot===item.slot?inspectorId:undefined} onClick={()=>selectPiece(item.slot)}>
-      <span className="gs-nexus-piece-art"><NexusArtwork item={item}/><span className="gs-nexus-piece-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span></span><strong>{nexusLabel(item,lang)}</strong><span className="gs-nexus-inspect-hint">{t.slots[item.slot]} <ZoomIn size={15} aria-hidden="true"/></span>
+      <span className="gs-nexus-piece-art"><NexusPieceMedia key={item.demoKey+':'+(item.image||'')} item={item} fallback={<NexusArtwork item={item}/>}/><span className="gs-nexus-piece-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span></span><strong>{nexusLabel(item,lang)}</strong><span className="gs-nexus-inspect-hint">{t.slots[item.slot]} <ZoomIn size={15} aria-hidden="true"/></span>
      </button>
      {(exploded||pins.includes(item.slot))&&<button type="button" className="gs-nexus-anchor-button" aria-pressed={pins.includes(item.slot)} onClick={()=>togglePin(item.slot)}>{pins.includes(item.slot)?<Lock size={15} aria-hidden="true"/>:<Unlock size={15} aria-hidden="true"/>}{pins.includes(item.slot)?t.unlock:t.lock}</button>}
     </article>)}
    </div>
    {selected&&<section id={inspectorId} className="gs-nexus-inspector" aria-label={t.inspect} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();closeInspector();}}}>
      <div className="gs-nexus-inspector-heading"><div><span>{t.slots[selected.slot]}</span><h3 aria-live="polite">{nexusLabel(selected,lang)}</h3></div><button type="button" aria-label={t.close} onClick={closeInspector}><X size={18} aria-hidden="true"/></button></div>
-     <div className="gs-nexus-inspector-image" style={{'--nexus-zoom':zoom}}><NexusArtwork item={selected}/></div>
-     <p>{t.detail}</p>
+     <div className="gs-nexus-inspector-image" style={{'--nexus-zoom':zoom}}><NexusPieceMedia key={selected.demoKey+':'+(selected.image||'')} item={selected} fallback={<NexusArtwork item={selected}/>}/></div>
+     <p>{selected.image?t.demo:t.detail}</p>
      <div className="gs-nexus-inspector-controls" role="group" aria-label={t.inspect}>
       <button type="button" aria-label={t.previous} onClick={()=>selectPiece(stepNexusSlot(items,selectedSlot,-1))}><ChevronLeft size={18} aria-hidden="true"/></button>
       <button type="button" aria-label={t.zoomOut} disabled={zoom===NEXUS_ZOOM_LEVELS[0]} onClick={()=>setZoom(value=>stepNexusZoom(value,-1))}><ZoomOut size={18} aria-hidden="true"/></button>
@@ -64,7 +66,7 @@ export default function NexusExperience({settings,lang='ka'}){
      <div className="gs-nexus-alternatives" role="group" aria-label={t.alternatives}>
       <strong>{t.alternatives}</strong>
       {pins.includes(selected.slot)&&<p role="status">{t.pinnedNote}</p>}
-      <div className="gs-nexus-alternative-grid">{nexusAlternatives(selected.slot,audience).map(option=><button type="button" key={option.demoKey} data-nexus-alternative={option.demoKey} aria-label={t.choose+': '+nexusLabel(option,lang)} aria-pressed={selected.demoKey===option.demoKey} disabled={pins.includes(selected.slot)} onClick={()=>replacePiece(selected.slot,option.demoKey)}><span className="gs-nexus-swatch" aria-hidden="true" style={{background:option.color}}/><span>{nexusLabel(option,lang)}</span></button>)}</div>
+      <div className="gs-nexus-alternative-grid">{nexusAlternatives(selected.slot,audience).map(item=>nexusDisplayPiece(item,cfg)).map(option=><button type="button" key={option.demoKey} data-nexus-alternative={option.demoKey} aria-label={t.choose+': '+nexusLabel(option,lang)} aria-pressed={selected.demoKey===option.demoKey} disabled={pins.includes(selected.slot)} onClick={()=>replacePiece(selected.slot,option.demoKey)}><span className="gs-nexus-swatch" aria-hidden="true" style={{background:option.color}}/><span>{nexusLabel(option,lang)}</span></button>)}</div>
      </div>
    </section>}
    <div className="gs-nexus-action-bar"><button type="button" aria-pressed={exploded} onClick={()=>setExploded(value=>!value)}><Layers size={18} aria-hidden="true"/>{exploded?t.assemble:t.explode}</button><button type="button" onClick={reset}><Sparkles size={16} aria-hidden="true"/>{t.reset}</button></div>

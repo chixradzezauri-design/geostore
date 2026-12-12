@@ -1267,12 +1267,12 @@ export default function App() {
         const config=rows?.[0]?.is_published?rows[0].published_config:null;
         if(!config||typeof config!=='object'||Array.isArray(config)){
           setPublishedCharacterSettings(normalizeCharacterSettings(null));
-          setPublishedNexusSettings(previous=>previous.enabled?normalizeNexusSettings(null):previous);
+          setPublishedNexusSettings(previous=>JSON.stringify(previous)===JSON.stringify(normalizeNexusSettings(null))?previous:normalizeNexusSettings(null));
           setPublishedShoppingModeSettings(previous => previous.enabled ? normalizeShoppingModeSettings(null) : previous);
           return;
         }
         const nextNexus=normalizeNexusSettings(config.siteSettings?.nexusStudio);
-        setPublishedNexusSettings(previous=>previous.enabled===nextNexus.enabled&&previous.initialStyle===nextNexus.initialStyle?previous:nextNexus);
+        setPublishedNexusSettings(previous=>JSON.stringify(previous)===JSON.stringify(nextNexus)?previous:nextNexus);
         const nextShoppingMode = normalizeShoppingModeSettings(config.siteSettings?.shoppingMode);
         setPublishedShoppingModeSettings(previous => previous.enabled === nextShoppingMode.enabled ? previous : nextShoppingMode);
         const next=normalizeCharacterSettings(config.siteSettings?.characterStudio);

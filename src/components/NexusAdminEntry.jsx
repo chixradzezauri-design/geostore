@@ -1,21 +1,74 @@
-import React,{useState} from 'react';
-import {normalizeNexusSettings,NEXUS_STYLES,nexusLanguage} from '../utils/nexusStudio.js';
-import {NEXUS_DEMO_LOOKS,nexusLabel} from '../utils/nexusDemoData.js';
+import React,{useState,useMemo,useEffect} from 'react';
+import {normalizeNexusSettings,NEXUS_STYLES,NEXUS_SLOTS,nexusLanguage,normalizeNexusImage,normalizeNexusPieceOverride,nexusDisplayPiece} from '../utils/nexusStudio.js';
+import {NEXUS_DEMO_LOOKS,NEXUS_DEMO_ITEMS,NEXUS_AUDIENCES,NEXUS_AUDIENCE_LABELS,nexusLabel} from '../utils/nexusDemoData.js';
+import NexusArtwork from './NexusArtwork.jsx';
+import NexusPieceMedia from './NexusPieceMedia.jsx';
+import './nexusAdminEntry.css';
 const NexusExperience=React.lazy(()=>import('./NexusExperience.jsx'));
 const copy={
-ka:{title:'NEXUS • მართვა',draft:'საერთო მონახაზი',live:'გამოქვეყნებული მდგომარეობა',on:'ჩართული',off:'გამორთული',enable:'დემო რეჟიმის ჩართვა',style:'საწყისი სტილი',note:'სატესტო ნივთები არ არის რეალური მარაგი. ცვლილება საიტზე გამოჩნდება მხოლოდ საერთო მონახაზის გამოქვეყნების შემდეგ.',show:'წინასწარი ნახვა',hide:'ნახვის დახურვა'},
-en:{title:'NEXUS • Studio',draft:'Shared draft',live:'Published state',on:'Enabled',off:'Disabled',enable:'Enable demo mode',style:'Initial style',note:'Demo items are not inventory. Changes appear publicly only after publishing the shared draft.',show:'Preview',hide:'Close preview'},
-ru:{title:'NEXUS • Управление',draft:'Общий черновик',live:'Опубликованное состояние',on:'Включено',off:'Выключено',enable:'Включить демо',style:'Начальный стиль',note:'Демо-вещи не являются товарным запасом. Изменения появятся после публикации общего черновика.',show:'Предпросмотр',hide:'Закрыть просмотр'}
+ ka:{title:'NEXUS • მართვის სტუდია',draft:'საერთო მონახაზი',live:'გამოქვეყნებული',on:'ჩართული',off:'გამორთული',enable:'დემო რეჟიმის ჩართვა',style:'საწყისი სტილი',audience:'საწყისი კოლექცია',motion:'მსუბუქი ანიმაციები',note:'სატესტო ნივთები არ იყიდება. ცვლილებები მომხმარებლებთან გამოჩნდება მხოლოდ საერთო მონახაზის გამოქვეყნების შემდეგ.',show:'წინასწარი ნახვა',hide:'ნახვის დახურვა',editor:'კოლექციის რედაქტორი',collection:'კოლექცია',chooseStyle:'სტილი',piece:'ნივთი',color:'ნივთის ფერი',accent:'სტილის აქცენტის ფერი',image:'ფოტოს HTTPS ბმული',imageNote:'გამოიყენე სანდო საჯარო ფოტო; გარე მისამართი ჩაიტვირთება მომხმარებლის ბრაუზერში. ცარიელი ველი აბრუნებს ილუსტრაციას.',apply:'მონახაზში დამატება',cancel:'გაუქმება',restore:'ნივთის საწყისი ვერსია',restoreAccent:'აქცენტის აღდგენა',pending:'ჯერ გამოიყენე ან გააუქმე ნივთის ცვლილება.',invalid:'შეამოწმე დასახელებები (1–90 სიმბოლო), ფერი და HTTPS ბმული.',applied:'ცვლილება დაემატა საერთო ადგილობრივ მონახაზს.',labels:'დასახელებები',custom:'შეცვლილი ნივთები'},
+ en:{title:'NEXUS • Admin studio',draft:'Shared draft',live:'Published',on:'Enabled',off:'Disabled',enable:'Enable demo mode',style:'Initial style',audience:'Initial collection',motion:'Reduced animation',note:'Demo pieces are not for sale. Changes appear publicly only after publishing the shared draft.',show:'Preview',hide:'Close preview',editor:'Collection editor',collection:'Collection',chooseStyle:'Style',piece:'Piece',color:'Piece color',accent:'Style accent color',image:'HTTPS image URL',imageNote:'Use a trusted public image. External URLs load in visitors’ browsers. Clear the field to restore the illustration.',apply:'Apply to draft',cancel:'Cancel',restore:'Restore default piece',restoreAccent:'Restore accent',pending:'Apply or cancel the piece changes first.',invalid:'Check names (1–90 characters), color and HTTPS URL.',applied:'Change applied to the shared local draft.',labels:'Names',custom:'Customized pieces'},
+ ru:{title:'NEXUS • Студия управления',draft:'Общий черновик',live:'Опубликовано',on:'Включено',off:'Выключено',enable:'Включить демо',style:'Начальный стиль',audience:'Начальная коллекция',motion:'Меньше анимации',note:'Демо-вещи не продаются. Изменения появятся только после публикации общего черновика.',show:'Предпросмотр',hide:'Закрыть просмотр',editor:'Редактор коллекции',collection:'Коллекция',chooseStyle:'Стиль',piece:'Вещь',color:'Цвет вещи',accent:'Цвет акцента',image:'HTTPS-ссылка фото',imageNote:'Используйте доверенное публичное фото. Внешняя ссылка загружается в браузере посетителя. Очистите поле для иллюстрации.',apply:'В черновик',cancel:'Отмена',restore:'Исходная вещь',restoreAccent:'Сброс акцента',pending:'Примените или отмените изменения вещи.',invalid:'Проверьте названия (1–90 символов), цвет и HTTPS-ссылку.',applied:'Изменение добавлено в локальный общий черновик.',labels:'Названия',custom:'Изменённые вещи'}
 };
-export default function NexusAdminEntry({settings,published,busy,lang,onChange}){
- const [preview,setPreview]=useState(false);
- const cfg=normalizeNexusSettings(settings),live=normalizeNexusSettings(published),t=copy[nexusLanguage(lang)];
- return <section data-admin-nexus-entry="true" className="min-w-0 rounded-xl border border-slate-500 p-3 space-y-3">
- <h3 className="font-bold text-base">{t.title}</h3><p className="text-sm">{t.draft}: <strong>{cfg.enabled?t.on:t.off}</strong> · {t.live}: <strong>{live.enabled?t.on:t.off}</strong></p>
- <p className="text-xs leading-relaxed break-words">{t.note}</p>
- <label className="flex flex-wrap items-center gap-2 min-h-11"><input type="checkbox" checked={cfg.enabled} disabled={busy} onChange={e=>onChange?.({...cfg,enabled:e.target.checked})}/>{t.enable}</label>
- <label className="grid gap-1 text-sm">{t.style}<select className="min-h-11 w-full rounded-lg border border-slate-500 bg-slate-900 text-white p-2" value={cfg.initialStyle} disabled={busy} onChange={e=>{if(NEXUS_STYLES.includes(e.target.value))onChange?.({...cfg,initialStyle:e.target.value});}}>{NEXUS_DEMO_LOOKS.map(row=><option key={row.key} value={row.key}>{nexusLabel(row,lang)}</option>)}</select></label>
- <button type="button" className="admin-workspace-secondary-action min-h-11 rounded-lg border px-3" aria-expanded={preview} onClick={()=>setPreview(value=>!value)}>{preview?t.hide:t.show}</button>
- {preview&&<React.Suspense fallback={null}><NexusExperience key={cfg.initialStyle} settings={cfg} lang={lang}/></React.Suspense>}
+const slots={ka:['გარე ტანსაცმელი','ზედა','ქვედა','ფეხსაცმელი','ჩანთა','აქსესუარი'],en:['Outerwear','Top','Bottom','Footwear','Bag','Accessory'],ru:['Верхняя одежда','Верх','Низ','Обувь','Сумка','Аксессуар']};
+const fieldsFor=item=>({label:{...item.label},color:item.color,image:item.image||''});
+function PieceEditor({base,item,cfg,t,busy,onChange,onPendingChange}){
+ const [form,setForm]=useState(()=>fieldsFor(item));
+ const [error,setError]=useState('');
+ const dirty=JSON.stringify(form)!==JSON.stringify(fieldsFor(item));
+ useEffect(()=>{onPendingChange?.(dirty);return()=>onPendingChange?.(false);},[dirty,onPendingChange]);
+ const apply=event=>{
+  event.preventDefault();if(busy||!dirty)return;
+  if(['ka','en','ru'].some(lang=>!form.label[lang].trim()||form.label[lang].trim().length>90)||!/^#[0-9a-f]{6}$/i.test(form.color)||(form.image.trim()&&!normalizeNexusImage(form.image))){setError(t.invalid);return;}
+  const label=Object.fromEntries(['ka','en','ru'].filter(lang=>form.label[lang].trim()!==base.label[lang]).map(lang=>[lang,form.label[lang].trim()]));
+  const override=normalizeNexusPieceOverride({label,color:form.color.toLowerCase()===base.color.toLowerCase()?undefined:form.color,image:form.image});
+  const pieces={...cfg.pieces};if(Object.keys(override).length)pieces[base.demoKey]=override;else delete pieces[base.demoKey];
+  onChange({...cfg,pieces});setError('');
+ };
+ const restore=()=>{if(busy)return;const pieces={...cfg.pieces};delete pieces[base.demoKey];onChange({...cfg,pieces});setForm(fieldsFor(base));setError('');};
+ return <form className="gs-nexus-admin-form" onSubmit={apply}>
+  <div className="gs-nexus-admin-art"><NexusPieceMedia key={item.demoKey+':'+(item.image||'')} item={item} fallback={<NexusArtwork item={{...base,color:form.color}}/>}/></div>
+  <div className="gs-nexus-admin-fields">
+   {['ka','en','ru'].map(lang=><label key={lang}>{t.labels} · {lang.toUpperCase()}<input value={form.label[lang]} maxLength={90} required disabled={busy} onChange={e=>setForm(previous=>({...previous,label:{...previous.label,[lang]:e.target.value}}))}/></label>)}
+   <label>{t.color}<input type="color" value={form.color} disabled={busy} onChange={e=>setForm(previous=>({...previous,color:e.target.value}))}/></label>
+   <label className="gs-nexus-admin-wide">{t.image}<input type="url" value={form.image} maxLength={1024} disabled={busy} onChange={e=>setForm(previous=>({...previous,image:e.target.value}))} placeholder="https://…"/></label>
+   <p className="gs-nexus-admin-wide">{t.imageNote}</p>
+  </div>
+  {error&&<p role="alert">{error}</p>}
+  {dirty&&<p role="status">{t.pending}</p>}
+  <div className="gs-nexus-admin-actions"><button type="submit" disabled={busy||!dirty}>{t.apply}</button><button type="button" disabled={busy||!dirty} onClick={()=>{setForm(fieldsFor(item));setError('');}}>{t.cancel}</button><button type="button" disabled={busy||(!dirty&&!cfg.pieces?.[base.demoKey])} onClick={restore}>{t.restore}</button></div>
+ </form>;
+}
+export default function NexusAdminEntry({settings,published,busy,lang,onChange,onPendingChange}){
+ const [preview,setPreview]=useState(false),[audience,setAudience]=useState('men'),[style,setStyle]=useState('classic'),[slot,setSlot]=useState('outer'),[dirty,setDirty]=useState(false);
+ const cfg=useMemo(()=>normalizeNexusSettings(settings),[settings]),live=useMemo(()=>normalizeNexusSettings(published),[published]),language=nexusLanguage(lang),t=copy[language];
+ const base=NEXUS_DEMO_ITEMS.find(item=>item.audience===audience&&item.style===style&&item.slot===slot);
+ const item=nexusDisplayPiece(base,cfg);
+ const update=next=>{if(!busy)onChange?.(normalizeNexusSettings(next));};
+ const pending=React.useCallback(value=>{setDirty(value);onPendingChange?.(value);},[onPendingChange]);
+ const accent=cfg.accents?.[style]||NEXUS_DEMO_LOOKS.find(row=>row.key===style).accent;
+ const audienceOptions=NEXUS_AUDIENCES.map(key=><option key={key} value={key}>{NEXUS_AUDIENCE_LABELS[key][language]}</option>);
+ const styleOptions=NEXUS_DEMO_LOOKS.map(row=><option key={row.key} value={row.key}>{nexusLabel(row,lang)}</option>);
+ return <section data-admin-nexus-entry="true" data-admin-settings-target="nexus" tabIndex={-1} className="gs-nexus-admin">
+ <header><div><span>GEOSTORE NEXUS</span><h3>{t.title}</h3></div><strong>{t.custom}: {Object.keys(cfg.pieces||{}).length}/108</strong></header>
+ <div className="gs-nexus-admin-status"><span>{t.draft}: <b>{cfg.enabled?t.on:t.off}</b></span><span>{t.live}: <b>{live.enabled?t.on:t.off}</b></span></div>
+ <p>{t.note}</p>
+ <div className="gs-nexus-admin-fields">
+ <label className="gs-nexus-admin-toggle"><input type="checkbox" checked={cfg.enabled} disabled={busy||dirty} onChange={e=>update({...cfg,enabled:e.target.checked})}/>{t.enable}</label>
+ <label className="gs-nexus-admin-toggle"><input type="checkbox" checked={cfg.motion==='reduced'} disabled={busy||dirty} onChange={e=>update({...cfg,motion:e.target.checked?'reduced':undefined})}/>{t.motion}</label>
+ <label>{t.audience}<select value={cfg.initialAudience||'men'} disabled={busy||dirty} onChange={e=>update({...cfg,initialAudience:e.target.value})}>{audienceOptions}</select></label>
+ <label>{t.style}<select value={cfg.initialStyle} disabled={busy||dirty} onChange={e=>update({...cfg,initialStyle:e.target.value})}>{styleOptions}</select></label>
+ </div>
+ <div className="gs-nexus-admin-editor"><h4>{t.editor}</h4><div className="gs-nexus-admin-fields">
+ <label>{t.collection}<select value={audience} disabled={busy||dirty} onChange={e=>setAudience(e.target.value)}>{audienceOptions}</select></label>
+ <label>{t.chooseStyle}<select value={style} disabled={busy||dirty} onChange={e=>setStyle(e.target.value)}>{styleOptions}</select></label>
+ <label>{t.piece}<select value={slot} disabled={busy||dirty} onChange={e=>setSlot(e.target.value)}>{NEXUS_SLOTS.map((key,index)=><option key={key} value={key}>{slots[language][index]}</option>)}</select></label>
+ <label>{t.accent}<input type="color" value={accent} disabled={busy||dirty} onChange={e=>update({...cfg,accents:{...cfg.accents,[style]:e.target.value}})}/></label>
+ </div>
+ <button type="button" disabled={busy||dirty||!cfg.accents?.[style]} onClick={()=>{const accents={...cfg.accents};delete accents[style];update({...cfg,accents});}}>{t.restoreAccent}</button>
+ <PieceEditor key={base.demoKey+':'+JSON.stringify(cfg.pieces?.[base.demoKey]||{})} base={base} item={item} cfg={cfg} t={t} busy={busy} onChange={update} onPendingChange={pending}/>
+ </div>
+ <button type="button" aria-expanded={preview} onClick={()=>setPreview(value=>!value)}>{preview?t.hide:t.show}</button>
+ {preview&&<React.Suspense fallback={null}><NexusExperience key={cfg.initialStyle+':'+(cfg.initialAudience||'men')} settings={cfg} lang={lang}/></React.Suspense>}
  </section>;
 }

@@ -1,9 +1,55 @@
 // NEXUS is presentation-only. Demo records never enter catalogue or commerce state.
 export const NEXUS_STYLES=Object.freeze(['classic','street','travel','minimal','sport','luxury']);
 export const NEXUS_SLOTS=Object.freeze(['outer','top','bottom','shoes','bag','accessory']);
+const audiences=['men','women','kids'];
+const langs=['ka','en','ru'];
+const validKeys=new Set(audiences.flatMap(audience=>NEXUS_STYLES.flatMap(style=>NEXUS_SLOTS.map(slot=>'nexus-demo:'+(audience==='men'?'':audience+':')+style+':'+slot))));
+const record=value=>value&&typeof value==='object'&&!Array.isArray(value);
+export function normalizeNexusImage(value){
+ if(typeof value!=='string'||value.length>1024||!value.trim())return '';
+ try{
+  const url=new URL(value.trim());
+  if(url.protocol!=='https:'||url.username||url.password||url.hash||url.port)return '';
+  return url.href.length<=1024?url.href:'';
+ }catch{return '';}
+}
+export function normalizeNexusPieceOverride(value){
+ if(!record(value))return {};
+ const result={};
+ if(record(value.label)){
+  const label={};
+  for(const lang of langs)if(Object.hasOwn(value.label,lang)&&typeof value.label[lang]==='string'&&value.label[lang].trim()&&value.label[lang].trim().length<=90)label[lang]=value.label[lang].trim();
+  if(Object.keys(label).length)result.label=label;
+ }
+ if(typeof value.color==='string'&&/^#[0-9a-f]{6}$/i.test(value.color))result.color=value.color.toLowerCase();
+ const image=normalizeNexusImage(value.image);
+ if(image)result.image=image;
+ return result;
+}
+export function nexusDisplayPiece(item,settings){
+ const override=settings?.pieces?.[item?.demoKey];
+ return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||''}:item;
+}
 export function normalizeNexusSettings(value){
  const valid=value&&typeof value==='object'&&!Array.isArray(value)&&Object.hasOwn(value,'version')&&value.version===1&&Object.hasOwn(value,'mode')&&value.mode==='demo';
- return {version:1,mode:'demo',enabled:Boolean(valid&&Object.hasOwn(value,'enabled')&&value.enabled===true),initialStyle:valid&&NEXUS_STYLES.includes(value.initialStyle)?value.initialStyle:'classic'};
+ const result={version:1,mode:'demo',enabled:Boolean(valid&&Object.hasOwn(value,'enabled')&&value.enabled===true),initialStyle:valid&&NEXUS_STYLES.includes(value.initialStyle)?value.initialStyle:'classic'};
+ if(!valid)return result;
+ if(Object.hasOwn(value,'initialAudience')&&audiences.includes(value.initialAudience)&&value.initialAudience!=='men')result.initialAudience=value.initialAudience;
+ if(Object.hasOwn(value,'motion')&&value.motion==='reduced')result.motion='reduced';
+ if(Object.hasOwn(value,'pieces')&&record(value.pieces)){
+  const pieces={};
+  for(const key of validKeys)if(Object.hasOwn(value.pieces,key)){
+   const piece=normalizeNexusPieceOverride(value.pieces[key]);
+   if(Object.keys(piece).length)pieces[key]=piece;
+  }
+  if(Object.keys(pieces).length)result.pieces=pieces;
+ }
+ if(Object.hasOwn(value,'accents')&&record(value.accents)){
+  const accents={};
+  for(const style of NEXUS_STYLES)if(Object.hasOwn(value.accents,style)&&typeof value.accents[style]==='string'&&/^#[0-9a-f]{6}$/i.test(value.accents[style]))accents[style]=value.accents[style].toLowerCase();
+  if(Object.keys(accents).length)result.accents=accents;
+ }
+ return result;
 }
 export function canShowNexus({settings,shoppingMode,route,search,selectedCategory,preview=false}={}){
  return normalizeNexusSettings(settings).enabled&&preview===false&&shoppingMode!=='fast'&&route?.kind==='home'&&!String(search||'').trim()&&selectedCategory==='ყველა';
