@@ -196,3 +196,19 @@
 [data-gs-nexus="demo"][data-nexus-light="true"] :is(.gs-nexus-floor,.gs-nexus-lightbeam,.gs-nexus-portal){display:none}
 [data-gs-nexus="demo"][data-nexus-light="true"] :is(.gs-nexus-arch,.gs-nexus-piece-plinth){box-shadow:none}
 @media(pointer:coarse){[data-gs-nexus="demo"] .gs-nexus-lightbeam{display:none}[data-gs-nexus="demo"] .gs-nexus-arch{box-shadow:none}}
+
+/* Optional model viewer: actual projected mesh, no continuous animation. */
+[data-gs-nexus="demo"] .gs-nexus-inspector-visual{display:grid;gap:8px;min-width:0}
+[data-gs-nexus="demo"] .gs-nexus-model{display:grid;gap:8px;min-width:0;padding:8px;border:1px solid #627487;border-radius:12px;background:radial-gradient(ellipse at 50% 25%,#465366,#14202d 80%)}
+[data-gs-nexus="demo"] .gs-nexus-model-canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:300px}
+[data-gs-nexus="demo"] .gs-nexus-model-turn{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+[data-gs-nexus="demo"] .gs-nexus-model-turn output{color:#f9f6f1!important;font-size:13px;min-width:45px;text-align:center;font-variant-numeric:tabular-nums}
+[data-gs-nexus="demo"] .gs-nexus-model-turn button{font-size:20px!important}
+[data-gs-nexus="demo"] .gs-nexus-model label{display:grid;gap:3px;color:#e5e9ef!important;font-size:12px!important;line-height:1.5}
+[data-gs-nexus="demo"] .gs-nexus-model input[type="range"]{width:100%;min-width:0;min-height:44px;accent-color:#e4c89b;touch-action:pan-y}
+[data-gs-nexus="demo"] .gs-nexus-model input:focus-visible{outline:2px solid #f4d6a6;outline-offset:2px}
+@container nexus (min-width:560px){
+ [data-gs-nexus="demo"] .gs-nexus-inspector-visual{grid-column:1;grid-row:2/span 3}
+ [data-gs-nexus="demo"] .gs-nexus-inspector-visual .gs-nexus-inspector-image{grid-column:auto;grid-row:auto}
+ [data-gs-nexus="demo"] .gs-nexus-inspector-visual p{grid-column:auto}
+}

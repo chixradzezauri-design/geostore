@@ -1060,6 +1060,23 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await nexusScene.locator('[data-nexus-world]').getAttribute('data-nexus-world'),'classic','Undo restores previous style');
           await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
           assert.equal(await nexusScene.locator('.gs-nexus-inspector').count(),0);
+          await light.click();
+          await shoe.locator('.gs-nexus-inspect-button').click();
+          await nexusScene.locator('[data-nexus-model-toggle]').click();
+          const modelViewer=nexusScene.locator('[data-nexus-model="true"]');
+          await modelViewer.waitFor({state:'visible'});
+          assert.ok(await modelViewer.locator('[data-nexus-mesh-faces] polygon').count()>10,'Actual projected demo mesh has multiple faces');
+          const originalFace=await modelViewer.locator('[data-nexus-mesh-faces] polygon').first().getAttribute('points');
+          await modelViewer.getByRole('button',{name:'მარჯვნივ ბრუნვა',exact:true}).click();
+          assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'30');
+          assert.notEqual(await modelViewer.locator('[data-nexus-mesh-faces] polygon').first().getAttribute('points'),originalFace);
+          await modelViewer.getByRole('button',{name:'ხედის აღდგენა',exact:true}).click();
+          assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'0');
+          await light.click();
+          assert.equal(await modelViewer.count(),0,'Light mode releases model renderer');
+          assert.equal(await nexusScene.locator('[data-nexus-model-toggle]').isDisabled(),true);
+          await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+
 
           const overflow=await nexusScene.evaluate(root=>{const outer=root.getBoundingClientRect();return [...root.querySelectorAll('button,a')].filter(el=>{const box=el.getBoundingClientRect();return box.width&&box.height&&(box.left<outer.left-2||box.right>outer.right+2||box.height<43.5);}).map(el=>el.textContent);});
           assert.deepEqual(overflow,[],'NEXUS controls stay bounded with accessible tap targets');
