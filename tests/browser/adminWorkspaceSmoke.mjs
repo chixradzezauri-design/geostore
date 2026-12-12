@@ -1101,6 +1101,23 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await modelViewer.getAttribute('data-nexus-visible-quality'),customReady?'authored':'procedural','Fallback must never be described as authored geometry');
           await capture(page,'nexus-authored-asset-view',width);
           await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          if(width===390||width===1920){
+            await nexusScene.locator('.gs-nexus-style-controls button').last().click();
+            await nexusScene.locator('[data-nexus-slot="accessory"] .gs-nexus-inspect-button').click();
+            const watchRequest=page.waitForResponse(response=>new URL(response.url()).pathname==='/nexus-models/chadwick-chronograph-gold-v1.glb');
+            await nexusScene.locator('[data-nexus-model-toggle]').click();
+            const watch=await watchRequest;
+            assert.ok(watch.ok(),'Chronograph GLB is served');
+            const binary=await watch.body();
+            assert.equal(binary.readUInt32LE(0),0x46546c67,'Chronograph response is GLB');
+            assert.equal(binary.length,1921256,'Chronograph asset has expected bytes');
+            await modelViewer.locator('[data-nexus-asset-state="custom"],[data-nexus-asset-state="fallback"]').waitFor({state:'visible',timeout:20000});
+            assert.equal(await modelViewer.getAttribute('data-nexus-configured-quality'),'authored');
+            const visibleWatch=await modelViewer.locator('[data-nexus-asset-state="custom"]').count()===1&&await modelViewer.locator('[data-nexus-renderer="gpu"]').count()===1;
+            assert.equal(await modelViewer.getAttribute('data-nexus-visible-quality'),visibleWatch?'authored':'procedural');
+            await capture(page,'nexus-chronograph-view',width);
+            await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          }
           await light.click();
 
           const overflow=await nexusScene.evaluate(root=>{const outer=root.getBoundingClientRect();return [...root.querySelectorAll('button,a')].filter(el=>{const box=el.getBoundingClientRect();return box.width&&box.height&&(box.left<outer.left-2||box.right>outer.right+2||box.height<43.5);}).map(el=>el.textContent);});

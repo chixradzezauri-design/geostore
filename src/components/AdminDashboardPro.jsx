@@ -59,6 +59,7 @@ import '../adminBannerStudio.css';
 import { validateBannerEditorFields, bannerDirectory, moveBannerInDirectory, bannerDraftStatus, bannerEditMatches, validateBannerDestination, removeBannerFromDirectory, bannerOrderMatches } from '../utils/adminBannerEditor.js';
 import '../adminProductsStudio.css';
 import '../adminCommandDisclosure.css';
+import {activateAdminCommandDisclosure} from '../utils/adminCommandDisclosure.js';
 import { galleryMovePhoto, galleryMovedIndex, galleryRemovedIndex, galleryReplacePhoto } from '../utils/adminProductGallery.js';
 import { buildSimilarProductDraft } from '../utils/adminSimilarProduct.js';
 import { fashionAttributeProfile, appendFashionTag, fashionTagSelected, fashionMaterialChoices } from '../utils/adminFashionAttributes.js';
@@ -6305,7 +6306,7 @@ export default function AdminDashboardPro({
           <section className="admin-command-center space-y-3 sm:space-y-5" aria-labelledby={referenceCommand ? "admin-reference-operations-label" : "admin-command-title"}>
             {referenceCommand && <AdminEmeraldOverview orders={orders} ordersVerified={ordersVerifiedForReports} verified={ordersVerifiedForReports && hasModulePermission('analytics')} reportingDay={businessReportingDay} netProfit={verifiedFinanceSnapshot ? financialOverview.netProfit : null} period={analyticsPeriod} products={hasProductsPermission ? products : null} lowStock={hasProductsPermission && replenishmentSummaryVerified ? commandCenterLowStockGroups : null} Thumbnail={AdminThumbnail} getOrderStatus={getOrderStatusFilterKey} onNavigate={setAdminTab} canNavigate={canAccessAdminTab} />}
             <CommandOperationsContainer className={referenceCommand ? "admin-reference-operations" : "space-y-3 sm:space-y-5"}>
-              {referenceCommand && <summary id="admin-reference-operations-label" className="admin-reference-operations-summary"><span className="admin-reference-operations-row"><span><Activity size={18} aria-hidden="true"/> დღის ამოცანები და ოპერაციული კონტროლი</span><span className="admin-reference-operations-hint">დეტალები</span></span></summary>}
+              {referenceCommand && <summary id="admin-reference-operations-label" className="admin-reference-operations-summary" onClick={activateAdminCommandDisclosure}><span className="admin-reference-operations-row"><span><Activity size={18} aria-hidden="true"/> დღის ამოცანები და ოპერაციული კონტროლი</span><span className="admin-reference-operations-hint">დეტალები</span></span></summary>}
             <div className="admin-reference-operations-body space-y-3 sm:space-y-5">
             <div className="admin-command-hero admin-pro-overview-intro rounded-xl border p-3 sm:p-4 admin-studio-overview-intro">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">

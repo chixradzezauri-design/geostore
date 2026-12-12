@@ -35,11 +35,12 @@ test('Reference operations are accessible via native disclosure without removing
  assert.ok(smoke.includes('Operations close without losing access'));
 });
 
-test('Operations disclosure keeps native activation and a separate visual row',()=>{
+test('Operations disclosure keeps native semantics, single activation and a separate visual row',()=>{
  const app=read('src/components/AdminDashboardPro.jsx');
  const summary=app.match(/<summary id="admin-reference-operations-label"[^>]*>/)?.[0];
  assert.ok(summary,'Native summary exists');
- assert.doesNotMatch(summary,/onClick|onKeyDown|onPointerDown/,'No competing imperative toggle');
+ assert.match(summary,/onClick=\{activateAdminCommandDisclosure\}/,'One explicit activation handler');
+ assert.doesNotMatch(summary,/onKeyDown|onPointerDown/,'No competing keyboard or pointer toggle');
  assert.ok(app.includes('<span className="admin-reference-operations-row">'));
  const css=read('src/adminStudioWorkspace.css');
  assert.match(css,/\.admin-reference-operations > summary \{display:list-item!important;/);
