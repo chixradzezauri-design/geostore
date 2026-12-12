@@ -30,6 +30,12 @@ export function nexusDisplayPiece(item,settings){
  const override=settings?.pieces?.[item?.demoKey];
  return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||''}:item;
 }
+export function normalizeNexusProductId(value){
+ if(typeof value!=='string'&&typeof value!=='number')return '';
+ if(typeof value==='number'&&!Number.isSafeInteger(value))return '';
+ const id=String(value);
+ return id.length>0&&id.length<=200&&id===id.trim()&&id!=='.'&&id!=='..'&&!id.startsWith('nexus-demo:')&&!/[\/\\\u0000-\u001f\u007f]/u.test(id)?id:'';
+}
 export function normalizeNexusSettings(value){
  const valid=value&&typeof value==='object'&&!Array.isArray(value)&&Object.hasOwn(value,'version')&&value.version===1&&Object.hasOwn(value,'mode')&&value.mode==='demo';
  const result={version:1,mode:'demo',enabled:Boolean(valid&&Object.hasOwn(value,'enabled')&&value.enabled===true),initialStyle:valid&&NEXUS_STYLES.includes(value.initialStyle)?value.initialStyle:'classic'};
@@ -43,6 +49,14 @@ export function normalizeNexusSettings(value){
    if(Object.keys(piece).length)pieces[key]=piece;
   }
   if(Object.keys(pieces).length)result.pieces=pieces;
+ }
+ if(Object.hasOwn(value,'links')&&record(value.links)){
+  const links={};
+  for(const key of validKeys)if(Object.hasOwn(value.links,key)){
+   const id=normalizeNexusProductId(value.links[key]);
+   if(id)links[key]=id;
+  }
+  if(Object.keys(links).length)result.links=links;
  }
  if(Object.hasOwn(value,'accents')&&record(value.accents)){
   const accents={};

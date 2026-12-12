@@ -118,3 +118,8 @@
 [data-gs-nexus="demo"] .gs-nexus-inspector-image .gs-nexus-piece-photo{max-height:250px}
 [data-gs-nexus="demo"] .gs-nexus-world{box-shadow:inset 0 2px 0 var(--nexus-accent)}
 [data-gs-nexus="demo"][data-nexus-motion="reduced"] *,[data-gs-nexus="demo"][data-nexus-motion="reduced"] *::before,[data-gs-nexus="demo"][data-nexus-motion="reduced"] *::after{animation:none!important;transition:none!important}
+
+[data-gs-nexus="demo"] .gs-nexus-linked-product{display:grid;gap:6px;grid-column:1/-1;padding:10px;border:1px solid #809789;background:#182e2c;border-radius:10px;color:#edf7f0!important;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+[data-gs-nexus="demo"] .gs-nexus-linked-product strong{color:#bce4ca!important;font-size:12px!important}
+[data-gs-nexus="demo"] .gs-nexus-linked-product a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:#d9ebdf;color:#142b24!important;font-weight:700;text-decoration:none;padding:8px;text-align:center}
+[data-gs-nexus="demo"] .gs-nexus-linked-product a:focus-visible{outline:2px solid #f0d8b3;outline-offset:3px}

@@ -1,14 +1,15 @@
 import React,{useState,useMemo,useEffect} from 'react';
 import {normalizeNexusSettings,NEXUS_STYLES,NEXUS_SLOTS,nexusLanguage,normalizeNexusImage,normalizeNexusPieceOverride,nexusDisplayPiece} from '../utils/nexusStudio.js';
 import {NEXUS_DEMO_LOOKS,NEXUS_DEMO_ITEMS,NEXUS_AUDIENCES,NEXUS_AUDIENCE_LABELS,nexusLabel} from '../utils/nexusDemoData.js';
+import {indexNexusPublishedProducts,resolveNexusProduct,searchNexusPublishedProducts} from '../utils/nexusCatalogue.js';
 import NexusArtwork from './NexusArtwork.jsx';
 import NexusPieceMedia from './NexusPieceMedia.jsx';
 import './nexusAdminEntry.css';
 const NexusExperience=React.lazy(()=>import('./NexusExperience.jsx'));
 const copy={
- ka:{title:'NEXUS • მართვის სტუდია',draft:'საერთო მონახაზი',live:'გამოქვეყნებული',on:'ჩართული',off:'გამორთული',enable:'დემო რეჟიმის ჩართვა',style:'საწყისი სტილი',audience:'საწყისი კოლექცია',motion:'მსუბუქი ანიმაციები',note:'სატესტო ნივთები არ იყიდება. ცვლილებები მომხმარებლებთან გამოჩნდება მხოლოდ საერთო მონახაზის გამოქვეყნების შემდეგ.',show:'წინასწარი ნახვა',hide:'ნახვის დახურვა',editor:'კოლექციის რედაქტორი',collection:'კოლექცია',chooseStyle:'სტილი',piece:'ნივთი',color:'ნივთის ფერი',accent:'სტილის აქცენტის ფერი',image:'ფოტოს HTTPS ბმული',imageNote:'გამოიყენე სანდო საჯარო ფოტო; გარე მისამართი ჩაიტვირთება მომხმარებლის ბრაუზერში. ცარიელი ველი აბრუნებს ილუსტრაციას.',apply:'მონახაზში დამატება',cancel:'გაუქმება',restore:'ნივთის საწყისი ვერსია',restoreAccent:'აქცენტის აღდგენა',pending:'ჯერ გამოიყენე ან გააუქმე ნივთის ცვლილება.',invalid:'შეამოწმე დასახელებები (1–90 სიმბოლო), ფერი და HTTPS ბმული.',applied:'ცვლილება დაემატა საერთო ადგილობრივ მონახაზს.',labels:'დასახელებები',custom:'შეცვლილი ნივთები'},
- en:{title:'NEXUS • Admin studio',draft:'Shared draft',live:'Published',on:'Enabled',off:'Disabled',enable:'Enable demo mode',style:'Initial style',audience:'Initial collection',motion:'Reduced animation',note:'Demo pieces are not for sale. Changes appear publicly only after publishing the shared draft.',show:'Preview',hide:'Close preview',editor:'Collection editor',collection:'Collection',chooseStyle:'Style',piece:'Piece',color:'Piece color',accent:'Style accent color',image:'HTTPS image URL',imageNote:'Use a trusted public image. External URLs load in visitors’ browsers. Clear the field to restore the illustration.',apply:'Apply to draft',cancel:'Cancel',restore:'Restore default piece',restoreAccent:'Restore accent',pending:'Apply or cancel the piece changes first.',invalid:'Check names (1–90 characters), color and HTTPS URL.',applied:'Change applied to the shared local draft.',labels:'Names',custom:'Customized pieces'},
- ru:{title:'NEXUS • Студия управления',draft:'Общий черновик',live:'Опубликовано',on:'Включено',off:'Выключено',enable:'Включить демо',style:'Начальный стиль',audience:'Начальная коллекция',motion:'Меньше анимации',note:'Демо-вещи не продаются. Изменения появятся только после публикации общего черновика.',show:'Предпросмотр',hide:'Закрыть просмотр',editor:'Редактор коллекции',collection:'Коллекция',chooseStyle:'Стиль',piece:'Вещь',color:'Цвет вещи',accent:'Цвет акцента',image:'HTTPS-ссылка фото',imageNote:'Используйте доверенное публичное фото. Внешняя ссылка загружается в браузере посетителя. Очистите поле для иллюстрации.',apply:'В черновик',cancel:'Отмена',restore:'Исходная вещь',restoreAccent:'Сброс акцента',pending:'Примените или отмените изменения вещи.',invalid:'Проверьте названия (1–90 символов), цвет и HTTPS-ссылку.',applied:'Изменение добавлено в локальный общий черновик.',labels:'Названия',custom:'Изменённые вещи'}
+ ka:{title:'NEXUS • მართვის სტუდია',draft:'საერთო მონახაზი',live:'გამოქვეყნებული',on:'ჩართული',off:'გამორთული',enable:'დემო რეჟიმის ჩართვა',style:'საწყისი სტილი',audience:'საწყისი კოლექცია',motion:'მსუბუქი ანიმაციები',note:'სატესტო ნივთები არ იყიდება. ცვლილებები მომხმარებლებთან გამოჩნდება მხოლოდ საერთო მონახაზის გამოქვეყნების შემდეგ.',show:'წინასწარი ნახვა',hide:'ნახვის დახურვა',editor:'კოლექციის რედაქტორი',collection:'კოლექცია',chooseStyle:'სტილი',piece:'ნივთი',color:'ნივთის ფერი',accent:'სტილის აქცენტის ფერი',image:'ფოტოს HTTPS ბმული',imageNote:'გამოიყენე სანდო საჯარო ფოტო; გარე მისამართი ჩაიტვირთება მომხმარებლის ბრაუზერში. ცარიელი ველი აბრუნებს ილუსტრაციას.',apply:'მონახაზში დამატება',cancel:'გაუქმება',restore:'ნივთის საწყისი ვერსია',restoreAccent:'აქცენტის აღდგენა',pending:'ჯერ გამოიყენე ან გააუქმე ნივთის ცვლილება.',invalid:'შეამოწმე დასახელებები (1–90 სიმბოლო), ფერი და HTTPS ბმული.',applied:'ცვლილება დაემატა საერთო ადგილობრივ მონახაზს.',labels:'დასახელებები',custom:'შეცვლილი ნივთები',linked:'კატალოგთან დაკავშირებული',linkTitle:'რეალური პროდუქტის დაკავშირება',linkSearch:'პროდუქტის ძიება (სახელი, SKU ან ID)',linkSelect:'გამოქვეყნებული პროდუქტი',linkNone:'კავშირის გარეშე',linkMissing:'დაკავშირებული პროდუქტი ამჟამად არ არის დადასტურებული',linkWait:'კატალოგის დადასტურებას ელოდება',linkNote:'დემო ნივთი დამოუკიდებელია. აირჩიე შესაბამისი რეალური პროდუქტი; მომხმარებელი მის ჩვეულებრივ გვერდზე გადავა. გადაამოწმე შესაბამისობა.'},
+ en:{title:'NEXUS • Admin studio',draft:'Shared draft',live:'Published',on:'Enabled',off:'Disabled',enable:'Enable demo mode',style:'Initial style',audience:'Initial collection',motion:'Reduced animation',note:'Demo pieces are not for sale. Changes appear publicly only after publishing the shared draft.',show:'Preview',hide:'Close preview',editor:'Collection editor',collection:'Collection',chooseStyle:'Style',piece:'Piece',color:'Piece color',accent:'Style accent color',image:'HTTPS image URL',imageNote:'Use a trusted public image. External URLs load in visitors’ browsers. Clear the field to restore the illustration.',apply:'Apply to draft',cancel:'Cancel',restore:'Restore default piece',restoreAccent:'Restore accent',pending:'Apply or cancel the piece changes first.',invalid:'Check names (1–90 characters), color and HTTPS URL.',applied:'Change applied to the shared local draft.',labels:'Names',custom:'Customized pieces',linked:'Catalogue links',linkTitle:'Link a real product',linkSearch:'Find a product (name, SKU or ID)',linkSelect:'Published product',linkNone:'No linked product',linkMissing:'Linked product is not currently verified',linkWait:'Waiting for verified catalogue',linkNote:'The demo piece remains separate. Choose the matching actual product; customers open its usual product page. Verify the match.'},
+ ru:{title:'NEXUS • Студия управления',draft:'Общий черновик',live:'Опубликовано',on:'Включено',off:'Выключено',enable:'Включить демо',style:'Начальный стиль',audience:'Начальная коллекция',motion:'Меньше анимации',note:'Демо-вещи не продаются. Изменения появятся только после публикации общего черновика.',show:'Предпросмотр',hide:'Закрыть просмотр',editor:'Редактор коллекции',collection:'Коллекция',chooseStyle:'Стиль',piece:'Вещь',color:'Цвет вещи',accent:'Цвет акцента',image:'HTTPS-ссылка фото',imageNote:'Используйте доверенное публичное фото. Внешняя ссылка загружается в браузере посетителя. Очистите поле для иллюстрации.',apply:'В черновик',cancel:'Отмена',restore:'Исходная вещь',restoreAccent:'Сброс акцента',pending:'Примените или отмените изменения вещи.',invalid:'Проверьте названия (1–90 символов), цвет и HTTPS-ссылку.',applied:'Изменение добавлено в локальный общий черновик.',labels:'Названия',custom:'Изменённые вещи',linked:'Связи с каталогом',linkTitle:'Связать реальный товар',linkSearch:'Поиск товара (название, SKU или ID)',linkSelect:'Опубликованный товар',linkNone:'Нет связи',linkMissing:'Связанный товар не подтверждён',linkWait:'Ожидание подтверждения каталога',linkNote:'Демо-вещь остаётся отдельной. Выберите подходящий реальный товар: покупатель откроет обычную страницу товара. Проверьте соответствие.'}
 };
 const slots={ka:['გარე ტანსაცმელი','ზედა','ქვედა','ფეხსაცმელი','ჩანთა','აქსესუარი'],en:['Outerwear','Top','Bottom','Footwear','Bag','Accessory'],ru:['Верхняя одежда','Верх','Низ','Обувь','Сумка','Аксессуар']};
 const fieldsFor=item=>({label:{...item.label},color:item.color,image:item.image||''});
@@ -39,9 +40,33 @@ function PieceEditor({base,item,cfg,t,busy,onChange,onPendingChange}){
   <div className="gs-nexus-admin-actions"><button type="submit" disabled={busy||!dirty}>{t.apply}</button><button type="button" disabled={busy||!dirty} onClick={()=>{setForm(fieldsFor(item));setError('');}}>{t.cancel}</button><button type="button" disabled={busy||(!dirty&&!cfg.pieces?.[base.demoKey])} onClick={restore}>{t.restore}</button></div>
  </form>;
 }
-export default function NexusAdminEntry({settings,published,busy,lang,onChange,onPendingChange}){
+function ProductLinkEditor({demoKey,cfg,index,ready,busy,t,onChange}){
+ const [query,setQuery]=useState('');
+ const selected=cfg.links?.[demoKey]||'';
+ const linked=resolveNexusProduct(index,selected);
+ const rows=searchNexusPublishedProducts(index,query);
+ const options=linked&&!rows.some(row=>row.id===linked.id)?[linked,...rows]:rows;
+ const apply=id=>{
+  if(busy||(!ready&&id)|| (id&&!resolveNexusProduct(index,id)))return;
+  const links={...cfg.links};
+  if(id)links[demoKey]=id;else delete links[demoKey];
+  onChange({...cfg,links});
+ };
+ return <div className="gs-nexus-admin-link">
+  <h4>{t.linkTitle}</h4><p>{t.linkNote}</p>
+  {!ready&&<p role="status">{t.linkWait}</p>}
+  <label>{t.linkSearch}<input type="search" maxLength={120} value={query} disabled={busy||!ready} onChange={e=>setQuery(e.target.value)}/></label>
+  <label>{t.linkSelect}<select value={selected} disabled={busy||!ready} onChange={e=>apply(e.target.value)}>
+   <option value="">{t.linkNone}</option>{selected&&!linked&&<option value={selected} disabled>{t.linkMissing}</option>}
+   {options.map(row=><option key={row.id} value={row.id}>{row.name} · {row.id}</option>)}
+  </select></label>
+  {selected&&<button type="button" disabled={busy} onClick={()=>apply('')}>{t.linkNone}</button>}
+ </div>;
+}
+export default function NexusAdminEntry({settings,published,busy,lang,onChange,onPendingChange,products=[],catalogueReady=false}){
  const [preview,setPreview]=useState(false),[audience,setAudience]=useState('men'),[style,setStyle]=useState('classic'),[slot,setSlot]=useState('outer'),[dirty,setDirty]=useState(false);
  const cfg=useMemo(()=>normalizeNexusSettings(settings),[settings]),live=useMemo(()=>normalizeNexusSettings(published),[published]),language=nexusLanguage(lang),t=copy[language];
+ const catalogueIndex=useMemo(()=>indexNexusPublishedProducts(products,catalogueReady),[products,catalogueReady]);
  const base=NEXUS_DEMO_ITEMS.find(item=>item.audience===audience&&item.style===style&&item.slot===slot);
  const item=nexusDisplayPiece(base,cfg);
  const update=next=>{if(!busy)onChange?.(normalizeNexusSettings(next));};
@@ -50,7 +75,7 @@ export default function NexusAdminEntry({settings,published,busy,lang,onChange,o
  const audienceOptions=NEXUS_AUDIENCES.map(key=><option key={key} value={key}>{NEXUS_AUDIENCE_LABELS[key][language]}</option>);
  const styleOptions=NEXUS_DEMO_LOOKS.map(row=><option key={row.key} value={row.key}>{nexusLabel(row,lang)}</option>);
  return <section data-admin-nexus-entry="true" data-admin-settings-target="nexus" tabIndex={-1} className="gs-nexus-admin">
- <header><div><span>GEOSTORE NEXUS</span><h3>{t.title}</h3></div><strong>{t.custom}: {Object.keys(cfg.pieces||{}).length}/108</strong></header>
+ <header><div><span>GEOSTORE NEXUS</span><h3>{t.title}</h3></div><strong>{t.custom}: {Object.keys(cfg.pieces||{}).length}/108 · {t.linked}: {Object.keys(cfg.links||{}).length}/108</strong></header>
  <div className="gs-nexus-admin-status"><span>{t.draft}: <b>{cfg.enabled?t.on:t.off}</b></span><span>{t.live}: <b>{live.enabled?t.on:t.off}</b></span></div>
  <p>{t.note}</p>
  <div className="gs-nexus-admin-fields">
@@ -67,6 +92,7 @@ export default function NexusAdminEntry({settings,published,busy,lang,onChange,o
  </div>
  <button type="button" disabled={busy||dirty||!cfg.accents?.[style]} onClick={()=>{const accents={...cfg.accents};delete accents[style];update({...cfg,accents});}}>{t.restoreAccent}</button>
  <PieceEditor key={base.demoKey+':'+JSON.stringify(cfg.pieces?.[base.demoKey]||{})} base={base} item={item} cfg={cfg} t={t} busy={busy} onChange={update} onPendingChange={pending}/>
+ <ProductLinkEditor key={base.demoKey} demoKey={base.demoKey} cfg={cfg} index={catalogueIndex} ready={catalogueReady===true} busy={busy||dirty} t={t} onChange={update}/>
  </div>
  <button type="button" aria-expanded={preview} onClick={()=>setPreview(value=>!value)}>{preview?t.hide:t.show}</button>
  {preview&&<React.Suspense fallback={null}><NexusExperience key={cfg.initialStyle+':'+(cfg.initialAudience||'men')} settings={cfg} lang={lang}/></React.Suspense>}

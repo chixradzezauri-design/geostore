@@ -4198,6 +4198,7 @@ export default function App() {
             usersList={usersList || []}
             setUsersList={setUsersList}
             products={adminDashboardProducts}
+            nexusCatalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current}
             setProducts={setProducts}
             refreshProducts={fetchProductsFromDatabase}
             vendorsList={vendorsList || []}

@@ -22,3 +22,6 @@
 [data-admin-nexus-entry="true"] .gs-nexus-admin-art{display:grid;place-items:center;background:radial-gradient(ellipse,#5d687755,#111d2a);border-radius:10px;min-height:110px}
 [data-admin-nexus-entry="true"] .gs-nexus-admin-art svg,[data-admin-nexus-entry="true"] .gs-nexus-admin-art img{width:100%;max-width:170px;max-height:160px;object-fit:contain}
 @container nexus-admin (min-width:520px){[data-admin-nexus-entry="true"] .gs-nexus-admin-fields{grid-template-columns:repeat(2,minmax(0,1fr))}[data-admin-nexus-entry="true"] .gs-nexus-admin-wide{grid-column:1/-1}}
+
+[data-admin-nexus-entry="true"] .gs-nexus-admin-link{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid #718393;border-radius:10px;background:#101d29}
+[data-admin-nexus-entry="true"] .gs-nexus-admin-link label{display:grid;gap:4px}

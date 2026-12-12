@@ -76,7 +76,8 @@ const buildCustomSectionResponsiveCss = section => {
     (mobile ? '@media (max-width:640px){' + mobile + '}' : '');
 };
 
-import { canShowNexus } from '../utils/nexusStudio.js';
+import { canShowNexus,normalizeNexusSettings } from '../utils/nexusStudio.js';
+import {indexNexusPublishedProducts,resolveNexusProduct} from '../utils/nexusCatalogue.js';
 const NexusExperience=React.lazy(()=>import('./NexusExperience.jsx'));
 
 export default function StoreView({
@@ -1436,7 +1437,7 @@ export default function StoreView({
   return (
     <div data-gs-dom-order="true" data-gs-first-section={sectionOrder[0]} data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
       {campaignPreviewOnly ? sectionGroups.flashSale : <>
-        {canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang}/></React.Suspense>}
+        {canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense>}
         {!sectionOrder.includes('hero')&&mobilePerformer}
         {sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}{id==='hero'&&mobilePerformer}</React.Fragment>)}
       </>}
