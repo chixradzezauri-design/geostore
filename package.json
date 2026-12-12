@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/splitAdminCss.mjs",
+    "build": "node scripts/prepareNexusAssets.mjs && vite build && node scripts/splitAdminCss.mjs",
     "vercel-build": "npm test && npm run build",
     "preview": "vite preview",
     "test": "node --test",
-    "build:measure": "npm run build && node scripts/reportBuildPerformance.mjs"
+    "build:measure": "npm run build && node scripts/reportBuildPerformance.mjs",
+    "predev": "node scripts/prepareNexusAssets.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",

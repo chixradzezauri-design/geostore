@@ -8,4 +8,12 @@ The built-in items are fictional procedural demo models, not scans or photograph
 4. After deployment, enter `/nexus-models/shoe-v1.glb` in the NEXUS piece editor, apply to the shared draft, verify preview, then publish through the existing storefront configuration. Blank restores procedural model. Missing, invalid, unsupported or failed GPU assets fall back safely.
 5. For photography use the existing image field. Imported assets remain demo presentation until the independently verified catalogue link is configured.
 
-This directory does not contain commercially authored assets yet. The import pipeline is not a claim that such assets were purchased, created, scanned, or validated.
+## Included authored assets
+
+- **Materials Variants Shoe**, © 2021 Shopify, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [Original model and attribution](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe). Original Git blob: `696dee7a453ec86294ed11f3f516f9cce79bc99b`.
+- The licensed binary is vendored in ten integrity-checked chunks in `assets/nexus-source/`. The offline build script creates the three GLBs below; these generated copies are not separately committed.
+- GEOSTORE modifications: three independent material variants, stripped variant extension and uniform parent transforms (viewer normalizes dimensions), preserved 22,700-triangle mesh and original 2048×2048 base color + normal maps; roughness fixed at .72, metalness at zero, original ORM omitted to fit the two-map mobile memory budget.
+- `shopify-sneaker-midnight-v1.glb`, `shopify-sneaker-beach-v1.glb`, `shopify-sneaker-street-v1.glb`.
+- Three colorways of **one** authored sneaker mesh, not three unique shoe designs. They are demo visuals, not verified GEOSTORE inventory. No Shopify affiliation implied.
+- Remaining demo pieces use procedural artwork until a reviewed matching asset is available.

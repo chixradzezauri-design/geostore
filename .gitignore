@@ -22,3 +22,6 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Generated, integrity-checked NEXUS demo assets
+/public/nexus-models/shopify-sneaker-*-v1.glb

@@ -1,5 +1,6 @@
 import {NEXUS_STYLES,NEXUS_SLOTS,nexusLanguage} from './nexusStudio.js';
 import {NEXUS_EXTRA_COLLECTIONS} from './nexusExtraCollections.js';
+import {getNexusAuthoredAsset} from './nexusAuthoredAssets.js';
 const rows=[
  [
   "classic",
@@ -327,7 +328,11 @@ export const NEXUS_AUDIENCE_LABELS=Object.freeze({
 });
 export function normalizeNexusAudience(value){return NEXUS_AUDIENCES.includes(value)?value:'men';}
 const demoKey=(audience,style,slot)=>'nexus-demo:'+(audience==='men'?'':audience+':')+style+':'+slot;
-const makeItem=(audience,style,slot,ka,en,ru,color,artwork)=>Object.freeze({demoKey:demoKey(audience,style,slot),audience,style,slot,label:labels(ka,en,ru),color,artwork:artwork||null,demoOnly:true});
+const makeItem=(audience,style,slot,ka,en,ru,color,artwork)=>{
+ const key=demoKey(audience,style,slot),asset=getNexusAuthoredAsset(key);
+ const label=asset?labels('სნიკერი — '+asset.variant,'Sneaker — '+asset.variant,'Кроссовки — '+asset.variant):labels(ka,en,ru);
+ return Object.freeze({demoKey:key,audience,style,slot,label,color,artwork:artwork||null,demoOnly:true,...(asset?{model:asset.path}:{})});
+};
 const items=rows.flatMap(([style,,,parts])=>parts.map(([slot,ka,en,ru,color])=>makeItem('men',style,slot,ka,en,ru,color)));
 for(const audience of ['women','kids']){
  for(const [style,parts] of NEXUS_EXTRA_COLLECTIONS[audience]){

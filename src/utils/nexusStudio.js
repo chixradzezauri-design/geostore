@@ -39,7 +39,7 @@ export function normalizeNexusPieceOverride(value){
 export function nexusDisplayPiece(item,settings){
  const key=item?.demoKey;
  const override=validKeys.has(key)&&record(settings?.pieces)&&Object.hasOwn(settings.pieces,key)?normalizeNexusPieceOverride(settings.pieces[key]):null;
- return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||'',model:override.model||''}:item;
+ return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||'',model:override.model||item.model||''}:item;
 }
 export function normalizeNexusProductId(value){
  if(typeof value!=='string'&&typeof value!=='number')return '';

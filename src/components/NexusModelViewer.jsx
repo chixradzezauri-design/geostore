@@ -3,6 +3,7 @@ import {buildNexusMesh,projectNexusMesh,normalizeNexusAngle} from '../utils/nexu
 import {nexusArtworkVariant} from './NexusArtwork.jsx';
 import {nexusLanguage} from '../utils/nexusStudio.js';
 import NexusPremiumCanvas from './NexusPremiumCanvas.jsx';
+import {getNexusAuthoredAsset} from '../utils/nexusAuthoredAssets.js';
 const copy={
  ka:{title:'3D მოდელის დათვალიერება',angle:'ჰორიზონტალური ბრუნვა',left:'მარცხნივ ბრუნვა',right:'მარჯვნივ ბრუნვა',reset:'ხედის აღდგენა',tilt:'დახრა',loading:'მოდელი იტვირთება',custom:'დამატებული 3D მოდელი',fallback:'მოდელი მიუწვდომელია — ნაჩვენებია ჩაშენებული დემო',note:'სატესტო 3D ვიზუალი — რეალური პროდუქტის ფორმისა და ზომის გარანტია არ არის.'},
  en:{title:'3D model viewer',angle:'Horizontal rotation',left:'Rotate left',right:'Rotate right',reset:'Reset view',tilt:'Tilt',loading:'Loading model',custom:'Imported 3D model',fallback:'Asset unavailable — showing built-in demo',note:'Demo 3D visualization — not a guarantee of real product shape or size.'},
@@ -11,6 +12,7 @@ const copy={
 export default function NexusModelViewer({item,lang,zoom=1}){
  const [angle,setAngle]=useState(0),[tilt,setTilt]=useState(12),[gpuReady,setGpuReady]=useState(false),[assetState,setAssetState]=useState('builtin'),t=copy[nexusLanguage(lang)];
  const variant=nexusArtworkVariant(item);
+ const source=getNexusAuthoredAsset(item.demoKey),credit=source?.path===item.model?source:null;
  const mesh=useMemo(()=>buildNexusMesh(item.slot,variant),[item.slot,variant]);
  const faces=useMemo(()=>projectNexusMesh(mesh,{slot:item.slot,variant,color:item.color,angle,tilt,zoom}),[mesh,item.slot,variant,item.color,angle,tilt,zoom]);
  return <div className="gs-nexus-model" data-nexus-model="true">
@@ -26,6 +28,7 @@ export default function NexusModelViewer({item,lang,zoom=1}){
   <label>{t.tilt}<input type="range" min="-30" max="30" step="1" value={tilt} onChange={event=>setTilt(Number(event.target.value))}/></label>
   <button type="button" onClick={()=>{setAngle(0);setTilt(12);}}>{t.reset}</button>
   {assetState!=='builtin'&&<p role="status" data-nexus-asset-state={assetState}>{assetState==='custom'&&!gpuReady?t.fallback:t[assetState]}</p>}
+  {credit&&<p className="gs-nexus-model-credit">3D asset: {credit.credit} · <a href={credit.source} target="_blank" rel="noopener noreferrer">Source</a> · <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">{credit.license}</a> · adapted for NEXUS</p>}
   <p>{t.note}</p>
  </div>;
 }
