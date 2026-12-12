@@ -17,3 +17,10 @@ The built-in items are fictional procedural demo models, not scans or photograph
 - `shopify-sneaker-midnight-v1.glb`, `shopify-sneaker-beach-v1.glb`, `shopify-sneaker-street-v1.glb`.
 - Three colorways of **one** authored sneaker mesh, not three unique shoe designs. They are demo visuals, not verified GEOSTORE inventory. No Shopify affiliation implied.
 - Remaining demo pieces use procedural artwork until a reviewed matching asset is available.
+
+## Sunglasses — Smoke
+
+- Original: **Sunglasses Khronos**, Eric Chadwick / Darmstadt Graphics Group GmbH (2024), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Source and credits](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SunglassesKhronos).
+- Original source Git blob `c4e26fe077a52cb7be504f4f381074f46711d2b1`, vendored unchanged under `assets/nexus-source/` for reproducibility; original contains Khronos/3D Commerce logo texture, subject to [separate trademark terms](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/LICENSES/LicenseRef-LegalMark-Khronos.txt).
+- The public generated GLB preserves all 13,396 triangles, bakes the eight rigid part transforms, excludes all original logo textures and UVs, and replaces optical transmission/iridescence with opaque smoke-colored PBR materials compatible with the current renderer. No claim of optical realism or actual inventory; no affiliation implied.
+- Output: `chadwick-sunglasses-smoke-v1.glb`, assigned to men's Travel accessories. Original source is not served in the public directory.

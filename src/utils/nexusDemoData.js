@@ -330,7 +330,7 @@ export function normalizeNexusAudience(value){return NEXUS_AUDIENCES.includes(va
 const demoKey=(audience,style,slot)=>'nexus-demo:'+(audience==='men'?'':audience+':')+style+':'+slot;
 const makeItem=(audience,style,slot,ka,en,ru,color,artwork)=>{
  const key=demoKey(audience,style,slot),asset=getNexusAuthoredAsset(key);
- const label=asset?labels('სნიკერი — '+asset.variant,'Sneaker — '+asset.variant,'Кроссовки — '+asset.variant):labels(ka,en,ru);
+ const label=asset?.kind==='sunglasses'?labels('მზის სათვალე — Smoke','Sunglasses — Smoke','Солнцезащитные очки — Smoke'):asset?labels('სნიკერი — '+asset.variant,'Sneaker — '+asset.variant,'Кроссовки — '+asset.variant):labels(ka,en,ru);
  return Object.freeze({demoKey:key,audience,style,slot,label,color,artwork:artwork||null,demoOnly:true,...(asset?{model:asset.path}:{})});
 };
 const items=rows.flatMap(([style,,,parts])=>parts.map(([slot,ka,en,ru,color])=>makeItem('men',style,slot,ka,en,ru,color)));

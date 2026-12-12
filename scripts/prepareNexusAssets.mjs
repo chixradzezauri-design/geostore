@@ -3,6 +3,7 @@
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {createNexusSunglasses} from './prepareNexusSunglasses.mjs';
 export const SOURCE_SHA='696dee7a453ec86294ed11f3f516f9cce79bc99b';
 const PARTS=["973f4f47368178590d414f5489f02cecd0f68416","2703e4fa674341082f51bd0a2e48984f4ac09851","d727f646c241b46e4f3993715ad98de1689d13e5","7a1fa6fef859a0f865de0adb08d91ece865a69bc","ebf602d665e858dbdab246743e113c537179048f","90caa9d81667d736650914bfaeff84ca602d2c77","ea0aac05af77aa977f11e5b49e88851d97f7101a","06ca01b847530886d441e5eb4c428d422bc8508f","20bead1df309be2c555a8bcdd62d75b0707996f1","acda0117fa7bc8f3d45ad8ec213890f94379d944"];
 const VARIANTS=[["midnight",5,"street"],["beach",7,"classic"],["street",8,"travel"]];
@@ -28,6 +29,6 @@ export function createNexusAuthoredModels(){
 }
 export function prepareNexusAssets(){
  const dir=new URL('../public/nexus-models/',import.meta.url);mkdirSync(dir,{recursive:true});
- for(const {filename,glb} of createNexusAuthoredModels())writeFileSync(new URL(filename,dir),glb);
+ for(const {filename,glb} of [...createNexusAuthoredModels(),createNexusSunglasses()])writeFileSync(new URL(filename,dir),glb);
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)prepareNexusAssets();

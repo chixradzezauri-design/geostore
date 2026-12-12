@@ -25,3 +25,5 @@ Thumbs.db
 
 # Generated, integrity-checked NEXUS demo assets
 /public/nexus-models/shopify-sneaker-*-v1.glb
+
+/public/nexus-models/chadwick-sunglasses-*-v1.glb
