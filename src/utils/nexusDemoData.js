@@ -331,7 +331,7 @@ const demoKey=(audience,style,slot)=>'nexus-demo:'+(audience==='men'?'':audience
 const makeItem=(audience,style,slot,ka,en,ru,color,artwork)=>{
  const key=demoKey(audience,style,slot),asset=getNexusAuthoredAsset(key);
  const label=asset?.kind==='garment'?labels(...asset.labels):asset?.kind==='sunglasses'?labels('მზის სათვალე — Smoke','Sunglasses — Smoke','Солнцезащитные очки — Smoke'):asset?labels('სნიკერი — '+asset.variant,'Sneaker — '+asset.variant,'Кроссовки — '+asset.variant):labels(ka,en,ru);
- return Object.freeze({demoKey:key,audience,style,slot,label,color:asset?.color||color,artwork:artwork||null,demoOnly:true,...(asset?{model:asset.path}:{})});
+ return Object.freeze({demoKey:key,audience,style,slot,label,color:asset?.color||color,artwork:asset?.artwork||artwork||null,demoOnly:true,...(asset?{model:asset.path}:{})});
 };
 const items=rows.flatMap(([style,,,parts])=>parts.map(([slot,ka,en,ru,color])=>makeItem('men',style,slot,ka,en,ru,color)));
 for(const audience of ['women','kids']){

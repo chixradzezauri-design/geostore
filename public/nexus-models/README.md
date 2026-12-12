@@ -35,3 +35,14 @@ Source: MakeHuman system garment assets, adapted by Kasper Olesen (CharacterCrea
 | makehuman-hoodie-v1.glb | 85999d3584078c11e9e4637ea53d88b150a775c3 | cbdccc45607e8a024a4811314eb7a0af28a3749f | 3176 | 1024×992 | 142200 |
 | makehuman-jeans-v1.glb | 10b38785efef7196bc9903c9d8cdf236d28dc584 | f5811d0c55e67941716e2937e70d5114c838de0a | 1712 | 832×608, 416×304 | 139032 |
 | makehuman-skirt-v1.glb | 66dfcda7c74f9e9e5ea910376815a92ce73981e7 | 19d4f090c914c8722e56e779871e3d8e9be379d9 | 728 | 832×416, 416×208 | 53552 |
+
+### Additional static garments and footwear
+
+Same pinned source and license as above. Original base mesh only; no claim of fitted or scanned retail products. Boots are a pair; fallback artwork may be generic footwear.
+
+| File | Original Git blob | Delivered Git blob | Triangles | Texture sizes | Bytes |
+| --- | --- | --- | ---: | --- | ---: |
+| makehuman-jacket-v1.glb | 6f1d075b1c041a67e15af98395769e0c5fa915b9 | ec302b3c22cd44ddd76ba08bba456a85bdec8e96 | 3668 | 1024×992, 512×496 | 178944 |
+| makehuman-trenchcoat-v1.glb | 884ff52473361f26098bfa2fe135ff17648d9120 | f1ad0d48f65a0255f6a2a1a545c8eb181457492a | 4480 | 1024×800, 512×400 | 201996 |
+| makehuman-tshirt-v1.glb | ce7966dfd52c4bc6158e1e3b21969e6a63b066da | c0845768564521df38b9055b61cfb253a8f5f06d | 1528 | 992×416, 496×208 | 82276 |
+| makehuman-boots-v1.glb | 7fea477d6496c9ccbfc4694a06ecebe9ed80abec | 046d5c70e4e27e5a9c52714b03f3d5adf8118d5b | 3204 | 832×1024 | 184708 |

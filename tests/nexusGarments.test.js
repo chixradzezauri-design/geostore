@@ -89,8 +89,96 @@ const records=[
       "Dark skirt",
       "Тёмная юбка"
     ]
+  },
+  {
+    "key": "nexus-demo:travel:outer",
+    "filename": "makehuman-jacket-v1.glb",
+    "sha": "ec302b3c22cd44ddd76ba08bba456a85bdec8e96",
+    "triangles": 3668,
+    "dims": [
+      [
+        1024,
+        992
+      ],
+      [
+        512,
+        496
+      ]
+    ],
+    "normal": true,
+    "bytes": 178944,
+    "labels": [
+      "ყავისფერი ქურთუკი",
+      "Brown jacket",
+      "Коричневая куртка"
+    ]
+  },
+  {
+    "key": "nexus-demo:women:travel:outer",
+    "filename": "makehuman-trenchcoat-v1.glb",
+    "sha": "f1ad0d48f65a0255f6a2a1a545c8eb181457492a",
+    "triangles": 4480,
+    "dims": [
+      [
+        1024,
+        800
+      ],
+      [
+        512,
+        400
+      ]
+    ],
+    "normal": true,
+    "bytes": 201996,
+    "labels": [
+      "მუქი გრძელი ტრენჩი",
+      "Dark long trench coat",
+      "Тёмный длинный тренч"
+    ]
+  },
+  {
+    "key": "nexus-demo:sport:top",
+    "filename": "makehuman-tshirt-v1.glb",
+    "sha": "c0845768564521df38b9055b61cfb253a8f5f06d",
+    "triangles": 1528,
+    "dims": [
+      [
+        992,
+        416
+      ],
+      [
+        496,
+        208
+      ]
+    ],
+    "normal": true,
+    "bytes": 82276,
+    "labels": [
+      "ლურჯი მაისური",
+      "Blue tee",
+      "Синяя футболка"
+    ]
+  },
+  {
+    "key": "nexus-demo:luxury:shoes",
+    "filename": "makehuman-boots-v1.glb",
+    "sha": "046d5c70e4e27e5a9c52714b03f3d5adf8118d5b",
+    "triangles": 3204,
+    "dims": [
+      [
+        832,
+        1024
+      ]
+    ],
+    "normal": false,
+    "bytes": 184708,
+    "labels": [
+      "ყავისფერი ჩექმები",
+      "Brown boots",
+      "Коричневые ботинки"
+    ]
   }
 ];
-test('four licensed garments are static, integrity-checked and compatible with the bounded loader',()=>{
+test('eight licensed garments and footwear models are static, integrity-checked and compatible with the bounded loader',()=>{
  for(const r of records){const glb=readFileSync(new URL('../public/nexus-models/'+r.filename,import.meta.url));assert.equal(glb.length,r.bytes);assert.equal(createHash('sha1').update('blob '+glb.length+String.fromCharCode(0)).update(glb).digest('hex'),r.sha);const j=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString('utf8'));assert.equal(j.nodes.length,1);assert.equal(j.skins,undefined);assert.equal(j.extensionsUsed,undefined);assert.equal(j.meshes[0].primitives[0].targets,undefined);const [b]=parseNexusGlb(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength));assert.equal(b.vertices.length/39,r.triangles);assert.ok(b.vertices.every(Number.isFinite));assert.deepEqual(nexusImageDimensions(b.texture),r.dims[0]);assert.equal(Boolean(b.normalTexture),r.normal);if(r.normal)assert.deepEqual(nexusImageDimensions(b.normalTexture),r.dims[1]);const a=getNexusAuthoredAsset(r.key),item=NEXUS_DEMO_ITEMS.find(i=>i.demoKey===r.key);assert.equal(a.license,'CC0 1.0');assert.equal(item.model,a.path);assert.equal(item.label.en,r.labels[1]);assert.equal(item.demoOnly,true);}
 });
