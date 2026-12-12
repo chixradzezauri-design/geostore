@@ -56,3 +56,33 @@ The candidate Khronos Chronograph Watch (source blob de20dee50756f8720b2107b5859
 ## Offline candidate inspection
 
 Run `node scripts/auditNexusCandidate.mjs path/to/model.glb` (or `.gltf` metadata). This non-mutating report lists instance-expanded geometry, the largest material/mesh parts, minimum triangle reduction required, and adaptation blockers. Binary compatibility is separately checked using the production parser and decoded-image budget preflight. Exit 2 means the candidate has not passed binary compatibility. Licence verification and actual visual review remain mandatory; the report neither simplifies meshes nor approves a candidate. Current limits remain 60,000 triangles, 8 MiB per GLB, and 8,388,608 decoded texture pixels. The examined ChronographWatch glTF metadata contains 100,002 triangles across its mesh definitions; a full export must be reduced by at least 40,002 triangles if each mesh is instantiated once. Preserve silhouette, UV seams and fine watch details with an offline topology-aware simplifier; do not discard arbitrary triangles.
+
+## Chronograph — static gold adaptation
+
+Original: [Chronograph Watch](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch), © 2025 Darmstadt Graphics Group GmbH, Eric Chadwick, based on [Chronograph Watch Mudmaster by graphiccompressor](https://skfb.ly/oAsPA), both CC BY 4.0. Source JSON Git blob `878a853c44612d57aeefee031dbcaa471eec0758`; binary blob `4429e1a58b5b4c71fa3d0a2a5f94db81cb0432f9`. Delivered `chadwick-chronograph-gold-v1.glb`, Git blob `f1ef7d14b963e57ea850a85c059300364e6d25c9`. Static transforms baked; animation, original trademark-bearing textures, optical glass and material variants omitted; new scalar materials. Normal-aware spatial clustering per primitive with degenerate/duplicate face removal and flipped-face rescue; not a guaranteed topology-preserving decimator. Original 100002 triangles, output 59696; 1921256 bytes. The source includes 62 glass triangles omitted to avoid an opaque cover over the dial. No original textures are included; printed dial markings and optical effects may be lost. Geometry itself has not been manually inspected for marks. Manual visual review remains mandatory; this is an adapted demo, not an inventory product. The prior candidate warning refers to the unmodified source.
+
+Conversion measurements:
+```json
+[
+  {
+    "buttonStep": 0.075,
+    "triangles": 60289,
+    "maxShift": 0.08072475336193949
+  },
+  {
+    "buttonStep": 0.076,
+    "triangles": 60173,
+    "maxShift": 0.0708189516644549
+  },
+  {
+    "buttonStep": 0.077,
+    "triangles": 60281,
+    "maxShift": 0.06948271218666809
+  },
+  {
+    "buttonStep": 0.078,
+    "triangles": 59696,
+    "maxShift": 0.07464822561253902
+  }
+]
+```

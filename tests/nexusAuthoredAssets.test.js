@@ -8,7 +8,7 @@ import {nexusDisplayPiece} from '../src/utils/nexusStudio.js';
 import {parseNexusGlb,nexusImageDimensions} from '../src/utils/nexusGlb.js';
 test('licensed source bytes are vendored and produce three genuine textured GLB colorways',()=>{
  assert.equal(readSource().length,7833592);
- const models=createNexusAuthoredModels();assert.equal(models.length,3);assert.equal(Object.keys(NEXUS_AUTHORED_ASSETS).length,12);
+ const models=createNexusAuthoredModels();assert.equal(models.length,3);assert.equal(Object.keys(NEXUS_AUTHORED_ASSETS).length,13);
  for(const {style,filename,glb} of models){
   const key='nexus-demo:'+style+':shoes',asset=NEXUS_AUTHORED_ASSETS[key];assert.equal(asset.path,'/nexus-models/'+filename);
   const batches=parseNexusGlb(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength));
@@ -21,5 +21,5 @@ test('licensed source bytes are vendored and produce three genuine textured GLB 
 test('authored asset attribution and offline build step are retained',()=>{
  const viewer=readFileSync(new URL('../src/components/NexusModelViewer.jsx',import.meta.url),'utf8'),pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
  assert.ok(viewer.includes('credit.licenseUrl'));assert.ok(viewer.includes('credit.source'));assert.ok(pkg.scripts.build.includes('prepareNexusAssets.mjs'));
- assert.equal(NEXUS_DEMO_ITEMS.filter(i=>i.model).length,12);assert.equal(NEXUS_DEMO_ITEMS.length,108);
+ assert.equal(NEXUS_DEMO_ITEMS.filter(i=>i.model).length,13);assert.equal(NEXUS_DEMO_ITEMS.length,108);
 });
