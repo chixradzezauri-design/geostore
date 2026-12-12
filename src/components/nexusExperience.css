@@ -212,3 +212,10 @@
  [data-gs-nexus="demo"] .gs-nexus-inspector-visual .gs-nexus-inspector-image{grid-column:auto;grid-row:auto}
  [data-gs-nexus="demo"] .gs-nexus-inspector-visual p{grid-column:auto}
 }
+
+/* Progressive GPU enhancement. The SVG renderer stays available on unsupported devices. */
+[data-gs-nexus="demo"] .gs-nexus-render-stage{position:relative;isolation:isolate;width:100%;aspect-ratio:4/3;max-height:300px;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 24%,#65748a55,#121a2866 76%)}
+[data-gs-nexus="demo"] .gs-nexus-render-stage>.gs-nexus-model-canvas,[data-gs-nexus="demo"] .gs-nexus-premium-canvas{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+[data-gs-nexus="demo"] .gs-nexus-premium-canvas{opacity:0;pointer-events:none}
+[data-gs-nexus="demo"] [data-nexus-renderer="gpu"]>.gs-nexus-model-canvas{opacity:0}
+[data-gs-nexus="demo"] [data-nexus-renderer="gpu"]>.gs-nexus-premium-canvas{opacity:1}

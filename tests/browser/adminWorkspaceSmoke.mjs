@@ -1066,6 +1066,9 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const modelViewer=nexusScene.locator('[data-nexus-model="true"]');
           await modelViewer.waitFor({state:'visible'});
           assert.ok(await modelViewer.locator('[data-nexus-mesh-faces] polygon').count()>10,'Actual projected demo mesh has multiple faces');
+          assert.equal(await modelViewer.locator('canvas.gs-nexus-premium-canvas').count(),1,'Premium rendering canvas is present');
+          assert.ok(['gpu','svg'].includes(await modelViewer.locator('[data-nexus-renderer]').getAttribute('data-nexus-renderer')),'Renderer has explicit GPU or SVG fallback state');
+
           const originalFace=await modelViewer.locator('[data-nexus-mesh-faces] polygon').first().getAttribute('points');
           await modelViewer.getByRole('button',{name:'მარჯვნივ ბრუნვა',exact:true}).click();
           assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'30');
