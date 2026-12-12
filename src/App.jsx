@@ -75,6 +75,7 @@ import { getCartFeedbackMessage } from './utils/cartFeedback.js';
 import { getAvailableProductColors, getAvailableProductSizes, getCustomProductVariant, hasCustomProductVariants, hasSizeColorInventory, getProductSizeColorVariant, hasProductVariantOptions, getProductAvailableStock, getProductStartingPrice } from './utils/productVariants.js';
 import { matchesProductSearch } from './utils/productSearch.js';
 import { findCurrentSavedProduct } from './utils/savedProductNavigation.js';
+import { normalizeNexusSettings } from './utils/nexusStudio.js';
 import { catalogueRouteFromLocation, catalogueNavigationTarget, categoryPath, catalogueMetadata } from './utils/catalogueSeo.js';
 import { buildStorefrontVisualStyle, storefrontViewportForWidth } from './utils/storefrontVisualDesign.js';
 import { normalizeShoppingModeSettings, resolveShoppingMode, readShoppingMode, isShoppingMode, persistShoppingMode, shoppingModeFromStorageEvent, allowsShoppingDecorations } from './utils/shoppingMode.js';
@@ -380,6 +381,7 @@ const validateStorefrontSiteSettings = (rawSettings) => {
   const settings = { ...DEFAULT_SITE_SETTINGS, ...rawSettings };
   if (Object.hasOwn(rawSettings, 'characterStudio')) settings.characterStudio = normalizeCharacterSettings(rawSettings.characterStudio);
   if (Object.hasOwn(rawSettings, 'shoppingMode')) settings.shoppingMode = normalizeShoppingModeSettings(rawSettings.shoppingMode);
+  if (Object.hasOwn(rawSettings, 'nexusStudio')) settings.nexusStudio = normalizeNexusSettings(rawSettings.nexusStudio);
   const limits = { storeName: 60, topBarText: 160, heroTitle: 120, heroSubtitle: 240 };
   for (const [key, maxLength] of Object.entries(limits)) {
     if (typeof settings[key] !== 'string') settings[key] = String(settings[key] ?? '');
@@ -521,6 +523,7 @@ export default function App() {
   const [publishedCharacterSettings, setPublishedCharacterSettings] = useState(null);
   // Only the published configuration can enable the new storefront; drafts and local preferences cannot.
   const [publishedShoppingModeSettings, setPublishedShoppingModeSettings] = useState(() => normalizeShoppingModeSettings(null));
+  const [publishedNexusSettings,setPublishedNexusSettings] = useState(()=>normalizeNexusSettings(null));
   const [shoppingModePreference, setShoppingModePreference] = useState(() => readShoppingMode());
   const effectiveShoppingMode = resolveShoppingMode(publishedShoppingModeSettings, shoppingModePreference);
   const shoppingDecorationsAllowed = allowsShoppingDecorations(effectiveShoppingMode);
@@ -1264,9 +1267,12 @@ export default function App() {
         const config=rows?.[0]?.is_published?rows[0].published_config:null;
         if(!config||typeof config!=='object'||Array.isArray(config)){
           setPublishedCharacterSettings(normalizeCharacterSettings(null));
+          setPublishedNexusSettings(previous=>previous.enabled?normalizeNexusSettings(null):previous);
           setPublishedShoppingModeSettings(previous => previous.enabled ? normalizeShoppingModeSettings(null) : previous);
           return;
         }
+        const nextNexus=normalizeNexusSettings(config.siteSettings?.nexusStudio);
+        setPublishedNexusSettings(previous=>previous.enabled===nextNexus.enabled&&previous.initialStyle===nextNexus.initialStyle?previous:nextNexus);
         const nextShoppingMode = normalizeShoppingModeSettings(config.siteSettings?.shoppingMode);
         setPublishedShoppingModeSettings(previous => previous.enabled === nextShoppingMode.enabled ? previous : nextShoppingMode);
         const next=normalizeCharacterSettings(config.siteSettings?.characterStudio);
@@ -1923,6 +1929,7 @@ export default function App() {
       publishedCharacterGeneration.current+=1;
       setPublishedCharacterSettings(normalizeCharacterSettings(publishedSiteSettings.characterStudio));
       setPublishedShoppingModeSettings(normalizeShoppingModeSettings(publishedSiteSettings.shoppingMode));
+      setPublishedNexusSettings(normalizeNexusSettings(publishedSiteSettings.nexusStudio));
       const publishResult = await publishResponse.json();
       if (
         !publishResult?.version_id
@@ -4091,6 +4098,7 @@ export default function App() {
             )}
           >
           <StoreView
+            publishedNexusSettings={publishedNexusSettings}
             shoppingMode={effectiveShoppingMode}
             onChromaDealsAvailability={setChromaDealsAvailable}
             onOpenTracker={() => setIsTrackerOpen(true)}
@@ -4210,6 +4218,7 @@ export default function App() {
             storefrontDraftConflict={storefrontRemoteConflict}
             storefrontPublishConfirmed={Boolean(storefrontDraftUpdatedAtRef.current && storefrontVerifiedPublishRevisionRef.current === storefrontDraftUpdatedAtRef.current)}
             publishedShoppingModeSettings={publishedShoppingModeSettings}
+            publishedNexusSettings={publishedNexusSettings}
             publishedCharacterSettings={publishedCharacterSettings}
             onTestPublishedCharacter={testPublishedCharacter}
             characterMobile={characterMobile}

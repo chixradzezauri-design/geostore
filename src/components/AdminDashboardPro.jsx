@@ -41,6 +41,7 @@ import { isClothingProductCategory, isShoesProductCategory, supportsSizeColorInv
 import { mergeCrmCustomersFromOrders } from '../utils/adminCrm.js';
 const StorefrontVisualEditor = React.lazy(() => import('./StorefrontVisualEditor'));
 const AdminCharacterStudio = React.lazy(() => import('./AdminCharacterStudio.jsx'));
+const NexusAdminEntry=React.lazy(()=>import('./NexusAdminEntry.jsx'));
 import { fetchAdminCustomerDirectory, saveAdminCustomerCrmProfile } from '../utils/adminCustomerCrmApi.js';
 import { buildInventoryReplenishmentPlan, filterInventoryReplenishmentPlan, calculateReplenishmentDraftPreview, sortInventoryReplenishmentPlan, calculateReplenishmentCoverage } from '../utils/inventoryReplenishment.js';
 import { validateReplenishmentSettingsResponse, validateReplenishmentSaveResponse } from '../utils/replenishmentApiValidation.js';
@@ -1251,6 +1252,7 @@ export default function AdminDashboardPro({
   storefrontDraftConflict = false,
   storefrontPublishConfirmed = false,
   publishedShoppingModeSettings = null,
+  publishedNexusSettings = null,
   publishedCharacterSettings = null,
   onTestPublishedCharacter,
   characterMobile = false,
@@ -9448,6 +9450,7 @@ export default function AdminDashboardPro({
         {(visibleAdminTab === 'settings' || adminContentTab === 'settings') && (
           <div className="admin-settings-panel space-y-4">
             {visibleAdminTab === 'settings' && <nav className="admin-settings-jumps" aria-label="პარამეტრების სწრაფი გადასვლები">{[['security','ანგარიშის დაცვა'],['delivery','მიწოდების ტარიფები'],['global','საიტის პარამეტრები'],...(hasSettingsPermission?[['characters','პერსონაჟები']]:[])].map(([key,label])=><button key={key} type="button" onClick={event=>{const target=event.currentTarget.closest('.admin-settings-panel')?.querySelector('[data-admin-settings-target="'+key+'"]');target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}}>{label}</button>)}</nav>}
+            {hasSettingsPermission && visibleAdminTab === 'settings' && <React.Suspense fallback={<AdminSectionLoading/>}><NexusAdminEntry settings={siteSettings?.nexusStudio} published={publishedNexusSettings} busy={storefrontDraftBusy||storefrontPublishBusy} lang={currentLang} onChange={next=>{if(hasSettingsPermission&&isCurrentAdminSession(adminSessionVersion.current)&&!storefrontDraftBusy&&!storefrontPublishBusy&&typeof setSiteSettings==='function')setSiteSettings(previous=>({...previous,nexusStudio:next}));}}/></React.Suspense>}
             {hasSettingsPermission && visibleAdminTab === 'settings' && <React.Suspense fallback={<AdminSectionLoading/>}><AdminCharacterStudio siteSettings={siteSettings} publishedSettings={publishedCharacterSettings} onTestPublishedCharacter={onTestPublishedCharacter} actualMobile={characterMobile} setSiteSettings={setSiteSettings} busy={storefrontDraftBusy || storefrontPublishBusy} lang={currentLang}/></React.Suspense>}
 
             {SYSTEM_HISTORY_ENABLED && ADMIN_MFA_ROLLOUT_ENABLED && isOwner && adminLoggedIn && adminUserId && visibleAdminTab==='settings' && (
