@@ -41,6 +41,7 @@ import { isClothingProductCategory, isShoesProductCategory, supportsSizeColorInv
 import { mergeCrmCustomersFromOrders } from '../utils/adminCrm.js';
 const StorefrontVisualEditor = React.lazy(() => import('./StorefrontVisualEditor'));
 const AdminCharacterStudio = React.lazy(() => import('./AdminCharacterStudio.jsx'));
+const NexusAdminEntry=React.lazy(()=>import('./NexusAdminEntry.jsx'));
 import { fetchAdminCustomerDirectory, saveAdminCustomerCrmProfile } from '../utils/adminCustomerCrmApi.js';
 import { buildInventoryReplenishmentPlan, filterInventoryReplenishmentPlan, calculateReplenishmentDraftPreview, sortInventoryReplenishmentPlan, calculateReplenishmentCoverage } from '../utils/inventoryReplenishment.js';
 import { validateReplenishmentSettingsResponse, validateReplenishmentSaveResponse } from '../utils/replenishmentApiValidation.js';
@@ -1251,6 +1252,8 @@ export default function AdminDashboardPro({
   storefrontDraftConflict = false,
   storefrontPublishConfirmed = false,
   publishedShoppingModeSettings = null,
+  publishedNexusSettings = null,
+  nexusCatalogueReady = false,
   publishedCharacterSettings = null,
   onTestPublishedCharacter,
   characterMobile = false,
@@ -2446,6 +2449,7 @@ export default function AdminDashboardPro({
   const [newCatImage, setNewCatImage] = useState('');
   const [selectedParentId, setSelectedParentId] = useState('');
 
+  const [nexusUnappliedEdits,setNexusUnappliedEdits]=useState(false);
   const [bannerForm, setBannerForm] = useState({ title: '', subtitle: '', image: '', link: '' });
   const [editingBannerId, setEditingBannerId] = useState(null);
   const bannerEditorHeadingRef = useRef(null);
@@ -5810,6 +5814,7 @@ export default function AdminDashboardPro({
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
+    if (nexusUnappliedEdits) return;
     if (!hasSettingsPermission || !isCurrentAdminSession(adminSessionVersion.current) || storefrontDraftBusy || storefrontPublishBusy) return;
     const normalized = {
       ...siteSettings,
@@ -6254,8 +6259,8 @@ export default function AdminDashboardPro({
             {hasModulePermission('settings') && (
               <button
                 type="button"
-                onClick={() => { if (typeof onSaveStorefrontDraft === 'function') onSaveStorefrontDraft(); }}
-                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || bannerHasUnappliedEdits || typeof onSaveStorefrontDraft !== 'function'}
+                onClick={() => { if (!nexusUnappliedEdits && typeof onSaveStorefrontDraft === 'function') onSaveStorefrontDraft(); }}
+                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || bannerHasUnappliedEdits || nexusUnappliedEdits || typeof onSaveStorefrontDraft !== 'function'}
                 className="min-w-0 rounded-xl bg-slate-700 px-2.5 py-2.5 text-[11px] font-black leading-snug text-white transition hover:bg-slate-600 disabled:cursor-wait disabled:opacity-50 sm:px-4 sm:text-xs"
               >
                 {storefrontDraftBusy ? 'მონახაზის შენახვა...' : 'მონახაზის შენახვა'}
@@ -6264,8 +6269,8 @@ export default function AdminDashboardPro({
             {isOwner && (
               <button
                 type="button"
-                onClick={() => { if (typeof onPublishStorefront === 'function') onPublishStorefront(); }}
-                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || bannerHasUnappliedEdits || typeof onPublishStorefront !== 'function'}
+                onClick={() => { if (!nexusUnappliedEdits && typeof onPublishStorefront === 'function') onPublishStorefront(); }}
+                disabled={categoryHasUnappliedEdits || storefrontDraftBusy || storefrontPublishBusy || bannerHasUnappliedEdits || nexusUnappliedEdits || typeof onPublishStorefront !== 'function'}
                 className="min-w-0 rounded-xl bg-emerald-500 px-2.5 py-2.5 text-[11px] font-black leading-snug text-slate-950 transition hover:bg-emerald-400 disabled:cursor-wait disabled:opacity-50 sm:px-4 sm:text-xs"
               >
                 {storefrontPublishBusy ? 'გამოქვეყნება...' : 'ცვლილებების გამოქვეყნება'}
@@ -9447,7 +9452,8 @@ export default function AdminDashboardPro({
 
         {(visibleAdminTab === 'settings' || adminContentTab === 'settings') && (
           <div className="admin-settings-panel space-y-4">
-            {visibleAdminTab === 'settings' && <nav className="admin-settings-jumps" aria-label="პარამეტრების სწრაფი გადასვლები">{[['security','ანგარიშის დაცვა'],['delivery','მიწოდების ტარიფები'],['global','საიტის პარამეტრები'],...(hasSettingsPermission?[['characters','პერსონაჟები']]:[])].map(([key,label])=><button key={key} type="button" onClick={event=>{const target=event.currentTarget.closest('.admin-settings-panel')?.querySelector('[data-admin-settings-target="'+key+'"]');target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}}>{label}</button>)}</nav>}
+            {visibleAdminTab === 'settings' && <nav className="admin-settings-jumps" aria-label="პარამეტრების სწრაფი გადასვლები">{[['security','ანგარიშის დაცვა'],['delivery','მიწოდების ტარიფები'],['global','საიტის პარამეტრები'],...(hasSettingsPermission?[['nexus','NEXUS'],['characters','პერსონაჟები']]:[])].map(([key,label])=><button key={key} type="button" onClick={event=>{const target=event.currentTarget.closest('.admin-settings-panel')?.querySelector('[data-admin-settings-target="'+key+'"]');target?.scrollIntoView({block:'start',behavior:'auto'});target?.focus({preventScroll:true});}}>{label}</button>)}</nav>}
+            {hasSettingsPermission && visibleAdminTab === 'settings' && <React.Suspense fallback={<AdminSectionLoading/>}><NexusAdminEntry products={products} catalogueReady={nexusCatalogueReady} onPendingChange={setNexusUnappliedEdits} settings={siteSettings?.nexusStudio} published={publishedNexusSettings} busy={storefrontDraftBusy||storefrontPublishBusy} lang={currentLang} onChange={next=>{if(hasSettingsPermission&&isCurrentAdminSession(adminSessionVersion.current)&&!storefrontDraftBusy&&!storefrontPublishBusy&&typeof setSiteSettings==='function')setSiteSettings(previous=>({...previous,nexusStudio:next}));}}/></React.Suspense>}
             {hasSettingsPermission && visibleAdminTab === 'settings' && <React.Suspense fallback={<AdminSectionLoading/>}><AdminCharacterStudio siteSettings={siteSettings} publishedSettings={publishedCharacterSettings} onTestPublishedCharacter={onTestPublishedCharacter} actualMobile={characterMobile} setSiteSettings={setSiteSettings} busy={storefrontDraftBusy || storefrontPublishBusy} lang={currentLang}/></React.Suspense>}
 
             {SYSTEM_HISTORY_ENABLED && ADMIN_MFA_ROLLOUT_ENABLED && isOwner && adminLoggedIn && adminUserId && visibleAdminTab==='settings' && (
