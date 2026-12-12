@@ -46,3 +46,9 @@ Same pinned source and license as above. Original base mesh only; no claim of fi
 | makehuman-trenchcoat-v1.glb | 884ff52473361f26098bfa2fe135ff17648d9120 | f1ad0d48f65a0255f6a2a1a545c8eb181457492a | 4480 | 1024×800, 512×400 | 201996 |
 | makehuman-tshirt-v1.glb | ce7966dfd52c4bc6158e1e3b21969e6a63b066da | c0845768564521df38b9055b61cfb253a8f5f06d | 1528 | 992×416, 496×208 | 82276 |
 | makehuman-boots-v1.glb | 7fea477d6496c9ccbfc4694a06ecebe9ed80abec | 046d5c70e4e27e5a9c52714b03f3d5adf8118d5b | 3204 | 832×1024 | 184708 |
+
+## Asset quality gate
+
+The registry is classified by provenance: authored third-party mesh, adapted CC0 avatar mesh, procedural demo, or custom unreviewed asset. The viewer identifies the *actually displayed* geometry: a loading or fallback procedural mesh must not be called an authored asset. A custom path is not evidence of a verified licence or photorealism. The unified test validates every registered asset against the bounded parser, triangle count, image dimensions and total decoded pixel budget, demo assignment, and source metadata. The browser test checks a licensed GLB response and whether the UI correctly reports imported versus fallback rendering. It does not substitute for manual visual review or require WebGL on unsupported devices.
+
+The candidate Khronos Chronograph Watch (source blob de20dee50756f8720b2107b58591cce3505c96ab) is not approved yet: its multiple parts exceed the current expanded vertex budget, its transparent glass/animation/extensions need adaptation, and its original dial/backplate/clasp carry third-party marks. [Source and licence](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch). Do not remove arbitrary triangles or loosen the mobile resource limits merely to accept it.

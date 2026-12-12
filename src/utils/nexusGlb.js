@@ -78,6 +78,17 @@ export function nexusImageDimensions({mime,bytes}){
  }
  fail();
 }
+// Preflight all distinct images before allocating any bitmap; used by CI and runtime.
+export function inspectNexusImageBudget(batches){
+ const maps=new Set();let pixels=0;
+ for(const batch of batches)for(const map of [batch.texture,batch.normalTexture,batch.metalRoughTexture]){
+  if(!map||maps.has(map))continue;
+  const [w,h]=nexusImageDimensions(map);
+  if(!integer(w,1,2048)||!integer(h,1,2048)||pixels+w*h>8388608)fail();
+  maps.add(map);pixels+=w*h;
+ }
+ return {images:maps.size,pixels};
+}
 export function closeNexusAssets(batches){const bitmaps=new Set(batches.flatMap(b=>[b.bitmap,b.normalBitmap,b.metalRoughBitmap]).filter(Boolean));for(const bitmap of bitmaps)bitmap.close();}
 export async function loadNexusGlb(path,signal){
  const safe=normalizeNexusModel(path);if(!safe)fail();
@@ -87,6 +98,7 @@ export async function loadNexusGlb(path,signal){
  try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>NEXUS_GLB_MAX_BYTES){await reader.cancel();fail();}chunks.push(value);}}finally{reader.releaseLock();}
  const result=new Uint8Array(total);let offset=0;for(const chunk of chunks){result.set(chunk,offset);offset+=chunk.byteLength;}
  const batches=parseNexusGlb(result.buffer),decoded=[],cache=new Map();let totalPixels=0;
+ inspectNexusImageBudget(batches);
  const decode=async image=>{
   if(!image)return null;if(cache.has(image))return cache.get(image);
   const [w,h]=nexusImageDimensions(image);

@@ -3,6 +3,7 @@ import {normalizeNexusSettings,NEXUS_STYLES,NEXUS_SLOTS,nexusLanguage,normalizeN
 import {NEXUS_DEMO_LOOKS,NEXUS_DEMO_ITEMS,NEXUS_AUDIENCES,NEXUS_AUDIENCE_LABELS,nexusLabel} from '../utils/nexusDemoData.js';
 import {indexNexusPublishedProducts,resolveNexusProduct,searchNexusPublishedProducts} from '../utils/nexusCatalogue.js';
 import NexusArtwork from './NexusArtwork.jsx';
+import {getNexusAssetQuality,nexusAssetQualityLabel} from '../utils/nexusAuthoredAssets.js';
 import NexusPieceMedia from './NexusPieceMedia.jsx';
 import './nexusAdminEntry.css';
 import NexusErrorBoundary from './NexusErrorBoundary.jsx';
@@ -13,6 +14,7 @@ const copy={
  ru:{title:'NEXUS • Студия управления',draft:'Общий черновик',live:'Опубликовано',on:'Включено',off:'Выключено',enable:'Включить демо',style:'Начальный стиль',audience:'Начальная коллекция',motion:'Меньше анимации',note:'Демо-вещи не продаются. Изменения появятся только после публикации общего черновика.',show:'Предпросмотр',hide:'Закрыть просмотр',editor:'Редактор коллекции',collection:'Коллекция',chooseStyle:'Стиль',piece:'Вещь',color:'Цвет вещи',accent:'Цвет акцента',image:'HTTPS-ссылка фото',model:'Путь профессиональной GLB-модели',modelNote:'Только проверенный файл в /nexus-models/…glb. Пустое поле возвращает исходную модель коллекции. При ошибке используется резервная модель.',imageNote:'Используйте доверенное публичное фото без приватных токенов. Внешняя ссылка загружается в браузере посетителя. Очистите поле для иллюстрации.',apply:'В черновик',cancel:'Отмена',restore:'Исходная вещь',restoreAccent:'Сброс акцента',pending:'Примените или отмените изменения вещи.',invalid:'Проверьте названия (1–90 символов), цвет, HTTPS-ссылку и путь GLB.',applied:'Изменение добавлено в локальный общий черновик.',labels:'Названия',custom:'Изменённые вещи',linked:'Связи с каталогом',linkTitle:'Связать реальный товар',linkSearch:'Поиск товара (название, SKU или ID)',linkSelect:'Опубликованный товар',linkNone:'Нет связи',linkMissing:'Связанный товар не подтверждён',linkWait:'Ожидание подтверждения каталога',linkNote:'Демо-вещь остаётся отдельной. Выберите подходящий реальный товар: покупатель откроет обычную страницу товара. Проверьте соответствие.'}
 };
 const slots={ka:['გარე ტანსაცმელი','ზედა','ქვედა','ფეხსაცმელი','ჩანთა','აქსესუარი'],en:['Outerwear','Top','Bottom','Footwear','Bag','Accessory'],ru:['Верхняя одежда','Верх','Низ','Обувь','Сумка','Аксессуар']};
+const languageForQuality=t=>t===copy.en?'en':t===copy.ru?'ru':'ka';
 const fieldsFor=item=>({label:{...item.label},color:item.color,image:item.image||'',model:item.model||''});
 function PieceEditor({base,item,cfg,t,busy,onChange,onPendingChange}){
  const [form,setForm]=useState(()=>fieldsFor(item));
@@ -39,6 +41,7 @@ function PieceEditor({base,item,cfg,t,busy,onChange,onPendingChange}){
    <p className="gs-nexus-admin-wide">{t.imageNote}</p>
    <label className="gs-nexus-admin-wide">{t.model}<input type="text" value={form.model} maxLength={160} disabled={busy} onChange={e=>setForm(previous=>({...previous,model:e.target.value}))} placeholder="/nexus-models/item-v1.glb"/></label>
    <p className="gs-nexus-admin-wide">{t.modelNote}</p>
+   <p className="gs-nexus-admin-wide" data-nexus-admin-quality={getNexusAssetQuality(item)}>{nexusAssetQualityLabel(getNexusAssetQuality(item),languageForQuality(t))}</p>
   </div>
   {error&&<p role="alert">{error}</p>}
   {dirty&&<p role="status">{t.pending}</p>}

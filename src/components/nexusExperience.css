@@ -219,3 +219,5 @@
 [data-gs-nexus="demo"] .gs-nexus-premium-canvas{opacity:0;pointer-events:none}
 [data-gs-nexus="demo"] [data-nexus-renderer="gpu"]>.gs-nexus-model-canvas{opacity:0}
 [data-gs-nexus="demo"] [data-nexus-renderer="gpu"]>.gs-nexus-premium-canvas{opacity:1}
+
+[data-gs-nexus="demo"] .gs-nexus-quality{border-inline-start:2px solid #b7c4d2;padding-inline-start:8px;font-size:12px!important;line-height:1.5;color:#e2e8f0!important}

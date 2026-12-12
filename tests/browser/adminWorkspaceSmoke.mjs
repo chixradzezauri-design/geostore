@@ -1084,6 +1084,25 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
 
 
+          // Unlike the procedural smoke above, exercise a real licensed GLB request.
+          await light.click();
+          await nexusScene.locator('[data-nexus-audience="men"]').click();
+          await nexusScene.locator('.gs-nexus-style-controls button').first().click();
+          await nexusScene.locator('[data-nexus-slot="shoes"] .gs-nexus-inspect-button').click();
+          const assetResponse=page.waitForResponse(response=>new URL(response.url()).pathname==='/nexus-models/shopify-sneaker-beach-v1.glb');
+          await nexusScene.locator('[data-nexus-model-toggle]').click();
+          const response=await assetResponse;
+          assert.equal(response.ok(),true,'Licensed GLB must be served by the build');
+          const bytes=await response.body();
+          assert.equal(bytes.readUInt32LE(0),0x46546c67,'GLB response must not be SPA HTML');
+          await nexusScene.locator('[data-nexus-asset-state="custom"],[data-nexus-asset-state="fallback"]').waitFor({state:'visible',timeout:20000});
+          assert.equal(await modelViewer.getAttribute('data-nexus-configured-quality'),'authored');
+          const customReady=await modelViewer.locator('[data-nexus-asset-state="custom"]').count()===1&&await modelViewer.locator('[data-nexus-renderer="gpu"]').count()===1;
+          assert.equal(await modelViewer.getAttribute('data-nexus-visible-quality'),customReady?'authored':'procedural','Fallback must never be described as authored geometry');
+          await capture(page,'nexus-authored-asset-view',width);
+          await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          await light.click();
+
           const overflow=await nexusScene.evaluate(root=>{const outer=root.getBoundingClientRect();return [...root.querySelectorAll('button,a')].filter(el=>{const box=el.getBoundingClientRect();return box.width&&box.height&&(box.left<outer.left-2||box.right>outer.right+2||box.height<43.5);}).map(el=>el.textContent);});
           assert.deepEqual(overflow,[],'NEXUS controls stay bounded with accessible tap targets');
           await nexus.getByRole('button',{name:'ნახვის დახურვა',exact:true}).click();

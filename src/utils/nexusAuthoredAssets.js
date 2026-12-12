@@ -12,3 +12,20 @@ export const NEXUS_AUTHORED_ASSETS=Object.freeze({...Object.fromEntries(variants
  'nexus-demo:luxury:shoes':Object.freeze({"path":"/nexus-models/makehuman-boots-v1.glb","variant":"boots","kind":"garment","labels":["ყავისფერი ჩექმები","Brown boots","Коричневые ботинки"],"color":"#3b2a1e","artwork":"boot","triangles":3204,"credit":"MakeHuman system assets / Kasper Olesen","license":"CC0 1.0","source":"https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_boots.glb","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"})
 });
 export function getNexusAuthoredAsset(key){return Object.hasOwn(NEXUS_AUTHORED_ASSETS,key)?NEXUS_AUTHORED_ASSETS[key]:null;}
+
+// Quality describes the provenance, never a promise of photorealism or real inventory.
+export function getNexusAssetQuality(item){
+ const asset=getNexusAuthoredAsset(item?.demoKey);
+ if(!item?.model)return 'procedural';
+ if(!asset||asset.path!==item.model)return 'custom-unreviewed';
+ return asset.kind==='garment'?'adapted-cc0':'authored';
+}
+const qualityLabels=Object.freeze({
+ ka:Object.freeze({authored:'ავტორის 3D მოდელი','adapted-cc0':'ადაპტირებული CC0 მოდელი',procedural:'გენერირებული დემო','custom-unreviewed':'ინდივიდუალური, დაუდასტურებელი მოდელი'}),
+ en:Object.freeze({authored:'Authored 3D asset','adapted-cc0':'Adapted CC0 asset',procedural:'Procedural demo','custom-unreviewed':'Custom, unreviewed asset'}),
+ ru:Object.freeze({authored:'Авторская 3D-модель','adapted-cc0':'Адаптированная CC0-модель',procedural:'Процедурное демо','custom-unreviewed':'Пользовательская непроверенная модель'})
+});
+export function nexusAssetQualityLabel(quality,lang){
+ const labels=Object.hasOwn(qualityLabels,lang)?qualityLabels[lang]:qualityLabels.ka;
+ return Object.hasOwn(labels,quality)?labels[quality]:labels.procedural;
+}
