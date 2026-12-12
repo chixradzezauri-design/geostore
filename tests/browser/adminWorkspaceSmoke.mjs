@@ -1069,7 +1069,7 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await modelViewer.locator('canvas.gs-nexus-premium-canvas').count(),1,'Premium rendering canvas is present');
           assert.ok(['gpu','svg'].includes(await modelViewer.locator('[data-nexus-renderer]').getAttribute('data-nexus-renderer')),'Renderer has explicit GPU or SVG fallback state');
           // Capture the actual optional viewer for the visual review artifact, before light mode.
-          await capture(page,'nexus-premium-material-view',targetWidth);
+          await capture(page,'nexus-premium-material-view',width);
 
 
           const originalFace=await modelViewer.locator('[data-nexus-mesh-faces] polygon').first().getAttribute('points');
