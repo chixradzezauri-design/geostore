@@ -54,3 +54,36 @@
 @media(prefers-reduced-motion:reduce){
  [data-gs-nexus="demo"] *,[data-gs-nexus="demo"] *::before,[data-gs-nexus="demo"] *::after{animation:none!important;transition:none!important}
 }
+
+/* Stage 03: bounded, keyboard-friendly exploded view and inline inspection. */
+[data-gs-nexus="demo"] .gs-nexus-scene-guide{margin:0;padding:0 5px;color:#e0e4ea!important;font-size:12px;line-height:1.55}
+[data-gs-nexus="demo"] .gs-nexus-inspect-button{width:100%;display:grid;align-content:start;justify-items:center;gap:5px;border:1px solid transparent;background:transparent;box-shadow:none;padding:4px;text-align:center}
+[data-gs-nexus="demo"] .gs-nexus-inspect-button .gs-nexus-piece-art{width:100%;position:relative;transform:translate3d(0,0,0) scale(.9);transition:transform .38s cubic-bezier(.2,.8,.2,1),background .25s}
+[data-gs-nexus="demo"] .gs-nexus-piece-number{position:absolute;top:4px;left:4px;padding:2px 5px;border-radius:6px;background:#131b27dc;border:1px solid #82909a;color:#f1e4cc;font-size:10px;font-variant-numeric:tabular-nums}
+[data-gs-nexus="demo"] .gs-nexus-inspect-hint{display:flex;justify-content:center;align-items:center;gap:5px;color:#d4dce7!important;font-size:11px;line-height:1.5}
+[data-gs-nexus="demo"] .gs-nexus-inspect-hint svg{flex:0 0 15px}
+[data-gs-nexus="demo"] [data-nexus-exploded="true"] .gs-nexus-inspect-button .gs-nexus-piece-art{transform:translate3d(0,-2px,0) scale(1)}
+[data-gs-nexus="demo"] [data-nexus-selected="true"]{border-color:#edcf9d;box-shadow:inset 0 0 0 1px #edcf9d;background:#202c3c}
+[data-gs-nexus="demo"] [data-nexus-selected="true"] .gs-nexus-inspect-button{border-color:#edcf9d55}
+[data-gs-nexus="demo"] .gs-nexus-anchor-button{width:100%;font-size:12px!important}
+[data-gs-nexus="demo"] .gs-nexus-inspector{position:relative;min-width:0;width:100%;max-width:850px;margin-inline:auto;padding:12px;display:grid;gap:10px;background:linear-gradient(145deg,#222e40,#131c28);border:1px solid #8b8170;border-radius:14px;box-shadow:inset 0 1px 0 #fff2,0 9px 18px -8px #080d15}
+[data-gs-nexus="demo"] .gs-nexus-inspector-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+[data-gs-nexus="demo"] .gs-nexus-inspector-heading h3{color:#f9f6f1!important;font-size:17px!important;line-height:1.4;margin:3px 0;font-weight:750;overflow-wrap:anywhere}
+[data-gs-nexus="demo"] .gs-nexus-inspector-heading span,[data-gs-nexus="demo"] .gs-nexus-inspector p{color:#d4dce7!important;font-size:12px;line-height:1.6;margin:0}
+[data-gs-nexus="demo"] .gs-nexus-inspector-heading button{width:44px;flex:0 0 44px}
+[data-gs-nexus="demo"] .gs-nexus-inspector-image{display:grid;place-items:center;min-height:0;aspect-ratio:4/3;max-height:290px;overflow:hidden;border-radius:10px;background:radial-gradient(ellipse at 50% 35%,#65708466,#151e2b 72%);border:1px solid #5c6879}
+[data-gs-nexus="demo"] .gs-nexus-inspector-image .gs-nexus-artwork{max-width:220px;width:75%;transform:scale(var(--nexus-zoom,1));transform-origin:center;transition:transform .25s ease}
+[data-gs-nexus="demo"] .gs-nexus-inspector-controls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:center;max-width:380px;width:100%;margin-inline:auto}
+[data-gs-nexus="demo"] .gs-nexus-inspector-controls button{padding:4px;min-height:44px}
+[data-gs-nexus="demo"] .gs-nexus-inspector-controls output{text-align:center;font-size:12px;color:#fff!important;font-variant-numeric:tabular-nums}
+[data-gs-nexus="demo"] button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+@container nexus (min-width:560px){
+ [data-gs-nexus="demo"] [data-nexus-exploded="true"] .gs-nexus-scene{gap:18px}
+ [data-gs-nexus="demo"] .gs-nexus-inspector{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+ [data-gs-nexus="demo"] .gs-nexus-inspector-heading{grid-column:1/-1}
+ [data-gs-nexus="demo"] .gs-nexus-inspector-image{grid-column:1;grid-row:2/span 3}
+ [data-gs-nexus="demo"] .gs-nexus-inspector p,[data-gs-nexus="demo"] .gs-nexus-inspector-controls,[data-gs-nexus="demo"] .gs-nexus-inspector>.gs-nexus-anchor-button{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-gs-nexus="demo"] .gs-nexus-inspect-button .gs-nexus-piece-art,[data-gs-nexus="demo"] .gs-nexus-inspector-image .gs-nexus-artwork{transition:none!important}
+}
