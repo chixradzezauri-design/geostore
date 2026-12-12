@@ -4098,8 +4098,8 @@ export default function App() {
             )}
           >
           <StoreView
-            publishedNexusSettings={publishedNexusSettings}
             shoppingMode={effectiveShoppingMode}
+            publishedNexusSettings={publishedNexusSettings}
             onChromaDealsAvailability={setChromaDealsAvailable}
             onOpenTracker={() => setIsTrackerOpen(true)}
             onOpenTerms={() => setIsTermsOpen(true)}
