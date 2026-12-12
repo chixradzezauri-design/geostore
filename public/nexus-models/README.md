@@ -24,3 +24,14 @@ The built-in items are fictional procedural demo models, not scans or photograph
 - Original source Git blob `c4e26fe077a52cb7be504f4f381074f46711d2b1`, vendored unchanged under `assets/nexus-source/` for reproducibility; original contains Khronos/3D Commerce logo texture, subject to [separate trademark terms](https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/LICENSES/LicenseRef-LegalMark-Khronos.txt).
 - The public generated GLB preserves all 13,396 triangles, bakes the eight rigid part transforms, excludes all original logo textures and UVs, and replaces optical transmission/iridescence with opaque smoke-colored PBR materials compatible with the current renderer. No claim of optical realism or actual inventory; no affiliation implied.
 - Output: `chadwick-sunglasses-smoke-v1.glb`, assigned to men's Travel accessories. Original source is not served in the public directory.
+
+## Static garment collection — CC0
+
+Source: MakeHuman system garment assets, adapted by Kasper Olesen (CharacterCreator). [Export licence at pinned revision](https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/LICENSE-NOTES.md): CC0 1.0 for generated garment GLBs. No GPL program code is copied. These are avatar garment meshes, not product scans or photographs. GEOSTORE extracts the unmorphed base mesh, UV0, original base-color factors and images, and normal maps when supplied; strips rigging, all morphs, custom tint masks and unused textures. Original applied morph weights and custom tint effects are not reproduced. Browser appearance and fit require visual review. All files are fictional demo presentations.
+
+| File | Original Git blob | Delivered Git blob | Triangles | Texture sizes | Bytes |
+| --- | --- | --- | ---: | --- | ---: |
+| makehuman-shirt-v1.glb | c46eb5a6afadedba00eae10a77aebcd6ad326233 | b52999ef60a17f8b71d26d4dbddbc44a290f450e | 2688 | 1024×832 | 113896 |
+| makehuman-hoodie-v1.glb | 85999d3584078c11e9e4637ea53d88b150a775c3 | cbdccc45607e8a024a4811314eb7a0af28a3749f | 3176 | 1024×992 | 142200 |
+| makehuman-jeans-v1.glb | 10b38785efef7196bc9903c9d8cdf236d28dc584 | f5811d0c55e67941716e2937e70d5114c838de0a | 1712 | 832×608, 416×304 | 139032 |
+| makehuman-skirt-v1.glb | 66dfcda7c74f9e9e5ea910376815a92ce73981e7 | 19d4f090c914c8722e56e779871e3d8e9be379d9 | 728 | 832×416, 416×208 | 53552 |
