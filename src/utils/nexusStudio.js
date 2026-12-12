@@ -17,6 +17,10 @@ export function normalizeNexusImage(value){
   return url.href.length<=1024?url.href:'';
  }catch{return '';}
 }
+// Only versioned, reviewed, same-origin model assets are accepted.
+export function normalizeNexusModel(value){
+ return typeof value==='string'&&value.length<=160&&/^\/nexus-models\/[a-z0-9][a-z0-9_-]{0,100}\.glb$/.test(value)?value:'';
+}
 export function normalizeNexusPieceOverride(value){
  if(!record(value))return {};
  const result={};
@@ -28,12 +32,14 @@ export function normalizeNexusPieceOverride(value){
  if(typeof value.color==='string'&&/^#[0-9a-f]{6}$/i.test(value.color))result.color=value.color.toLowerCase();
  const image=normalizeNexusImage(value.image);
  if(image)result.image=image;
+ const model=normalizeNexusModel(value.model);
+ if(model)result.model=model;
  return result;
 }
 export function nexusDisplayPiece(item,settings){
  const key=item?.demoKey;
  const override=validKeys.has(key)&&record(settings?.pieces)&&Object.hasOwn(settings.pieces,key)?normalizeNexusPieceOverride(settings.pieces[key]):null;
- return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||''}:item;
+ return override?{...item,label:{...item.label,...override.label},color:override.color||item.color,image:override.image||'',model:override.model||''}:item;
 }
 export function normalizeNexusProductId(value){
  if(typeof value!=='string'&&typeof value!=='number')return '';
