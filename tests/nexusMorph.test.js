@@ -25,11 +25,11 @@ test('undo redo restore the exact prior outfit and new edits invalidate redo',()
  s=reduce(s,{type:'undo'});assert.equal(s.present,pinned);
  s=reduce(s,{type:'redo'});assert.equal(s.present,shifted);
  s=reduce(s,{type:'undo'});s=reduce(s,{type:'togglePin',slot:'top'});assert.equal(s.future.length,0);
- assert.deepEqual(start.present,{style:'classic',choices:{},pins:[]});
+ assert.deepEqual(start.present,{style:'classic',audience:'men',choices:{},pins:[]});
 });
 test('history remains bounded and resets remove all pins and overrides',()=>{
  let s=createNexusMorph('street');for(let i=0;i<100;i++)s=reduce(s,{type:'togglePin',slot:'top'});assert.equal(s.past.length,24);
  s=reduce(s,{type:'replace',slot:'top',key:nexusAlternatives('top')[0].demoKey});s=reduce(s,{type:'togglePin',slot:'top'});
- s=reduce(s,{type:'resetLook'});assert.deepEqual(s.present,{style:'street',choices:{},pins:[]});
- s=reduce(s,{type:'resetAll',style:'travel'});assert.deepEqual(s.present,{style:'travel',choices:{},pins:[]});
+ s=reduce(s,{type:'resetLook'});assert.deepEqual(s.present,{style:'street',audience:'men',choices:{},pins:[]});
+ s=reduce(s,{type:'resetAll',style:'travel'});assert.deepEqual(s.present,{style:'travel',audience:'men',choices:{},pins:[]});
 });

@@ -13,8 +13,8 @@ test('only published home scene without search, category or fast mode is eligibl
  assert.equal(canShowNexus(context),true);
  for(const patch of [{settings:null},{route:{kind:'product'}},{route:{kind:'category'}},{route:null},{search:'shoe'},{selectedCategory:'Shoes'},{shoppingMode:'fast'},{preview:true}])assert.equal(canShowNexus({...context,...patch}),false);
 });
-test('36 unique isolated demo pieces, six complete looks, anchor only replaces its own slot',()=>{
- assert.equal(NEXUS_DEMO_ITEMS.length,36);assert.equal(new Set(NEXUS_DEMO_ITEMS.map(x=>x.demoKey)).size,36);assert.equal(NEXUS_DEMO_LOOKS.length,6);
+test('108 unique isolated demo pieces, six default styles, anchor only replaces its own slot',()=>{
+ assert.equal(NEXUS_DEMO_ITEMS.length,108);assert.equal(new Set(NEXUS_DEMO_ITEMS.map(x=>x.demoKey)).size,108);assert.equal(NEXUS_DEMO_LOOKS.length,6);
  for(const item of NEXUS_DEMO_ITEMS){assert.equal(item.demoOnly,true);assert.match(item.demoKey,/^nexus-demo:/);for(const key of ['id','price','stock','quantity','sku','product_id'])assert.equal(Object.hasOwn(item,key),false);}
  for(const look of NEXUS_DEMO_LOOKS)assert.deepEqual(getNexusDemoLook(look.key).items.map(x=>x.slot),NEXUS_SLOTS);
  const shoe=getNexusDemoLook('classic').items.find(x=>x.slot==='shoes');

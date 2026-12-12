@@ -1,4 +1,5 @@
 import {NEXUS_STYLES,NEXUS_SLOTS,nexusLanguage} from './nexusStudio.js';
+import {NEXUS_EXTRA_COLLECTIONS} from './nexusExtraCollections.js';
 const rows=[
  [
   "classic",
@@ -320,12 +321,28 @@ const rows=[
  ]
 ];
 const labels=(ka,en,ru)=>Object.freeze({ka,en,ru});
-const items=rows.flatMap(([style,, ,parts])=>parts.map(([slot,ka,en,ru,color])=>Object.freeze({demoKey:'nexus-demo:'+style+':'+slot,slot,label:labels(ka,en,ru),color,demoOnly:true})));
+export const NEXUS_AUDIENCES=Object.freeze(['men','women','kids']);
+export const NEXUS_AUDIENCE_LABELS=Object.freeze({
+ men:labels('მამაკაცი','Men','Мужчины'),women:labels('ქალი','Women','Женщины'),kids:labels('ბავშვი','Kids','Дети')
+});
+export function normalizeNexusAudience(value){return NEXUS_AUDIENCES.includes(value)?value:'men';}
+const demoKey=(audience,style,slot)=>'nexus-demo:'+(audience==='men'?'':audience+':')+style+':'+slot;
+const makeItem=(audience,style,slot,ka,en,ru,color,artwork)=>Object.freeze({demoKey:demoKey(audience,style,slot),audience,style,slot,label:labels(ka,en,ru),color,artwork:artwork||null,demoOnly:true});
+const items=rows.flatMap(([style,,,parts])=>parts.map(([slot,ka,en,ru,color])=>makeItem('men',style,slot,ka,en,ru,color)));
+for(const audience of ['women','kids']){
+ for(const [style,parts] of NEXUS_EXTRA_COLLECTIONS[audience]){
+  if(parts.length!==NEXUS_SLOTS.length)throw Error('Incomplete NEXUS collection');
+  parts.forEach(([ka,en,ru,color,artwork],index)=>items.push(makeItem(audience,style,NEXUS_SLOTS[index],ka,en,ru,color,artwork)));
+ }
+}
 export const NEXUS_DEMO_ITEMS=Object.freeze(items);
-export const NEXUS_DEMO_LOOKS=Object.freeze(rows.map(([key,names,accent])=>Object.freeze({key,label:labels(...names),accent,demoKeys:Object.freeze(NEXUS_SLOTS.map(slot=>'nexus-demo:'+key+':'+slot))})));
-export function getNexusDemoLook(style,anchor=null){
- const look=NEXUS_DEMO_LOOKS.find(row=>row.key===style)||NEXUS_DEMO_LOOKS[0];
- const locked=NEXUS_DEMO_ITEMS.find(item=>item.demoKey===anchor);
- return {look,items:look.demoKeys.map(key=>NEXUS_DEMO_ITEMS.find(item=>item.demoKey===key)).map(item=>locked?.slot===item.slot?locked:item)};
+const byKey=new Map(items.map(item=>[item.demoKey,item]));
+export const NEXUS_DEMO_LOOKS=Object.freeze(rows.map(([key,names,accent])=>Object.freeze({key,label:labels(...names),accent,demoKeys:Object.freeze(NEXUS_SLOTS.map(slot=>demoKey('men',key,slot)))})));
+export const NEXUS_COLLECTION_LOOKS=Object.freeze(NEXUS_AUDIENCES.flatMap(audience=>NEXUS_DEMO_LOOKS.map(look=>Object.freeze({...look,audience,demoKeys:Object.freeze(NEXUS_SLOTS.map(slot=>demoKey(audience,look.key,slot)))}))));
+export function getNexusDemoLook(style,anchor=null,audience='men'){
+ const group=normalizeNexusAudience(audience);
+ const look=NEXUS_COLLECTION_LOOKS.find(row=>row.audience===group&&row.key===style)||NEXUS_COLLECTION_LOOKS.find(row=>row.audience===group);
+ const locked=byKey.get(anchor);
+ return {look,items:look.demoKeys.map(key=>byKey.get(key)).map(item=>locked?.audience===group&&locked.slot===item.slot?locked:item)};
 }
 export function nexusLabel(item,lang){return item?.label?.[nexusLanguage(lang)]||'';}

@@ -106,3 +106,10 @@
  [data-gs-nexus="demo"] .gs-nexus-morph-actions{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
  [data-gs-nexus="demo"] .gs-nexus-alternative-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Stage 05 — independent collection selection and compact audience controls. */
+[data-gs-nexus="demo"] .gs-nexus-collection{display:grid;gap:6px;min-width:0}
+[data-gs-nexus="demo"] .gs-nexus-audience-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+[data-gs-nexus="demo"] .gs-nexus-audience-controls button{font-size:13px!important;min-height:44px}
+[data-gs-nexus="demo"] .gs-nexus-collection p{font-size:12px;line-height:1.5;margin:0;color:#d4dce7!important}
+[data-gs-nexus="demo"] [data-nexus-collection="kids"] .gs-nexus-piece-art{background:radial-gradient(ellipse at 50% 32%,#c1d3ed24,transparent 68%)}

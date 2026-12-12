@@ -1,19 +1,20 @@
 import {NEXUS_STYLES,NEXUS_SLOTS} from './nexusStudio.js';
-import {NEXUS_DEMO_ITEMS,getNexusDemoLook} from './nexusDemoData.js';
+import {NEXUS_DEMO_ITEMS,getNexusDemoLook,NEXUS_AUDIENCES,normalizeNexusAudience} from './nexusDemoData.js';
 
 // The studio works exclusively with frozen demo identities. No prices or stock.
-const knownItem=(slot,key)=>NEXUS_DEMO_ITEMS.find(item=>item.slot===slot&&item.demoKey===key);
+const knownItem=(slot,key,audience)=>NEXUS_DEMO_ITEMS.find(item=>item.audience===normalizeNexusAudience(audience)&&item.slot===slot&&item.demoKey===key);
 const baseStyle=style=>NEXUS_STYLES.includes(style)?style:'classic';
 const MAX_HISTORY=24;
-export function createNexusMorph(style){
- return {present:{style:baseStyle(style),choices:{},pins:[]},past:[],future:[]};
+export function createNexusMorph(style,audience='men'){
+ return {present:{style:baseStyle(style),audience:normalizeNexusAudience(audience),choices:{},pins:[]},past:[],future:[]};
 }
 export function resolveNexusMorph(present){
- const {look,items}=getNexusDemoLook(baseStyle(present?.style));
- return {look,items:items.map(item=>knownItem(item.slot,present?.choices?.[item.slot])||item)};
+ const audience=normalizeNexusAudience(present?.audience);
+ const {look,items}=getNexusDemoLook(baseStyle(present?.style),null,audience);
+ return {look,items:items.map(item=>knownItem(item.slot,present?.choices?.[item.slot],audience)||item)};
 }
-export function nexusAlternatives(slot){
- return NEXUS_SLOTS.includes(slot)?NEXUS_DEMO_ITEMS.filter(item=>item.slot===slot):[];
+export function nexusAlternatives(slot,audience='men'){
+ return NEXUS_SLOTS.includes(slot)?NEXUS_DEMO_ITEMS.filter(item=>item.slot===slot&&item.audience===normalizeNexusAudience(audience)):[];
 }
 export function nexusMorphReducer(state,action){
  if(!action||typeof action!=='object')return state;
@@ -29,10 +30,14 @@ export function nexusMorphReducer(state,action){
  const {items}=resolveNexusMorph(current);
  let next=current;
  switch(action.type){
+ case 'audience': {
+  if(!NEXUS_AUDIENCES.includes(action.audience)||action.audience===current.audience)return state;
+  next={style:current.style,audience:action.audience,choices:{},pins:[]};break;
+ }
  case 'shift': {
   if(!NEXUS_STYLES.includes(action.style)||action.style===current.style)return state;
   const choices=Object.fromEntries(items.filter(item=>current.pins.includes(item.slot)).map(item=>[item.slot,item.demoKey]));
-  next={style:action.style,choices,pins:[...current.pins]};break;
+  next={style:action.style,audience:current.audience,choices,pins:[...current.pins]};break;
  }
  case 'togglePin':{
   const item=items.find(row=>row.slot===action.slot);
@@ -41,7 +46,7 @@ export function nexusMorphReducer(state,action){
   next={...current,pins};break;
  }
  case 'replace':{
-  const item=knownItem(action.slot,action.key);
+  const item=knownItem(action.slot,action.key,current.audience);
   if(!item||current.pins.includes(item.slot)||items.find(row=>row.slot===item.slot)?.demoKey===item.demoKey)return state;
   next={...current,choices:{...current.choices,[item.slot]:item.demoKey}};break;
  }
@@ -50,11 +55,11 @@ export function nexusMorphReducer(state,action){
   next={...current,pins:[]};break;
  case 'resetLook':{
   if(!current.pins.length&&!Object.keys(current.choices).length)return state;
-  next={style:current.style,choices:{},pins:[]};break;
+  next={style:current.style,audience:current.audience,choices:{},pins:[]};break;
  }
  case 'resetAll':
-  next=createNexusMorph(action.style).present;
-  if(next.style===current.style&&!current.pins.length&&!Object.keys(current.choices).length)return state;
+  next=createNexusMorph(action.style,action.audience).present;
+  if(next.style===current.style&&next.audience===current.audience&&!current.pins.length&&!Object.keys(current.choices).length)return state;
   break;
  default:return state;
  }
