@@ -2,7 +2,8 @@
 // No external buffers, URLs, scripts, animations, extensions or node transforms.
 import {normalizeNexusModel} from './nexusStudio.js';
 export const NEXUS_GLB_MAX_BYTES=8*1024*1024;
-const MAX_VERTICES=180000;
+export const NEXUS_GLB_MAX_VERTICES=180000;
+const MAX_VERTICES=NEXUS_GLB_MAX_VERTICES;
 const fail=()=>{throw Error('Unsupported or invalid NEXUS GLB');};
 const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
 const finite=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;

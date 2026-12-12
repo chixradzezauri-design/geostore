@@ -7,7 +7,7 @@ import {NEXUS_AUTHORED_ASSETS,getNexusAssetQuality,nexusAssetQualityLabel} from 
 import {NEXUS_DEMO_ITEMS} from '../src/utils/nexusDemoData.js';
 import {parseNexusGlb,inspectNexusImageBudget,NEXUS_GLB_MAX_BYTES} from '../src/utils/nexusGlb.js';
 test('all registered models pass one bounded integrity and provenance gate',()=>{
- const generated=new Map([...createNexusAuthoredModels(),...createNexusSunglasses()].map(({filename,glb})=>[filename,glb]));
+ const generated=new Map([...createNexusAuthoredModels(),createNexusSunglasses()].map(({filename,glb})=>[filename,glb]));
  for(const [key,asset] of Object.entries(NEXUS_AUTHORED_ASSETS)){
   const item=NEXUS_DEMO_ITEMS.find(x=>x.demoKey===key);
   assert.ok(item&&item.demoOnly&&item.model===asset.path,key);
