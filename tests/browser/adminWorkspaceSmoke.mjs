@@ -1035,6 +1035,10 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           const nexusScene=nexus.locator('[data-gs-nexus="demo"]');
           await nexusScene.waitFor({state:'visible'});
           assert.equal(await nexusScene.locator('[data-nexus-slot]').count(),6,'NEXUS preview has six pieces');
+          assert.equal(await nexusScene.locator('[data-nexus-material]').count(),6,'Every default demo piece has original material artwork');
+          assert.equal(await nexusScene.locator('.gs-nexus-piece-plinth').count(),6,'Each piece has a separate spatial base');
+          assert.equal(await nexusScene.locator('.gs-nexus-world-backdrop').getAttribute('aria-hidden'),'true');
+
           const light=nexusScene.locator('[data-nexus-light-toggle]');
           await light.click();
           assert.equal(await nexusScene.getAttribute('data-nexus-light'),'true');
