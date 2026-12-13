@@ -1039,8 +1039,27 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           assert.equal(await nexusScene.locator('.gs-nexus-piece-plinth').count(),6,'Each piece has a separate spatial base');
           assert.equal(await nexusScene.locator('.gs-nexus-world-backdrop').getAttribute('aria-hidden'),'true');
 
+          const architecture=['atelier','urban','horizon','gallery','track','salon'];
+          const originalWorld=await nexusScene.locator('[data-nexus-world]').getAttribute('data-nexus-world');
+          for(let index=0;index<architecture.length;index++){
+            await nexusScene.locator('.gs-nexus-style-controls button').nth(index).click();
+            const world=nexusScene.locator('[data-nexus-world]');
+            assert.equal(await world.getAttribute('data-nexus-architecture'),architecture[index]);
+            assert.equal(await world.locator('.gs-nexus-stage-panels').getAttribute('aria-hidden'),null);
+            assert.equal(await world.locator('.gs-nexus-world-backdrop').getAttribute('aria-hidden'),'true');
+            const collisions=await world.locator('.gs-nexus-scene').evaluate(root=>{
+              const rects=[...root.querySelectorAll('.gs-nexus-inspect-button')].map(e=>e.getBoundingClientRect()),bounds=root.getBoundingClientRect();
+              return rects.some((a,i)=>a.left<bounds.left-2||a.right>bounds.right+2||a.height<44||rects.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2));
+            });
+            assert.equal(collisions,false,'Showroom controls do not overlap in '+architecture[index]);
+            if(index===0||index===5)await capture(page,'nexus-showroom-'+architecture[index],width);
+          }
+          const worldKeys=['classic','street','travel','minimal','sport','luxury'];
+          await nexusScene.locator('.gs-nexus-style-controls button').nth(Math.max(0,worldKeys.indexOf(originalWorld))).click();
           const light=nexusScene.locator('[data-nexus-light-toggle]');
           await light.click();
+          assert.equal(await nexusScene.locator('.gs-nexus-stage-panels').isVisible(),false,'Light mode removes showroom panels');
+          assert.equal(await nexusScene.locator('.gs-nexus-stage-horizon').isVisible(),false,'Light mode removes horizon lighting');
           assert.equal(await nexusScene.getAttribute('data-nexus-light'),'true');
           assert.equal(await nexusScene.getAttribute('data-nexus-motion'),'reduced');
           assert.equal(await nexusScene.locator('img.gs-nexus-piece-photo').count(),0,'Light mode avoids photo requests');

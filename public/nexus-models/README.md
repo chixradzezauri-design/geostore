@@ -98,3 +98,7 @@ Analytic roughness-dependent softbox reflections, explicit sRGB conversion for s
 ## Direct model interaction
 
 Pointer capture supports one-pointer horizontal rotation and bounded tilt, two-pointer pinch quantized to the same five zoom levels as the inspector, and cancellation on pointer loss. The focusable stage also supports arrow keys, plus/minus, and Home reset. No wheel interception, animation loop or changes to global page zoom; touch-action is scoped to the model stage. Unit tests cover gesture math; browser smoke exercises mouse dragging, keyboard and shared zoom. Physical multi-touch device behavior still requires hands-on review.
+
+## Cinematic showroom
+
+Six distinct local CSS architectural profiles (atelier, urban, horizon, gallery, track, salon), localized world captions, individual display surfaces and responsive card grids. Only the decorative backdrop is keyed for the brief style transition; item buttons, focus, pins, undo and inventory separation are preserved. No extra assets or canvases are loaded. Reduced-motion and light modes suppress transition/decorative layers. Browser smoke checks all six profiles for bounded and non-overlapping inspect buttons, and captures two showroom variants. This is a CSS-based showroom, not a photoreal 3D room; visual quality needs manual review.

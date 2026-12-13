@@ -8,6 +8,7 @@ import NexusArtwork from './NexusArtwork.jsx';
 import NexusPieceMedia from './NexusPieceMedia.jsx';
 import {indexNexusPublishedProducts,resolveNexusProduct} from '../utils/nexusCatalogue.js';
 import {shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
+import {nexusShowroomProfile} from '../utils/nexusShowroom.js';
 import './nexusExperience.css';
 const NexusModelViewer=React.lazy(()=>import('./NexusModelViewer.jsx'));
 const copy={
@@ -23,6 +24,7 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
  const {style,pins,audience}=morph.present;
  const {look,items:baseItems}=useMemo(()=>resolveNexusMorph(morph.present),[morph.present]);
  const items=useMemo(()=>baseItems.map(item=>nexusDisplayPiece(item,cfg)),[baseItems,cfg]);
+ const showroom=nexusShowroomProfile(look.key,nexusLanguage(lang));
  const [selectedSlot,setSelectedSlot]=useState(null),[zoom,setZoom]=useState(1);
  const inspectorId=useId(),pieceButtons=useRef(new Map()),inspectorHeading=useRef(null);
  const selected=getNexusInspectedPiece(items,selectedSlot);
@@ -45,9 +47,9 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
   <div className="gs-nexus-light-control"><button type="button" data-nexus-light-toggle="true" aria-pressed={light} onClick={()=>{setLight(value=>!value);setModel(false);}}>{t.light}</button>{light&&<p role="status">{t.lightNote}</p>}</div>
   <div className="gs-nexus-collection"><div role="group" aria-label={t.audience} className="gs-nexus-audience-controls">{NEXUS_AUDIENCES.map(key=><button key={key} type="button" data-nexus-audience={key} aria-pressed={audience===key} onClick={()=>shiftAudience(key)}>{NEXUS_AUDIENCE_LABELS[key][nexusLanguage(lang)]}</button>)}</div><p>{t.audienceHint}</p></div>
   <div role="group" aria-label="Reality Shift" className="gs-nexus-style-controls">{NEXUS_DEMO_LOOKS.map((row,index)=><button key={row.key} type="button" aria-pressed={style===row.key} onClick={()=>shiftStyle(row.key)}><span className="gs-nexus-swatch" style={{background:cfg.accents?.[row.key]||row.accent}} aria-hidden="true"/><span>{nexusLabel(row,lang)}</span><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small></button>)}</div>
-  <div className="gs-nexus-world" data-nexus-world={look.key} data-nexus-collection={audience} data-nexus-exploded={String(exploded)}>
-   <div className="gs-nexus-world-backdrop" aria-hidden="true"><div className="gs-nexus-floor"/><div className="gs-nexus-arch"/><div className="gs-nexus-portal"/><div className="gs-nexus-platform"/><div className="gs-nexus-lightbeam gs-nexus-lightbeam-left"/><div className="gs-nexus-lightbeam gs-nexus-lightbeam-right"/></div>
-   <div className="gs-nexus-world-title"><span>REALITY SHIFT</span><strong>{nexusLabel(look,lang)}</strong><small>0{NEXUS_DEMO_LOOKS.findIndex(row=>row.key===look.key)+1} / 06</small></div>
+  <div className="gs-nexus-world" data-nexus-world={look.key} data-nexus-architecture={showroom.architecture} data-nexus-collection={audience} data-nexus-exploded={String(exploded)}>
+   <div key={look.key} className="gs-nexus-world-backdrop" aria-hidden="true"><div className="gs-nexus-stage-panels"/><div className="gs-nexus-stage-horizon"/><div className="gs-nexus-floor"/><div className="gs-nexus-arch"/><div className="gs-nexus-portal"/><div className="gs-nexus-platform"/><div className="gs-nexus-lightbeam gs-nexus-lightbeam-left"/><div className="gs-nexus-lightbeam gs-nexus-lightbeam-right"/></div>
+   <div className="gs-nexus-world-title"><div className="gs-nexus-stage-heading"><span>REALITY SHIFT</span><strong>{nexusLabel(look,lang)}</strong><span className="gs-nexus-stage-caption">{showroom.label}</span></div><small>0{NEXUS_DEMO_LOOKS.findIndex(row=>row.key===look.key)+1} / 06</small></div>
    <div className="gs-nexus-morph-bar">
     <div><strong>STYLE MORPH</strong><p>{t.morphHint}</p></div>
     <div className="gs-nexus-morph-status" role="status"><Lock size={16} aria-hidden="true"/>{t.pinned}: {pins.length}/6</div>

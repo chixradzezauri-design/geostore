@@ -231,3 +231,53 @@
 [data-gs-nexus="demo"] .gs-nexus-render-stage[data-nexus-dragging="true"]{cursor:grabbing;}
 [data-gs-nexus="demo"] .gs-nexus-render-stage:focus-visible{outline:2px solid #f4d6a6;outline-offset:2px;}
 [data-gs-nexus="demo"] .gs-nexus-gesture-hint{font-size:11px!important;line-height:1.5;color:#e5e9ef!important;margin:0;}
+
+/* Cinematic showroom — six local architectural treatments; no additional canvases,
+   requests, animation loop or reordered interactive content. */
+[data-gs-nexus="demo"] .gs-nexus-world{--nexus-stage-panel:#ad95742b;--nexus-stage-horizon:#cbb18d55;--nexus-stage-angle:0deg}
+[data-gs-nexus="demo"] .gs-nexus-stage-panels{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 15%,var(--nexus-stage-panel) 15% 15.3%,transparent 15.3% 20%);mask-image:linear-gradient(#000,transparent 79%);pointer-events:none}
+[data-gs-nexus="demo"] .gs-nexus-stage-horizon{position:absolute;left:0;right:0;top:32%;height:1px;background:linear-gradient(90deg,transparent,var(--nexus-stage-horizon),transparent);box-shadow:0 0 22px var(--nexus-stage-horizon);pointer-events:none}
+[data-gs-nexus="demo"] [data-nexus-architecture="atelier"] .gs-nexus-stage-panels{background:repeating-linear-gradient(90deg,transparent 0 10%,#c2a17925 10% 10.5%,#10172244 10.5% 11%,transparent 11% 20%)}
+[data-gs-nexus="demo"] [data-nexus-architecture="urban"]{--nexus-stage-panel:#739acf40;--nexus-stage-horizon:#8ac9ff75}
+[data-gs-nexus="demo"] [data-nexus-architecture="urban"] .gs-nexus-stage-panels{background:repeating-linear-gradient(115deg,transparent 0 12%,#6e8cb92b 12% 12.4%,transparent 12.4% 24%),repeating-linear-gradient(0deg,transparent 0 80px,#87adcf19 80px 81px)}
+[data-gs-nexus="demo"] [data-nexus-architecture="urban"] :is(.gs-nexus-arch,.gs-nexus-portal){border-radius:4px}
+[data-gs-nexus="demo"] [data-nexus-architecture="horizon"]{--nexus-stage-panel:#cdb69735;--nexus-stage-horizon:#ecc89c80}
+[data-gs-nexus="demo"] [data-nexus-architecture="horizon"] .gs-nexus-stage-panels{background:radial-gradient(ellipse at 50% 12%,#eac69740,transparent 60%),linear-gradient(170deg,transparent 38%,#b99b7833 38.2%,transparent 66%),linear-gradient(190deg,transparent 36%,#d4ae7533 36.2%,transparent 70%)}
+[data-gs-nexus="demo"] [data-nexus-architecture="horizon"] .gs-nexus-arch{inset:12% 4% 16%;border-radius:50% 50% 0 0}
+[data-gs-nexus="demo"] [data-nexus-architecture="gallery"]{--nexus-stage-panel:#c6d1d72b;--nexus-stage-horizon:#c0d3df55}
+[data-gs-nexus="demo"] [data-nexus-architecture="gallery"] .gs-nexus-stage-panels{background:linear-gradient(90deg,#ecf4f01c,transparent 35% 65%,#ecf4f01c)}
+[data-gs-nexus="demo"] [data-nexus-architecture="gallery"] :is(.gs-nexus-arch,.gs-nexus-portal){border-radius:3px;box-shadow:none;border-width:1px}
+[data-gs-nexus="demo"] [data-nexus-architecture="track"]{--nexus-stage-panel:#64c9bb33;--nexus-stage-horizon:#74eadb80}
+[data-gs-nexus="demo"] [data-nexus-architecture="track"] .gs-nexus-stage-panels{background:repeating-linear-gradient(155deg,transparent 0 18%,#5cd3bf35 18% 18.5%,transparent 18.5% 25%)}
+[data-gs-nexus="demo"] [data-nexus-architecture="track"] :is(.gs-nexus-arch,.gs-nexus-portal){border-radius:32px 4px;transform:skewX(-6deg)}
+[data-gs-nexus="demo"] [data-nexus-architecture="salon"]{--nexus-stage-panel:#e1ba7840;--nexus-stage-horizon:#ffcf8580}
+[data-gs-nexus="demo"] [data-nexus-architecture="salon"] .gs-nexus-stage-panels{background:repeating-linear-gradient(90deg,transparent 0 8%,#ebc17c25 8% 8.4%,#23171155 8.4% 9%,transparent 9% 16%),radial-gradient(ellipse at 50% 0,#ecbc7c44,transparent 60%)}
+[data-gs-nexus="demo"] [data-nexus-architecture="salon"] .gs-nexus-arch{border-radius:50% 50% 6% 6%;border-width:3px}
+[data-gs-nexus="demo"] .gs-nexus-world-title{justify-content:space-between;align-items:center;padding:7px 9px;border-radius:10px;background:#111923c9;border:1px solid #b5b6b52b}
+[data-gs-nexus="demo"] .gs-nexus-stage-heading{display:grid;gap:2px;flex:1 1 120px}
+[data-gs-nexus="demo"] .gs-nexus-stage-heading>span:first-child{color:#f1d7ae!important}
+[data-gs-nexus="demo"] .gs-nexus-stage-caption{font-size:11px!important;letter-spacing:0!important;color:#d9e0e9!important}
+[data-gs-nexus="demo"] .gs-nexus-world-title small{font-variant-numeric:tabular-nums;white-space:nowrap}
+[data-gs-nexus="demo"] .gs-nexus-scene{position:relative;align-items:stretch;gap:7px}
+[data-gs-nexus="demo"] .gs-nexus-piece{background:linear-gradient(150deg,#344254a6,#121c29db);border-color:#7d899c44;box-shadow:inset 0 1px 0 #ffffff12,0 4px 8px #080d1533}
+[data-gs-nexus="demo"] .gs-nexus-piece .gs-nexus-inspect-button{height:100%;grid-template-rows:auto minmax(2.9em,auto) auto}
+[data-gs-nexus="demo"] .gs-nexus-piece .gs-nexus-inspect-button strong{align-self:center}
+[data-gs-nexus="demo"] .gs-nexus-piece .gs-nexus-piece-art{background:radial-gradient(ellipse at 50% 28%,#ffffff24,transparent 66%)}
+[data-gs-nexus="demo"] .gs-nexus-piece-plinth{background:linear-gradient(180deg,#bfc9d05c,#263244 55%,#121b28);box-shadow:0 4px 0 #101722,0 9px 12px #080d1566}
+[data-gs-nexus="demo"] .gs-nexus-piece[data-nexus-selected="true"]{border-color:#edcf9d;background:#253244}
+[data-gs-nexus="demo"] .gs-nexus-piece[data-nexus-locked="true"]{border-color:#e9d0a5}
+[data-gs-nexus="demo"] .gs-nexus-piece:has(.gs-nexus-anchor-button) .gs-nexus-inspect-button{height:auto}
+@container nexus (min-width:900px){
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-scene{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:930px}
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-piece{grid-column:auto}
+}
+@container nexus (min-width:1180px){
+ [data-gs-nexus="demo"] [data-nexus-exploded="false"] .gs-nexus-scene{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none}
+}
+@media(prefers-reduced-motion:no-preference) and (pointer:fine){
+ [data-gs-nexus="demo"][data-nexus-motion="full"][data-nexus-light="false"] .gs-nexus-world-backdrop{animation:nexus-stage-reveal .34s ease-out both}
+ @keyframes nexus-stage-reveal{from{opacity:.2}to{opacity:1}}
+}
+[data-gs-nexus="demo"][data-nexus-light="true"] :is(.gs-nexus-stage-panels,.gs-nexus-stage-horizon){display:none}
+[data-gs-nexus="demo"][data-nexus-light="true"] .gs-nexus-piece{box-shadow:none;background:#202b39}
+@media(pointer:coarse){[data-gs-nexus="demo"] .gs-nexus-stage-panels{mask-image:none;opacity:.55}[data-gs-nexus="demo"] .gs-nexus-stage-horizon{box-shadow:none}}
