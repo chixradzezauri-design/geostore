@@ -221,3 +221,7 @@
 [data-gs-nexus="demo"] [data-nexus-renderer="gpu"]>.gs-nexus-premium-canvas{opacity:1}
 
 [data-gs-nexus="demo"] .gs-nexus-quality{border-inline-start:2px solid #b7c4d2;padding-inline-start:8px;font-size:12px!important;line-height:1.5;color:#e2e8f0!important}
+
+/* Studio contact shadow is a lightweight screen-space approximation, not a cast shadow. */
+[data-gs-nexus="demo"] .gs-nexus-render-stage[data-nexus-renderer="gpu"]::before{content:"";position:absolute;left:14%;right:14%;bottom:6%;height:15%;background:radial-gradient(ellipse closest-side,rgba(5,9,15,.48),rgba(5,9,15,.18) 55%,transparent);pointer-events:none;z-index:0;}
+[data-gs-nexus="demo"] .gs-nexus-render-stage>.gs-nexus-premium-canvas{z-index:1;}
