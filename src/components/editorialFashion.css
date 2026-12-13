@@ -1,0 +1,29 @@
+/* Phase 1: approved cream/charcoal/gold editorial hierarchy, scoped only to opt-in mode.
+ * Real catalogue imagery, navigation, pricing and checkout remain existing components. */
+[data-editorial-fashion-shell="true"]{background:#f4f0ea!important;color:#26211d!important}
+[data-editorial-fashion-shell="true"] .gs-site-header{background:#f9f6f1!important;color:#26211d!important;border-color:#d7cfc3!important;box-shadow:0 1px 6px #241b1214!important}
+[data-editorial-fashion-shell="true"] .gs-site-header :is(a,button,input){color:#26211d!important}
+[data-editorial-fashion="true"]{background:#f4f0ea!important;color:#26211d!important;display:flex!important;flex-direction:column;gap:16px!important;max-width:1440px;margin-inline:auto}
+[data-editorial-fashion="true"] .gs-editorial-hero{border-radius:8px!important;min-height:var(--gs-hero-height)!important;background:#29221d!important;border:0!important;overflow:hidden;box-shadow:none!important}
+[data-editorial-fashion="true"] .gs-editorial-hero-image{inset:0!important}
+[data-editorial-fashion="true"] .gs-editorial-hero-image img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:65% center!important}
+[data-editorial-fashion="true"] .gs-editorial-hero-content{position:relative;z-index:2;max-width:min(48%,520px);color:#fff8ee!important}
+[data-editorial-fashion="true"] .gs-editorial-hero-content :is(h1,p,span){color:#fff8ee!important;text-shadow:0 2px 10px #0008}
+[data-editorial-fashion="true"] .gs-editorial-hero-content h1{font-family:Georgia,'Noto Sans Georgian',serif!important;font-weight:600!important;font-size:clamp(25px,3.8vw,52px)!important;line-height:1.18!important}
+[data-editorial-fashion="true"] .gs-fashion-primary{background:linear-gradient(120deg,#dfc18b,#b58a4d)!important;color:#20180f!important;border:1px solid #bf995e!important;border-radius:7px!important;min-height:44px}
+[data-editorial-fashion="true"] .gs-editorial-collections{background:#f4f0ea!important;padding:8px 0!important;border:0!important;box-shadow:none!important}
+[data-editorial-fashion="true"] .gs-category-grid{gap:10px!important}
+[data-editorial-fashion="true"] .gs-category-card{border-radius:8px!important;box-shadow:none!important}
+[data-editorial-fashion="true"] .gs-catalog-controls{background:#faf8f4!important;border:1px solid #d7cfc3!important;border-radius:10px!important;box-shadow:none!important}
+[data-editorial-fashion="true"] .gs-catalog-product-grid{gap:10px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+[data-editorial-fashion="true"] .gs-signature-products-heading{grid-column:1/-1;font-family:Georgia,'Noto Sans Georgian',serif!important;font-size:clamp(20px,2.4vw,28px)!important;color:#26211d!important;font-weight:600!important}
+[data-editorial-fashion="true"] .gs-catalog-product-card{border:1px solid #d7cfc3!important;background:#faf8f4!important;border-radius:9px!important;box-shadow:none!important;min-width:0}
+[data-editorial-fashion="true"] .gs-catalog-product-media{background:#eae5dd!important;border-radius:8px 8px 0 0!important;min-width:0}
+[data-editorial-fashion="true"] .gs-catalog-product-image{object-fit:contain!important;filter:none!important}
+[data-editorial-fashion="true"] .gs-catalog-product-info :is(h3,a,button,span,strong){color:#26211d!important;overflow-wrap:anywhere}
+[data-editorial-fashion="true"] .gs-catalog-product-cta{background:#e8d3ad!important;color:#26211d!important;border-radius:6px!important;min-height:44px}
+[data-editorial-fashion="true"] :is(button,a,input,select):focus-visible{outline:2px solid #96703c!important;outline-offset:2px}
+@media(min-width:700px){[data-editorial-fashion="true"] .gs-catalog-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(min-width:1200px){[data-editorial-fashion="true"] .gs-catalog-product-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:640px){[data-editorial-fashion="true"] .gs-editorial-hero-content{max-width:82%;padding:16px!important}[data-editorial-fashion="true"] .gs-editorial-hero-image img{object-position:62% center!important}[data-editorial-fashion="true"] .gs-editorial-hero-content h1{font-size:26px!important}}
+@media(prefers-reduced-motion:reduce){[data-editorial-fashion="true"] *,[data-editorial-fashion="true"] *::before,[data-editorial-fashion="true"] *::after{animation:none!important;transition:none!important}}

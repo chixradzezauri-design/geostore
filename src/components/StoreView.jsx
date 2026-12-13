@@ -1,4 +1,6 @@
 import './storefrontCatalogRecovery.css';
+import './editorialFashion.css';
+import {editorialFashionEnabled,editorialFashionOrder} from '../utils/editorialFashion.js';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 import {indexCategoryChildren,indexCategoryCounts,indexedCategoryCount,sortCatalogueByPrice} from '../utils/cataloguePerformance.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
@@ -128,7 +130,8 @@ export default function StoreView({
     return()=>window.removeEventListener('resize',sync);
   },[visualEditorViewport]);
   const baseSectionOrder=shoppingSectionOrder(getStorefrontSectionOrder(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport), visualEditorViewport || campaignPreviewOnly ? 'legacy' : shoppingMode);
-  const sectionOrder=ultraReferenceSectionOrder(luxuryReferenceSectionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode),siteSettings?.visualDesign,shoppingMode);
+  const editorialFashion=editorialFashionEnabled(siteSettings?.visualDesign)&&shoppingMode!=='fast'&&!campaignPreviewOnly;
+  const sectionOrder=editorialFashion?editorialFashionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode):ultraReferenceSectionOrder(luxuryReferenceSectionOrder(baseSectionOrder,siteSettings?.visualDesign,shoppingMode),siteSettings?.visualDesign,shoppingMode);
   const sectionGeometryProps=(id,base={},secondary=false)=>{
     const props=siteSettings?.visualDesign?.ultra3d2026===true?{style:{}}:buildStorefrontSectionGeometryProps(siteSettings?.visualDesign,id,visualEditorViewport||liveSectionViewport,{secondary});
     return {...props,style:{...base,...props.style}};
@@ -149,8 +152,8 @@ export default function StoreView({
       : { ends: 'დასრულდება', locale: 'ka-GE', remaining: 'დარჩენილია', hours: 'საათი', minutes: 'წუთი', seconds: 'წამი', save: 'ზოგავ', last: n => `ბოლო ${n} ცალი`, soldOut: 'ამოიწურა' };
   const flashBannerNode = flashCampaignBanner ? <img key={flashCampaignBanner} src={flashCampaignBanner} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" style={flashBannerStyle(flashBannerAppearance,visualEditorViewport||liveSectionViewport)} className="gs-flash-campaign-banner" onError={event=>{event.currentTarget.hidden=true;}} /> : null;
   const signatureHero = siteSettings?.visualDesign?.signature2026 === true;
-  const ultraHero=siteSettings?.visualDesign?.ultra3d2026===true;
-  const luxuryArtworkEnabled=!ultraHero&&siteSettings?.visualDesign?.luxury3d2026===true;
+  const ultraHero=!editorialFashion&&siteSettings?.visualDesign?.ultra3d2026===true;
+  const luxuryArtworkEnabled=!ultraHero&&(editorialFashion||siteSettings?.visualDesign?.luxury3d2026===true);
   const chromaHero = !luxuryArtworkEnabled && chromaStorefrontScope(siteSettings?.visualDesign) === 'chroma';
   const editorialHero = signatureHero || chromaHero || luxuryArtworkEnabled || ultraHero;
   // The live phone uses the native top layer, while the editor keeps its
@@ -1436,11 +1439,11 @@ export default function StoreView({
   };
 
   return (
-    <div data-gs-dom-order="true" data-gs-first-section={sectionOrder[0]} data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
+    <div data-gs-dom-order="true" data-editorial-fashion={editorialFashion?'true':undefined} data-gs-first-section={sectionOrder[0]} data-signature-commerce={editorialHero ? "true" : undefined} className="geostore-storefront space-y-6 sm:space-y-8 w-full pb-28 animate-in fade-in duration-500 overflow-x-hidden px-2 sm:px-0">
       {campaignPreviewOnly ? sectionGroups.flashSale : <>
-        {canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}
+        {(!editorialFashion||!sectionOrder.includes('products'))&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}
         {!sectionOrder.includes('hero')&&mobilePerformer}
-        {sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}{id==='hero'&&mobilePerformer}</React.Fragment>)}
+        {sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}{id==='hero'&&mobilePerformer}{editorialFashion&&id==='products'&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}</React.Fragment>)}
       </>}
 
       {/* 🌟 100% SMOOTH & FIXED PRODUCT DETAIL MODAL */}
