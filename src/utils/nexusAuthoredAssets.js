@@ -10,7 +10,8 @@ export const NEXUS_AUTHORED_ASSETS=Object.freeze({...Object.fromEntries(variants
  'nexus-demo:women:travel:outer':Object.freeze({"path":"/nexus-models/makehuman-trenchcoat-v1.glb","variant":"trenchcoat","kind":"garment","labels":["მუქი გრძელი ტრენჩი","Dark long trench coat","Тёмный длинный тренч"],"color":"#2b2b30","artwork":"coat","triangles":4480,"credit":"MakeHuman system assets / Kasper Olesen","license":"CC0 1.0","source":"https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_trenchcoat.glb","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"}),
  'nexus-demo:sport:top':Object.freeze({"path":"/nexus-models/makehuman-tshirt-v1.glb","variant":"tshirt","kind":"garment","labels":["ლურჯი მაისური","Blue tee","Синяя футболка"],"color":"#2f5f9e","artwork":"tee","triangles":1528,"credit":"MakeHuman system assets / Kasper Olesen","license":"CC0 1.0","source":"https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_tshirt.glb","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"}),
  'nexus-demo:luxury:shoes':Object.freeze({"path":"/nexus-models/makehuman-boots-v1.glb","variant":"boots","kind":"garment","labels":["ყავისფერი ჩექმები","Brown boots","Коричневые ботинки"],"color":"#3b2a1e","artwork":"boot","triangles":3204,"credit":"MakeHuman system assets / Kasper Olesen","license":"CC0 1.0","source":"https://github.com/kblood/CharacterCreator/blob/852e48f316b90a0937234886630e4fb4cdfd1f78/output/clothing_boots.glb","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"}),
- 'nexus-demo:luxury:accessory':Object.freeze({"path":"/nexus-models/chadwick-chronograph-gold-v1.glb","variant":"gold","kind":"watch","labels":["ოქროსფერი ქრონოგრაფი","Gold-tone chronograph","Хронограф золотистого цвета"],"color":"#c69b5e","artwork":"watch","triangles":59696,"credit":"Darmstadt Graphics Group GmbH / Eric Chadwick (2025); original by graphiccompressor","license":"CC BY 4.0","source":"https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch","licenseUrl":"https://creativecommons.org/licenses/by/4.0/"})
+ 'nexus-demo:luxury:accessory':Object.freeze({"path":"/nexus-models/chadwick-chronograph-gold-v1.glb","variant":"gold","kind":"watch","labels":["ოქროსფერი ქრონოგრაფი","Gold-tone chronograph","Хронограф золотистого цвета"],"color":"#c69b5e","artwork":"watch","triangles":59696,"credit":"Darmstadt Graphics Group GmbH / Eric Chadwick (2025); original by graphiccompressor","license":"CC BY 4.0","source":"https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch","licenseUrl":"https://creativecommons.org/licenses/by/4.0/"}),
+ 'nexus-demo:travel:bag':Object.freeze({"path":"/nexus-models/quaternius-backpack-v1.glb","variant":"brown","kind":"stylized-bag","labels":["ყავისფერი სტილიზებული ზურგჩანთა","Brown stylized backpack","Коричневый стилизованный рюкзак"],"color":"#78513b","artwork":"backpack","triangles":3960,"credit":"Quaternius (via Malcolm Nixon’s Godot XR Dungeon Template)","license":"CC0 1.0","source":"https://github.com/Malcolmnixon/godot-xr-dungeon-template/blob/0806bc05acdafa34e5f2db6a27baa7db8eae6157/assets/quaternius/backpack.glb","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"})
 });
 export function getNexusAuthoredAsset(key){return Object.hasOwn(NEXUS_AUTHORED_ASSETS,key)?NEXUS_AUTHORED_ASSETS[key]:null;}
 
@@ -19,12 +20,12 @@ export function getNexusAssetQuality(item){
  const asset=getNexusAuthoredAsset(item?.demoKey);
  if(!item?.model)return 'procedural';
  if(!asset||asset.path!==item.model)return 'custom-unreviewed';
- return asset.kind==='garment'?'adapted-cc0':'authored';
+ return asset.kind==='stylized-bag'?'authored-stylized':asset.kind==='garment'?'adapted-cc0':'authored';
 }
 const qualityLabels=Object.freeze({
- ka:Object.freeze({authored:'ავტორის 3D მოდელი','adapted-cc0':'ადაპტირებული CC0 მოდელი',procedural:'გენერირებული დემო','custom-unreviewed':'ინდივიდუალური, დაუდასტურებელი მოდელი'}),
- en:Object.freeze({authored:'Authored 3D asset','adapted-cc0':'Adapted CC0 asset',procedural:'Procedural demo','custom-unreviewed':'Custom, unreviewed asset'}),
- ru:Object.freeze({authored:'Авторская 3D-модель','adapted-cc0':'Адаптированная CC0-модель',procedural:'Процедурное демо','custom-unreviewed':'Пользовательская непроверенная модель'})
+ ka:Object.freeze({authored:'ავტორის 3D მოდელი','authored-stylized':'სტილიზებული 3D მოდელი','adapted-cc0':'ადაპტირებული CC0 მოდელი',procedural:'გენერირებული დემო','custom-unreviewed':'ინდივიდუალური, დაუდასტურებელი მოდელი'}),
+ en:Object.freeze({authored:'Authored 3D asset','authored-stylized':'Stylized 3D asset','adapted-cc0':'Adapted CC0 asset',procedural:'Procedural demo','custom-unreviewed':'Custom, unreviewed asset'}),
+ ru:Object.freeze({authored:'Авторская 3D-модель','authored-stylized':'Стилизованная 3D-модель','adapted-cc0':'Адаптированная CC0-модель',procedural:'Процедурное демо','custom-unreviewed':'Пользовательская непроверенная модель'})
 });
 export function nexusAssetQualityLabel(quality,lang){
  const labels=Object.hasOwn(qualityLabels,lang)?qualityLabels[lang]:qualityLabels.ka;

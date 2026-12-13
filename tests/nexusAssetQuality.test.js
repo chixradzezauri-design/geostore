@@ -18,7 +18,7 @@ test('all registered models pass one bounded integrity and provenance gate',()=>
   const batches=parseNexusGlb(glb.buffer.slice(glb.byteOffset,glb.byteOffset+glb.byteLength));
   assert.equal(batches.reduce((n,b)=>n+b.vertices.length/39,0),asset.triangles,key);
   assert.ok(inspectNexusImageBudget(batches).pixels<=8388608,key);
-  assert.equal(getNexusAssetQuality(item),asset.kind==='garment'?'adapted-cc0':'authored');
+  assert.equal(getNexusAssetQuality(item),asset.kind==='stylized-bag'?'authored-stylized':asset.kind==='garment'?'adapted-cc0':'authored');
  }
  assert.equal(NEXUS_DEMO_ITEMS.length,108);
 });
