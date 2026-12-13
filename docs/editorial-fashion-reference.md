@@ -1,3 +1,6 @@
 # GEOSTORE Editorial Fashion — approved concept, phase 1
 Reference: the user's approved warm ivory / charcoal / gold homepage concept (fashion editorial hero, category band, product cards, NEXUS showcase, curated outfits, dark footer).
 This first commit adds an independently reversible draft design overlay, scoped palette, default discovery hierarchy and existing catalogue/NEXUS integration. The original theme and custom ordering remain stored. No demo products or prices are inserted. The existing hero image and actual catalogue photos remain in use pending dedicated image asset production. No new AR or virtual try-on claim. Footer, exact photographic hero, dedicated new arrivals and curated outfit sections still require implementation, responsive/browser verification and comparison against the reference. No production deployment or database change.
+
+## Phase 2 — fashion hero
+Existing local hero-models.webp was visually inspected. It is photographic-style editorial artwork, not the identical approved mockup photo. Exact reference binary not transferred. The owner image takes priority; the default hero has localized HTML, existing collection action and conditional NEXUS scroll action. Existing campaign slides remain. Mobile separates the image from text. Browser verification outstanding.
