@@ -1,6 +1,6 @@
 import './storefrontCatalogRecovery.css';
 import './editorialFashion.css';
-import {editorialFashionEnabled,editorialFashionOrder,editorialHeroCopy} from '../utils/editorialFashion.js';
+import {editorialFashionEnabled,editorialFashionOrder,editorialHeroCopy,editorialCategoryCopy,editorialCategoryKind,editorialCategoryPhoto} from '../utils/editorialFashion.js';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 import {indexCategoryChildren,indexCategoryCounts,indexedCategoryCount,sortCatalogueByPrice} from '../utils/cataloguePerformance.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
@@ -757,6 +757,7 @@ export default function StoreView({
   const ultraCopy=({ka:['შეიძინე საუკეთესო ერთ სივრცეში','ტანსაცმელი · ფეხსაცმელი · აქსესუარები','ყიდვა ახლა'],en:['Shop the best in one place','Clothing · Footwear · Accessories','Shop now'],ru:['Лучшие покупки в одном месте','Одежда · Обувь · Аксессуары','К покупкам']})[currentLang]||['შეიძინე საუკეთესო ერთ სივრცეში','ტანსაცმელი · ფეხსაცმელი · აქსესუარები','ყიდვა ახლა'];
   const ultraSettings=ultraStudioDevice(siteSettings?.visualDesign,visualEditorViewport||liveSectionViewport);
   const fashionCopy=editorialHeroCopy(currentLang);
+  const fashionCategoriesCopy=editorialCategoryCopy(currentLang);
   const fashionDefaultHero=editorialFashion&&!heroCampaign;
   const fashionNexusAvailable=editorialFashion&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly});
   const openFashionNexus=event=>{const target=event.currentTarget.closest('[data-editorial-fashion="true"]')?.querySelector('[data-gs-nexus="demo"]');if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
@@ -912,11 +913,11 @@ export default function StoreView({
     categories: <>
 
       {/* 🌟 PREMIUM REDESIGNED CATEGORIES & SUBCATEGORIES DISCOVERY SECTION (WITH UPLOADED PHOTO SUPPORT) */}
-      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-ultra-categories={ultraHero?'true':undefined} data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined} data-gs-category-premium={fastShopping?undefined:"true"}>
+      <div id="gs-video-collections" data-visual-editor-target="categories" {...sectionGeometryProps('categories',videoElementStyle('categories'))} className="gs-editorial-collections space-y-6" data-fashion-categories={editorialFashion?'true':undefined} data-fashion-category-browsing={editorialFashion&&(selectedCategory!=='ყველა'||selectedSubCategory)?'true':undefined} data-ultra-categories={ultraHero?'true':undefined} data-signature-categories={editorialHero ? "true" : undefined} data-chroma-categories={chromaHero ? "true" : undefined} data-gs-category-premium={fastShopping?undefined:"true"}>
         <div className="gs-editorial-collections-heading flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-2 border-b border-amber-500/20 pb-4">
           <div>
             <h3 data-visual-editor-target="categories.title" style={videoElementStyle('categories.title')} className="text-sm font-black text-white uppercase tracking-widest flex items-center gap-2">
-              <FolderTree className="w-4 h-4 text-amber-400" /> {ultraHero?({ka:'პოპულარული კატეგორიები',en:'Popular categories',ru:'Популярные категории'}[currentLang]||'პოპულარული კატეგორიები'):(visualCopy.categoriesTitle || storeText.discoverCollections)}
+              <FolderTree className="w-4 h-4 text-amber-400" /> {editorialFashion?(visualCopy.categoriesTitle||fashionCategoriesCopy.title):ultraHero?({ka:'პოპულარული კატეგორიები',en:'Popular categories',ru:'Популярные категории'}[currentLang]||'პოპულარული კატეგორიები'):(visualCopy.categoriesTitle || storeText.discoverCollections)}
             </h3>
             <p data-visual-editor-target="categories.description" style={videoElementStyle('categories.description')} className="text-slate-400 text-xs mt-0.5">{visualCopy.categoriesSubtitle || storeText.collectionIntro}</p>
           </div>
@@ -1114,7 +1115,7 @@ export default function StoreView({
                 : 'border-amber-500/20 hover:border-amber-400 hover:scale-[1.02]'
             }`}
           >
-            {!ultraHero&&<img className="gs-category-photo gs-editorial-category-photo" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=88" alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+            {!editorialFashion&&!ultraHero&&<img className="gs-category-photo gs-editorial-category-photo" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=88" alt="" aria-hidden="true" loading="lazy" decoding="async" />}
             <div className="flex justify-between items-start z-10">
               <div className="gs-category-icon gs-category-icon--all"><Sparkles className="w-5 h-5" /></div>
               <span className="text-[10px] font-black text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-xl border border-amber-500/20">
@@ -1130,7 +1131,8 @@ export default function StoreView({
           {(mainCategories.length > 0 ? mainCategories : (categories || []).map(c => typeof c === 'object' ? c : { id: c, name: c })).map((cat,categoryIndex) => {
             const catName = cat.name;
             const catId = cat.id || catName;
-            const catImage = ultraHero ? ultraCategoryPhoto(cat,luxuryCategoryImage(catName)) || (!fastShopping?ultraCategoryIllustration(cat):'') : (cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)); // Admin-uploaded image takes priority
+            const fashionKind=editorialFashion?editorialCategoryKind(catName):null;
+            const catImage = editorialFashion?editorialCategoryPhoto(cat,fashionKind?luxuryCategoryImage(catName):''):ultraHero ? ultraCategoryPhoto(cat,luxuryCategoryImage(catName)) || (!fastShopping?ultraCategoryIllustration(cat):'') : (cat.image || cat.img || (luxuryArtworkEnabled ? luxuryCategoryImage(catName) : '') || getCategoryImage(catName)); // Admin-uploaded image takes priority
             const subCats = getSubCategories(catId);
             const isSelected = selectedCategory === catName;
             const isOpen = visibleCategoryParentId!=null && String(visibleCategoryParentId) === String(catId);
@@ -1146,6 +1148,7 @@ export default function StoreView({
                 role="button"
                 tabIndex={0}
                 data-gs-premium-photo={catImage?"true":undefined}
+                data-fashion-category-kind={fashionKind||undefined}
                 aria-label={`${catName} — ${pCount} ${storeText.productsOnDisplay}`}
                 aria-pressed={isSelected}
                 aria-expanded={subCats.length > 0 ? isOpen : undefined}
@@ -1163,7 +1166,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2} highPriority={categoryIndex<2&&(!ultraHero||(!visualEditorViewport&&sectionOrder[0]==='categories'&&!selectedProduct))} width={ultraHero&&!fastShopping?320:640}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={editorialFashion?(fashionKind?luxuryCategoryImage(catName):''):ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={!editorialFashion&&categoryIndex<2} highPriority={!editorialFashion&&categoryIndex<2&&(!ultraHero||(!visualEditorViewport&&sectionOrder[0]==='categories'&&!selectedProduct))} width={editorialFashion?640:ultraHero&&!fastShopping?320:640}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
@@ -1174,7 +1177,7 @@ export default function StoreView({
                 </div>
                 <div className="z-10 gs-signature-category-copy">
                   <h4 data-visual-editor-target="category.title" style={videoElementStyle('category.title')} className="font-black text-white text-xs sm:text-sm group-hover:text-amber-300 transition-colors">{catName}</h4>
-                  <p data-visual-editor-target="category.description" style={videoElementStyle('category.description')} className="text-[10px] text-slate-400 mt-0.5">{subCats.length > 0 ? storeText.subcategoryHint : storeText.categoryHint}</p>
+                  <p data-visual-editor-target="category.description" style={videoElementStyle('category.description')} className="text-[10px] text-slate-400 mt-0.5">{fashionKind?fashionCategoriesCopy[fashionKind]:subCats.length > 0 ? storeText.subcategoryHint : storeText.categoryHint}</p>
                   {editorialHero && <span className="gs-signature-category-arrow" aria-hidden="true"><ArrowUpRight size={17}/></span>}
                 </div>
               </CategoryControl>

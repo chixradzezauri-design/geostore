@@ -4,3 +4,6 @@ This first commit adds an independently reversible draft design overlay, scoped 
 
 ## Phase 2 — fashion hero
 Existing local hero-models.webp was visually inspected. It is photographic-style editorial artwork, not the identical approved mockup photo. Exact reference binary not transferred. The owner image takes priority; the default hero has localized HTML, existing collection action and conditional NEXUS scroll action. Existing campaign slides remain. Mobile separates the image from text. Browser verification outstanding.
+
+## Phase 3 — category strip
+Uses the existing real category objects and their IDs/order, existing category and subcategory handlers, and actual counts. The three existing photographic-style WebP assets were inspected: beige coat, cream sneakers, watch and sunglasses. They are local temporary substitutes, not the exact approved reference imagery. Owner-uploaded media takes priority; unknown categories receive no unrelated substitute image. Horizontal three-column composition on wider frames, two or one columns on narrow frames; container queries also cover admin preview widths. No fake category, inventory, product or URL created. Category layout and browser appearance still require visual verification.

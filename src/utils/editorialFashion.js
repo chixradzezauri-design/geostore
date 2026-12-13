@@ -15,3 +15,21 @@ const heroCopy=Object.freeze({
  ru:Object.freeze({eyebrow:'НОВОЕ ПОКОЛЕНИЕ МОДЫ',subtitle:'Одежда · Обувь · Аксессуары',description:'Откройте свой стиль и новый опыт покупок.',collection:'Смотреть коллекцию',nexus:'Открыть NEXUS'})
 });
 export function editorialHeroCopy(lang){return Object.hasOwn(heroCopy,lang)?heroCopy[lang]:heroCopy.ka;}
+
+const categoryCopy=Object.freeze({
+ ka:Object.freeze({title:'შეარჩიე კატეგორია',clothing:'ტანსაცმელი ყველა შემთხვევისთვის',shoes:'კომფორტი და სტილი',accessories:'დეტალები, რომლებიც ქმნის სტილს'}),
+ en:Object.freeze({title:'Shop by category',clothing:'Apparel for every occasion',shoes:'Comfort meets style',accessories:'The details that define you'}),
+ ru:Object.freeze({title:'Выбор категории',clothing:'Одежда на каждый случай',shoes:'Комфорт и стиль',accessories:'Детали, создающие стиль'})
+});
+export function editorialCategoryCopy(lang){return Object.hasOwn(categoryCopy,lang)?categoryCopy[lang]:categoryCopy.ka;}
+export function editorialCategoryKind(name){
+ const label=String(name??'').trim().toLowerCase();
+ if(/^(ტანსაცმელი|clothing|apparel|одежда)$/.test(label))return 'clothing';
+ if(/^(ფეხსაცმელი|shoes|footwear|обувь)$/.test(label))return 'shoes';
+ if(/^(აქსესუარები|accessories|аксессуары)$/.test(label))return 'accessories';
+ return null;
+}
+// Keep actual category identities and their order, never invent an entry or merge duplicate names.
+export function editorialCategoryPhoto(category,local=''){
+ return category?.image||category?.img||local||'';
+}
