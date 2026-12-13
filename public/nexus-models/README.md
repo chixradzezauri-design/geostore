@@ -94,3 +94,7 @@ Quaternius backpack, copied byte-for-byte from [the pinned source repository](ht
 ## Studio renderer refinement
 
 Analytic roughness-dependent softbox reflections, explicit sRGB conversion for sampled base-color images and procedural colors, filmic tone mapping, power-of-two imported texture mipmaps, and an approximate screen-space contact shadow. Imported linear color factors retain their existing square-root encoding; tangent construction is skipped for meshes without a normal map. No HDR photograph, ray-traced reflection, actual cast shadow, extra remote asset, or continuous animation is used. The browser shader smoke compiles/links the exact shader source and compares actual GPU pixels for textile and metal whenever WebGL is available. Unavailable contexts are logged separately; SVG fallback is not counted as a GPU rendering pass. Manual visual assessment remains required.
+
+## Direct model interaction
+
+Pointer capture supports one-pointer horizontal rotation and bounded tilt, two-pointer pinch quantized to the same five zoom levels as the inspector, and cancellation on pointer loss. The focusable stage also supports arrow keys, plus/minus, and Home reset. No wheel interception, animation loop or changes to global page zoom; touch-action is scoped to the model stage. Unit tests cover gesture math; browser smoke exercises mouse dragging, keyboard and shared zoom. Physical multi-touch device behavior still requires hands-on review.

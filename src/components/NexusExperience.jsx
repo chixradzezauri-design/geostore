@@ -67,7 +67,7 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
      <div className="gs-nexus-inspector-heading"><div><span>{t.slots[selected.slot]}</span><h3 ref={inspectorHeading} tabIndex={-1} aria-live="polite">{nexusLabel(selected,lang)}</h3></div><button type="button" aria-label={t.close} onClick={closeInspector}><X size={18} aria-hidden="true"/></button></div>
      <div className="gs-nexus-inspector-visual">
       <button type="button" data-nexus-model-toggle="true" aria-pressed={model&&!light} disabled={light} onClick={()=>setModel(value=>!value)}>{model&&!light?t.modelOff:t.model}</button>
-      {model&&!light?<React.Suspense fallback={<p role="status">{t.modelLoading}</p>}><NexusModelViewer key={selected.demoKey+':'+(selected.model||'')} item={selected} lang={lang} zoom={zoom}/></React.Suspense>:<>
+      {model&&!light?<React.Suspense fallback={<p role="status">{t.modelLoading}</p>}><NexusModelViewer key={selected.demoKey+':'+(selected.model||'')} item={selected} lang={lang} zoom={zoom} onZoomChange={setZoom}/></React.Suspense>:<>
       <div className="gs-nexus-inspector-image" style={{'--nexus-zoom':zoom}}><NexusPieceMedia key={selected.demoKey+':'+(selected.image||'')} item={selected} light={light} fallback={<NexusArtwork item={selected}/>}/></div>
       <p>{selected.image&&!light?t.demo:t.detail}</p></>}
      </div>

@@ -225,3 +225,9 @@
 /* Studio contact shadow is a lightweight screen-space approximation, not a cast shadow. */
 [data-gs-nexus="demo"] .gs-nexus-render-stage[data-nexus-renderer="gpu"]::before{content:"";position:absolute;left:14%;right:14%;bottom:6%;height:15%;background:radial-gradient(ellipse closest-side,rgba(5,9,15,.48),rgba(5,9,15,.18) 55%,transparent);pointer-events:none;z-index:0;}
 [data-gs-nexus="demo"] .gs-nexus-render-stage>.gs-nexus-premium-canvas{z-index:1;}
+
+/* Gestures are confined to the optional model viewport. Page scrolling remains native elsewhere. */
+[data-gs-nexus="demo"] .gs-nexus-render-stage[data-nexus-gesture-stage]{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
+[data-gs-nexus="demo"] .gs-nexus-render-stage[data-nexus-dragging="true"]{cursor:grabbing;}
+[data-gs-nexus="demo"] .gs-nexus-render-stage:focus-visible{outline:2px solid #f4d6a6;outline-offset:2px;}
+[data-gs-nexus="demo"] .gs-nexus-gesture-hint{font-size:11px!important;line-height:1.5;color:#e5e9ef!important;margin:0;}
