@@ -4,6 +4,7 @@ import { chromium, webkit } from 'playwright';
 import { runStage46ProductPurchaseScenarios } from './stage46PurchaseScenarios.mjs';
 import { runStage49AccountSwitchScenario } from './stage49AccountSwitchScenarios.mjs';
 import { runAdminWorkspaceSmoke } from './adminWorkspaceSmoke.mjs';
+import { runNexusShaderSmoke } from './nexusShaderSmoke.mjs';
 import {runCatalogueSeoHttpSmoke} from './catalogueSeoHttpSmoke.mjs';
 import {runPwaOfflineSmoke} from './pwaOfflineSmoke.mjs';
 import {runSignatureStorefrontSmoke} from './signatureStorefrontSmoke.mjs';
@@ -39,9 +40,11 @@ try {
   // Prioritize the release-blocking WebKit admin matrix.
   // Retain the full Chromium and WebKit storefront suites below.
   browser = await webkit.launch({ headless: true });
+  await runNexusShaderSmoke(browser);
   await runAdminWorkspaceSmoke(browser,host,{widths:[390],layoutOnly:true});
   await browser.close();
   browser = await chromium.launch({ headless: true });
+  await runNexusShaderSmoke(browser);
   // Complete both release-blocking admin matrices before unrelated live storefront tests.
   await runAdminWorkspaceSmoke(browser,host,{widths:[390],layoutOnly:true});
   await runShoppingModeSmoke(browser, host);

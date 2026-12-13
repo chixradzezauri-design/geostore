@@ -1029,6 +1029,136 @@ export async function runAdminWorkspaceSmoke(browser, host, { widths = [390, 144
           await details.locator('summary').click();
         }
         if(tab==='settings'){
+          const nexus=shell.locator('[data-admin-nexus-entry="true"]');
+          await nexus.waitFor({state:'visible'});
+          await nexus.getByRole('button',{name:'წინასწარი ნახვა',exact:true}).click();
+          const nexusScene=nexus.locator('[data-gs-nexus="demo"]');
+          await nexusScene.waitFor({state:'visible'});
+          assert.equal(await nexusScene.locator('[data-nexus-slot]').count(),6,'NEXUS preview has six pieces');
+          assert.equal(await nexusScene.locator('[data-nexus-material]').count(),6,'Every default demo piece has original material artwork');
+          assert.equal(await nexusScene.locator('.gs-nexus-piece-plinth').count(),6,'Each piece has a separate spatial base');
+          assert.equal(await nexusScene.locator('.gs-nexus-world-backdrop').getAttribute('aria-hidden'),'true');
+
+          const architecture=['atelier','urban','horizon','gallery','track','salon'];
+          const originalWorld=await nexusScene.locator('[data-nexus-world]').getAttribute('data-nexus-world');
+          for(let index=0;index<architecture.length;index++){
+            await nexusScene.locator('.gs-nexus-style-controls button').nth(index).click();
+            const world=nexusScene.locator('[data-nexus-world]');
+            assert.equal(await world.getAttribute('data-nexus-architecture'),architecture[index]);
+            assert.equal(await world.locator('.gs-nexus-stage-panels').getAttribute('aria-hidden'),null);
+            assert.equal(await world.locator('.gs-nexus-world-backdrop').getAttribute('aria-hidden'),'true');
+            const collisions=await world.locator('.gs-nexus-scene').evaluate(root=>{
+              const rects=[...root.querySelectorAll('.gs-nexus-inspect-button')].map(e=>e.getBoundingClientRect()),bounds=root.getBoundingClientRect();
+              return rects.some((a,i)=>a.left<bounds.left-2||a.right>bounds.right+2||a.height<44||rects.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2));
+            });
+            assert.equal(collisions,false,'Showroom controls do not overlap in '+architecture[index]);
+            if(index===0||index===5)await capture(page,'nexus-showroom-'+architecture[index],width);
+          }
+          const worldKeys=['classic','street','travel','minimal','sport','luxury'];
+          await nexusScene.locator('.gs-nexus-style-controls button').nth(Math.max(0,worldKeys.indexOf(originalWorld))).click();
+          const light=nexusScene.locator('[data-nexus-light-toggle]');
+          await light.click();
+          assert.equal(await nexusScene.locator('.gs-nexus-stage-panels').isVisible(),false,'Light mode removes showroom panels');
+          assert.equal(await nexusScene.locator('.gs-nexus-stage-horizon').isVisible(),false,'Light mode removes horizon lighting');
+          assert.equal(await nexusScene.getAttribute('data-nexus-light'),'true');
+          assert.equal(await nexusScene.getAttribute('data-nexus-motion'),'reduced');
+          assert.equal(await nexusScene.locator('img.gs-nexus-piece-photo').count(),0,'Light mode avoids photo requests');
+          await nexusScene.locator('[data-nexus-audience="women"]').click();
+          assert.equal(await nexusScene.locator('[data-nexus-collection]').getAttribute('data-nexus-collection'),'women');
+          await nexusScene.locator('[data-nexus-slot="shoes"] .gs-nexus-inspect-button').click();
+          await nexusScene.locator('.gs-nexus-inspector h3').waitFor({state:'visible'});
+          await nexusScene.getByRole('button',{name:'გადიდება',exact:true}).click();
+          assert.equal(await nexusScene.locator('.gs-nexus-inspector-controls output').innerText(),'125%');
+          const shoe=nexusScene.locator('[data-nexus-slot="shoes"]');
+          const shoeKey=await shoe.getAttribute('data-nexus-demo-key');
+          await nexusScene.locator('.gs-nexus-inspector>.gs-nexus-anchor-button').click();
+          await nexusScene.locator('.gs-nexus-style-controls button').nth(1).click();
+          assert.equal(await shoe.getAttribute('data-nexus-demo-key'),shoeKey,'Pinned identity survives style morph');
+          assert.equal(await shoe.getAttribute('data-nexus-locked'),'true');
+          await nexusScene.locator('.gs-nexus-morph-actions button').first().click();
+          assert.equal(await nexusScene.locator('[data-nexus-world]').getAttribute('data-nexus-world'),'classic','Undo restores previous style');
+          await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          assert.equal(await nexusScene.locator('.gs-nexus-inspector').count(),0);
+          await light.click();
+          await shoe.locator('.gs-nexus-inspect-button').click();
+          await nexusScene.locator('[data-nexus-model-toggle]').click();
+          const modelViewer=nexusScene.locator('[data-nexus-model="true"]');
+          await modelViewer.waitFor({state:'visible'});
+          assert.ok(await modelViewer.locator('[data-nexus-mesh-faces] polygon').count()>10,'Actual projected demo mesh has multiple faces');
+          assert.equal(await modelViewer.locator('canvas.gs-nexus-premium-canvas').count(),1,'Premium rendering canvas is present');
+          assert.ok(['gpu','svg'].includes(await modelViewer.locator('[data-nexus-renderer]').getAttribute('data-nexus-renderer')),'Renderer has explicit GPU or SVG fallback state');
+          // Capture the actual optional viewer for the visual review artifact, before light mode.
+          await capture(page,'nexus-premium-material-view',width);
+
+
+          const originalFace=await modelViewer.locator('[data-nexus-mesh-faces] polygon').first().getAttribute('points');
+          await modelViewer.getByRole('button',{name:'მარჯვნივ ბრუნვა',exact:true}).click();
+          assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'30');
+          assert.notEqual(await modelViewer.locator('[data-nexus-mesh-faces] polygon').first().getAttribute('points'),originalFace);
+          await modelViewer.getByRole('button',{name:'ხედის აღდგენა',exact:true}).click();
+          assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'0');
+          const gestureStage=modelViewer.locator('[data-nexus-gesture-stage]');
+          await gestureStage.scrollIntoViewIfNeeded();
+          const rect=await gestureStage.boundingBox();
+          assert.ok(rect&&rect.width>80&&rect.height>80,'Gesture stage is usable');
+          await page.mouse.move(rect.x+rect.width*.35,rect.y+rect.height*.5);
+          await page.mouse.down();await page.mouse.move(rect.x+rect.width*.65,rect.y+rect.height*.4,{steps:5});await page.mouse.up();
+          assert.notEqual(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'0','Mouse drag rotates the actual model');
+          await gestureStage.focus();await gestureStage.press('Home');
+          assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'0');
+          await gestureStage.press('ArrowRight');
+          assert.equal(await modelViewer.locator('[data-nexus-angle]').getAttribute('data-nexus-angle'),'15','Keyboard rotates the model');
+          await gestureStage.press('=');
+          assert.equal(await nexusScene.locator('.gs-nexus-inspector-controls output').innerText(),'125%','Keyboard zoom shares inspector state');
+          await gestureStage.press('Home');
+          assert.equal(await nexusScene.locator('.gs-nexus-inspector-controls output').innerText(),'100%');
+          await light.click();
+          assert.equal(await modelViewer.count(),0,'Light mode releases model renderer');
+          assert.equal(await nexusScene.locator('[data-nexus-model-toggle]').isDisabled(),true);
+          await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+
+
+          // Unlike the procedural smoke above, exercise a real licensed GLB request.
+          await light.click();
+          await nexusScene.locator('[data-nexus-audience="men"]').click();
+          await nexusScene.locator('.gs-nexus-style-controls button').first().click();
+          await nexusScene.locator('[data-nexus-slot="shoes"] .gs-nexus-inspect-button').click();
+          const assetResponse=page.waitForResponse(response=>new URL(response.url()).pathname==='/nexus-models/shopify-sneaker-beach-v1.glb');
+          await nexusScene.locator('[data-nexus-model-toggle]').click();
+          const response=await assetResponse;
+          assert.equal(response.ok(),true,'Licensed GLB must be served by the build');
+          const bytes=await response.body();
+          assert.equal(bytes.readUInt32LE(0),0x46546c67,'GLB response must not be SPA HTML');
+          await nexusScene.locator('[data-nexus-asset-state="custom"],[data-nexus-asset-state="fallback"]').waitFor({state:'visible',timeout:20000});
+          assert.equal(await modelViewer.getAttribute('data-nexus-configured-quality'),'authored');
+          const customReady=await modelViewer.locator('[data-nexus-asset-state="custom"]').count()===1&&await modelViewer.locator('[data-nexus-renderer="gpu"]').count()===1;
+          assert.equal(await modelViewer.getAttribute('data-nexus-visible-quality'),customReady?'authored':'procedural','Fallback must never be described as authored geometry');
+          await capture(page,'nexus-authored-asset-view',width);
+          await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          if(width===390||width===1920){
+            await nexusScene.locator('.gs-nexus-style-controls button').last().click();
+            await nexusScene.locator('[data-nexus-slot="accessory"] .gs-nexus-inspect-button').click();
+            const watchRequest=page.waitForResponse(response=>new URL(response.url()).pathname==='/nexus-models/chadwick-chronograph-gold-v1.glb');
+            await nexusScene.locator('[data-nexus-model-toggle]').click();
+            const watch=await watchRequest;
+            assert.ok(watch.ok(),'Chronograph GLB is served');
+            const binary=await watch.body();
+            assert.equal(binary.readUInt32LE(0),0x46546c67,'Chronograph response is GLB');
+            assert.equal(binary.length,1921256,'Chronograph asset has expected bytes');
+            await modelViewer.locator('[data-nexus-asset-state="custom"],[data-nexus-asset-state="fallback"]').waitFor({state:'visible',timeout:20000});
+            assert.equal(await modelViewer.getAttribute('data-nexus-configured-quality'),'authored');
+            const visibleWatch=await modelViewer.locator('[data-nexus-asset-state="custom"]').count()===1&&await modelViewer.locator('[data-nexus-renderer="gpu"]').count()===1;
+            assert.equal(await modelViewer.getAttribute('data-nexus-visible-quality'),visibleWatch?'authored':'procedural');
+            await capture(page,'nexus-chronograph-view',width);
+            await nexusScene.locator('.gs-nexus-inspector').getByRole('button',{name:'დახურვა',exact:true}).click();
+          }
+          await light.click();
+
+          const overflow=await nexusScene.evaluate(root=>{const outer=root.getBoundingClientRect();return [...root.querySelectorAll('button,a')].filter(el=>{const box=el.getBoundingClientRect();return box.width&&box.height&&(box.left<outer.left-2||box.right>outer.right+2||box.height<43.5);}).map(el=>el.textContent);});
+          assert.deepEqual(overflow,[],'NEXUS controls stay bounded with accessible tap targets');
+          await nexus.getByRole('button',{name:'ნახვის დახურვა',exact:true}).click();
+          assert.equal(await nexusScene.count(),0,'Closing preview releases optional scene');
+          assert.deepEqual(writes,[],'NEXUS preview does not persist changes');
           const studio=shell.locator('[data-character-studio]');
           await studio.waitFor({state:'visible'});
           assert.equal(await studio.locator('.gs-character-roster button[aria-pressed][type="button"]').count(),12,'twelve character cards');
