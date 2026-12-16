@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {stage49FixtureProductRows} from './stage46PurchaseScenarios.mjs';
+import {normalizeNexusImage} from '../../src/utils/nexusStudio.js';
 const supabaseOrigin='https://xmtnszxtnfxnrojionoa.supabase.co';
-const photoFor=category=>'https://example.test/editorial-'+(category==='ტანსაცმელი'?'clothing':category==='ფეხსაცმელი'?'shoes':'accessories')+'.webp';
+// Reserved public example domain, intercepted locally. .test is intentionally rejected by the production media policy.
+const fixtureOrigin='https://example.com';
+const photoFor=category=>fixtureOrigin+'/editorial-'+(category==='ტანსაცმელი'?'clothing':category==='ფეხსაცმელი'?'shoes':'accessories')+'.webp';
 const photoFixtures=new Map(await Promise.all(['clothing','shoes','accessories'].map(async name=>['/editorial-'+name+'.webp',await readFile(new URL('../../src/assets/luxury3d/category-'+name+'.webp',import.meta.url))])));
 const categories=[{id:'c',name:'ტანსაცმელი'},{id:'s',name:'ფეხსაცმელი'},{id:'a',name:'აქსესუარები'}];
 const products=[...stage49FixtureProductRows.map(p=>({...p,image:photoFor(p.category),is_published:true})),{id:'editorial-shoe',name:'Editorial fixture shoe',category:'ფეხსაცმელი',price_gel:50,stock:4,image:photoFor('ფეხსაცმელი'),variants:[],available_sizes:[],available_colors:[],created_at:new Date(Date.now()-1000).toISOString(),is_published:true}];
+for(const p of products)assert.equal(normalizeNexusImage(p.image),p.image,'Fixture media must satisfy the production URL policy');
 const config={is_published:true,published_config:{categories,banners:[],siteSettings:{storeName:'GEOSTORE',visualDesign:{editorialFashion2026:true},nexusStudio:{version:1,mode:'demo',enabled:true,initialStyle:'classic',links:{'nexus-demo:classic:shoes':'editorial-shoe'}}}}};
 export async function runEditorialStorefrontSmoke(browser,host,widths){
  for(const width of widths){
@@ -15,7 +19,7 @@ export async function runEditorialStorefrontSmoke(browser,host,widths){
   const dir=process.env.EDITORIAL_VISUAL_CAPTURE_DIR||'artifacts/browser',engine=browser.browserType().name();await mkdir(dir,{recursive:true});
   page.on('pageerror',e=>errors.push(String(e.message||e)));
   try{
-   await context.route('https://example.test/**',r=>{const body=photoFixtures.get(new URL(r.request().url()).pathname);return body?r.fulfill({status:200,contentType:'image/webp',body}):r.fulfill({status:404,body:''});});
+   await context.route(fixtureOrigin+'/**',r=>{const body=photoFixtures.get(new URL(r.request().url()).pathname);return body?r.fulfill({status:200,contentType:'image/webp',body}):r.fulfill({status:404,body:''});});
    await context.route(supabaseOrigin+'/**',r=>{const req=r.request(),path=new URL(req.url()).pathname;
     if(req.method()==='GET'&&path==='/rest/v1/storefront_config')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([config])});
     if(req.method()==='GET'&&path==='/rest/v1/products')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(products)});
@@ -52,8 +56,17 @@ export async function runEditorialStorefrontSmoke(browser,host,widths){
    await page.screenshot({path:join(dir,'editorial-viewport-'+engine+'-'+width+'.png'),animations:'disabled'});
    await showroom.locator('.gs-nexus-editorial-copy button').click();
    const shoe=showroom.locator('[data-nexus-slot="shoes"]');
-   await shoe.locator('.gs-nexus-piece-photo').waitFor({state:'visible'});
+   await shoe.scrollIntoViewIfNeeded();
+   const shoePhoto=shoe.locator('.gs-nexus-piece-photo[data-nexus-photo-ready="true"]');
+   await shoePhoto.waitFor({state:'visible'});
+   assert.ok(await shoePhoto.evaluate(img=>img.complete&&img.naturalWidth>0),'Verified linked product image actually decoded');
+   assert.equal(await shoePhoto.getAttribute('src'),photoFor('ფეხსაცმელი'));
    assert.ok((await shoe.innerText()).includes('Editorial fixture shoe'));
+   await shoe.locator('.gs-nexus-inspect-button').click();
+   const linked=showroom.locator('.gs-nexus-linked-product a');
+   await linked.waitFor({state:'visible'});
+   assert.equal(await linked.getAttribute('href'),'/product/editorial-shoe');
+   await showroom.locator('.gs-nexus-inspector-heading button').click();
    await showroom.locator('.gs-nexus-editorial-copy button').click();
    assert.equal(await showroom.locator('.gs-nexus-scene').count(),0,'Collapsed workshop releases scene');
    const budget=shopping.locator('input');
