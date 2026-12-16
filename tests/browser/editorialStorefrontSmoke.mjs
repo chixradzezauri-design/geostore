@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {stage49FixtureProductRows} from './stage46PurchaseScenarios.mjs';
+const supabaseOrigin='https://xmtnszxtnfxnrojionoa.supabase.co';
+const photo='https://example.test/editorial-fixture.png';
+const categories=[{id:'c',name:'ტანსაცმელი'},{id:'s',name:'ფეხსაცმელი'},{id:'a',name:'აქსესუარები'}];
+const products=[...stage49FixtureProductRows.map(p=>({...p,image:photo,is_published:true})),{id:'editorial-shoe',name:'Editorial fixture shoe',category:'ფეხსაცმელი',price_gel:50,stock:4,image:photo,variants:[],available_sizes:[],available_colors:[],created_at:new Date(Date.now()-1000).toISOString(),is_published:true}];
+const config={is_published:true,published_config:{categories,banners:[],siteSettings:{storeName:'GEOSTORE',visualDesign:{editorialFashion2026:true},nexusStudio:{version:1,mode:'demo',enabled:true,initialStyle:'classic',links:{'nexus-demo:classic:shoes':'editorial-shoe'}}}}};
+export async function runEditorialStorefrontSmoke(browser,host,widths){
+ for(const width of widths){
+  const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:850},reducedMotion:'reduce'});
+  const page=await context.newPage(),errors=[],writes=[];
+  page.on('pageerror',e=>errors.push(String(e.message||e)));
+  try{
+   await context.route('https://example.test/**',r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkN0AAAAASUVORK5CYII=','base64')}));
+   await context.route(supabaseOrigin+'/**',r=>{const req=r.request(),path=new URL(req.url()).pathname;
+    if(req.method()==='GET'&&path==='/rest/v1/storefront_config')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([config])});
+    if(req.method()==='GET'&&path==='/rest/v1/products')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(products)});
+    if(req.method()!=='GET'&&!/^\/rest\/v1\/rpc\/(?:get_|list_|lookup_)/.test(path)){writes.push(req.method()+' '+path);return r.fulfill({status:403,contentType:'application/json',body:'{}'});}
+    return r.fulfill({status:200,contentType:'application/json',body:'[]'});
+   });
+   await page.addInitScript(()=>{localStorage.setItem('geostore_lang','ka');localStorage.setItem('geostore_cart:guest','[]');localStorage.setItem('geostore_wishlist:guest','[]');});
+   assert.equal((await page.goto(host,{waitUntil:'domcontentloaded',timeout:30000}))?.status(),200);
+   const root=page.locator('[data-editorial-fashion="true"]'),header=page.locator('[data-editorial-header="true"]');
+   await root.waitFor({state:'visible',timeout:30000});
+   await header.waitFor({state:'visible'});
+   await root.locator('.gs-fashion-arrival-card').first().waitFor({state:'visible',timeout:20000});
+   const hero=root.locator('[data-fashion-hero="true"]'),heroImage=hero.locator('.gs-fashion-editorial-photo');
+   await heroImage.waitFor({state:'visible'});
+   await page.waitForFunction(()=>{const img=document.querySelector('.gs-fashion-editorial-photo');return img?.complete&&img.naturalWidth>0;});
+   assert.equal(await root.locator('[data-fashion-categories="true"] [data-fashion-category-kind]').count(),3);
+   const showroom=root.locator('[data-nexus-editorial="true"]'),shopping=root.locator('.gs-editorial-shopping');
+   await showroom.waitFor({state:'visible',timeout:20000});await shopping.waitFor({state:'visible'});
+   await page.locator('[data-editorial-footer="true"]').waitFor({state:'visible'});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No document overflow at '+width);
+   for(const selector of ['.gs-site-header-inner','.gs-fashion-arrivals-grid','.gs-category-grid','.gs-editorial-shopping-results']){
+    const node=page.locator(selector).first();
+    assert.ok(await node.evaluate(el=>el.scrollWidth<=el.clientWidth+2),selector+' overflow at '+width);
+   }
+   const actions=header.locator('.gs-signature-actions button');
+   assert.equal(await actions.count(),4);
+   assert.ok(await actions.evaluateAll(buttons=>buttons.every(b=>{const r=b.getBoundingClientRect();return r.width>=43&&r.height>=43&&r.left>=-1&&r.right<=innerWidth+1;})),'Accessible header actions at '+width);
+   const dir='artifacts/browser';await mkdir(dir,{recursive:true});
+   const engine=browser.browserType().name();
+   await page.screenshot({path:join(dir,'editorial-home-'+engine+'-'+width+'.png'),fullPage:true,animations:'disabled'});
+   await showroom.locator('.gs-nexus-editorial-copy button').click();
+   const shoe=showroom.locator('[data-nexus-slot="shoes"]');
+   await shoe.locator('.gs-nexus-piece-photo').waitFor({state:'visible'});
+   assert.ok((await shoe.innerText()).includes('Editorial fixture shoe'));
+   await showroom.locator('.gs-nexus-editorial-copy button').click();
+   assert.equal(await showroom.locator('.gs-nexus-scene').count(),0,'Collapsed workshop releases scene');
+   const budget=shopping.locator('input');
+   await budget.fill('1');await shopping.locator('button[type="submit"]').click();assert.equal(await shopping.locator('.gs-editorial-shopping-set').count(),0);
+   await budget.fill('350');await shopping.locator('button[type="submit"]').click();await shopping.locator('.gs-editorial-shopping-set').first().waitFor({state:'visible'});
+   const card=root.locator('.gs-fashion-arrival-card').filter({hasText:'Editorial fixture shoe'});
+   const heart=card.locator('.gs-fashion-arrival-heart');
+   await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'true');
+   await heart.click();assert.equal(await heart.getAttribute('aria-pressed'),'false');
+   await card.locator('.gs-fashion-arrival-name').click();
+   await page.locator('.gs-product-dialog .gs-product-detail-title').filter({hasText:'Editorial fixture shoe'}).waitFor({state:'visible'});
+   await page.locator('.gs-product-modal-close').click();
+   await page.locator('.gs-product-dialog').waitFor({state:'detached'});
+   const menu=header.locator('.gs-menu-toggle');await menu.click();await page.locator('#geostore-main-menu').waitFor({state:'visible'});
+   await page.keyboard.press('Escape');await page.locator('#geostore-main-menu').waitFor({state:'detached'});
+   assert.equal(await menu.getAttribute('aria-expanded'),'false');
+   assert.deepEqual(errors,[],'Editorial browser errors');assert.deepEqual(writes,[],'No live writes');
+   console.log('EDITORIAL_VISUAL_PASS '+engine+' '+width);
+  }finally{await context.close();}
+ }
+}

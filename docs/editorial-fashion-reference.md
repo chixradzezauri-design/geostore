@@ -19,3 +19,6 @@ A separate lazy, home-only, budget-based selector uses verified public product i
 
 ## Phase 7 — Editorial header and footer
 Editorial-only header uses the existing signature actions, main category navigation, search row, language/menu/account handlers and mobile navigation, with its own warm ivory/charcoal/gold styling. Fast mode and admin retain the prior header. Footer retains the original terms, privacy, warranty and support actions and owner-configured copy; no fabricated service claims or contact information. Editor mobile preview includes the editorial navigation. Existing 44px controls retained. Visual/browser verification still required.
+
+## Phase 8 — release visual verification
+Add an isolated browser matrix for the actual Editorial mode at 320/390/768/1440px Chromium and 390px WebKit, including local hero/showroom images, category and product navigation, wishlist, budget recomputation, real linked NEXUS media, keyboard menu behavior and legal footer visibility. Save actual rendered PNGs in the browser artifact directory. Existing legacy tests retain their behavior assertions, updated only for the explicit additional Editorial branches. No production writes. Exact approved concept artwork is still not available in the repository, and screenshots must be reviewed before declaring visual equivalence.

@@ -173,3 +173,7 @@
 [data-editorial-fashion-shell="true"] [data-editorial-footer="true"] .gs-video-footer-support{border:1px solid #9e8669!important;border-radius:6px!important;padding:7px 12px!important}
 [data-editorial-fashion-shell="true"] [data-editorial-footer="true"] .geostore-footer-links>span[aria-hidden="true"]{display:none!important}
 [data-editorial-fashion-shell="true"] [data-editorial-footer="true"] [data-visual-editor-target="footer.copyright"]{color:#c6b5a1!important;font-size:11px!important}
+
+/* Final narrow-frame safety; do not compress primary controls below their hit target. */
+@media(max-width:359px){[data-editorial-fashion="true"] .gs-catalog-product-grid{grid-template-columns:minmax(0,1fr)!important}[data-editorial-fashion-shell="true"] [data-editorial-header="true"] .gs-signature-actions{gap:4px!important}}
+[data-editorial-fashion="true"] :is(.gs-fashion-arrivals,.gs-editorial-shopping,.gs-editorial-collections){max-width:100%;min-width:0}

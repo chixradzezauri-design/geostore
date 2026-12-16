@@ -6,7 +6,7 @@ import {chromaStorefrontScope,buildChromaDraft} from '../src/utils/chromaDesign.
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('CHROMA footer uses existing legal and customer support actions in real and preview storefronts',()=>{
  const f=read('src/components/StorefrontFooter.jsx');
- for(const token of ['data-chroma-footer={chromaStorefrontScope(visualDesign, activeTab)','onClick={onOpenSupport}','setIsTermsOpen?.(true)',"setActiveTab?.('privacy')",'setIsWarrantyOpen?.(true)','footerTermsText','footerPrivacyText','footerWarrantyText','footerCopyrightText','styleFor(\'footer\')'])assert.ok(f.includes(token),token);
+ for(const token of ['data-chroma-footer={!editorial&&chromaStorefrontScope(visualDesign, activeTab)','onClick={onOpenSupport}','setIsTermsOpen?.(true)',"setActiveTab?.('privacy')",'setIsWarrantyOpen?.(true)','footerTermsText','footerPrivacyText','footerWarrantyText','footerCopyrightText','styleFor(\'footer\')'])assert.ok(f.includes(token),token);
  assert.ok(read('src/App.jsx').includes('!showAdminWorkspace && <StorefrontFooter'));
  assert.ok(read('src/components/StorefrontVisualEditor.jsx').includes('!campaignOnly&&<StorefrontFooter'));
  const css=read('src/chromaFooter.css');
