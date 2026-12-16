@@ -1486,7 +1486,7 @@
  * Visual-editor colors and stored product ordering remain authoritative. */
 .geostore-fashion-store .gs-header-search-row .gs-header-search-clear {
   display: grid; place-items: center; flex: 0 0 44px;
-  width: 44px; min-width: 44px; min-height: 44px; touch-action: manipulation;
+  width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; max-height: none !important; flex-shrink: 0 !important; touch-action: manipulation;
 }
 .geostore-fashion-store .gs-header-search-row .gs-header-search-clear svg { width: 17px; height: 17px; }
 .geostore-fashion-store .gs-filter-panel .gs-filter-reset-all,

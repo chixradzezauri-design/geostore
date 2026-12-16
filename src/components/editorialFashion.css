@@ -89,3 +89,24 @@
 @container editorial-category (max-width:300px){
  [data-editorial-fashion="true"] [data-fashion-categories="true"] .gs-category-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Editorial arrivals are a separate real-catalogue strip, never fake inventory. */
+[data-editorial-fashion="true"] .gs-fashion-arrivals{container:fashion-arrivals / inline-size;display:block;min-width:0;padding:15px;background:#f9f6f1;border:1px solid #e4ddd2;border-radius:8px;color:#26211d;scroll-margin-top:100px}
+[data-editorial-fashion="true"] .gs-fashion-arrivals-heading{display:flex;align-items:center;flex-wrap:wrap;gap:7px 14px;margin-bottom:12px}
+[data-editorial-fashion="true"] .gs-fashion-arrivals-heading h2{font:600 23px/1.25 Georgia,'Noto Sans Georgian',serif;color:#26211d;margin:0}
+[data-editorial-fashion="true"] .gs-fashion-arrivals-heading p{font-size:12px;color:#645b50;margin:0;flex:1 1 150px}
+[data-editorial-fashion="true"] .gs-fashion-arrivals-heading button{min-height:44px;display:inline-flex;align-items:center;gap:6px;border:1px solid #a99881;border-radius:5px;padding:6px 12px;color:#26211d;background:#faf8f4;font-size:12px;font-weight:600}
+[data-editorial-fashion="true"] .gs-fashion-arrivals-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+[data-editorial-fashion="true"] .gs-fashion-arrival-card{position:relative;min-width:0;display:flex;flex-direction:column;gap:5px;padding:0 8px 10px;border:1px solid #e0d8cd;border-radius:8px;background:#faf8f4;overflow:hidden}
+[data-editorial-fashion="true"] .gs-fashion-arrival-media{position:relative;margin:0 -8px;background:#e8e2da;min-width:0}
+[data-editorial-fashion="true"] .gs-fashion-arrival-media>a{position:relative;display:grid;place-items:center;aspect-ratio:1.15;overflow:hidden;color:#645b50;min-width:0}
+[data-editorial-fashion="true"] .gs-fashion-arrival-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
+[data-editorial-fashion="true"] .gs-fashion-arrival-placeholder{font-size:11px;text-align:center;padding:8px}
+[data-editorial-fashion="true"] .gs-fashion-arrival-heart{position:absolute;z-index:2;top:4px;right:4px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#faf8f4e8;color:#554331;border:1px solid #d7cfc3}
+[data-editorial-fashion="true"] .gs-fashion-arrival-heart[aria-pressed="true"]{color:#9a3545}
+[data-editorial-fashion="true"] .gs-fashion-arrival-name{display:flex;align-items:center;min-height:44px;color:#26211d;font-size:12px;font-weight:650;line-height:1.4;overflow-wrap:anywhere;text-decoration:none}
+[data-editorial-fashion="true"] .gs-fashion-arrival-price{color:#26211d;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+[data-editorial-fashion="true"] .gs-fashion-arrival-stock{font-size:11px;color:#8d3030}
+@container fashion-arrivals (min-width:560px){[data-editorial-fashion="true"] .gs-fashion-arrivals-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container fashion-arrivals (min-width:960px){[data-editorial-fashion="true"] .gs-fashion-arrivals-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container fashion-arrivals (max-width:260px){[data-editorial-fashion="true"] .gs-fashion-arrivals-grid{grid-template-columns:1fr}}

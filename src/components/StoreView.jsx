@@ -1,6 +1,6 @@
 import './storefrontCatalogRecovery.css';
 import './editorialFashion.css';
-import {editorialFashionEnabled,editorialFashionOrder,editorialHeroCopy,editorialCategoryCopy,editorialCategoryKind,editorialCategoryPhoto} from '../utils/editorialFashion.js';
+import {editorialFashionEnabled,editorialFashionOrder,editorialHeroCopy,editorialCategoryCopy,editorialCategoryKind,editorialCategoryPhoto,editorialArrivalsCopy,selectEditorialArrivals} from '../utils/editorialFashion.js';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 import {indexCategoryChildren,indexCategoryCounts,indexedCategoryCount,sortCatalogueByPrice} from '../utils/cataloguePerformance.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
@@ -736,7 +736,7 @@ export default function StoreView({
 
   // Keyed, wrapper-free groups keep DOM and keyboard order aligned; attached
   // custom blocks, filter errors and product pagination move with their section.
-  const luxuryShowcase=Boolean(luxuryArtworkEnabled && !fastShopping && !campaignPreviewOnly && !hasActiveCatalogFilters && safeProductPage===1 && luxuryCollectionImage && paginatedProducts.length>=2 && siteSettings?.visualDesign?.sections?.banners!==false);
+  const luxuryShowcase=Boolean(!editorialFashion&&luxuryArtworkEnabled && !fastShopping && !campaignPreviewOnly && !hasActiveCatalogFilters && safeProductPage===1 && luxuryCollectionImage && paginatedProducts.length>=2 && siteSettings?.visualDesign?.sections?.banners!==false);
   const ProductShowcaseLayout=luxuryShowcase?'div':React.Fragment;
   // Empty results are different from a catalogue that is not verified yet.
   const emptyCatalogKind=hasInvalidPriceRange?'price':catalogueNavigation&&!catalogueReady?'unverified':Boolean(String(searchQuery||'').trim())?'search':minPrice!==''||maxPrice!==''||stockFilterActive?'filters':selectedCategory&&selectedCategory!=='ყველა'?'category':'catalogue';
@@ -761,6 +761,22 @@ export default function StoreView({
   const fashionDefaultHero=editorialFashion&&!heroCampaign;
   const fashionNexusAvailable=editorialFashion&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly});
   const openFashionNexus=event=>{const target=event.currentTarget.closest('[data-editorial-fashion="true"]')?.querySelector('[data-gs-nexus="demo"]');if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};
+  const arrivalCopy=editorialArrivalsCopy(currentLang);
+  const fashionArrivals=useMemo(()=>editorialFashion&&!hasActiveCatalogFilters&&(!catalogueRoute||catalogueRoute.kind==='home')&&siteSettings?.visualDesign?.sections?.products!==false?selectEditorialArrivals(catalogueProducts,catalogueReady).filter(prod=>productPath(prod.id)):[],[editorialFashion,hasActiveCatalogFilters,catalogueRoute,catalogueProducts,catalogueReady,siteSettings?.visualDesign?.sections?.products]);
+  const arrivalStrip=fashionArrivals.length>0&&<section className="gs-fashion-arrivals" aria-labelledby="gs-fashion-arrivals-title">
+    <div className="gs-fashion-arrivals-heading"><h2 id="gs-fashion-arrivals-title">{arrivalCopy.title}</h2><p>{arrivalCopy.description}</p><button type="button" onClick={revealCategoryProducts}>{arrivalCopy.all} <ArrowUpRight size={15} aria-hidden="true"/></button></div>
+    <div className="gs-fashion-arrivals-grid">{fashionArrivals.map(prod=><article key={prod.id} className="gs-fashion-arrival-card">
+      <div className="gs-fashion-arrival-media">
+        <a href={productPath(prod.id)} onClick={event=>{if(!shouldHandleCatalogueClick(event))return;event.preventDefault();handleOpenProduct(prod,event.currentTarget);}} aria-label={storeText.viewDetails+': '+prod.name}>
+          {prod.image?<img src={prod.image} alt={prod.name} loading="lazy" decoding="async" onError={event=>{event.currentTarget.hidden=true;}}/>:null}<span className="gs-fashion-arrival-placeholder" aria-hidden="true">{arrivalCopy.missing}</span>
+        </a>
+        <button type="button" className="gs-fashion-arrival-heart" onClick={()=>toggleWishlist(prod)} aria-label={storeText.wishlistTitle+': '+prod.name} aria-pressed={wishlist.some(w=>w.id===prod.id)}><Heart size={17} fill={wishlist.some(w=>w.id===prod.id)?'currentColor':'none'} aria-hidden="true"/></button>
+      </div>
+      <a className="gs-fashion-arrival-name" href={productPath(prod.id)} onClick={event=>{if(!shouldHandleCatalogueClick(event))return;event.preventDefault();handleOpenProduct(prod,event.currentTarget);}}>{prod.name}</a>
+      <strong className="gs-fashion-arrival-price">{getProductStartingPrice(prod)!==null?formatPrice(getProductStartingPrice(prod)):storeText.viewDetails}</strong>
+      {getProductAvailableStock(prod)<=0&&<span className="gs-fashion-arrival-stock">{flashLabels.soldOut}</span>}
+    </article>)}</div>
+  </section>;
   const sectionGroups = {
     hero: <>
       
@@ -1166,7 +1182,7 @@ export default function StoreView({
                 }`}
               >
                 {/* 🌟 თუ ატვირთულია ფოტო, გამოჩნდეს ფონზე მსუბუქი გამჭვირვალობით */}
-                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={editorialFashion?(fashionKind?luxuryCategoryImage(catName):''):ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={!editorialFashion&&categoryIndex<2} highPriority={!editorialFashion&&categoryIndex<2&&(!ultraHero||(!visualEditorViewport&&sectionOrder[0]==='categories'&&!selectedProduct))} width={editorialFashion?640:ultraHero&&!fastShopping?320:640}/> : null}
+                {catImage ? <CategoryCardPhoto key={catImage} src={catImage} fallback={editorialFashion?(fashionKind?luxuryCategoryImage(catName):''):ultraHero?(luxuryCategoryImage(catName)||(!fastShopping?ultraCategoryIllustration(cat):'')):((luxuryArtworkEnabled?luxuryCategoryImage(catName):'')||getCategoryImage(catName))} priority={categoryIndex<2} highPriority={categoryIndex<2&&(!ultraHero||(!visualEditorViewport&&sectionOrder[0]==='categories'&&!selectedProduct))} width={ultraHero&&!fastShopping?320:640}/> : null}
                 <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all"></div>
                 <div className="gs-category-artwork-meta flex justify-between items-start z-10">
                   <div className="gs-category-icon" aria-hidden="true">{getCategoryIcon(catName)}</div>
@@ -1452,7 +1468,7 @@ export default function StoreView({
       {campaignPreviewOnly ? sectionGroups.flashSale : <>
         {(!editorialFashion||!sectionOrder.includes('products'))&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}
         {!sectionOrder.includes('hero')&&mobilePerformer}
-        {sectionOrder.map(id=><React.Fragment key={id}>{sectionGroups[id]}{id==='hero'&&mobilePerformer}{editorialFashion&&id==='products'&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}</React.Fragment>)}
+        {sectionOrder.map(id=><React.Fragment key={id}>{id==='products'&&arrivalStrip}{sectionGroups[id]}{id==='hero'&&mobilePerformer}{editorialFashion&&id==='products'&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}</React.Fragment>)}
       </>}
 
       {/* 🌟 100% SMOOTH & FIXED PRODUCT DETAIL MODAL */}

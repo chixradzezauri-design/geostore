@@ -33,3 +33,25 @@ export function editorialCategoryKind(name){
 export function editorialCategoryPhoto(category,local=''){
  return category?.image||category?.img||local||'';
 }
+
+const arrivalsCopy=Object.freeze({
+ ka:Object.freeze({title:'ახალი პროდუქტები',description:'ბოლოს დამატებული პროდუქტები',all:'ყველა პროდუქტი',missing:'ფოტო არ არის',featured:'რჩეული პროდუქტები'}),
+ en:Object.freeze({title:'New arrivals',description:'Recently added to the catalogue',all:'Explore all',missing:'No photo',featured:'Featured products'}),
+ ru:Object.freeze({title:'Новинки',description:'Недавно добавлено в каталог',all:'Все товары',missing:'Нет фото',featured:'Избранные товары'})
+});
+export function editorialArrivalsCopy(lang){return Object.hasOwn(arrivalsCopy,lang)?arrivalsCopy[lang]:arrivalsCopy.ka;}
+// Only confirmed public items with actual creation dates. No guessed freshness or inventory.
+export function selectEditorialArrivals(products,ready,now=Date.now()){
+ if(ready!==true||!Array.isArray(products)||!Number.isFinite(now))return [];
+ const seen=new Set(),duplicate=new Set(),rows=[];
+ for(const product of products){
+  if(product?.id==null)continue;
+  const id=String(product.id).trim();if(!id)continue;
+  if(seen.has(id)){duplicate.add(id);continue;}seen.add(id);
+  if(product.isPublished!==true||product.is_published===false||typeof product.name!=='string'||!product.name.trim())continue;
+  const date=Date.parse(product.createdAt||'');
+  if(!Number.isFinite(date)||date<=0||date>now)continue;
+  rows.push({id,date,product});
+ }
+ return rows.filter(row=>!duplicate.has(row.id)).sort((a,b)=>b.date-a.date||a.id.localeCompare(b.id)).slice(0,6).map(row=>row.product);
+}
