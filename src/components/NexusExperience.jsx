@@ -36,7 +36,7 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
  const inspectorId=useId(),pieceButtons=useRef(new Map()),inspectorHeading=useRef(null);
  const selected=getNexusInspectedPiece(items,selectedSlot);
  const inspectorOpen=Boolean(selected);
- const catalogueIndex=useMemo(()=>indexNexusPublishedProducts(inspectorOpen||(editorial&&showroomOpen)?catalogueProducts:[],(inspectorOpen||(editorial&&showroomOpen))&&catalogueReady),[catalogueProducts,catalogueReady,inspectorOpen,editorial,showroomOpen]);
+ const catalogueIndex=useMemo(()=>indexNexusPublishedProducts(editorial?(showroomOpen?catalogueProducts:[]):inspectorOpen?catalogueProducts:[],(editorial?showroomOpen:inspectorOpen)&&catalogueReady),[catalogueProducts,catalogueReady,inspectorOpen,editorial,showroomOpen]);
  const mediaFor=item=>resolveNexusEditorialMedia(item,catalogueIndex,cfg.links);
  const mediaLabel=item=>{const media=mediaFor(item);return light?editorialText.light:media.kind==='catalogue'?editorialText.real:media.kind==='demo'?editorialText.demo:editorialText.missing;};
  const displayName=item=>editorial?(mediaFor(item).name||nexusLabel(item,lang)):nexusLabel(item,lang);

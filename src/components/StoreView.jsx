@@ -82,6 +82,7 @@ import { canShowNexus,normalizeNexusSettings } from '../utils/nexusStudio.js';
 import {indexNexusPublishedProducts,resolveNexusProduct} from '../utils/nexusCatalogue.js';
 import NexusErrorBoundary from './NexusErrorBoundary.jsx';
 const NexusExperience=React.lazy(()=>import('./NexusExperience.jsx'));
+const EditorialSmartShopping=React.lazy(()=>import('./EditorialSmartShopping.jsx'));
 
 export default function StoreView({
   campaignPreviewOnly=false,
@@ -777,6 +778,7 @@ export default function StoreView({
       {getProductAvailableStock(prod)<=0&&<span className="gs-fashion-arrival-stock">{flashLabels.soldOut}</span>}
     </article>)}</div>
   </section>;
+  const fashionShopping=editorialFashion&&!hasActiveCatalogFilters&&catalogueRoute?.kind==='home'&&siteSettings?.visualDesign?.sections?.products!==false;
   const sectionGroups = {
     hero: <>
       
@@ -1468,7 +1470,7 @@ export default function StoreView({
       {campaignPreviewOnly ? sectionGroups.flashSale : <>
         {(!editorialFashion||!sectionOrder.includes('products'))&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience editorial={editorialFashion} settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}
         {!sectionOrder.includes('hero')&&mobilePerformer}
-        {sectionOrder.map(id=><React.Fragment key={id}>{id==='products'&&arrivalStrip}{sectionGroups[id]}{id==='hero'&&mobilePerformer}{editorialFashion&&id==='products'&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience editorial={editorialFashion} settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}</React.Fragment>)}
+        {sectionOrder.map(id=><React.Fragment key={id}>{id==='products'&&arrivalStrip}{sectionGroups[id]}{id==='hero'&&mobilePerformer}{editorialFashion&&id==='products'&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience editorial={editorialFashion} settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}{id==='products'&&fashionShopping&&<NexusErrorBoundary><React.Suspense fallback={null}><EditorialSmartShopping products={catalogueProducts} categories={categories} ready={catalogueReady} lang={currentLang} formatPrice={formatPrice} onOpenProduct={handleOpenProduct}/></React.Suspense></NexusErrorBoundary>}</React.Fragment>)}
       </>}
 
       {/* 🌟 100% SMOOTH & FIXED PRODUCT DETAIL MODAL */}
