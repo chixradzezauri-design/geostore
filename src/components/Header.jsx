@@ -8,6 +8,7 @@ import {
 import { translations } from '../utils/translations';
 import ShoppingModeSwitch from './ShoppingModeSwitch.jsx';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
+import {editorialFashionEnabled} from '../utils/editorialFashion.js';
 import { buildStorefrontElementStyle, withStorefrontVideoTokens } from '../utils/storefrontVisualDesign.js';
 
 export function SignatureMobileNav({currentLang='ka',activeTab='store',menuOpen=false,wishlistCount=0,onHome,onCategories,onWishlist,onProfile,onDeals,compactLabels=false,ultraNav=false}) {
@@ -67,10 +68,11 @@ export default function Header({
   setCurrLang
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const ultra = visualDesign?.ultra3d2026 === true && activeTab !== 'admin';
-  const luxury = !ultra && visualDesign?.luxury3d2026 === true && activeTab !== 'admin';
-  const chroma = !luxury && chromaStorefrontScope(visualDesign, activeTab) === 'chroma';
-  const signature = (visualDesign?.signature2026 === true || chroma || luxury || ultra) && activeTab !== 'admin';
+  const editorial = editorialFashionEnabled(visualDesign) && activeTab !== 'admin' && shoppingMode !== 'fast';
+  const ultra = visualDesign?.ultra3d2026 === true && activeTab !== 'admin' && !editorial;
+  const luxury = !ultra && visualDesign?.luxury3d2026 === true && activeTab !== 'admin' && !editorial;
+  const chroma = !luxury && chromaStorefrontScope(visualDesign, activeTab) === 'chroma' && !editorial;
+  const signature = (visualDesign?.signature2026 === true || chroma || luxury || ultra || editorial) && activeTab !== 'admin';
   const [searchOpen, setSearchOpen] = useState(false);
   const searchId = useId();
   const headerRef = useRef(null);
@@ -159,7 +161,7 @@ export default function Header({
   const visualStyle = targetId => withStorefrontVideoTokens(buildStorefrontElementStyle(visualDesign, targetId, visualEditorViewport), targetId);
 
   const fastShopping = shoppingMode === 'fast' && activeTab === 'store' && !visualEditorViewport;
-  const searchVisible = chroma || !signature || ultra || searchOpen || Boolean(searchQuery) || fastShopping || Boolean(luxury && visualEditorViewport);
+  const searchVisible = editorial || chroma || !signature || ultra || searchOpen || Boolean(searchQuery) || fastShopping || Boolean(luxury && visualEditorViewport);
   const searchLabel = currentLang === 'en' ? 'Search products' : currentLang === 'ru' ? 'Поиск товаров' : 'პროდუქტის ძებნა';
   const openSearch = () => {
     closeMenu();
@@ -211,7 +213,7 @@ export default function Header({
               title={currentLang === 'en' ? 'Clear search' : currentLang === 'ru' ? 'Очистить поиск' : 'ძებნის გასუფთავება'}
             ><X aria-hidden="true" /></button>
           )}
-          {signature && !chroma && !ultra && !fastShopping && !String(searchQuery || '').length && <button type="button" className="gs-signature-search-dismiss" aria-label={currentLang === 'en' ? 'Close search' : currentLang === 'ru' ? 'Закрыть поиск' : 'ძებნის დახურვა'} onClick={() => { setSearchOpen(false); headerRef.current?.querySelector('.gs-signature-actions button')?.focus(); }} disabled={Boolean(searchQuery)}><X aria-hidden="true" /></button>}
+          {signature && !editorial && !chroma && !ultra && !fastShopping && !String(searchQuery || '').length && <button type="button" className="gs-signature-search-dismiss" aria-label={currentLang === 'en' ? 'Close search' : currentLang === 'ru' ? 'Закрыть поиск' : 'ძებნის დახურვა'} onClick={() => { setSearchOpen(false); headerRef.current?.querySelector('.gs-signature-actions button')?.focus(); }} disabled={Boolean(searchQuery)}><X aria-hidden="true" /></button>}
           <button
             type="button"
             data-visual-editor-target="header.search.button" style={visualStyle('header.search.button')} className="gs-header-image-search"
@@ -225,7 +227,7 @@ export default function Header({
       ));
 
   return (
-    <header ref={headerRef} data-ultra-header={ultra ? 'true' : undefined} data-luxury-header={luxury ? 'true' : undefined} data-chroma-header={chroma ? 'true' : undefined} data-visual-editor-target="header" style={visualStyle('header')} className={`gs-site-header${signature ? ' gs-signature-header' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
+    <header ref={headerRef} data-editorial-header={editorial?'true':undefined} data-ultra-header={ultra ? 'true' : undefined} data-luxury-header={luxury ? 'true' : undefined} data-chroma-header={chroma ? 'true' : undefined} data-visual-editor-target="header" style={visualStyle('header')} className={`gs-site-header${signature ? ' gs-signature-header' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
       <div data-visual-editor-target="header.announcement" style={visualStyle('header.announcement')} className="gs-site-announcement">
         <Sparkles aria-hidden="true" />
         <span data-visual-editor-target="header.announcement.text" style={visualStyle('header.announcement.text')}>{siteSettings?.topBarText || t.topBarText}</span>
@@ -249,12 +251,12 @@ export default function Header({
 
         {signature && !ultra && (
           <nav className="gs-signature-category-nav" aria-label={categoryLabel}>
-            {luxury && <button type="button" className="gs-luxury-home" aria-pressed={activeTab === 'store' && selectedCategory === 'ყველა'} onClick={() => { setSelectedCategory?.('ყველა'); goTo('store'); }}>{currentLang === 'en' ? 'Home' : currentLang === 'ru' ? 'Главная' : 'მთავარი'}</button>}
-            {mainCategories.filter(category => categoryName(category)).slice(0, luxury ? 6 : 4).map((category, index) => {
+            {(luxury||editorial) && <button type="button" className="gs-luxury-home" aria-pressed={activeTab === 'store' && selectedCategory === 'ყველა'} onClick={() => { setSelectedCategory?.('ყველა'); goTo('store'); }}>{currentLang === 'en' ? 'Home' : currentLang === 'ru' ? 'Главная' : 'მთავარი'}</button>}
+            {mainCategories.filter(category => categoryName(category)).slice(0, luxury ? 6 : editorial ? 3 : 4).map((category, index) => {
               const name = categoryName(category);
               return <button key={category?.id || name || index} type="button" aria-pressed={activeTab === 'store' && selectedCategory === name} onClick={() => { setSelectedCategory?.(name); goTo('store'); }}>{name}</button>;
             })}
-            {!luxury && <button type="button" className="gs-signature-all" aria-pressed={activeTab === 'store' && selectedCategory === 'ყველა'} onClick={() => { setSelectedCategory?.('ყველა'); goTo('store'); }}>{allCategoriesLabel}</button>}
+            {!luxury && !editorial && <button type="button" className="gs-signature-all" aria-pressed={activeTab === 'store' && selectedCategory === 'ყველა'} onClick={() => { setSelectedCategory?.('ყველა'); goTo('store'); }}>{allCategoriesLabel}</button>}
           </nav>
         )}
 
@@ -430,7 +432,7 @@ export default function Header({
           </div>
         </nav>
       )}
-      {signature && !visualEditorViewport && !mobileNavBlocked && <SignatureMobileNav currentLang={currentLang} ultraNav={ultra} compactLabels={chroma || luxury || ultra} activeTab={activeTab} menuOpen={menuOpen} wishlistCount={wishlistCount}
+      {signature && !visualEditorViewport && !mobileNavBlocked && <SignatureMobileNav currentLang={currentLang} ultraNav={ultra} compactLabels={chroma || luxury || ultra || editorial} activeTab={activeTab} menuOpen={menuOpen} wishlistCount={wishlistCount}
         onHome={() => { setSelectedCategory?.('ყველა'); goTo('store'); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); }}
         onCategories={event => { if(activeTab !== 'store') goTo('store'); menuOpenerRef.current=event.currentTarget; setMenuOpen(open => activeTab !== 'store' || !open); headerRef.current?.scrollIntoView({block:'start',behavior:'instant'}); menuToggleRef.current?.focus({preventScroll:true}); }}
         onDeals={ultra && activeTab==='store' && chromaDealsAvailable ? ()=>scrollUltraTarget('.gs-flash-sale-section[data-ultra-flash="true"]') : (chroma || luxury) && activeTab==='store' && chromaDealsAvailable ? ()=>{const target=document.querySelector(luxury?'.geostore-shell[data-gs-storefront-theme="luxury-3d"] .gs-flash-sale-section[data-luxury-flash="true"]':'.geostore-shell[data-gs-storefront-theme="chroma"] .gs-flash-sale-section[data-chroma-flash="true"]');if(target?.getClientRects().length){closeMenu();target.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}} : undefined}

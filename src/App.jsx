@@ -5460,6 +5460,7 @@ export default function App() {
       {showInstallModal && <InstallAppDialog platform={installPlatform} installed={appInstalled} lang={currentLang} onClose={()=>setShowInstallModal(false)}/>}
 
       {!showAdminWorkspace && <StorefrontFooter
+        shoppingMode={effectiveShoppingMode}
         siteSettings={siteSettings}
         visualDesign={activeTab !== 'admin' ? siteSettings?.visualDesign : null}
         activeTab={activeTab}
