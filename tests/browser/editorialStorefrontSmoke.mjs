@@ -52,6 +52,17 @@ export async function runEditorialStorefrontSmoke(browser,host,widths){
    assert.equal(await hero.locator('h1').evaluate(el=>getComputedStyle(el).color),'rgb(255, 248, 238)','High-contrast hero title');
    assert.ok(await root.locator('[data-fashion-category-kind] h4').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).color==='rgb(255, 248, 238)')),'Readable category titles');
    await page.evaluate(async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('[data-editorial-fashion="true"] img')];for(const image of images)image.loading='eager';await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise(resolve=>setTimeout(resolve,4000))]);});
+   if(width>=1200){
+    const geometry=await root.evaluate(el=>{
+     const cards=[...el.querySelectorAll('[data-fashion-category-kind]')];
+     const region=el.getBoundingClientRect();
+     const launchers=[...document.querySelectorAll('.gs-assistance-launchers > :is(.gs-floating-ai,.gs-floating-support):not(.gs-video-support-open)')];
+     return {frame:region.width,categoryHeights:cards.map(c=>c.getBoundingClientRect().height),imageWidths:cards.map(c=>c.querySelector('img')?.getBoundingClientRect().width||0),assistance:launchers.map(x=>({position:getComputedStyle(x).position,visible:x.getClientRects().length>0}))};
+    });
+    assert.ok(geometry.frame<=1162&&geometry.categoryHeights.every(h=>h>=100&&h<=155)&&geometry.imageWidths.every(w=>w<=158),'Compact reference proportions: '+JSON.stringify(geometry));
+    assert.equal(geometry.assistance.length,2);
+    assert.ok(geometry.assistance.every(x=>x.visible&&x.position==='static'),'Desktop help does not cover catalogue: '+JSON.stringify(geometry));
+   }
    await page.screenshot({path:join(dir,'editorial-home-'+engine+'-'+width+'.png'),fullPage:true,animations:'disabled'});
    await page.screenshot({path:join(dir,'editorial-viewport-'+engine+'-'+width+'.png'),animations:'disabled'});
    await showroom.locator('.gs-nexus-editorial-copy button').click();

@@ -311,3 +311,10 @@
  [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-photo{height:clamp(180px,17cqi,245px);min-height:0;aspect-ratio:auto}
  [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-copy{padding:8px 12px;gap:5px}
 }
+
+/* Preserve the approved concept shoe instead of stretching it to fill a wide box. */
+@container nexus (min-width:900px){
+ [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-intro{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)}
+ [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-photo{height:180px;min-height:180px;background:#382d25}
+ [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-photo img{object-fit:contain;object-position:center}
+}
