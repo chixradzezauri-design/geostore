@@ -304,3 +304,10 @@
 [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-media-label{color:#e4d1b5!important;font-size:10px;line-height:1.4}
 [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-inspector-image{background:#e9e0d2;border-color:#ac967d}
 @container nexus (min-width:600px){[data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-intro{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}}
+
+/* Match reference showroom's wide, low photographic band on desktop only. */
+@container nexus (min-width:900px){
+ [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-intro{grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:8px}
+ [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-photo{height:clamp(180px,17cqi,245px);min-height:0;aspect-ratio:auto}
+ [data-gs-nexus="demo"][data-nexus-editorial="true"] .gs-nexus-editorial-copy{padding:8px 12px;gap:5px}
+}

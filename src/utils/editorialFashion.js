@@ -55,3 +55,10 @@ export function selectEditorialArrivals(products,ready,now=Date.now()){
  }
  return rows.filter(row=>!duplicate.has(row.id)).sort((a,b)=>b.date-a.date||a.id.localeCompare(b.id)).slice(0,6).map(row=>row.product);
 }
+
+// On the standard unfiltered home layout, present the editorial feature bands
+// before the full catalogue. Custom section order and filtered browsing stay intact.
+export function editorialFeatureAnchor(order,enabled,filtered){
+ const expected=['hero','categories','filters','products','flashSale','banners'];
+ return enabled===true&&!filtered&&Array.isArray(order)&&order.length===expected.length&&expected.every((id,i)=>order[i]===id)?'filters':'products';
+}

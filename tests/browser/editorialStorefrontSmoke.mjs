@@ -1,19 +1,21 @@
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {stage49FixtureProductRows} from './stage46PurchaseScenarios.mjs';
 const supabaseOrigin='https://xmtnszxtnfxnrojionoa.supabase.co';
-const photo='https://example.test/editorial-fixture.png';
+const photoFor=category=>'https://example.test/editorial-'+(category==='ტანსაცმელი'?'clothing':category==='ფეხსაცმელი'?'shoes':'accessories')+'.webp';
+const photoFixtures=new Map(await Promise.all(['clothing','shoes','accessories'].map(async name=>['/editorial-'+name+'.webp',await readFile(new URL('../../src/assets/luxury3d/category-'+name+'.webp',import.meta.url))])));
 const categories=[{id:'c',name:'ტანსაცმელი'},{id:'s',name:'ფეხსაცმელი'},{id:'a',name:'აქსესუარები'}];
-const products=[...stage49FixtureProductRows.map(p=>({...p,image:photo,is_published:true})),{id:'editorial-shoe',name:'Editorial fixture shoe',category:'ფეხსაცმელი',price_gel:50,stock:4,image:photo,variants:[],available_sizes:[],available_colors:[],created_at:new Date(Date.now()-1000).toISOString(),is_published:true}];
+const products=[...stage49FixtureProductRows.map(p=>({...p,image:photoFor(p.category),is_published:true})),{id:'editorial-shoe',name:'Editorial fixture shoe',category:'ფეხსაცმელი',price_gel:50,stock:4,image:photoFor('ფეხსაცმელი'),variants:[],available_sizes:[],available_colors:[],created_at:new Date(Date.now()-1000).toISOString(),is_published:true}];
 const config={is_published:true,published_config:{categories,banners:[],siteSettings:{storeName:'GEOSTORE',visualDesign:{editorialFashion2026:true},nexusStudio:{version:1,mode:'demo',enabled:true,initialStyle:'classic',links:{'nexus-demo:classic:shoes':'editorial-shoe'}}}}};
 export async function runEditorialStorefrontSmoke(browser,host,widths){
  for(const width of widths){
   const context=await browser.newContext({serviceWorkers:'block',viewport:{width,height:850},reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[],writes=[];
+  const dir=process.env.EDITORIAL_VISUAL_CAPTURE_DIR||'artifacts/browser',engine=browser.browserType().name();await mkdir(dir,{recursive:true});
   page.on('pageerror',e=>errors.push(String(e.message||e)));
   try{
-   await context.route('https://example.test/**',r=>r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkN0AAAAASUVORK5CYII=','base64')}));
+   await context.route('https://example.test/**',r=>{const body=photoFixtures.get(new URL(r.request().url()).pathname);return body?r.fulfill({status:200,contentType:'image/webp',body}):r.fulfill({status:404,body:''});});
    await context.route(supabaseOrigin+'/**',r=>{const req=r.request(),path=new URL(req.url()).pathname;
     if(req.method()==='GET'&&path==='/rest/v1/storefront_config')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([config])});
     if(req.method()==='GET'&&path==='/rest/v1/products')return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(products)});
@@ -41,9 +43,9 @@ export async function runEditorialStorefrontSmoke(browser,host,widths){
    const actions=header.locator('.gs-signature-actions button');
    assert.equal(await actions.count(),4);
    assert.ok(await actions.evaluateAll(buttons=>buttons.every(b=>{const r=b.getBoundingClientRect();return r.width>=43&&r.height>=43&&r.left>=-1&&r.right<=innerWidth+1;})),'Accessible header actions at '+width);
-   const dir='artifacts/browser';await mkdir(dir,{recursive:true});
-   const engine=browser.browserType().name();
+   await page.evaluate(async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('[data-editorial-fashion="true"] img')];for(const image of images)image.loading='eager';await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise(resolve=>setTimeout(resolve,4000))]);});
    await page.screenshot({path:join(dir,'editorial-home-'+engine+'-'+width+'.png'),fullPage:true,animations:'disabled'});
+   await page.screenshot({path:join(dir,'editorial-viewport-'+engine+'-'+width+'.png'),animations:'disabled'});
    await showroom.locator('.gs-nexus-editorial-copy button').click();
    const shoe=showroom.locator('[data-nexus-slot="shoes"]');
    await shoe.locator('.gs-nexus-piece-photo').waitFor({state:'visible'});
@@ -66,6 +68,6 @@ export async function runEditorialStorefrontSmoke(browser,host,widths){
    assert.equal(await menu.getAttribute('aria-expanded'),'false');
    assert.deepEqual(errors,[],'Editorial browser errors');assert.deepEqual(writes,[],'No live writes');
    console.log('EDITORIAL_VISUAL_PASS '+engine+' '+width);
-  }finally{await context.close();}
+  }catch(error){await page.screenshot({path:join(dir,'editorial-failure-'+engine+'-'+width+'.png'),fullPage:true,animations:'disabled'}).catch(captureError=>console.warn('Editorial failure capture unavailable: '+captureError.message));throw error;}finally{await context.close();}
  }
 }

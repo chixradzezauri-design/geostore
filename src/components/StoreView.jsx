@@ -1,6 +1,6 @@
 import './storefrontCatalogRecovery.css';
 import './editorialFashion.css';
-import {editorialFashionEnabled,editorialFashionOrder,editorialHeroCopy,editorialCategoryCopy,editorialCategoryKind,editorialCategoryPhoto,editorialArrivalsCopy,selectEditorialArrivals} from '../utils/editorialFashion.js';
+import {editorialFashionEnabled,editorialFashionOrder,editorialHeroCopy,editorialCategoryCopy,editorialCategoryKind,editorialCategoryPhoto,editorialArrivalsCopy,selectEditorialArrivals,editorialFeatureAnchor} from '../utils/editorialFashion.js';
 import {categoryDisplayName,categoryLabelByStorageName} from '../utils/categoryIdentity.js';
 import {indexCategoryChildren,indexCategoryCounts,indexedCategoryCount,sortCatalogueByPrice} from '../utils/cataloguePerformance.js';
 // src/components/StoreView.jsx - Premium Category & Subcategory UI/UX Redesign Edition (100% Full & Safe with Category Image Support)
@@ -779,6 +779,7 @@ export default function StoreView({
     </article>)}</div>
   </section>;
   const fashionShopping=editorialFashion&&!hasActiveCatalogFilters&&catalogueRoute?.kind==='home'&&siteSettings?.visualDesign?.sections?.products!==false;
+  const fashionFeatureAnchor=editorialFeatureAnchor(sectionOrder,editorialFashion&&catalogueRoute?.kind==='home',hasActiveCatalogFilters);
   const sectionGroups = {
     hero: <>
       
@@ -1470,7 +1471,7 @@ export default function StoreView({
       {campaignPreviewOnly ? sectionGroups.flashSale : <>
         {(!editorialFashion||!sectionOrder.includes('products'))&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience editorial={editorialFashion} settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}
         {!sectionOrder.includes('hero')&&mobilePerformer}
-        {sectionOrder.map(id=><React.Fragment key={id}>{id==='products'&&arrivalStrip}{sectionGroups[id]}{id==='hero'&&mobilePerformer}{editorialFashion&&id==='products'&&canShowNexus({settings:publishedNexusSettings,shoppingMode,route:catalogueRoute,search:searchQuery,selectedCategory,preview:!!visualEditorViewport||campaignPreviewOnly}) && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience editorial={editorialFashion} settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}{id==='products'&&fashionShopping&&<NexusErrorBoundary><React.Suspense fallback={null}><EditorialSmartShopping products={catalogueProducts} categories={categories} ready={catalogueReady} lang={currentLang} formatPrice={formatPrice} onOpenProduct={handleOpenProduct}/></React.Suspense></NexusErrorBoundary>}</React.Fragment>)}
+        {sectionOrder.map(id=><React.Fragment key={id}>{id==='products'&&fashionFeatureAnchor==='products'&&arrivalStrip}{id==='filters'&&fashionFeatureAnchor==='filters'&&arrivalStrip}{editorialFashion&&id===fashionFeatureAnchor&&fashionNexusAvailable && <NexusErrorBoundary><React.Suspense fallback={null}><NexusExperience editorial={editorialFashion} settings={publishedNexusSettings} lang={currentLang} catalogueProducts={catalogueProducts} catalogueReady={catalogueReady} onOpenLinkedProduct={(demoKey,id)=>{const links=normalizeNexusSettings(publishedNexusSettings).links;const actual=resolveNexusProduct(indexNexusPublishedProducts(catalogueProducts,catalogueReady),links?.[demoKey]);if(actual&&actual.id===id&&catalogueNavigation)onCatalogueNavigate?.(actual.path);}}/></React.Suspense></NexusErrorBoundary>}{id===fashionFeatureAnchor&&fashionShopping&&<NexusErrorBoundary><React.Suspense fallback={null}><EditorialSmartShopping products={catalogueProducts} categories={categories} ready={catalogueReady} lang={currentLang} formatPrice={formatPrice} onOpenProduct={handleOpenProduct}/></React.Suspense></NexusErrorBoundary>}{sectionGroups[id]}{id==='hero'&&mobilePerformer}</React.Fragment>)}
       </>}
 
       {/* 🌟 100% SMOOTH & FIXED PRODUCT DETAIL MODAL */}

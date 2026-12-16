@@ -10,7 +10,7 @@ test('new arrivals are actual published dated rows, bounded to six and sorted wi
  const before=JSON.stringify(rows);assert.deepEqual(selectEditorialArrivals(rows,true,now).map(x=>x.id),[8,7,6,5,4,3]);assert.equal(JSON.stringify(rows),before);assert.deepEqual(selectEditorialArrivals(rows,false,now),[]);
 });
 test('arrivals use live catalogue and existing actions rather than fictional data',()=>{
- const s=read('src/components/StoreView.jsx');for(const token of ['selectEditorialArrivals(catalogueProducts,catalogueReady)','!hasActiveCatalogFilters','toggleWishlist(prod)','formatPrice(getProductStartingPrice(prod))','handleOpenProduct(prod,event.currentTarget)','id===\'products\'&&arrivalStrip'])assert.ok(s.includes(token),token);
+ const s=read('src/components/StoreView.jsx');for(const token of ['selectEditorialArrivals(catalogueProducts,catalogueReady)','!hasActiveCatalogFilters','toggleWishlist(prod)','formatPrice(getProductStartingPrice(prod))','handleOpenProduct(prod,event.currentTarget)','id===\'products\'&&fashionFeatureAnchor===\'products\'&&arrivalStrip'])assert.ok(s.includes(token),token);
  assert.ok(read('src/components/editorialFashion.css').includes('@container fashion-arrivals (min-width:960px)'));
  assert.equal(editorialArrivalsCopy('__proto__'),editorialArrivalsCopy('ka'));
 });

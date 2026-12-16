@@ -177,3 +177,29 @@
 /* Final narrow-frame safety; do not compress primary controls below their hit target. */
 @media(max-width:359px){[data-editorial-fashion="true"] .gs-catalog-product-grid{grid-template-columns:minmax(0,1fr)!important}[data-editorial-fashion-shell="true"] [data-editorial-header="true"] .gs-signature-actions{gap:4px!important}}
 [data-editorial-fashion="true"] :is(.gs-fashion-arrivals,.gs-editorial-shopping,.gs-editorial-collections){max-width:100%;min-width:0}
+
+/* Reference proportions from approved 1648 x 928 concept: content frame x256..1412,
+   hero y51..296, category strip y296..396, arrivals y396..560.
+   Keep live text, catalogue and accessible controls rather than a flattened screenshot. */
+[data-editorial-fashion="true"]{container:editorial-page / inline-size}
+@container editorial-page (min-width:1000px){
+ [data-editorial-fashion="true"] .gs-editorial-hero[data-fashion-hero="true"]{min-height:clamp(245px,21.3cqi,340px)!important;padding:22px 6.8%!important}
+ [data-editorial-fashion="true"] [data-fashion-hero="true"] .gs-editorial-hero-content{gap:6px!important;width:43%!important}
+ [data-editorial-fashion="true"] [data-fashion-hero="true"] .gs-editorial-hero-content h1{font-size:clamp(36px,4.1cqi,56px)!important}
+ [data-editorial-fashion="true"] [data-fashion-categories="true"]:not([data-fashion-category-browsing="true"]){display:grid!important;grid-template-columns:minmax(0,145px) minmax(0,1fr);align-items:center;gap:10px!important;padding:10px 12px!important}
+ [data-editorial-fashion="true"] [data-fashion-categories="true"]:not([data-fashion-category-browsing="true"]) .gs-editorial-collections-heading{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;margin:0!important}
+ [data-editorial-fashion="true"] [data-fashion-categories="true"]:not([data-fashion-category-browsing="true"]) .gs-category-grid{margin:0!important}
+ [data-editorial-fashion="true"] [data-fashion-categories="true"]:not([data-fashion-category-browsing="true"]) .gs-category-grid>.gs-category-card{min-height:100px!important}
+ [data-editorial-fashion="true"] .gs-fashion-arrivals{display:grid;grid-template-columns:minmax(0,145px) minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px}
+ [data-editorial-fashion="true"] .gs-fashion-arrivals-heading{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0}
+ [data-editorial-fashion="true"] .gs-fashion-arrivals-heading p{flex:none}
+ [data-editorial-fashion="true"] .gs-fashion-arrival-card{gap:2px;padding-bottom:6px}
+ [data-editorial-fashion="true"] .gs-fashion-arrival-name{font-size:11px;min-height:44px}
+ [data-editorial-fashion="true"] .gs-fashion-arrival-media>a{aspect-ratio:1.25}
+ [data-editorial-fashion="true"] .gs-editorial-shopping{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);align-items:start;gap:8px 12px}
+ [data-editorial-fashion="true"] .gs-editorial-shopping-heading{grid-column:1;display:grid;align-content:start;gap:6px}
+ [data-editorial-fashion="true"] .gs-editorial-shopping-results{grid-column:2;grid-row:1/span 2}
+ [data-editorial-fashion="true"] .gs-editorial-shopping-note{grid-column:1}
+}
+/* Six compact cards are only forced where the inner width can hold all actions. */
+@container fashion-arrivals (min-width:780px){[data-editorial-fashion="true"] .gs-fashion-arrivals-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
