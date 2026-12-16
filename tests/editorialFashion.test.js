@@ -19,6 +19,6 @@ test('editorial order changes only the default discovery order',()=>{
 test('editorial layer retains real commerce handlers and disables branch preview deployments',()=>{
  const s=read('src/components/StoreView.jsx'),css=read('src/components/editorialFashion.css');
  assert.ok(s.includes('editorialFashionOrder(baseSectionOrder'));assert.ok(s.includes('handleOpenProduct(prod'));assert.ok(s.includes('src={prod.image}'));
- assert.ok(s.includes("editorialFashion&&id==='products'&&canShowNexus"));assert.ok(css.includes('[data-editorial-fashion="true"]'));
+ assert.ok(s.includes("editorialFashion&&id===fashionFeatureAnchor&&fashionNexusAvailable"));assert.ok(s.includes("fashionNexusAvailable=editorialFashion&&canShowNexus"));assert.ok(css.includes('[data-editorial-fashion="true"]'));
  assert.equal(JSON.parse(read('vercel.json')).git.deploymentEnabled['internal-editorial-fashion-2026-12-13'],false);
 });

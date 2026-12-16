@@ -10,7 +10,7 @@ test('standard editorial home prioritizes reference feature bands without changi
  assert.equal(editorialFeatureAnchor(order,false,false),'products');
  assert.equal(editorialFeatureAnchor([...order].reverse(),true,false),'products');
  assert.equal(editorialFeatureAnchor(null,true,false),'products');
- const store=read('src/components/StoreView.jsx');assert.ok(store.includes("{id==='filters'&&fashionFeatureAnchor==='filters'&&arrivalStrip}"));assert.ok(store.includes('{sectionGroups[id]}'));
+ const store=read('src/components/StoreView.jsx');assert.ok(store.includes("{id==='filters'&&fashionFeatureAnchor==='filters'&&arrivalStrip}"));assert.ok(store.includes('{sectionGroups[id]}'));assert.ok(store.includes('siteSettings?.visualDesign?.sections?.categories!==false'));assert.ok(read('src/components/editorialFashion.css').includes('[data-fashion-category-visible="true"]:not([data-fashion-category-browsing="true"])'));
 });
 test('rendered editorial evidence is retained even when a visual assertion fails',()=>{
  const smoke=read('tests/browser/editorialStorefrontSmoke.mjs'),workflow=read('.github/workflows/responsive-browser-smoke.yml');
