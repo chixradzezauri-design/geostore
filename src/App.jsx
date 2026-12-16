@@ -3990,7 +3990,7 @@ export default function App() {
         <Suspense fallback={null}><CharacterMascot settings={publishedCharacterSettings} lang={currentLang} forceReplay={activeCharacterTest} products={filteredProducts} catalogueReady={catalogueVerifiedEpoch===productsAccessEpoch.current} category={selectedCategory} onOpenProduct={navigateCatalogue}/></Suspense>
       ));
   return (
-    <div data-gs-shopping-mode={activeTab === 'store' && effectiveShoppingMode !== 'legacy' ? effectiveShoppingMode : undefined} data-gs-storefront-theme={storefrontThemeScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || Boolean(storefrontThemeScope(siteSettings?.visualDesign, activeTab))) ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
+    <div data-editorial-fashion-shell={activeTab!=='admin'&&effectiveShoppingMode!=='fast'&&siteSettings?.visualDesign?.editorialFashion2026===true?'true':undefined} data-gs-shopping-mode={activeTab === 'store' && effectiveShoppingMode !== 'legacy' ? effectiveShoppingMode : undefined} data-gs-storefront-theme={storefrontThemeScope(siteSettings?.visualDesign, activeTab)} data-signature-commerce={activeTab !== 'admin' && (siteSettings?.visualDesign?.signature2026 === true || Boolean(storefrontThemeScope(siteSettings?.visualDesign, activeTab))) ? "true" : undefined} className={`geostore-shell ${activeTab !== 'admin' ? 'geostore-fashion-store' : ''} min-h-screen bg-slate-950 text-slate-100 font-sans antialiased ${showAdminWorkspace ? 'pb-6' : 'pb-20'} flex flex-col justify-between w-full overflow-x-hidden`} style={activeTab !== 'admin' ? buildStorefrontVisualStyle(siteSettings?.visualDesign, storefrontViewport) : undefined}>
       {!inlineMobilePerformer && storefrontCharacter}
       {activeTab === 'admin' && hasSettingsAccess && storefrontRemoteConflict && (
         <div role="alert" className="fixed top-2 left-2 right-2 z-[60] mx-auto max-h-[35vh] max-w-2xl overflow-y-auto rounded-xl border border-amber-400 bg-amber-950 px-3 py-2 text-xs leading-relaxed text-amber-50 shadow-xl sm:top-3 sm:left-3 sm:right-3 sm:px-4 sm:py-3 sm:text-sm" aria-live="assertive">
@@ -5460,6 +5460,7 @@ export default function App() {
       {showInstallModal && <InstallAppDialog platform={installPlatform} installed={appInstalled} lang={currentLang} onClose={()=>setShowInstallModal(false)}/>}
 
       {!showAdminWorkspace && <StorefrontFooter
+        shoppingMode={effectiveShoppingMode}
         siteSettings={siteSettings}
         visualDesign={activeTab !== 'admin' ? siteSettings?.visualDesign : null}
         activeTab={activeTab}

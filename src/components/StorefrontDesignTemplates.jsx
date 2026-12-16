@@ -73,6 +73,12 @@ export default function StorefrontDesignTemplates({design,disabled,onChange}){
   <p className="text-xs text-slate-400">შაბლონის გამოყენება ცვლის მხოლოდ მონახაზს. შეინახეთ მონახაზი სხვა მოწყობილობაზე გამოსაჩენად. საიტზე ცვლილების ასახვას ცალკე გამოქვეყნება სჭირდება. შაბლონის სახელი და ვიზუალური პარამეტრები გამოქვეყნებულ კონფიგურაციაშიც შეიძლება მოხვდეს — არ გამოიყენოთ პირადი ან საიდუმლო ინფორმაცია.</p>
   <p className="text-xs text-slate-400">მინიატურები აჩვენებს პალიტრისა და განლაგების იდეას. რეალური შედეგი შეამოწმეთ Live Preview-ში.</p>
   <div className="gs-template-gallery">
+  <div className="gs-template-card rounded-lg p-3 space-y-2" data-template-active={design.editorialFashion2026===true}>
+    <TemplateThumbnail colors={['#f4f0ea','#faf8f4','#b79054','#26211d']}/>
+    <p className="text-sm font-bold">GEOSTORE Editorial Fashion</p>
+    <p className="text-xs">ახალი კრემისფერი და ოქროსფერი რეჟიმი. პირველი ეტაპი: მთავარი გვერდის სტრუქტურა. წინა დიზაინი უცვლელად ინახება.</p>
+    <button type="button" className={button} aria-pressed={design.editorialFashion2026===true} disabled={disabled} onClick={()=>commit({...design,editorialFashion2026:design.editorialFashion2026!==true},design.editorialFashion2026?'წინა დიზაინი დაბრუნებულია.':'Editorial Fashion არჩეულია.')}>{design.editorialFashion2026?'წინა დიზაინზე დაბრუნება':'Editorial Fashion-ის გამოყენება'}</button>
+  </div>
   <div className="gs-template-card rounded-lg p-3 space-y-2" data-template-active={activeRenderer==='ultra'}>
     <TemplateThumbnail colors={['#11111e','#202031','#aa78f5','#f6f3fc']}/>
     <p className="text-sm font-bold text-white">GEOSTORE ULTRA 3D</p>

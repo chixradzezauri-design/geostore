@@ -6,7 +6,9 @@ import {NEXUS_ZOOM_LEVELS,stepNexusZoom,stepNexusSlot,getNexusInspectedPiece} fr
 import {createNexusMorph,nexusMorphReducer,resolveNexusMorph,nexusAlternatives} from '../utils/nexusMorph.js';
 import NexusArtwork from './NexusArtwork.jsx';
 import NexusPieceMedia from './NexusPieceMedia.jsx';
-import {indexNexusPublishedProducts,resolveNexusProduct} from '../utils/nexusCatalogue.js';
+import {indexNexusPublishedProducts,resolveNexusProduct,resolveNexusEditorialMedia} from '../utils/nexusCatalogue.js';
+import {luxuryCollectionImage} from '../utils/luxury3dAssets.js';
+import {editorialShowroomImage} from '../utils/editorialFashionAssets.js';
 import {shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
 import {nexusShowroomProfile} from '../utils/nexusShowroom.js';
 import './nexusExperience.css';
@@ -16,10 +18,16 @@ const copy={
  en:{title:'Create your style',light:'Light mode',lightNote:'Light mode uses illustrations instead of photos and reduces motion.',audience:'Collection',audienceHint:'Switching collection starts a new look. Undo restores the previous look.',demo:'Demo look • demo pieces not for sale',realProduct:'Linked real product',openProduct:'View product',outOfStock:'Out of stock',from:'From',linkUnavailable:'Linked product is currently unavailable',intro:'Shift the scene. Separate the look. Keep your favorite piece.',explode:'Explode look',assemble:'Assemble look',lock:'Keep item across styles',unlock:'Release item',reset:'Reset',inspect:'Inspect item',model:'3D model',modelOff:'Illustration',modelLoading:'Loading 3D model',close:'Close',previous:'Previous item',next:'Next item',zoomIn:'Zoom in',zoomOut:'Zoom out',detail:'Demo illustration — not a photograph of a real product.',pieces:'6 outfit pieces',pinned:'Pinned pieces',releaseAll:'Release all',undo:'Undo',redo:'Redo',resetLook:'Restore style defaults',alternatives:'Alternative pieces',pinnedNote:'Release this pinned piece before replacing it.',choose:'Choose item',morphHint:'Keep multiple pieces and transform the rest.',guide:'Choose any item to inspect it in detail.',slots:{outer:'Outerwear',top:'Top',bottom:'Bottom',shoes:'Footwear',bag:'Bag',accessory:'Accessory'}},
  ru:{title:'Создай свой стиль',light:'Лёгкий режим',lightNote:'В лёгком режиме используются иллюстрации вместо фото, анимация сокращена.',audience:'Коллекция',audienceHint:'Смена коллекции создаёт новый образ. Отмена возвращает предыдущий. ',demo:'Демо-образ • демо-вещи не продаются',realProduct:'Связанный реальный товар',openProduct:'Открыть товар',outOfStock:'Нет в наличии',from:'От',linkUnavailable:'Связанный товар сейчас недоступен',intro:'Меняй сцену, разбирай образ и сохраняй любимую вещь.',explode:'Разобрать образ',assemble:'Собрать образ',lock:'Сохранить вещь при смене стиля',unlock:'Отпустить вещь',reset:'Сбросить',inspect:'Рассмотреть вещь',model:'3D-модель',modelOff:'Иллюстрация',modelLoading:'Загрузка 3D-модели',close:'Закрыть',previous:'Предыдущая вещь',next:'Следующая вещь',zoomIn:'Увеличить',zoomOut:'Уменьшить',detail:'Демо-иллюстрация — не фотография реального товара.',pieces:'6 элементов образа',pinned:'Закреплённые вещи',releaseAll:'Освободить все',undo:'Отменить',redo:'Повторить',resetLook:'Исходный образ стиля',alternatives:'Альтернативные вещи',pinnedNote:'Освободите закреплённую вещь перед заменой.',choose:'Выбрать вещь',morphHint:'Сохраняйте несколько вещей и меняйте остальные.',guide:'Выберите любую вещь для детального просмотра.',slots:{outer:'Верхняя одежда',top:'Верх',bottom:'Брюки',shoes:'Обувь',bag:'Сумка',accessory:'Аксессуар'}}
 };
-export default function NexusExperience({settings,lang='ka',catalogueProducts=[],catalogueReady=false,onOpenLinkedProduct}){
+const editorialCopy=Object.freeze({
+ ka:{heading:'სტილის ახალი განზომილება',intro:'აღმოაჩინე ექვსი სტილი და შექმენი შენი ლუქი.',open:'შოურუმის გახსნა',close:'შოურუმის დაკეცვა',concept:'სტილის კონცეფცია · არა გასაყიდი ნივთების ფოტო',missing:'პროდუქტის ფოტო ჯერ არ არის',real:'რეალური პროდუქტის ფოტო',demo:'სადემონსტრაციო ფოტო',model:'3D დემო მოდელი',photo:'ფოტოზე დაბრუნება',light:'მსუბუქ რეჟიმში ფოტოები და 3D გამორთულია.'},
+ en:{heading:'A new dimension of style',intro:'Discover six styles and curate your own look.',open:'Explore showroom',close:'Collapse showroom',concept:'Styling concept · not a product photograph',missing:'Product photo not available yet',real:'Real catalogue photo',demo:'Demo image',model:'3D demo model',photo:'Back to photo',light:'Light mode disables photos and 3D.'},
+ ru:{heading:'Новое измерение стиля',intro:'Откройте шесть стилей и создайте свой образ.',open:'Открыть шоурум',close:'Свернуть шоурум',concept:'Концепция стиля · не фотография товара',missing:'Фотография товара пока отсутствует',real:'Фото товара из каталога',demo:'Демо-изображение',model:'Демо 3D-модель',photo:'Вернуться к фото',light:'Лёгкий режим отключает фото и 3D.'}
+});
+export default function NexusExperience({settings,lang='ka',catalogueProducts=[],catalogueReady=false,onOpenLinkedProduct,editorial=false}){
  const cfg=useMemo(()=>normalizeNexusSettings(settings),[settings]),t=copy[nexusLanguage(lang)];
  const [morph,dispatch]=useReducer(nexusMorphReducer,cfg,initial=>createNexusMorph(initial.initialStyle,initial.initialAudience));
  const [exploded,setExploded]=useState(false);
+ const [showroomOpen,setShowroomOpen]=useState(false),workshopId=useId(),editorialText=editorialCopy[nexusLanguage(lang)];
  const [light,setLight]=useState(false),[model,setModel]=useState(false);
  const {style,pins,audience}=morph.present;
  const {look,items:baseItems}=useMemo(()=>resolveNexusMorph(morph.present),[morph.present]);
@@ -29,7 +37,11 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
  const inspectorId=useId(),pieceButtons=useRef(new Map()),inspectorHeading=useRef(null);
  const selected=getNexusInspectedPiece(items,selectedSlot);
  const inspectorOpen=Boolean(selected);
- const catalogueIndex=useMemo(()=>indexNexusPublishedProducts(inspectorOpen?catalogueProducts:[],inspectorOpen&&catalogueReady),[catalogueProducts,catalogueReady,inspectorOpen]);
+ const catalogueIndex=useMemo(()=>indexNexusPublishedProducts(editorial?(showroomOpen?catalogueProducts:[]):inspectorOpen?catalogueProducts:[],(editorial?showroomOpen:inspectorOpen)&&catalogueReady),[catalogueProducts,catalogueReady,inspectorOpen,editorial,showroomOpen]);
+ const mediaFor=item=>resolveNexusEditorialMedia(item,catalogueIndex,cfg.links);
+ const mediaLabel=item=>{const media=mediaFor(item);return light?editorialText.light:media.kind==='catalogue'?editorialText.real:media.kind==='demo'?editorialText.demo:editorialText.missing;};
+ const displayName=item=>editorial?(mediaFor(item).name||nexusLabel(item,lang)):nexusLabel(item,lang);
+ const editorialMedia=item=><NexusPieceMedia key={item.demoKey+':'+mediaFor(item).image} item={{...item,image:mediaFor(item).image}} light={light} fallback={<span className="gs-nexus-editorial-placeholder">{light?editorialText.light:editorialText.missing}</span>}/>;
  useEffect(()=>{if(inspectorOpen)inspectorHeading.current?.focus();},[inspectorOpen]);
  const linked=selected?resolveNexusProduct(catalogueIndex,cfg.links?.[selected.demoKey]):null;
  const hasLink=Boolean(selected&&cfg.links?.[selected.demoKey]);
@@ -42,9 +54,15 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
  const togglePin=slot=>dispatch({type:'togglePin',slot});
  const replacePiece=(slot,key)=>{dispatch({type:'replace',slot,key});setZoom(1);};
  const historyStep=type=>{dispatch({type});setZoom(1);};
- return <section data-gs-nexus="demo" data-nexus-motion={light?"reduced":cfg.motion||"full"} data-nexus-light={String(light)} aria-label="GEOSTORE NEXUS" className="gs-nexus-root" style={{'--nexus-accent':cfg.accents?.[look.key]||look.accent}}>
+ return <section data-gs-nexus="demo" data-nexus-editorial={editorial?'true':undefined} data-nexus-motion={light?"reduced":cfg.motion||"full"} data-nexus-light={String(light)} aria-label="GEOSTORE NEXUS" className="gs-nexus-root" style={{'--nexus-accent':cfg.accents?.[look.key]||look.accent}}>
+  {editorial&&<div className="gs-nexus-editorial-intro">
+   <div className="gs-nexus-editorial-copy"><p>GEOSTORE <b>NEXUS</b></p><h2>{editorialText.heading}</h2><p>{editorialText.intro}</p><button type="button" aria-expanded={showroomOpen} aria-controls={workshopId} onClick={()=>{setShowroomOpen(value=>!value);setModel(false);setSelectedSlot(null);setZoom(1);}}>{showroomOpen?editorialText.close:editorialText.open} <ChevronRight size={17} aria-hidden="true"/></button></div>
+   <figure className="gs-nexus-editorial-photo">{!light&&editorialShowroomImage&&<img src={editorialShowroomImage} alt="" loading="lazy" decoding="async" onError={event=>{const img=event.currentTarget;if(!img.dataset.fallback&&luxuryCollectionImage){img.dataset.fallback='true';img.src=luxuryCollectionImage;}else img.hidden=true;}}/>}<figcaption>{editorialText.concept}</figcaption></figure>
+  </div>}
+  <div id={workshopId} className="gs-nexus-workshop" hidden={editorial&&!showroomOpen}>
+  {(!editorial||showroomOpen)&&<>
   <header className="gs-nexus-heading"><div><p className="gs-nexus-wordmark">GEOSTORE <b>NEXUS</b></p><h2>{t.title}</h2><p>{t.intro}</p></div><span className="gs-nexus-demo-label">{t.demo}</span></header>
-  <div className="gs-nexus-light-control"><button type="button" data-nexus-light-toggle="true" aria-pressed={light} onClick={()=>{setLight(value=>!value);setModel(false);}}>{t.light}</button>{light&&<p role="status">{t.lightNote}</p>}</div>
+  <div className="gs-nexus-light-control"><button type="button" data-nexus-light-toggle="true" aria-pressed={light} onClick={()=>{setLight(value=>!value);setModel(false);}}>{t.light}</button>{light&&<p role="status">{editorial?editorialText.light:t.lightNote}</p>}</div>
   <div className="gs-nexus-collection"><div role="group" aria-label={t.audience} className="gs-nexus-audience-controls">{NEXUS_AUDIENCES.map(key=><button key={key} type="button" data-nexus-audience={key} aria-pressed={audience===key} onClick={()=>shiftAudience(key)}>{NEXUS_AUDIENCE_LABELS[key][nexusLanguage(lang)]}</button>)}</div><p>{t.audienceHint}</p></div>
   <div role="group" aria-label="Reality Shift" className="gs-nexus-style-controls">{NEXUS_DEMO_LOOKS.map((row,index)=><button key={row.key} type="button" aria-pressed={style===row.key} onClick={()=>shiftStyle(row.key)}><span className="gs-nexus-swatch" style={{background:cfg.accents?.[row.key]||row.accent}} aria-hidden="true"/><span>{nexusLabel(row,lang)}</span><small aria-hidden="true">{String(index+1).padStart(2,'0')}</small></button>)}</div>
   <div className="gs-nexus-world" data-nexus-world={look.key} data-nexus-architecture={showroom.architecture} data-nexus-collection={audience} data-nexus-exploded={String(exploded)}>
@@ -59,19 +77,19 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
    <p className="gs-nexus-scene-guide"><strong>{t.pieces}</strong> · {t.guide}</p>
    <div className="gs-nexus-scene">
     {items.map((item,index)=><article key={item.slot} data-nexus-slot={item.slot} data-nexus-locked={String(pins.includes(item.slot))} data-nexus-demo-key={item.demoKey} data-nexus-selected={String(selectedSlot===item.slot)} className="gs-nexus-piece">
-     <button ref={node=>{if(node)pieceButtons.current.set(item.slot,node);else pieceButtons.current.delete(item.slot);}} type="button" className="gs-nexus-inspect-button" aria-label={t.inspect+': '+nexusLabel(item,lang)} aria-expanded={selectedSlot===item.slot} aria-controls={selectedSlot===item.slot?inspectorId:undefined} onClick={()=>selectPiece(item.slot)}>
-      <span className="gs-nexus-piece-art"><span className="gs-nexus-piece-plinth" aria-hidden="true"/><NexusPieceMedia key={item.demoKey+':'+(item.image||'')} item={item} light={light} fallback={<NexusArtwork item={item}/>}/><span className="gs-nexus-piece-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span></span><strong>{nexusLabel(item,lang)}</strong><span className="gs-nexus-inspect-hint">{t.slots[item.slot]} <ZoomIn size={15} aria-hidden="true"/></span>
+     <button ref={node=>{if(node)pieceButtons.current.set(item.slot,node);else pieceButtons.current.delete(item.slot);}} type="button" className="gs-nexus-inspect-button" aria-label={t.inspect+': '+displayName(item)} aria-expanded={selectedSlot===item.slot} aria-controls={selectedSlot===item.slot?inspectorId:undefined} onClick={()=>selectPiece(item.slot)}>
+      <span className="gs-nexus-piece-art"><span className="gs-nexus-piece-plinth" aria-hidden="true"/>{editorial?editorialMedia(item):<NexusPieceMedia key={item.demoKey+':'+(item.image||'')} item={item} light={light} fallback={<NexusArtwork item={item}/>}/> }<span className="gs-nexus-piece-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span></span><strong>{displayName(item)}</strong>{editorial&&<span className="gs-nexus-editorial-media-label">{mediaLabel(item)}</span>}<span className="gs-nexus-inspect-hint">{t.slots[item.slot]} <ZoomIn size={15} aria-hidden="true"/></span>
      </button>
      {(exploded||pins.includes(item.slot))&&<button type="button" className="gs-nexus-anchor-button" aria-pressed={pins.includes(item.slot)} onClick={()=>togglePin(item.slot)}>{pins.includes(item.slot)?<Lock size={15} aria-hidden="true"/>:<Unlock size={15} aria-hidden="true"/>}{pins.includes(item.slot)?t.unlock:t.lock}</button>}
     </article>)}
    </div>
    {selected&&<section id={inspectorId} className="gs-nexus-inspector" aria-label={t.inspect} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();closeInspector();}}}>
-     <div className="gs-nexus-inspector-heading"><div><span>{t.slots[selected.slot]}</span><h3 ref={inspectorHeading} tabIndex={-1} aria-live="polite">{nexusLabel(selected,lang)}</h3></div><button type="button" aria-label={t.close} onClick={closeInspector}><X size={18} aria-hidden="true"/></button></div>
+     <div className="gs-nexus-inspector-heading"><div><span>{t.slots[selected.slot]}</span><h3 ref={inspectorHeading} tabIndex={-1} aria-live="polite">{displayName(selected)}</h3></div><button type="button" aria-label={t.close} onClick={closeInspector}><X size={18} aria-hidden="true"/></button></div>
      <div className="gs-nexus-inspector-visual">
-      <button type="button" data-nexus-model-toggle="true" aria-pressed={model&&!light} disabled={light} onClick={()=>setModel(value=>!value)}>{model&&!light?t.modelOff:t.model}</button>
+      <button type="button" data-nexus-model-toggle="true" aria-pressed={model&&!light} disabled={light} onClick={()=>setModel(value=>!value)}>{editorial?(model&&!light?editorialText.photo:editorialText.model):model&&!light?t.modelOff:t.model}</button>
       {model&&!light?<React.Suspense fallback={<p role="status">{t.modelLoading}</p>}><NexusModelViewer key={selected.demoKey+':'+(selected.model||'')} item={selected} lang={lang} zoom={zoom} onZoomChange={setZoom}/></React.Suspense>:<>
-      <div className="gs-nexus-inspector-image" style={{'--nexus-zoom':zoom}}><NexusPieceMedia key={selected.demoKey+':'+(selected.image||'')} item={selected} light={light} fallback={<NexusArtwork item={selected}/>}/></div>
-      <p>{selected.image&&!light?t.demo:t.detail}</p></>}
+      <div className="gs-nexus-inspector-image" style={{'--nexus-zoom':zoom}}>{editorial?editorialMedia(selected):<NexusPieceMedia key={selected.demoKey+':'+(selected.image||'')} item={selected} light={light} fallback={<NexusArtwork item={selected}/>}/> }</div>
+      <p>{editorial?mediaLabel(selected):selected.image&&!light?t.demo:t.detail}</p></>}
      </div>
      <div className="gs-nexus-inspector-controls" role="group" aria-label={t.inspect}>
       <button type="button" aria-label={t.previous} onClick={()=>selectPiece(stepNexusSlot(items,selectedSlot,-1))}><ChevronLeft size={18} aria-hidden="true"/></button>
@@ -94,6 +112,8 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
      </div>
    </section>}
 
+  </div>
+  </>}
   </div>
  </section>;
 }

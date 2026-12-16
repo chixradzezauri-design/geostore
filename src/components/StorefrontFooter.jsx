@@ -2,6 +2,7 @@ import React from 'react';
 import { FileText, ShieldCheck, MessageCircle } from 'lucide-react';
 import { translations } from '../utils/translations';
 import { chromaStorefrontScope } from '../utils/chromaDesign.js';
+import {editorialFashionEnabled} from '../utils/editorialFashion.js';
 import { buildStorefrontElementStyle, withStorefrontVideoTokens } from '../utils/storefrontVisualDesign.js';
 
 export default function StorefrontFooter({
@@ -9,6 +10,7 @@ export default function StorefrontFooter({
   visualDesign = siteSettings?.visualDesign,
   visualEditorViewport = null,
   activeTab,
+  shoppingMode='legacy',
   setActiveTab,
   setIsTermsOpen,
   setIsWarrantyOpen,
@@ -16,13 +18,15 @@ export default function StorefrontFooter({
   currentLang = 'ka'
 }) {
   const t = translations[currentLang] || translations.ka;
+  const editorial=editorialFashionEnabled(visualDesign)&&activeTab!=='admin'&&shoppingMode!=='fast';
   const styleFor = id => withStorefrontVideoTokens(buildStorefrontElementStyle(visualDesign, id, visualEditorViewport), id);
 
   return (
-    <footer data-ultra-footer={visualDesign?.ultra3d2026===true&&activeTab!=='admin'?"true":undefined} data-chroma-footer={chromaStorefrontScope(visualDesign, activeTab) === 'chroma' ? 'true' : undefined} data-visual-editor-target="footer" style={styleFor('footer')} className="geostore-site-footer w-full mt-6 py-6 text-center space-y-3">
+    <footer data-editorial-footer={editorial?'true':undefined} data-ultra-footer={!editorial&&visualDesign?.ultra3d2026===true&&activeTab!=='admin'?"true":undefined} data-chroma-footer={!editorial&&chromaStorefrontScope(visualDesign, activeTab) === 'chroma' ? 'true' : undefined} data-visual-editor-target="footer" style={styleFor('footer')} className="geostore-site-footer w-full mt-6 py-6 text-center space-y-3">
       {activeTab !== 'admin' && (
         <div className="gs-video-footer-identity">
           <strong>{siteSettings?.storeName || 'GEOSTORE'}</strong>
+          {editorial&&<p className="gs-editorial-footer-caption">{currentLang==='en'?'Clothing · Shoes · Accessories':currentLang==='ru'?'Одежда · Обувь · Аксессуары':'ტანსაცმელი · ფეხსაცმელი · აქსესუარები'}</p>}
           {onOpenSupport && <button type="button" className="gs-video-footer-support" onClick={onOpenSupport}><MessageCircle size={16} aria-hidden="true" />{currentLang === 'en' ? 'Contact support' : currentLang === 'ru' ? 'Связаться с поддержкой' : 'მხარდაჭერასთან დაკავშირება'}</button>}
         </div>
       )}

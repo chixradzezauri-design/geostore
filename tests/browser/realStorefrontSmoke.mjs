@@ -8,6 +8,7 @@ import { runNexusShaderSmoke } from './nexusShaderSmoke.mjs';
 import {runCatalogueSeoHttpSmoke} from './catalogueSeoHttpSmoke.mjs';
 import {runPwaOfflineSmoke} from './pwaOfflineSmoke.mjs';
 import {runSignatureStorefrontSmoke} from './signatureStorefrontSmoke.mjs';
+import {runEditorialStorefrontSmoke} from './editorialStorefrontSmoke.mjs';
 import {runMobileSubcategoryVideoSmoke} from './mobileSubcategoryVideoSmoke.mjs';
 import {runChromaMobileSmoke} from './chromaMobileSmoke.mjs';
 import {runShoppingModeSmoke} from './shoppingModeSmoke.mjs';
@@ -396,6 +397,7 @@ try {
   await runChromaMobileSmoke(browser,host);
   await runStage46ProductPurchaseScenarios(browser,host,[390,1440],{chroma:true});
   await runSignatureStorefrontSmoke(browser,host);
+  await runEditorialStorefrontSmoke(browser,host,[320,390,768,1440]);
   await runStage49AccountSwitchScenario(browser, host);
   await runStage49AccountSwitchScenario(browser,host,{chroma:true});
   await runAdminWorkspaceSmoke(browser, host);
@@ -415,6 +417,7 @@ try {
   await runChromaMobileSmoke(browser,host,[390]);
   await runStage46ProductPurchaseScenarios(browser,host,[390],{chroma:true});
   await runSignatureStorefrontSmoke(browser,host,[390]);
+  await runEditorialStorefrontSmoke(browser,host,[390]);
   await runCharacterStudioSmoke(browser,host,[390]);
   console.log('PASS Stage48 WebKit phone-sized checkout flow at 390px (mock data, no live orders)');
 } finally {
