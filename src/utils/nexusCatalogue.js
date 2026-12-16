@@ -1,5 +1,5 @@
 // Explicit admin mappings only. Never infer a product from a demo title.
-import {normalizeNexusProductId} from './nexusStudio.js';
+import {normalizeNexusProductId,normalizeNexusImage} from './nexusStudio.js';
 import {productPath} from './catalogueSeo.js';
 import {getProductAvailableStock,getProductStartingPrice} from './productVariants.js';
 export function indexNexusPublishedProducts(products,ready){
@@ -34,4 +34,14 @@ export function searchNexusPublishedProducts(index,query='',limit=60){
   }
  }
  return results;
+}
+
+// Editorial media must never imply an unmapped demo object is a real product.
+export function resolveNexusEditorialMedia(item,index,links){
+ const key=item?.demoKey,id=key&&links&&Object.hasOwn(links,key)?links[key]:null;
+ const linked=resolveNexusProduct(index,id);
+ const image=linked?normalizeNexusImage(index.get(linked.id)?.image):'';
+ if(image)return {image,kind:'catalogue',name:linked.name};
+ const demoImage=normalizeNexusImage(item?.image);
+ return {image:demoImage,kind:demoImage?'demo':'missing',name:null};
 }
