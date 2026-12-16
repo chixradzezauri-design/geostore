@@ -42,7 +42,11 @@ export async function runEditorialStorefrontSmoke(browser,host,widths){
    }
    const actions=header.locator('.gs-signature-actions button');
    assert.equal(await actions.count(),4);
-   assert.ok(await actions.evaluateAll(buttons=>buttons.every(b=>{const r=b.getBoundingClientRect();return r.width>=43&&r.height>=43&&r.left>=-1&&r.right<=innerWidth+1;})),'Accessible header actions at '+width);
+   const actionGeometry=await actions.evaluateAll(buttons=>buttons.map(b=>{const r=b.getBoundingClientRect(),s=getComputedStyle(b);return {label:b.getAttribute('aria-label'),width:r.width,height:r.height,left:r.left,right:r.right,viewport:innerWidth,display:s.display,visibility:s.visibility};}));
+   assert.ok(actionGeometry.every(r=>r.width>=43&&r.height>=43&&r.left>=-1&&r.right<=r.viewport+1&&r.display!=='none'&&r.visibility==='visible'),'Accessible header actions at '+width+': '+JSON.stringify(actionGeometry));
+   assert.ok(await heroImage.evaluate(img=>img.currentSrc.includes('hero-models')),'Approved hero is loaded');
+   assert.equal(await hero.locator('h1').evaluate(el=>getComputedStyle(el).color),'rgb(255, 248, 238)','High-contrast hero title');
+   assert.ok(await root.locator('[data-fashion-category-kind] h4').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).color==='rgb(255, 248, 238)')),'Readable category titles');
    await page.evaluate(async()=>{await document.fonts.ready;const images=[...document.querySelectorAll('[data-editorial-fashion="true"] img')];for(const image of images)image.loading='eager';await Promise.race([Promise.allSettled(images.map(image=>image.decode())),new Promise(resolve=>setTimeout(resolve,4000))]);});
    await page.screenshot({path:join(dir,'editorial-home-'+engine+'-'+width+'.png'),fullPage:true,animations:'disabled'});
    await page.screenshot({path:join(dir,'editorial-viewport-'+engine+'-'+width+'.png'),animations:'disabled'});

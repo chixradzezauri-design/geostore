@@ -9,6 +9,6 @@ test('fashion hero copy is localized with safe fallback',()=>{
 });
 test('editorial hero retains owner photo priority and existing catalogue action',()=>{
  const s=read('src/components/StoreView.jsx'),css=read('src/components/editorialFashion.css');
- for(const token of ['fashionDefaultHero=editorialFashion&&!heroCampaign','src={siteSettings?.visualDesign?.hero?.imageUrl||luxuryHeroImage}','fashionDefaultHero&&fashionNexusAvailable','fashionNexusAvailable=editorialFashion&&canShowNexus','heroCampaign.image'])assert.ok(s.includes(token),token);
+ for(const token of ['fashionDefaultHero=editorialFashion&&!heroCampaign','src={siteSettings?.visualDesign?.hero?.imageUrl||editorialHeroImage}','fashionDefaultHero&&fashionNexusAvailable','fashionNexusAvailable=editorialFashion&&canShowNexus','heroCampaign.image'])assert.ok(s.includes(token),token);
  assert.ok(css.includes('display:var(--gs-show-hero,flex)!important'));assert.ok(css.includes('object-position:50% 35%'));
 });

@@ -17,6 +17,6 @@ test('owner category images precede local media and unknown categories do not ge
 });
 test('category strip retains existing navigation, visible children and category identities',()=>{
  const s=read('src/components/StoreView.jsx'),css=read('src/components/editorialFashion.css');
- for(const token of ['editorialCategoryPhoto(cat,fashionKind?luxuryCategoryImage(catName):\'\')','selectCatalogueCategory(catName,null,subCats.length?catId:null)','requestCategoryReveal(event,subCats.length>0)','getSubCategories(visibleCategoryParentId)','key={catId}','aria-expanded={subCats.length > 0 ? isOpen : undefined}'])assert.ok(s.includes(token),token);
+ for(const token of ['editorialCategoryPhoto(cat,fashionKind?(editorialCategoryImage(fashionKind)||luxuryCategoryImage(catName)):\'\')','selectCatalogueCategory(catName,null,subCats.length?catId:null)','requestCategoryReveal(event,subCats.length>0)','getSubCategories(visibleCategoryParentId)','key={catId}','aria-expanded={subCats.length > 0 ? isOpen : undefined}'])assert.ok(s.includes(token),token);
  assert.ok(css.includes('@container editorial-category (min-width:600px)'));assert.ok(css.includes('display:var(--gs-show-categories,block)!important'));
 });

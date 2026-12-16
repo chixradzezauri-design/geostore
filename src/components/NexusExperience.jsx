@@ -8,6 +8,7 @@ import NexusArtwork from './NexusArtwork.jsx';
 import NexusPieceMedia from './NexusPieceMedia.jsx';
 import {indexNexusPublishedProducts,resolveNexusProduct,resolveNexusEditorialMedia} from '../utils/nexusCatalogue.js';
 import {luxuryCollectionImage} from '../utils/luxury3dAssets.js';
+import {editorialShowroomImage} from '../utils/editorialFashionAssets.js';
 import {shouldHandleCatalogueClick} from '../utils/catalogueSeo.js';
 import {nexusShowroomProfile} from '../utils/nexusShowroom.js';
 import './nexusExperience.css';
@@ -56,7 +57,7 @@ export default function NexusExperience({settings,lang='ka',catalogueProducts=[]
  return <section data-gs-nexus="demo" data-nexus-editorial={editorial?'true':undefined} data-nexus-motion={light?"reduced":cfg.motion||"full"} data-nexus-light={String(light)} aria-label="GEOSTORE NEXUS" className="gs-nexus-root" style={{'--nexus-accent':cfg.accents?.[look.key]||look.accent}}>
   {editorial&&<div className="gs-nexus-editorial-intro">
    <div className="gs-nexus-editorial-copy"><p>GEOSTORE <b>NEXUS</b></p><h2>{editorialText.heading}</h2><p>{editorialText.intro}</p><button type="button" aria-expanded={showroomOpen} aria-controls={workshopId} onClick={()=>{setShowroomOpen(value=>!value);setModel(false);setSelectedSlot(null);setZoom(1);}}>{showroomOpen?editorialText.close:editorialText.open} <ChevronRight size={17} aria-hidden="true"/></button></div>
-   <figure className="gs-nexus-editorial-photo">{!light&&luxuryCollectionImage&&<img src={luxuryCollectionImage} alt="" loading="lazy" decoding="async" onError={event=>{event.currentTarget.hidden=true;}}/>}<figcaption>{editorialText.concept}</figcaption></figure>
+   <figure className="gs-nexus-editorial-photo">{!light&&editorialShowroomImage&&<img src={editorialShowroomImage} alt="" loading="lazy" decoding="async" onError={event=>{const img=event.currentTarget;if(!img.dataset.fallback&&luxuryCollectionImage){img.dataset.fallback='true';img.src=luxuryCollectionImage;}else img.hidden=true;}}/>}<figcaption>{editorialText.concept}</figcaption></figure>
   </div>}
   <div id={workshopId} className="gs-nexus-workshop" hidden={editorial&&!showroomOpen}>
   {(!editorial||showroomOpen)&&<>
